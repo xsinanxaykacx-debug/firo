@@ -1241,12 +1241,36 @@ function parseCSV(text) {
   return rows;
 }
 
+function parseCSVAsync(source) {
+  if (typeof Worker === "undefined" || typeof Blob === "undefined" || typeof URL.createObjectURL !== "function") {
+    return Promise.resolve(parseCSV(source));
+  }
+  const workerCode = "self.onmessage = function(event) {\n  const source = event.data, rows = [];\n  let row = [], field = \"\", inQuotes = false;\n  for (let i = 0; i < source.length; i++) {\n    const c = source[i];\n    if (inQuotes) {\n      if (c === '\"') {\n        if (source[i + 1] === '\"') { field += '\"'; i++; }\n        else inQuotes = false;\n      } else field += c;\n    } else {\n      if (c === '\"') inQuotes = true;\n      else if (c === ',') { row.push(field); field = \"\"; }\n      else if (c === \"\\n\") { row.push(field); rows.push(row); row = []; field = \"\"; }\n      else if (c !== \"\\r\") field += c;\n    }\n  }\n  if (field.length || row.length) { row.push(field); rows.push(row); }\n  self.postMessage(rows);\n};";
+  return new Promise(resolve => {
+    let worker, workerUrl;
+    const fallback = () => resolve(parseCSV(source));
+    try {
+      workerUrl = URL.createObjectURL(new Blob([workerCode], { type: "text/javascript" }));
+      worker = new Worker(workerUrl);
+    } catch (e) {
+      if (workerUrl) URL.revokeObjectURL(workerUrl);
+      fallback();
+      return;
+    }
+    const cleanup = () => { worker.terminate(); URL.revokeObjectURL(workerUrl); };
+    worker.onmessage = event => { cleanup(); resolve(event.data); };
+    worker.onerror = () => { cleanup(); fallback(); };
+    try { worker.postMessage(source); }
+    catch (e) { cleanup(); fallback(); }
+  });
+}
+
 async function csvYukle() {
   if (CSV_ROWS) return;
   const res = await fetch(CSV_URL);
   if (!res.ok) throw new Error("CSV yüklenemedi: " + CSV_URL + " (" + res.status + ")");
   const text = await res.text();
-  const rows = parseCSV(text);
+  const rows = await parseCSVAsync(text);
   if (!rows.length || !rows[0].length) throw new Error("CSV dosyası boş veya başlık satırı okunamadı.");
   CSV_COLS = rows[0].map(c => c.trim());
   filtreMatrisiniKur(CSV_COLS);
