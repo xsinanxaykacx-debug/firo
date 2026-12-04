@@ -443,7 +443,10 @@ def oran_kolonlarini_tamamla(oran_kolonlari, genis_veri):
         for kolon in bilgi.keys():
             if kolon.startswith("__") or kolon in METADATA_KOLONLARI:
                 continue
-            if kolon not in MAC_KOLONLARI and not str(kolon).startswith(ISTATISTIK_ON_EK):
+            if kolon not in MAC_KOLONLARI:
+                # İstatistik alanları da Excel sütun listesine alınmalı.
+                # excel_ara_kaydet içindeki _istenen_istatistik_mi yalnızca
+                # istenen istatistikleri dışa aktarır.
                 oran_kolonu_ekle(oran_kolonlari, kolon)
 
 
@@ -2092,6 +2095,8 @@ async def _tek_mac_isle_async(row, tur, genis_veri, hatalar, oran_kolonlari):
         for alan, deger in sonuc.get("istatistikler", {}).items():
             if deger not in (None, ""):
                 bilgi[alan] = deger
+                # Yeni istatistik başlıklarını aynı oturumdaki Excel şemasına ekle.
+                oran_kolonu_ekle(oran_kolonlari, alan)
         bilgi["İstatistik Durumu"] = sonuc.get("ist_durum", "")
         bilgi["Kadro/Olay Kaynağı"] = sonuc.get("matchdata_durum", "")
 
