@@ -746,83 +746,13 @@
   </header>
 
   <nav class="main-nav" aria-label="Ana gezinme">
-    <a href="#genelBakis">Genel Bakış</a>
     <a href="#filtrePaneli">Oran & Filtreler</a>
-    <a href="#analizPaneli">Maç Analizi</a>
     <a href="#macSonuclari">Geçmiş Maçlar</a>
+    <a href="#genelBakis">Genel Bakış</a>
+    <a href="#analizPaneli">Maç Analizi</a>
   </nav>
 
-  <section class="card" id="genelBakis">
-    <div class="card-head">
-      <h2 class="card-title">Analiz Özeti</h2>
-      <span class="overview-note" id="analizDurumu">Henüz analiz çalıştırılmadı</span>
-    </div>
-    <div class="overview-grid">
-      <div class="overview-card"><div class="overview-label">Eşleşen Maç</div><div class="overview-value" id="ovEslesen">—</div><div class="overview-note">Aktif analiz örneklemi</div></div>
-      <div class="overview-card"><div class="overview-label">Geçerli Skor</div><div class="overview-value" id="ovSkor">—</div><div class="overview-note">İstatistiğe dahil edilen maç</div></div>
-      <div class="overview-card"><div class="overview-label">Ortalama Gol</div><div class="overview-value" id="ovGol">—</div><div class="overview-note">Maç başına toplam gol</div></div>
-      <div class="overview-card"><div class="overview-label">En Sık Skor</div><div class="overview-value" id="ovSkorTop">—</div><div class="overview-note" id="ovSkorTopNot">Skor verisi bekleniyor</div></div>
-    </div>
-    <div class="analysis-grid" id="analizPaneli">
-      <div class="analysis-card">
-        <h3>Maç Sonucu Dağılımı</h3>
-        <div class="bar-list" id="ovSonucDagilim"><div class="analysis-empty">Analiz için önce oranları girip eşleştirme yapın.</div></div>
-      </div>
-      <div class="analysis-card">
-        <h3>En Sık Gerçekleşen Skorlar</h3>
-        <div class="score-list" id="ovSkorListesi"><div class="analysis-empty">Henüz skor verisi yok.</div></div>
-      </div>
-    </div>
 
-    <div class="analysis-detail-grid" id="analizDetayGrid">
-      <div class="analysis-detail-card">
-        <h3>Toplam Gol Dağılımı</h3>
-        <div class="bar-list" id="ovGolDagilim"><div class="analysis-empty">Analiz bekleniyor.</div></div>
-      </div>
-      <div class="analysis-detail-card">
-        <h3>KG Var / Yok</h3>
-        <div class="bar-list" id="ovKGBilgi"><div class="analysis-empty">Analiz bekleniyor.</div></div>
-        <div class="analysis-detail-note" id="ovKGNot"></div>
-      </div>
-      <div class="analysis-detail-card">
-        <h3>İlk Yarı Sonuç Dağılımı</h3>
-        <div class="bar-list" id="ovIYDagilim"><div class="analysis-empty">İlk yarı skor verisi bekleniyor.</div></div>
-      </div>
-      <div class="analysis-detail-card">
-        <h3>Skor Matrisi · Ev / Deplasman</h3>
-        <div class="score-matrix-wrap" id="ovSkorMatrisi"><div class="analysis-empty">Skor matrisi bekleniyor.</div></div>
-        <div class="analysis-detail-note">Matriste 0–4 gol aralıkları gösterilir; daha yüksek skorlar toplam analizden çıkarılmaz.</div>
-      </div>
-      <div class="analysis-detail-card">
-        <h3>Korner Analizi</h3>
-        <div class="bar-list" id="ovKorner"><div class="analysis-empty">Korner verisi aranıyor.</div></div>
-        <div class="analysis-detail-note" id="ovKornerNot"></div>
-      </div>
-      <div class="analysis-detail-card">
-        <h3>Kart Analizi</h3>
-        <div class="bar-list" id="ovKart"><div class="analysis-empty">Kart verisi aranıyor.</div></div>
-        <div class="analysis-detail-note" id="ovKartNot"></div>
-      </div>
-    </div>
-    <div class="analysis-detail-card" style="margin-top:14px">
-      <h3>Sonuç Dağılımı · %95 Güven Aralığı</h3>
-      <div class="confidence-list" id="ovGuvenAraligi"><div class="analysis-empty">Yeterli veri bekleniyor.</div></div>
-      <div class="analysis-detail-note">Wilson yöntemiyle hesaplanır. Bu aralık geçmiş örneklem oranının istatistiksel belirsizliğini gösterir; gelecek maçın kesin olasılığı değildir.</div>
-    </div>
-    <div class="analysis-footnote" id="ovGuvenNotu">Yüzdeler yalnızca eşleşen geçmiş maçların gerçekleşmiş sonuçlarını gösterir; gelecek maç garantisi değildir.</div>
-    <div class="analysis-detail-card" style="margin-top:14px">
-      <h3>Oran Aralığı Performansı · MS 1 / X / 2</h3>
-      <div class="analysis-detail-note">Geçmiş maçların CSV oranları 0,25'lik bantlarda gruplanır. İsabet ve sabit 1 birim bahis için teorik net getiri hesaplanır.</div>
-      <div id="ovOranAralik"><div class="analysis-empty">Analiz için eşleşen maç bekleniyor.</div></div>
-      <div class="analysis-detail-note" id="ovOranAralikNot">Getiri, geçmişteki oranlarla yapılan geriye dönük simülasyondur; geleceğe yönelik tahmin değildir. Komisyon ve limitler dahil değildir.</div>
-    </div>
-    <div class="analysis-detail-card" style="margin-top:14px">
-      <h3>Aylık Performans Trendi</h3>
-      <div class="analysis-detail-note">Tarih alanı bulunan eşleşmiş maçlar ay bazında gruplanır. Sonuç yüzdeleri yalnızca geçerli skorlar üzerinden hesaplanır.</div>
-      <div id="ovAylikTrend"><div class="analysis-empty">Aylık analiz için eşleşen maç bekleniyor.</div></div>
-      <div class="analysis-detail-note" id="ovAylikTrendNot"></div>
-    </div>
-  </section>
 
   <section class="card" id="filtrePaneli">
     <div class="card-head">
@@ -1032,6 +962,78 @@
       <button type="button" class="btn-secondary btn-sm" id="btnPrev" onclick="sayfaDegistir(-1)">Önceki</button>
       <span class="page-info" id="sayfaBilgi">Sayfa 1 / 1</span>
       <button type="button" class="btn-secondary btn-sm" id="btnNext" onclick="sayfaDegistir(1)">Sonraki</button>
+    </div>
+  </section>
+
+  <section class="card" id="genelBakis">
+    <div class="card-head">
+      <h2 class="card-title">Analiz Özeti</h2>
+      <span class="overview-note" id="analizDurumu">Henüz analiz çalıştırılmadı</span>
+    </div>
+    <div class="overview-grid">
+      <div class="overview-card"><div class="overview-label">Eşleşen Maç</div><div class="overview-value" id="ovEslesen">—</div><div class="overview-note">Aktif analiz örneklemi</div></div>
+      <div class="overview-card"><div class="overview-label">Geçerli Skor</div><div class="overview-value" id="ovSkor">—</div><div class="overview-note">İstatistiğe dahil edilen maç</div></div>
+      <div class="overview-card"><div class="overview-label">Ortalama Gol</div><div class="overview-value" id="ovGol">—</div><div class="overview-note">Maç başına toplam gol</div></div>
+      <div class="overview-card"><div class="overview-label">En Sık Skor</div><div class="overview-value" id="ovSkorTop">—</div><div class="overview-note" id="ovSkorTopNot">Skor verisi bekleniyor</div></div>
+    </div>
+    <div class="analysis-grid" id="analizPaneli">
+      <div class="analysis-card">
+        <h3>Maç Sonucu Dağılımı</h3>
+        <div class="bar-list" id="ovSonucDagilim"><div class="analysis-empty">Analiz için önce oranları girip eşleştirme yapın.</div></div>
+      </div>
+      <div class="analysis-card">
+        <h3>En Sık Gerçekleşen Skorlar</h3>
+        <div class="score-list" id="ovSkorListesi"><div class="analysis-empty">Henüz skor verisi yok.</div></div>
+      </div>
+    </div>
+
+    <div class="analysis-detail-grid" id="analizDetayGrid">
+      <div class="analysis-detail-card">
+        <h3>Toplam Gol Dağılımı</h3>
+        <div class="bar-list" id="ovGolDagilim"><div class="analysis-empty">Analiz bekleniyor.</div></div>
+      </div>
+      <div class="analysis-detail-card">
+        <h3>KG Var / Yok</h3>
+        <div class="bar-list" id="ovKGBilgi"><div class="analysis-empty">Analiz bekleniyor.</div></div>
+        <div class="analysis-detail-note" id="ovKGNot"></div>
+      </div>
+      <div class="analysis-detail-card">
+        <h3>İlk Yarı Sonuç Dağılımı</h3>
+        <div class="bar-list" id="ovIYDagilim"><div class="analysis-empty">İlk yarı skor verisi bekleniyor.</div></div>
+      </div>
+      <div class="analysis-detail-card">
+        <h3>Skor Matrisi · Ev / Deplasman</h3>
+        <div class="score-matrix-wrap" id="ovSkorMatrisi"><div class="analysis-empty">Skor matrisi bekleniyor.</div></div>
+        <div class="analysis-detail-note">Matriste 0–4 gol aralıkları gösterilir; daha yüksek skorlar toplam analizden çıkarılmaz.</div>
+      </div>
+      <div class="analysis-detail-card">
+        <h3>Korner Analizi</h3>
+        <div class="bar-list" id="ovKorner"><div class="analysis-empty">Korner verisi aranıyor.</div></div>
+        <div class="analysis-detail-note" id="ovKornerNot"></div>
+      </div>
+      <div class="analysis-detail-card">
+        <h3>Kart Analizi</h3>
+        <div class="bar-list" id="ovKart"><div class="analysis-empty">Kart verisi aranıyor.</div></div>
+        <div class="analysis-detail-note" id="ovKartNot"></div>
+      </div>
+    </div>
+    <div class="analysis-detail-card" style="margin-top:14px">
+      <h3>Sonuç Dağılımı · %95 Güven Aralığı</h3>
+      <div class="confidence-list" id="ovGuvenAraligi"><div class="analysis-empty">Yeterli veri bekleniyor.</div></div>
+      <div class="analysis-detail-note">Wilson yöntemiyle hesaplanır. Bu aralık geçmiş örneklem oranının istatistiksel belirsizliğini gösterir; gelecek maçın kesin olasılığı değildir.</div>
+    </div>
+    <div class="analysis-footnote" id="ovGuvenNotu">Yüzdeler yalnızca eşleşen geçmiş maçların gerçekleşmiş sonuçlarını gösterir; gelecek maç garantisi değildir.</div>
+    <div class="analysis-detail-card" style="margin-top:14px">
+      <h3>Oran Aralığı Performansı · MS 1 / X / 2</h3>
+      <div class="analysis-detail-note">Geçmiş maçların CSV oranları 0,25'lik bantlarda gruplanır. İsabet ve sabit 1 birim bahis için teorik net getiri hesaplanır.</div>
+      <div id="ovOranAralik"><div class="analysis-empty">Analiz için eşleşen maç bekleniyor.</div></div>
+      <div class="analysis-detail-note" id="ovOranAralikNot">Getiri, geçmişteki oranlarla yapılan geriye dönük simülasyondur; geleceğe yönelik tahmin değildir. Komisyon ve limitler dahil değildir.</div>
+    </div>
+    <div class="analysis-detail-card" style="margin-top:14px">
+      <h3>Aylık Performans Trendi</h3>
+      <div class="analysis-detail-note">Tarih alanı bulunan eşleşmiş maçlar ay bazında gruplanır. Sonuç yüzdeleri yalnızca geçerli skorlar üzerinden hesaplanır.</div>
+      <div id="ovAylikTrend"><div class="analysis-empty">Aylık analiz için eşleşen maç bekleniyor.</div></div>
+      <div class="analysis-detail-note" id="ovAylikTrendNot"></div>
     </div>
   </section>
 
