@@ -653,6 +653,9 @@
   }
 
   .page-info { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .analysis-extra { margin: 8px 0 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-2); color: var(--text); }
+  .analysis-extra-title { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+  .analysis-extra-content { display: flex; flex-wrap: wrap; gap: 7px 14px; font-size: 11.5px; }
 </style>
 </head>
 <body>
@@ -691,7 +694,6 @@
       <button type="button" class="btn-primary" onclick="referansCek()">Mackolik'ten Çek</button>
       <input type="text" id="refEvSahibi" placeholder="Ev Sahibi">
       <input type="text" id="refDeplasman" placeholder="Deplasman">
-      <input type="number" id="refTolerans" step="0.01" min="0" max="5" placeholder="± Tol.">
     </div>
 
     <div class="ref-status-row">
@@ -792,6 +794,8 @@
       </div>
     </div>
 
+    <div id="veriKapsami" class="analysis-extra" style="display:none;"></div>
+    <div id="oranFrekans" class="analysis-extra" style="display:none;"></div>
     <div class="stats-wrap" id="istatistikler">
       <div class="stats-row-group">
         <div class="stats-row-title">İlk Yarı Sonucu</div>
@@ -1153,6 +1157,8 @@ let AKTIF_KART_FILTRE = "";
 let SIRALAMA_SUTUN = "";
 let SIRALAMA_YON = 1;
 let GUNCEL_SAYFA = 1;
+let SINIR_CACHE_LISTE = null, SINIR_CACHE_BASLIKLAR = "", SINIR_CACHE = {};
+let CSV_META = null;
 const SAYFA_BASI = 500;
 
 const ORAN_SUTUNLARI = [
@@ -1211,15 +1217,8 @@ function skorGolBilgisi(str) {
 }
 
 function customRound(val) {
-  if (isNaN(val) || val === null) return null;
-  const intVal = Math.round(val * 100);
-  const lastDigit = intVal % 10;
-  const base = intVal - lastDigit;
-  let roundedInt;
-  if (lastDigit <= 4) roundedInt = base;
-  else if (lastDigit === 5) roundedInt = intVal;
-  else roundedInt = base + 10;
-  return roundedInt / 100;
+  if (val === null || val === "" || !Number.isFinite(Number(val))) return null;
+  return Math.round((Number(val) + Number.EPSILON) * 10) / 10;
 }
 
 function parseCSV(text) {
@@ -1426,10 +1425,10 @@ async function referansCek() {
 
   try {
     const link = document.getElementById("url").value.trim();
-    let macId = link;
-    const m = link.match(/[?&]id=(\d+)/);
-    if (m) macId = m[1];
-    const target = `https://arsiv.mackolik.com/Match/Default.aspx?id=${macId}`;
+    const m = link.match(/[?&]id=(\\d+)/) || link.match(/^(\\d+)$/);
+    if (!m) throw new Error("Geçerli bir Mackolik maç URL’si veya sayısal maç ID’si girin.");
+    const macId = m[1];
+    const target = `https://arsiv.mackolik.com/Match/Default.aspx?id=${encodeURIComponent(macId)}`;
     const res = await fetch(PROXY + encodeURIComponent(target));
     if (!res.ok) throw new Error("Proxy hatası: " + res.status);
     const html = await res.text();
@@ -1491,9 +1490,12 @@ async function referansCek() {
       });
     });
 
+    const cekilenOranlar = Object.values(markets).reduce((n, market) => n + Object.keys(market).length, 0);
+    const cekilenPazarlar = Object.values(markets).filter(market => Object.keys(market).length > 0).length;
     const fill = (id, val) => {
       if (checkAll || checkedBoxes.includes(id)) {
-        document.getElementById("ref" + id).value = val || "";
+        const alan = document.getElementById("ref" + id);
+        if (alan) alan.value = val || "";
       }
     };
 
@@ -1537,8 +1539,8 @@ async function referansCek() {
       fill("MS15_" + keySuffix, markets["Maç Sonucu ve (1,5) Alt/Üst"][sec]);
     }
 
-    durum.className = "status-msg status-ok";
-    durum.textContent = checkAll ? "Tüm oranlar çekildi." : "Seçili oranlar çekildi.";
+    durum.className = cekilenOranlar > 0 ? "status-msg status-ok" : "status-msg status-warn";
+    durum.textContent = cekilenOranlar > 0 ? `${cekilenPazarlar} pazar / ${cekilenOranlar} oran bulundu.` : "Sayfa açıldı ancak okunabilir oran bulunamadı; Mackolik sayfa yapısı değişmiş olabilir.";
   } catch (e) {
     durum.className = "status-msg status-err";
     durum.textContent = "Hata: " + e.message;
@@ -1584,9 +1586,6 @@ async function eslestir() {
     MS15_1Alt: getVal("refMS15_1Alt"), MS15_XAlt: getVal("refMS15_XAlt"), MS15_2Alt: getVal("refMS15_2Alt"),
     MS15_1Ust: getVal("refMS15_1Ust"), MS15_XUst: getVal("refMS15_XUst"), MS15_2Ust: getVal("refMS15_2Ust")
   };
-
-  const tolRaw = parseFloat(String(document.getElementById("refTolerans")?.value ?? "").replace(",", "."));
-  const tolerans = !isNaN(tolRaw) && tolRaw > 0 ? tolRaw : 0;
 
   const dateStart = document.getElementById("dateStart")?.value || "";
   const dateEnd = document.getElementById("dateEnd")?.value || "";
@@ -1641,11 +1640,7 @@ async function eslestir() {
     durum.textContent = "CSV yükleniyor...";
     await csvYukle();
 
-    const oranUygunMu = (val, hedef) => {
-      if (isNaN(val) || hedef === null || isNaN(hedef)) return false;
-      if (tolerans > 0) return Math.abs(val - hedef) <= tolerans + 1e-9;
-      return val === hedef;
-    };
+    const oranUygunMu = (val, hedef) => Number.isFinite(val) && hedef !== null && Number.isFinite(hedef) && Math.abs(val - hedef) < 1e-9;
 
     const alanEslesiyorMu = (row, adaySutunlar, aranan) => {
       if (!aranan) return true;
@@ -1692,52 +1687,30 @@ async function eslestir() {
     const adaylar = CSV_ROWS.filter(temelUygun);
     let eslesenler = [];
     let yuvarlamaKullanildi = false;
-    let kismiKullanildi = false;
-
     if (aktifKeys.length > 0) {
-      eslesenler = adaylar.filter(row => {
+      const farkiHesapla = row => {
+        let toplamFark = 0;
         for (const key of aktifKeys) {
           const val = parseFloat(String(row[cols[key]] || "").replace(",", "."));
-          if (!oranUygunMu(val, targets[key])) return false;
+          if (!Number.isFinite(val)) return null;
+          toplamFark += Math.abs(val - targets[key]);
         }
-        return true;
-      }).map(row => ({
-        ...row,
-        __tutanSayi: aktifKeys.length,
-        __eslesmeEtiketi: `${aktifKeys.length}/${aktifKeys.length} ${tolerans > 0 ? `±${tolerans}` : "Tam"}`
+        return toplamFark / aktifKeys.length;
+      };
+      const tamlar = adaylar.filter(row => aktifKeys.every(key => {
+        const val = parseFloat(String(row[cols[key]] || "").replace(",", "."));
+        return oranUygunMu(val, targets[key]);
       }));
-
-      if (eslesenler.length === 0) {
+      if (tamlar.length) {
+        eslesenler = tamlar.map(row => ({ ...row, __tutanSayi: aktifKeys.length, __eslesmeTipi: "Tam", __oranFarki: 0, __eslesmeEtiketi: "Tam eşleşme" }));
+      } else {
         yuvarlamaKullanildi = true;
-        eslesenler = adaylar.filter(row => {
-          for (const key of aktifKeys) {
-            const val = parseFloat(String(row[cols[key]] || "").replace(",", "."));
-            if (isNaN(val)) return false;
-            if (customRound(val) !== customRound(targets[key])) return false;
-          }
-          return true;
-        }).map(row => ({ ...row, __tutanSayi: aktifKeys.length, __eslesmeEtiketi: `${aktifKeys.length}/${aktifKeys.length} Yuvarlama` }));
+        eslesenler = adaylar.filter(row => aktifKeys.every(key => {
+          const val = parseFloat(String(row[cols[key]] || "").replace(",", "."));
+          return Number.isFinite(val) && customRound(val) === customRound(targets[key]);
+        })).map(row => ({ ...row, __tutanSayi: aktifKeys.length, __eslesmeTipi: "Yuvarlanmış", __oranFarki: farkiHesapla(row), __eslesmeEtiketi: "Yuvarlanmış eşleşme" }));
       }
-
-      if (eslesenler.length === 0) {
-        kismiKullanildi = true;
-        eslesenler = [];
-        for (const row of adaylar) {
-          let tutan = 0;
-          for (const key of aktifKeys) {
-            const val = parseFloat(String(row[cols[key]] || "").replace(",", "."));
-            if (!isNaN(val) && (oranUygunMu(val, targets[key]) || customRound(val) === customRound(targets[key]))) {
-              tutan++;
-            }
-          }
-          if (tutan > 0) {
-            eslesenler.push({ ...row, __tutanSayi: tutan, __eslesmeEtiketi: `${tutan}/${aktifKeys.length} Kısmi` });
-          }
-        }
-      }
-    } else {
-      eslesenler = adaylar.map(row => ({ ...row }));
-    }
+    } else eslesenler = adaylar.map(row => ({ ...row }));
 
     const aktifBaslikAdlari = aktifCsvKutular.map(k => k.baslik);
     const temelGoster = CSV_COLS.filter(c =>
@@ -1745,7 +1718,7 @@ async function eslestir() {
       Object.values(cols).includes(c) ||
       aktifBaslikAdlari.includes(c)
     );
-    const goster = eslesenler.some(r => r["__eslesmeEtiketi"]) ? ["Eşleşme", ...temelGoster] : temelGoster;
+    const goster = eslesenler.some(r => r["__eslesmeEtiketi"]) ? ["Eşleşme", "Ortalama Oran Farkı", ...temelGoster] : temelGoster;
     theadRow.innerHTML = goster.map(c => `<th onclick="sutunSirala('${c.replace(/'/g, "\\'")}')">${c}</th>`).join("");
 
     if (eslesenler.length === 0) {
@@ -1766,20 +1739,15 @@ async function eslestir() {
     GUNCEL_SAYFA = 1;
     
     hesaplaIstatistik(TUM_ESLESENLER);
+    oranFrekansiniGoster(TUM_ESLESENLER, aktifKeys, cols);
     cizSayfa();
 
     document.getElementById("sayac").textContent = `— ${TUM_ESLESENLER.length} maç`;
     
-    if (kismiKullanildi) {
-      durum.className = "status-msg status-warn";
-      durum.textContent = `Tam eşleşme yok; kısmi eşleşmeler (${TUM_ESLESENLER[0].__eslesmeEtiketi}) listelendi.`;
-    } else if (yuvarlamaKullanildi) {
-      durum.className = "status-msg status-warn";
-      durum.textContent = "Tam eşleşme yok; yuvarlanmış oran eşleşmeleri listelendi.";
-    } else {
-      durum.className = "status-msg status-ok";
-      durum.textContent = tolerans > 0 ? `Eşleşmeler bulundu (±${tolerans} tolerans).` : "Eşleşmeler bulundu.";
-    }
+    const tamSayi = TUM_ESLESENLER.filter(r => r.__eslesmeTipi === "Tam").length;
+    const yuvarlanmisSayi = TUM_ESLESENLER.filter(r => r.__eslesmeTipi === "Yuvarlanmış").length;
+    durum.className = yuvarlamaKullanildi ? "status-msg status-warn" : "status-msg status-ok";
+    durum.textContent = `Sonuç: ${tamSayi} tam eşleşme, ${yuvarlanmisSayi} yuvarlanmış eşleşme. Kısmi eşleşme uygulanmadı.`
   } catch (e) {
     durum.className = "status-msg status-err";
     durum.textContent = "Hata: " + e.message;
@@ -2022,6 +1990,22 @@ function oranRenkSinifiBul(val, minVal, maxVal) {
   return "oran-kirmizi";
 }
 
+function oranFrekansiniGoster(rows, aktifKeys, cols) {
+  const el = document.getElementById("oranFrekans");
+  if (!el) return;
+  el.innerHTML = "";
+  if (!aktifKeys.length || !rows.length) { el.style.display = "none"; return; }
+  const title = document.createElement("div"); title.className = "analysis-extra-title"; title.textContent = "Eşleşen maçlarda en sık görülen oranlar";
+  const content = document.createElement("div"); content.className = "analysis-extra-content";
+  aktifKeys.forEach(key => {
+    const freq = new Map();
+    rows.forEach(row => { const value = String(row[cols[key]] ?? "").trim(); if (value) freq.set(value, (freq.get(value) || 0) + 1); });
+    const top = Array.from(freq.entries()).sort((a,b) => b[1]-a[1]).slice(0,3);
+    const item = document.createElement("span"); item.textContent = `${key}: ${top.map(x => `${x[0]} (${x[1]})`).join(" · ") || "Veri yok"}`; content.appendChild(item);
+  });
+  el.append(title, content); el.style.display = "block";
+}
+
 function cizSayfa() {
   const tbody = document.querySelector("#sonucTablosu tbody");
   tbody.innerHTML = "";
@@ -2041,28 +2025,26 @@ function cizSayfa() {
   );
   const goster = GORUNEN_ESLESENLER.some(r => r["__eslesmeEtiketi"]) ? ["Eşleşme", ...temelGoster] : temelGoster;
 
-  const sutunSinirlari = {};
-  for (const c of goster) {
-    if (!ORAN_SUTUNLARI.includes(c) && !aktifBaslikAdlari.includes(c)) continue;
-    let min = Infinity;
-    let max = -Infinity;
-    for (const row of GORUNEN_ESLESENLER) {
-      const n = parseFloat(String(row[c] ?? "").replace(",", "."));
-      if (!isNaN(n)) {
-        if (n < min) min = n;
-        if (n > max) max = n;
+  const cacheBasliklari = [...ORAN_SUTUNLARI, ...aktifBaslikAdlari].join("|");
+  if (SINIR_CACHE_LISTE !== GORUNEN_ESLESENLER || SINIR_CACHE_BASLIKLAR !== cacheBasliklari) {
+    SINIR_CACHE = {};
+    for (const c of [...new Set([...ORAN_SUTUNLARI, ...aktifBaslikAdlari])]) {
+      let min = Infinity, max = -Infinity;
+      for (const row of GORUNEN_ESLESENLER) {
+        const n = parseFloat(String(row[c] ?? "").replace(",", "."));
+        if (Number.isFinite(n)) { if (n < min) min = n; if (n > max) max = n; }
       }
+      if (min !== Infinity && max !== -Infinity) SINIR_CACHE[c] = { min, max };
     }
-    if (min !== Infinity && max !== -Infinity) {
-      sutunSinirlari[c] = { min, max };
-    }
+    SINIR_CACHE_LISTE = GORUNEN_ESLESENLER; SINIR_CACHE_BASLIKLAR = cacheBasliklari;
   }
+  const sutunSinirlari = SINIR_CACHE;
 
   for (const row of sayfaVerisi) {
     const tr = tbody.insertRow();
     for (const c of goster) {
       const td = tr.insertCell();
-      const hamDeger = c === "Eşleşme" ? (row["__eslesmeEtiketi"] ?? "") : (row[c] ?? "");
+      const hamDeger = c === "Eşleşme" ? (row["__eslesmeEtiketi"] ?? "") : c === "Ortalama Oran Farkı" ? (Number.isFinite(row["__oranFarki"]) ? row["__oranFarki"].toFixed(3) : "—") : (row[c] ?? "");
       td.textContent = hamDeger;
       if (ORAN_SUTUNLARI.includes(c) || aktifBaslikAdlari.includes(c)) {
         const sayisal = parseFloat(String(hamDeger).replace(",", "."));
