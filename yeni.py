@@ -1527,11 +1527,31 @@ async def _istatistik_ajax_cek_async(mac_id):
 
 
 async def istatistikleri_cikar_async(soup, mac_id=None):
-    kapsayici = soup.select_one("#dvOPTAStats") or soup.select_one("#dvRBStats")
-    if kapsayici is not None:
+    """
+    Önce bilinen istatistik kapsayıcılarını, sonra tüm maç HTML'ini tara.
+    Maçkolik bazı arşiv sayfalarında istatistik satırlarını
+    #dvOPTAStats / #dvRBStats dışında doğrudan sayfaya yerleştirebiliyor.
+    AJAX yalnızca HTML taramasında veri bulunamazsa yedek olarak çağrılır.
+    """
+    kapsayicilar = []
+    for secici in ("#dvOPTAStats", "#dvRBStats"):
+        kapsayici = soup.select_one(secici)
+        if kapsayici is not None and kapsayici not in kapsayicilar:
+            kapsayicilar.append(kapsayici)
+
+    # Öncelik: bilinen kapsayıcılar.
+    for kapsayici in kapsayicilar:
         bulunan = _satirlari_parse_et(kapsayici)
         if bulunan:
-            return bulunan, "bulundu"
+            return bulunan, "bulundu (HTML kapsayıcı)"
+
+    # Yedek: kullanıcının paylaştığı match-statistics-rows yapısı
+    # bazen bilinen ID'lerin dışında bulunduğundan tüm maç HTML'ini tara.
+    bulunan = _satirlari_parse_et(soup)
+    if bulunan:
+        return bulunan, "bulundu (HTML genel tarama)"
+
+    # HTML'de hiç istatistik satırı yoksa AJAX yedeğini dene.
     if mac_id:
         bulunan, cmd, hata = await _istatistik_ajax_cek_async(mac_id)
         if bulunan:
