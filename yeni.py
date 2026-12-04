@@ -2607,7 +2607,7 @@ async def iddaa_bahis_oranlari_async(basla, son):
                 print(f"[KAYIT HATASI] Tur sonu: {e}")
 
         print("\n" + "=" * 76)
-        print(f"TAMAMLANDI — oturum süresi: {sure_formatla(time.time() - oturum_baslangici)}")
+        print("TAMAMLANDI")
         print(f"İşlenen maç: {oturumda_islenen:,}")
         print(f"Tamamlanan: {len(tamamlanan_idler):,}")
         print(f"Excel: {excel_dosya.resolve()}")
@@ -2618,6 +2618,7 @@ async def iddaa_bahis_oranlari_async(basla, son):
             mac_log.kapat()
         except Exception:
             pass
+        print(f"\\n[ÇALIŞMA SÜRESİ] {sure_formatla(time.time() - oturum_baslangici)}")
 
 
 # ============================================================
