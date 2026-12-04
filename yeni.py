@@ -81,7 +81,8 @@ EXCEL_KAYIT_ARALIGI = 100
 ISTATISTIK_ON_EK = "İSTATİSTİK | "
 MAKS_TUR = 3
 LOG_AKTIF = True
-MATCHDATA_AKTIF = False
+# HTML'de kadro/olay eksikse MatchData yedek kaynağı da denenir.
+MATCHDATA_AKTIF = True
 
 # ═══ HTTP THROTTLE ═══
 ESZAMANLI_ISTEK = 2
@@ -103,7 +104,21 @@ GLOBAL_COOLDOWN_LOG_ESIGI = 5.0
 GLOBAL_COOLDOWN_LOG_ARALIGI = 15.0
 
 ISTATISTIK_NORMALIZE = {
-    "Fauller": "Faul", "Ofsaytlar": "Ofsayt", "Köşe Vuruşu": "Korner",
+    "Fauller": "Faul", "Faul": "Faul", "Fouls": "Faul",
+    "Ofsaytlar": "Ofsayt", "Ofsayt": "Ofsayt", "Offsides": "Ofsayt",
+    "Köşe Vuruşu": "Korner", "Korner": "Korner", "Corners": "Korner",
+    "Sarı Kart": "Sarı Kart", "Sarı Kartlar": "Sarı Kart",
+    "Yellow Cards": "Sarı Kart", "Kırmızı Kart": "Kırmızı Kart",
+    "Kırmızı Kartlar": "Kırmızı Kart", "Red Cards": "Kırmızı Kart",
+    "Şut": "Şut", "Şutlar": "Şut", "Shots": "Şut",
+    "İsabetli Şut": "İsabetli Şut", "İsabetli Şutlar": "İsabetli Şut",
+    "Shots on Target": "İsabetli Şut", "Topla Oynama": "Topla Oynama",
+    "Possession": "Topla Oynama", "Kaleci Kurtarışı": "Kurtarış",
+    "Kurtarış": "Kurtarış", "Saves": "Kurtarış", "Pas": "Pas",
+    "Passes": "Pas", "İsabetli Pas": "İsabetli Pas",
+    "Accurate Passes": "İsabetli Pas", "Engellenen Şut": "Engellenen Şut",
+    "Blocked Shots": "Engellenen Şut", "Başarılı Müdahale": "Müdahale",
+    "Tackles": "Müdahale",
 }
 
 RETRY_AFTER_BILGI_MAKS = 604800
@@ -127,7 +142,11 @@ BASKETBOL_LIG_ANAHTARLARI = (
 )
 
 # ═══ v15.14: Excel'e dahil edilecek istatistikler ═══
-ISTENEN_ISTATISTIKLER = ("Korner", "Faul", "Ofsayt", "Sarı Kart", "Kırmızı Kart")
+ISTENEN_ISTATISTIKLER = (
+    "Korner", "Faul", "Ofsayt", "Sarı Kart", "Kırmızı Kart",
+    "Şut", "İsabetli Şut", "Topla Oynama", "Kurtarış", "Pas",
+    "İsabetli Pas", "Engellenen Şut", "Müdahale",
+)
 
 ISTEK_HEADERS = {
     "Referer": "https://www.mackolik.com/",
@@ -1430,7 +1449,10 @@ ISTATISTIK_ON_TARAF_EK = ISTATISTIK_ON_EK
 
 
 def _satirlari_parse_et(kapsayici):
-    satirlar = kapsayici.select(".match-statistics-rows, .match-statistics-rows-2")
+    satirlar = kapsayici.select(
+        ".match-statistics-rows, .match-statistics-rows-2, "
+        "[class*='match-statistics-row']"
+    )
     if not satirlar:
         return {}
     bulunan = {}
@@ -1542,11 +1564,32 @@ async def get_bahis_oranlari_async(row):
     if _basketbol_ligi_mi(bilgi.get("Lig/Sezon", "")):
         raise KaliciHata(f"Basketbol maçı atlandı: {url}")
 
-    # v15.14: kadro + olaylar (sarı/kırmızı kart, gol, değişiklik)
+    # Önce arşiv HTML'indeki kadro ve olayları al.
     olaylar = ana_html_den_kadro_ve_olaylar(soup)
 
-    # v15.14: istatistikler (korner, faul, ofsayt, kart)
+    # HTML'de kadro/olay eksikse MatchData yedek kaynağını dene.
     mac_id = metin_temizle(bilgi.get("Maç ID", "")) or metin_temizle(row.get("Maç ID", ""))
+    matchdata_durum = "HTML verisi kullanıldı"
+    if MATCHDATA_AKTIF and mac_id.isdigit():
+        kadro_eksik = any(not metin_temizle(olaylar.get(k, "")) for k in (
+            "Ev Kadro", "Deplasman Kadro", "Ev Yedek", "Deplasman Yedek"
+        ))
+        olay_eksik = all(not metin_temizle(olaylar.get(k, "")) for k in (
+            "Goller", "Sarı Kartlar", "Kırmızı Kartlar",
+            "Değişiklikler", "Kaçan Penaltılar"
+        ))
+        if kadro_eksik or olay_eksik:
+            try:
+                md = await matchdata_cek_async(mac_id)
+                md_veri = {**matchdata_kadro_parse(md), **matchdata_events_parse(md.get("e", []))}
+                for alan, deger in md_veri.items():
+                    if not metin_temizle(olaylar.get(alan, "")) and metin_temizle(deger):
+                        olaylar[alan] = deger
+                matchdata_durum = "HTML + MatchData yedeği"
+            except Exception as hata:
+                matchdata_durum = f"MatchData kullanılamadı: {type(hata).__name__}"
+
+    # HTML ve AJAX istatistikleri.
     istatistikler, ist_durum = await istatistikleri_cikar_async(soup, mac_id)
 
     return {
@@ -1555,6 +1598,7 @@ async def get_bahis_oranlari_async(row):
         "olaylar": olaylar,
         "istatistikler": istatistikler,
         "ist_durum": ist_durum,
+        "matchdata_durum": matchdata_durum,
         "kaynak_url": url,
     }
 
@@ -2025,6 +2069,7 @@ async def _tek_mac_isle_async(row, tur, genis_veri, hatalar, oran_kolonlari):
             if deger not in (None, ""):
                 bilgi[alan] = deger
         bilgi["İstatistik Durumu"] = sonuc.get("ist_durum", "")
+        bilgi["Kadro/Olay Kaynağı"] = sonuc.get("matchdata_durum", "")
 
         # Eski oran/istatistik kalıntılarını temizle
         _bilgiden_oran_istatistik_sil(bilgi, oran_kolonlari)
