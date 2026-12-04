@@ -2557,7 +2557,7 @@ async def iddaa_bahis_oranlari_async(basla, son):
                             task.cancel()
                     await asyncio.gather(*tasks, return_exceptions=True)
 
-                    print("\\n[CTRL+C] Durdurma isteği alındı. Tamamlanan maçlar kaydediliyor...")
+                    print("\n[CTRL+C] Durdurma isteği alındı. Tamamlanan maçlar kaydediliyor...")
                     try:
                         json_ok, excel_ok, hata_ok = await guvenli_tam_kaydet(
                             yollar, basla, son, genis_veri, hatalar,
