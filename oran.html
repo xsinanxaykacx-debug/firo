@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXOR</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --success: #059669;
+    --success-hover: #047857;
+    --danger: #dc2626;
+    --warn: #d97706;
+    --radius: 8px;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+
+  body.dark-mode {
+    --bg: #090d16;
+    --surface: #111827;
+    --surface-2: #162033;
+    --border: #1f2937;
+    --border-strong: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --success: #10b981;
+    --success-hover: #059669;
+    --danger: #f87171;
+    --warn: #fbbf24;
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 16px 20px 36px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+
+  .app-shell {
+    max-width: 1760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .topbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--success) 100%);
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+    letter-spacing: 0.02em;
+  }
+
+  .brand-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .accordion-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .acc-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+
+  .acc-header {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 0;
+    background: var(--surface-2);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .acc-header:hover {
+    background: rgba(148, 163, 184, 0.12);
+  }
+
+  .acc-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .acc-arrow {
+    display: inline-flex;
+    width: 16px;
+    justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    transition: transform 0.15s ease;
+  }
+
+  .acc-item.open .acc-arrow {
+    transform: rotate(90deg);
+  }
+
+  .acc-meta {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .acc-body {
+    display: none;
+    padding: 10px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .acc-item.open .acc-body {
+    display: block;
+  }
+
+  .filter-grid-10 {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(110px, 1fr));
+    gap: 6px;
+  }
+
+  @media (max-width: 1300px) {
+    .filter-grid-10 { grid-template-columns: repeat(6, minmax(110px, 1fr)); }
+  }
+
+  @media (max-width: 820px) {
+    .filter-grid-10 { grid-template-columns: repeat(2, minmax(110px, 1fr)); }
+  }
+
+  .fcell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .fcell-date-range {
+    grid-column: span 2;
+  }
+
+  .fcell label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fcell-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .fcell-pair input[type="date"] {
+    min-width: 0;
+  }
+
+  .fcell input[type="text"],
+  .fcell input[type="number"],
+  .fcell input[type="date"],
+  .fcell select,
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  select {
+    width: 100%;
+    height: 26px;
+    padding: 0 5px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 11.5px;
+    font-family: inherit;
+    transition: border-color 0.15s ease;
+  }
+
+  .ref-toolbar input,
+  .ref-toolbar select,
+  .action-bar input,
+  .action-bar select {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 12.5px;
+    border-radius: 6px;
+  }
+
+  body.dark-mode input,
+  body.dark-mode select {
+    background: var(--surface-2);
+  }
+
+  input:focus,
+  select:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+
+  button {
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+
+  .btn-secondary {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .btn-secondary:hover { background: var(--border); }
+
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: var(--success-hover); }
+
+  .btn-sm { height: 26px; padding: 0 9px; font-size: 11.5px; }
+
+  .ref-toolbar {
+    display: grid;
+    grid-template-columns: minmax(260px, 1.5fr) auto minmax(130px, 0.7fr) minmax(130px, 0.7fr) 92px;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .ref-status-row {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-height: 22px;
+  }
+
+  .ref-badges {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ref-badge {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .status-msg { font-size: 12px; font-weight: 600; }
+  .status-ok { color: var(--success); }
+  .status-err { color: var(--danger); }
+  .status-warn { color: var(--warn); }
+
+  .odds-section {
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    padding: 12px;
+  }
+
+  .odds-section-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .odds-hint { font-size: 11.5px; color: var(--muted); }
+
+  .odds-group-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 10px 0 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .odds-group-label:first-of-type { margin-top: 0; }
+
+  .odds-grid-11 { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; }
+  .odds-grid-9 { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+  .odds-grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+
+  .odd-cell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .odd-cell-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .odd-cell small {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .odd-cell input[type="checkbox"] {
+    width: 12px;
+    height: 12px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: var(--primary);
+  }
+
+  .odd-cell input[type="text"] {
+    height: 26px;
+    padding: 0 4px;
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 4px;
+  }
+
+  .action-bar {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .action-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stats-wrap {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stats-row-group { display: flex; flex-direction: column; gap: 5px; }
+
+  .stats-row-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .stats-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  .stat-chip {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .stat-chip.clickable { cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
+  .stat-chip.clickable:hover { border-color: var(--primary); }
+  .stat-chip.chip-kirmizi {
+    background: rgba(220, 38, 38, 0.16);
+    border-color: rgba(220, 38, 38, 0.55);
+    color: #b91c1c;
+  }
+  .stat-chip.chip-turuncu {
+    background: rgba(217, 119, 6, 0.16);
+    border-color: rgba(217, 119, 6, 0.55);
+    color: #b45309;
+  }
+  .stat-chip.chip-yesil {
+    background: rgba(5, 150, 105, 0.16);
+    border-color: rgba(5, 150, 105, 0.55);
+    color: #047857;
+  }
+  .stat-chip.chip-kirmizi .pct,
+  .stat-chip.chip-turuncu .pct,
+  .stat-chip.chip-yesil .pct {
+    color: inherit;
+    opacity: 0.85;
+  }
+  body.dark-mode .stat-chip.chip-kirmizi {
+    background: rgba(248, 113, 113, 0.22);
+    border-color: rgba(248, 113, 113, 0.55);
+    color: #fca5a5;
+  }
+  body.dark-mode .stat-chip.chip-turuncu {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: rgba(245, 158, 11, 0.55);
+    color: #fcd34d;
+  }
+  body.dark-mode .stat-chip.chip-yesil {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(16, 185, 129, 0.55);
+    color: #6ee7b7;
+  }
+  .stat-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .stat-chip.active .pct { color: rgba(255, 255, 255, 0.85); }
+  .pct { font-size: 11px; font-weight: 500; color: var(--muted); }
+
+  .color-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .table-wrap {
+    max-height: 68vh;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+
+  th, td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  th:last-child, td:last-child { border-right: none; }
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  th:hover { background: var(--border); }
+  tbody tr:nth-child(even) td { background: rgba(148, 163, 184, 0.04); }
+  tbody tr:hover td { background: rgba(37, 99, 235, 0.07); }
+
+  td.oran {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .oran-mavi {
+    background: rgba(37, 99, 235, 0.16) !important;
+    color: #1d4ed8 !important;
+  }
+
+  .oran-yesil {
+    background: rgba(5, 150, 105, 0.16) !important;
+    color: #047857 !important;
+  }
+
+  .oran-turuncu {
+    background: rgba(217, 119, 6, 0.18) !important;
+    color: #b45309 !important;
+  }
+
+  .oran-kirmizi {
+    background: rgba(220, 38, 38, 0.18) !important;
+    color: #b91c1c !important;
+  }
+
+  body.dark-mode .oran-mavi {
+    background: rgba(59, 130, 246, 0.24) !important;
+    color: #93c5fd !important;
+  }
+
+  body.dark-mode .oran-yesil {
+    background: rgba(16, 185, 129, 0.24) !important;
+    color: #6ee7b7 !important;
+  }
+
+  body.dark-mode .oran-turuncu {
+    background: rgba(245, 158, 11, 0.24) !important;
+    color: #fcd34d !important;
+  }
+
+  body.dark-mode .oran-kirmizi {
+    background: rgba(248, 113, 113, 0.25) !important;
+    color: #fca5a5 !important;
+  }
+
+  .pagination {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .page-info { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">EX</div>
+      <div>
+        <div class="brand-title">EXOR</div>
+        <div class="brand-sub">EXCEL ORAN ANALİZ</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn-secondary btn-sm" onclick="tumKategorileriAcKapat(false)">Tümünü Kapat</button>
+      <button type="button" class="btn-secondary btn-sm" onclick="ustFiltreleriTemizle()">Filtreleri Sıfırla</button>
+      <button type="button" id="themeToggle" class="btn-secondary btn-sm" onclick="temaDegistir()">Dark Mode</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">Filtre Seç</h2>
+    </div>
+
+    <div id="filtreKategorileri" class="accordion-list"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">Referans Oranlar ve Eşleştirme</h2>
+    </div>
+
+    <div class="ref-toolbar">
+      <input type="text" id="url" value="https://arsiv.mackolik.com/Match/Default.aspx?id=4550622" placeholder="Mackolik maç URL veya ID">
+      <button type="button" class="btn-primary" onclick="referansCek()">Mackolik'ten Çek</button>
+      <input type="text" id="refEvSahibi" placeholder="Ev Sahibi">
+      <input type="text" id="refDeplasman" placeholder="Deplasman">
+      <input type="number" id="refTolerans" step="0.01" min="0" max="5" placeholder="± Tol.">
+    </div>
+
+    <div class="ref-status-row">
+      <div class="ref-badges" id="refOzetBar"></div>
+      <span id="durum" class="status-msg"></span>
+    </div>
+
+    <div class="odds-section">
+      <div class="odds-section-top">
+        <span class="odds-hint">Tik seçilmezse tüm oranlar çekilir; tik seçilirse yalnızca işaretli kutular doldurulur.</span>
+        <div>
+          <button type="button" class="btn-secondary btn-sm" onclick="tumTikleriAyarla(true)">Tümünü Seç</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="tumTikleriAyarla(false)">Seçimi Kaldır</button>
+        </div>
+      </div>
+
+      <div class="odds-group-label">İlk Yarı, Maç Sonucu, Toplam Gol, Alt/Üst ve KG</div>
+      <div class="odds-grid-11">
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 1</small><input type="checkbox" class="ref-check" id="chk_IY1"></div><input type="text" id="refIY1"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY X</small><input type="checkbox" class="ref-check" id="chk_IYX"></div><input type="text" id="refIYX"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 2</small><input type="checkbox" class="ref-check" id="chk_IY2"></div><input type="text" id="refIY2"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 0.5 Alt</small><input type="checkbox" class="ref-check" id="chk_IY05Alt"></div><input type="text" id="refIY05Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 0.5 Üst</small><input type="checkbox" class="ref-check" id="chk_IY05Ust"></div><input type="text" id="refIY05Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 1.5 Alt</small><input type="checkbox" class="ref-check" id="chk_IY15Alt"></div><input type="text" id="refIY15Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 1.5 Üst</small><input type="checkbox" class="ref-check" id="chk_IY15Ust"></div><input type="text" id="refIY15Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>MS 1</small><input type="checkbox" class="ref-check" id="chk_MS1"></div><input type="text" id="refMS1"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>MS X</small><input type="checkbox" class="ref-check" id="chk_MSX"></div><input type="text" id="refMSX"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>MS 2</small><input type="checkbox" class="ref-check" id="chk_MS2"></div><input type="text" id="refMS2"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>TGA 0-1</small><input type="checkbox" class="ref-check" id="chk_TGA01"></div><input type="text" id="refTGA01"></div>
+
+        <div class="odd-cell"><div class="odd-cell-top"><small>TGA 2-3</small><input type="checkbox" class="ref-check" id="chk_TGA23"></div><input type="text" id="refTGA23"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>TGA 4-5</small><input type="checkbox" class="ref-check" id="chk_TGA45"></div><input type="text" id="refTGA45"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>TGA 6+</small><input type="checkbox" class="ref-check" id="chk_TGA6"></div><input type="text" id="refTGA6"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1.5 Alt</small><input type="checkbox" class="ref-check" id="chk_A15Alt"></div><input type="text" id="refA15Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1.5 Üst</small><input type="checkbox" class="ref-check" id="chk_A15Ust"></div><input type="text" id="refA15Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2.5 Alt</small><input type="checkbox" class="ref-check" id="chk_A25Alt"></div><input type="text" id="refA25Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2.5 Üst</small><input type="checkbox" class="ref-check" id="chk_A25Ust"></div><input type="text" id="refA25Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>3.5 Alt</small><input type="checkbox" class="ref-check" id="chk_A35Alt"></div><input type="text" id="refA35Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>3.5 Üst</small><input type="checkbox" class="ref-check" id="chk_A35Ust"></div><input type="text" id="refA35Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>KG Var</small><input type="checkbox" class="ref-check" id="chk_KGVar"></div><input type="text" id="refKGVar"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>KG Yok</small><input type="checkbox" class="ref-check" id="chk_KGYok"></div><input type="text" id="refKGYok"></div>
+      </div>
+
+      <div class="odds-group-label">İlk Yarı / Maç Sonucu (İY/MS)</div>
+      <div class="odds-grid-9">
+        <div class="odd-cell"><div class="odd-cell-top"><small>1/1</small><input type="checkbox" class="ref-check" id="chk_IYMS11"></div><input type="text" id="refIYMS11"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1/X</small><input type="checkbox" class="ref-check" id="chk_IYMS1X"></div><input type="text" id="refIYMS1X"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1/2</small><input type="checkbox" class="ref-check" id="chk_IYMS12"></div><input type="text" id="refIYMS12"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X/1</small><input type="checkbox" class="ref-check" id="chk_IYMSX1"></div><input type="text" id="refIYMSX1"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X/X</small><input type="checkbox" class="ref-check" id="chk_IYMSXX"></div><input type="text" id="refIYMSXX"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X/2</small><input type="checkbox" class="ref-check" id="chk_IYMSX2"></div><input type="text" id="refIYMSX2"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2/1</small><input type="checkbox" class="ref-check" id="chk_IYMS21"></div><input type="text" id="refIYMS21"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2/X</small><input type="checkbox" class="ref-check" id="chk_IYMS2X"></div><input type="text" id="refIYMS2X"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2/2</small><input type="checkbox" class="ref-check" id="chk_IYMS22"></div><input type="text" id="refIYMS22"></div>
+      </div>
+
+      <div class="odds-group-label">MS ve 2.5 Alt/Üst</div>
+      <div class="odds-grid-6">
+        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 2.5 Alt</small><input type="checkbox" class="ref-check" id="chk_MS25_1Alt"></div><input type="text" id="refMS25_1Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 2.5 Alt</small><input type="checkbox" class="ref-check" id="chk_MS25_XAlt"></div><input type="text" id="refMS25_XAlt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 2.5 Alt</small><input type="checkbox" class="ref-check" id="chk_MS25_2Alt"></div><input type="text" id="refMS25_2Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 2.5 Üst</small><input type="checkbox" class="ref-check" id="chk_MS25_1Ust"></div><input type="text" id="refMS25_1Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 2.5 Üst</small><input type="checkbox" class="ref-check" id="chk_MS25_XUst"></div><input type="text" id="refMS25_XUst"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 2.5 Üst</small><input type="checkbox" class="ref-check" id="chk_MS25_2Ust"></div><input type="text" id="refMS25_2Ust"></div>
+      </div>
+
+      <div class="odds-group-label">MS ve 1.5 Alt/Üst</div>
+      <div class="odds-grid-6">
+        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 1.5 Alt</small><input type="checkbox" class="ref-check" id="chk_MS15_1Alt"></div><input type="text" id="refMS15_1Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 1.5 Alt</small><input type="checkbox" class="ref-check" id="chk_MS15_XAlt"></div><input type="text" id="refMS15_XAlt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 1.5 Alt</small><input type="checkbox" class="ref-check" id="chk_MS15_2Alt"></div><input type="text" id="refMS15_2Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 1.5 Üst</small><input type="checkbox" class="ref-check" id="chk_MS15_1Ust"></div><input type="text" id="refMS15_1Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 1.5 Üst</small><input type="checkbox" class="ref-check" id="chk_MS15_XUst"></div><input type="text" id="refMS15_XUst"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 1.5 Üst</small><input type="checkbox" class="ref-check" id="chk_MS15_2Ust"></div><input type="text" id="refMS15_2Ust"></div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <div class="action-left">
+        <button type="button" class="btn-primary" onclick="eslestir()">Analiz Eşleştir</button>
+        <button type="button" class="btn-secondary" onclick="temizle()">Tümünü Temizle</button>
+      </div>
+      <button type="button" class="btn-success" onclick="indirCSV()">CSV İndir</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">Eşleşen Maçlar <span id="sayac" style="font-weight:500; text-transform:none; letter-spacing:0;"></span></h2>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div class="color-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span>En Düşük (Mavi)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#059669;"></span>Düşük (Yeşil)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span>Ortalama (Turuncu)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span>En Yüksek (Kırmızı)</span>
+        </div>
+        <button type="button" id="btnKartTemizle" class="btn-secondary btn-sm" style="display:none;" onclick="kartFiltreSifirla()">Kart Süzgecini Kaldır</button>
+      </div>
+    </div>
+
+    <div class="stats-wrap" id="istatistikler">
+      <div class="stats-row-group">
+        <div class="stats-row-title">İlk Yarı Sonucu</div>
+        <div class="stats-chips">
+          <div class="stat-chip clickable" data-filtre="iy:1" onclick="kartFiltrele('iy:1', this)">İY 1: <span id="sayiIY1">0</span> <span class="pct" id="yuzdeIY1"></span></div>
+          <div class="stat-chip clickable" data-filtre="iy:X" onclick="kartFiltrele('iy:X', this)">İY X: <span id="sayiIYX">0</span> <span class="pct" id="yuzdeIYX"></span></div>
+          <div class="stat-chip clickable" data-filtre="iy:2" onclick="kartFiltrele('iy:2', this)">İY 2: <span id="sayiIY2">0</span> <span class="pct" id="yuzdeIY2"></span></div>
+        </div>
+      </div>
+
+      <div class="stats-row-group">
+        <div class="stats-row-title">Maç Sonucu, Alt/Üst ve Karşılıklı Gol</div>
+        <div class="stats-chips">
+          <div class="stat-chip clickable" data-filtre="ms:1" onclick="kartFiltrele('ms:1', this)">MS 1: <span id="sayi1">0</span> <span class="pct" id="yuzde1"></span></div>
+          <div class="stat-chip clickable" data-filtre="ms:X" onclick="kartFiltrele('ms:X', this)">MS X: <span id="sayiX">0</span> <span class="pct" id="yuzdeX"></span></div>
+          <div class="stat-chip clickable" data-filtre="ms:2" onclick="kartFiltrele('ms:2', this)">MS 2: <span id="sayi2">0</span> <span class="pct" id="yuzde2"></span></div>
+          <div class="stat-chip clickable" data-filtre="au25:Alt" onclick="kartFiltrele('au25:Alt', this)">2.5 Alt: <span id="sayiAlt">0</span> <span class="pct" id="yuzdeAlt"></span></div>
+          <div class="stat-chip clickable" data-filtre="au25:Ust" onclick="kartFiltrele('au25:Ust', this)">2.5 Üst: <span id="sayiUst">0</span> <span class="pct" id="yuzdeUst"></span></div>
+          <div class="stat-chip clickable" data-filtre="kg:Var" onclick="kartFiltrele('kg:Var', this)">KG Var: <span id="sayiKGVar">0</span> <span class="pct" id="yuzdeKGVar"></span></div>
+          <div class="stat-chip clickable" data-filtre="kg:Yok" onclick="kartFiltrele('kg:Yok', this)">KG Yok: <span id="sayiKGYok">0</span> <span class="pct" id="yuzdeKGYok"></span></div>
+          <div class="stat-chip clickable" data-filtre="kg25ust:1" onclick="kartFiltrele('kg25ust:1', this)">KG Var &amp; 2.5 Üst: <span id="sayiKG25Ust">0</span> <span class="pct" id="yuzdeKG25Ust"></span></div>
+        </div>
+      </div>
+
+      <div class="stats-row-group">
+        <div class="stats-row-title">Toplam Gol Aralığı ve Gol Ortalaması</div>
+        <div class="stats-chips">
+          <div class="stat-chip clickable" data-filtre="tga:0-1" onclick="kartFiltrele('tga:0-1', this)">0-1 Gol: <span id="sayiTGA01">0</span> <span class="pct" id="yuzdeTGA01"></span></div>
+          <div class="stat-chip clickable" data-filtre="tga:2-3" onclick="kartFiltrele('tga:2-3', this)">2-3 Gol: <span id="sayiTGA23">0</span> <span class="pct" id="yuzdeTGA23"></span></div>
+          <div class="stat-chip clickable" data-filtre="tga:4-5" onclick="kartFiltrele('tga:4-5', this)">4-5 Gol: <span id="sayiTGA45">0</span> <span class="pct" id="yuzdeTGA45"></span></div>
+          <div class="stat-chip clickable" data-filtre="tga:6+" onclick="kartFiltrele('tga:6+', this)">6+ Gol: <span id="sayiTGA6">0</span> <span class="pct" id="yuzdeTGA6"></span></div>
+          <div class="stat-chip">Ort. MS Gol: <span id="ortMSGol">0.00</span></div>
+          <div class="stat-chip">Ort. İY Gol: <span id="ortIYGol">0.00</span></div>
+        </div>
+      </div>
+
+      <div class="stats-row-group">
+        <div class="stats-row-title">İlk Yarı / Maç Sonucu (İY/MS)</div>
+        <div class="stats-chips">
+          <div class="stat-chip clickable" data-filtre="iyms:11" onclick="kartFiltrele('iyms:11', this)">1/1: <span id="sayiIYMS11">0</span> <span class="pct" id="yuzdeIYMS11"></span></div>
+          <div class="stat-chip clickable" data-filtre="iyms:1X" onclick="kartFiltrele('iyms:1X', this)">1/X: <span id="sayiIYMS1X">0</span> <span class="pct" id="yuzdeIYMS1X"></span></div>
+          <div class="stat-chip clickable" data-filtre="iyms:12" onclick="kartFiltrele('iyms:12', this)">1/2: <span id="sayiIYMS12">0</span> <span class="pct" id="yuzdeIYMS12"></span></div>
+          <div class="stat-chip clickable" data-filtre="iyms:X1" onclick="kartFiltrele('iyms:X1', this)">X/1: <span id="sayiIYMSX1">0</span> <span class="pct" id="yuzdeIYMSX1"></span></div>
+          <div class="stat-chip clickable" data-filtre="iyms:XX" onclick="kartFiltrele('iyms:XX', this)">X/X: <span id="sayiIYMSXX">0</span> <span class="pct" id="yuzdeIYMSXX"></span></div>
+          <div class="stat-chip clickable" data-filtre="iyms:X2" onclick="kartFiltrele('iyms:X2', this)">X/2: <span id="sayiIYMSX2">0</span> <span class="pct" id="yuzdeIYMSX2"></span></div>
+          <div class="stat-chip clickable" data-filtre="iyms:21" onclick="kartFiltrele('iyms:21', this)">2/1: <span id="sayiIYMS21">0</span> <span class="pct" id="yuzdeIYMS21"></span></div>
+          <div class="stat-chip clickable" data-filtre="iyms:2X" onclick="kartFiltrele('iyms:2X', this)">2/X: <span id="sayiIYMS2X">0</span> <span class="pct" id="yuzdeIYMS2X"></span></div>
+          <div class="stat-chip clickable" data-filtre="iyms:22" onclick="kartFiltrele('iyms:22', this)">2/2: <span id="sayiIYMS22">0</span> <span class="pct" id="yuzdeIYMS22"></span></div>
+        </div>
+      </div>
+
+      <div class="stats-row-group">
+        <div class="stats-row-title">MS ve 2.5 Alt / Üst</div>
+        <div class="stats-chips">
+          <div class="stat-chip clickable" data-filtre="ms25:1Alt" onclick="kartFiltrele('ms25:1Alt', this)">1 &amp; 2.5 Alt: <span id="sayiMS25_1Alt">0</span> <span class="pct" id="yuzdeMS25_1Alt"></span></div>
+          <div class="stat-chip clickable" data-filtre="ms25:XAlt" onclick="kartFiltrele('ms25:XAlt', this)">X &amp; 2.5 Alt: <span id="sayiMS25_XAlt">0</span> <span class="pct" id="yuzdeMS25_XAlt"></span></div>
+          <div class="stat-chip clickable" data-filtre="ms25:2Alt" onclick="kartFiltrele('ms25:2Alt', this)">2 &amp; 2.5 Alt: <span id="sayiMS25_2Alt">0</span> <span class="pct" id="yuzdeMS25_2Alt"></span></div>
+          <div class="stat-chip clickable" data-filtre="ms25:1Ust" onclick="kartFiltrele('ms25:1Ust', this)">1 &amp; 2.5 Üst: <span id="sayiMS25_1Ust">0</span> <span class="pct" id="yuzdeMS25_1Ust"></span></div>
+          <div class="stat-chip clickable" data-filtre="ms25:XUst" onclick="kartFiltrele('ms25:XUst', this)">X &amp; 2.5 Üst: <span id="sayiMS25_XUst">0</span> <span class="pct" id="yuzdeMS25_XUst"></span></div>
+          <div class="stat-chip clickable" data-filtre="ms25:2Ust" onclick="kartFiltrele('ms25:2Ust', this)">2 &amp; 2.5 Üst: <span id="sayiMS25_2Ust">0</span> <span class="pct" id="yuzdeMS25_2Ust"></span></div>
+        </div>
+      </div>
+
+      <div class="stats-row-group">
+        <div class="stats-row-title">MS ve 1.5 Alt / Üst</div>
+        <div class="stats-chips">
+          <div class="stat-chip clickable" data-filtre="ms15:1Alt" onclick="kartFiltrele('ms15:1Alt', this)">1 &amp; 1.5 Alt: <span id="sayiMS15_1Alt">0</span> <span class="pct" id="yuzdeMS15_1Alt"></span></div>
+          <div class="stat-chip clickable" data-filtre="ms15:XAlt" onclick="kartFiltrele('ms15:XAlt', this)">X &amp; 1.5 Alt: <span id="sayiMS15_XAlt">0</span> <span class="pct" id="yuzdeMS15_XAlt"></span></div>
+          <div class="stat-chip clickable" data-filtre="ms15:2Alt" onclick="kartFiltrele('ms15:2Alt', this)">2 &amp; 1.5 Alt: <span id="sayiMS15_2Alt">0</span> <span class="pct" id="yuzdeMS15_2Alt"></span></div>
+          <div class="stat-chip clickable" data-filtre="ms15:1Ust" onclick="kartFiltrele('ms15:1Ust', this)">1 &amp; 1.5 Üst: <span id="sayiMS15_1Ust">0</span> <span class="pct" id="yuzdeMS15_1Ust"></span></div>
+          <div class="stat-chip clickable" data-filtre="ms15:XUst" onclick="kartFiltrele('ms15:XUst', this)">X &amp; 1.5 Üst: <span id="sayiMS15_XUst">0</span> <span class="pct" id="yuzdeMS15_XUst"></span></div>
+          <div class="stat-chip clickable" data-filtre="ms15:2Ust" onclick="kartFiltrele('ms15:2Ust', this)">2 &amp; 1.5 Üst: <span id="sayiMS15_2Ust">0</span> <span class="pct" id="yuzdeMS15_2Ust"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="sonucTablosu">
+        <thead><tr id="theadRow"></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="pagination" id="sayfalama">
+      <button type="button" class="btn-secondary btn-sm" id="btnPrev" onclick="sayfaDegistir(-1)">Önceki</button>
+      <span class="page-info" id="sayfaBilgi">Sayfa 1 / 1</span>
+      <button type="button" class="btn-secondary btn-sm" id="btnNext" onclick="sayfaDegistir(1)">Sonraki</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const FUTBOL_CSV_BASLIKLARI = [
+  "Maç Sonucu | 1","Maç Sonucu | X","Maç Sonucu | 2",
+  "Çifte Şans | 1-X","Çifte Şans | 1-2","Çifte Şans | X-2",
+  "Handikaplı Maç Sonucu (0:2) | 1","Handikaplı Maç Sonucu (0:2) | X","Handikaplı Maç Sonucu (0:2) | 2",
+  "Handikaplı Maç Sonucu (0:1) | 1","Handikaplı Maç Sonucu (0:1) | X","Handikaplı Maç Sonucu (0:1) | 2",
+  "Handikaplı Maç Sonucu (1:0) | 1","Handikaplı Maç Sonucu (1:0) | X","Handikaplı Maç Sonucu (1:0) | 2",
+  "Handikaplı Maç Sonucu (2:0) | 1","Handikaplı Maç Sonucu (2:0) | X","Handikaplı Maç Sonucu (2:0) | 2",
+  "İlk Yarı/Maç Sonucu | 1/1","İlk Yarı/Maç Sonucu | 1/X","İlk Yarı/Maç Sonucu | 1/2","İlk Yarı/Maç Sonucu | X/1","İlk Yarı/Maç Sonucu | X/X","İlk Yarı/Maç Sonucu | X/2","İlk Yarı/Maç Sonucu | 2/1","İlk Yarı/Maç Sonucu | 2/X","İlk Yarı/Maç Sonucu | 2/2",
+  "Maç Sonucu ve (1,5) Alt/Üst | 1 ve Alt","Maç Sonucu ve (1,5) Alt/Üst | X ve Alt","Maç Sonucu ve (1,5) Alt/Üst | 2 ve Alt","Maç Sonucu ve (1,5) Alt/Üst | 1 ve Üst","Maç Sonucu ve (1,5) Alt/Üst | X ve Üst","Maç Sonucu ve (1,5) Alt/Üst | 2 ve Üst",
+  "Maç Sonucu ve (2,5) Alt/Üst | 1 ve Alt","Maç Sonucu ve (2,5) Alt/Üst | X ve Alt","Maç Sonucu ve (2,5) Alt/Üst | 2 ve Alt","Maç Sonucu ve (2,5) Alt/Üst | 1 ve Üst","Maç Sonucu ve (2,5) Alt/Üst | X ve Üst","Maç Sonucu ve (2,5) Alt/Üst | 2 ve Üst",
+  "Maç Sonucu ve (3,5) Alt/Üst | 1 ve Alt","Maç Sonucu ve (3,5) Alt/Üst | X ve Alt","Maç Sonucu ve (3,5) Alt/Üst | 2 ve Alt","Maç Sonucu ve (3,5) Alt/Üst | 1 ve Üst","Maç Sonucu ve (3,5) Alt/Üst | X ve Üst","Maç Sonucu ve (3,5) Alt/Üst | 2 ve Üst",
+  "Maç Sonucu ve (4,5) Alt/Üst | 1 ve Alt","Maç Sonucu ve (4,5) Alt/Üst | X ve Alt","Maç Sonucu ve (4,5) Alt/Üst | 2 ve Alt","Maç Sonucu ve (4,5) Alt/Üst | 1 ve Üst","Maç Sonucu ve (4,5) Alt/Üst | X ve Üst","Maç Sonucu ve (4,5) Alt/Üst | 2 ve Üst",
+  "İlk Gol | 1","İlk Gol | Olmaz","İlk Gol | 2",
+  "0,5 Alt/Üst | Alt","1,5 Alt/Üst | Alt","1,5 Alt/Üst | Üst","2,5 Alt/Üst | Alt","2,5 Alt/Üst | Üst","3,5 Alt/Üst | Alt","3,5 Alt/Üst | Üst","4,5 Alt/Üst | Alt","4,5 Alt/Üst | Üst","5,5 Alt/Üst | Alt","5,5 Alt/Üst | Üst",
+  "Karşılıklı Gol | Var","Karşılıklı Gol | Yok",
+  "Toplam Gol Aralığı | 0-1 Gol","Toplam Gol Aralığı | 2-3 Gol","Toplam Gol Aralığı | 4-5 Gol","Toplam Gol Aralığı | 6+ Gol",
+  "1. Yarı Sonucu | 1","1. Yarı Sonucu | X","1. Yarı Sonucu | 2",
+  "1. Yarı Çifte Şans | 1-X","1. Yarı Çifte Şans | 1-2","1. Yarı Çifte Şans | X-2",
+  "2. Yarı Sonucu | 1","2. Yarı Sonucu | X","2. Yarı Sonucu | 2",
+  "1. Yarı 0,5 Alt/Üst | Alt","1. Yarı 0,5 Alt/Üst | Üst","1. Yarı 1,5 Alt/Üst | Alt","1. Yarı 1,5 Alt/Üst | Üst","1. Yarı 2,5 Alt/Üst | Alt","1. Yarı 2,5 Alt/Üst | Üst",
+  "Evsahibi 1,5 Alt/Üst | Alt","Evsahibi 1,5 Alt/Üst | Üst",
+  "Tek/Çift | Tek","Tek/Çift | Çift",
+  "Maç Skoru | 1-0","Maç Skoru | 2-0","Maç Skoru | 2-1","Maç Skoru | 3-0","Maç Skoru | 3-1","Maç Skoru | 3-2","Maç Skoru | 4-0","Maç Skoru | 4-1","Maç Skoru | 4-2","Maç Skoru | 5-0","Maç Skoru | 5-1","Maç Skoru | 6-0","Maç Skoru | 0-0","Maç Skoru | 1-1","Maç Skoru | 2-2","Maç Skoru | 3-3","Maç Skoru | 0-1","Maç Skoru | 0-2","Maç Skoru | 1-2","Maç Skoru | 0-3","Maç Skoru | 1-3","Maç Skoru | 2-3","Maç Skoru | 0-4","Maç Skoru | 1-4","Maç Skoru | 2-4","Maç Skoru | 0-5","Maç Skoru | 1-5","Maç Skoru | 0-6","Maç Skoru | Diğer",
+  "Gol Atacak Takımlar | Yalnız 1","Gol Atacak Takımlar | Yalnız 2","Gol Atacak Takımlar | Her İkisi","Gol Atacak Takımlar | Hiçbiri",
+  "Daha Çok Gol Olacak Yarı | 1.Y","Daha Çok Gol Olacak Yarı | Eşit","Daha Çok Gol Olacak Yarı | 2.Y",
+  "0,5 Alt/Üst | Üst","Deplasman 1,5 Alt/Üst | Alt","Deplasman 1,5 Alt/Üst | Üst","Deplasman 2,5 Alt/Üst | Alt","Deplasman 2,5 Alt/Üst | Üst","Evsahibi 2,5 Alt/Üst | Alt","Evsahibi 2,5 Alt/Üst | Üst","Deplasman 0,5 Alt/Üst | Alt","Deplasman 0,5 Alt/Üst | Üst","6,5 Alt/Üst | Alt","6,5 Alt/Üst | Üst",
+  "Evsahibi Gol Yemez | Evet","Evsahibi Gol Yemez | Hayır","Deplasman Gol Yemez | Evet","Deplasman Gol Yemez | Hayır","Uzatma Oynanır | Evet","Uzatma Oynanır | Hayır",
+  "(8,5) Korner Alt/Üst | Alt","(8,5) Korner Alt/Üst | Üst","(9,5) Korner Alt/Üst | Alt","(9,5) Korner Alt/Üst | Üst","(10,5) Korner Alt/Üst | Alt","(10,5) Korner Alt/Üst | Üst","1.Yarı (4,5) Korner Alt/Üst | Alt","1.Yarı (4,5) Korner Alt/Üst | Üst","1.Yarı (5,5) Korner Alt/Üst | Alt","1.Yarı (5,5) Korner Alt/Üst | Üst",
+  "En Çok Korner | 1","En Çok Korner | X","En Çok Korner | 2","1. Yarı En Çok Korner | 1","1. Yarı En Çok Korner | X","1. Yarı En Çok Korner | 2","İlk Korner | 1","İlk Korner | Olmaz","İlk Korner | 2","Toplam Korner Aralığı | 0-8","Toplam Korner Aralığı | 9-11","Toplam Korner Aralığı | 12+",
+  "(2,5) Kart Alt/Üst | Alt","(2,5) Kart Alt/Üst | Üst","(3,5) Kart Alt/Üst | Alt","(3,5) Kart Alt/Üst | Üst","Kırmızı Kart | Var","Kırmızı Kart | Yok",
+  "(11,5) Korner Alt/Üst | Alt","(11,5) Korner Alt/Üst | Üst","(12,5) Korner Alt/Üst | Alt","(12,5) Korner Alt/Üst | Üst","1.Yarı (6,5) Korner Alt/Üst | Alt","1.Yarı (6,5) Korner Alt/Üst | Üst",
+  "(1,5) Kart Alt/Üst | Alt","(1,5) Kart Alt/Üst | Üst","(4,5) Kart Alt/Üst | Alt","(4,5) Kart Alt/Üst | Üst","(5,5) Kart Alt/Üst | Alt","(5,5) Kart Alt/Üst | Üst","(6,5) Kart Alt/Üst | Alt","(6,5) Kart Alt/Üst | Üst","(7,5) Kart Alt/Üst | Alt","(7,5) Kart Alt/Üst | Üst",
+  "Evsahibi 0,5 Alt/Üst | Alt","Evsahibi 0,5 Alt/Üst | Üst","Evsahibi 3,5 Alt/Üst | Alt","Evsahibi 3,5 Alt/Üst | Üst",
+  "1. Yarı Korner Aralığı | 0-4","1. Yarı Korner Aralığı | 5-6","1. Yarı Korner Aralığı | 7+",
+  "Deplasman 3,5 Alt/Üst | Alt","Deplasman 3,5 Alt/Üst | Üst","1.Yarı (3,5) Korner Alt/Üst | Alt","1.Yarı (3,5) Korner Alt/Üst | Üst","(8,5) Kart Alt/Üst | Alt","(8,5) Kart Alt/Üst | Üst",
+  "Handikaplı Maç Sonucu (0:3) | 1","Handikaplı Maç Sonucu (0:3) | X","Handikaplı Maç Sonucu (0:3) | 2",
+  "Evsahibi 4,5 Alt/Üst | Alt","Evsahibi 4,5 Alt/Üst | Üst",
+  "Handikaplı Maç Sonucu (3:0) | 1","Handikaplı Maç Sonucu (3:0) | X","Handikaplı Maç Sonucu (3:0) | 2",
+  "Deplasman 4,5 Alt/Üst | Üst",
+  "Handikaplı Maç Sonucu (0:4) | 1","Handikaplı Maç Sonucu (0:4) | X","Handikaplı Maç Sonucu (0:4) | 2",
+  "Handikaplı Maç Sonucu (0:5) | 1","Handikaplı Maç Sonucu (0:5) | X","Handikaplı Maç Sonucu (0:5) | 2",
+  "Handikaplı Maç Sonucu (4:0) | 1","Handikaplı Maç Sonucu (4:0) | X","Handikaplı Maç Sonucu (4:0) | 2",
+  "7,5 Alt/Üst | Alt","7,5 Alt/Üst | Üst",
+  "1. Yarı Alt/Üst (3,5) | Alt","1. Yarı Alt/Üst (3,5) | Üst",
+  "Evsahibi Gol Yemeden Kazanır | Evet","Evsahibi Gol Yemeden Kazanır | Hayır","Deplasman Gol Yemeden Kazanır | Evet","Deplasman Gol Yemeden Kazanır | Hayır",
+  "(9,5) Kart Alt/Üst | Alt","(9,5) Kart Alt/Üst | Üst",
+  "1. Yarı Toplam Gol Sayısı | 0 Gol","1. Yarı Toplam Gol Sayısı | 1 Gol","1. Yarı Toplam Gol Sayısı | 2+ Gol",
+  "8,5 Alt/Üst | Alt","8,5 Alt/Üst | Üst",
+  "(7,5) Korner Alt/Üst | Alt","(7,5) Korner Alt/Üst | Üst"
+];
+
+const HARIC_TUTULAN_SUTUNLAR = new Set([
+  "tarih",
+  "saat",
+  "lig/sezon",
+  "ev sahibi",
+  "deplasman",
+  "maç",
+  "i̇y skor",
+  "iy skor",
+  "skor",
+  "maç durumu",
+  "maç i̇d",
+  "maç id",
+  "i̇ddaa kodu",
+  "iddaa kodu",
+  "kaynak url",
+  "arşiv sayfa durumu",
+  "arsiv sayfa durumu"
+]);
+
+function futbolBaslikMi(baslik) {
+  const b = String(baslik || "").trim();
+  if (!b) return false;
+  const norm = b.toLocaleLowerCase("tr-TR");
+  if (HARIC_TUTULAN_SUTUNLAR.has(norm)) return false;
+  if (/Periyot|Sayı|148,5|149,5|150,5|151,5|152,5|153,5|73,5|74,5|75,5|76,5|77,5|78,5|79,5|71,5|72,5|Uzt\. Dahil/i.test(b)) {
+    return false;
+  }
+  return true;
+}
+
+const CSV_KUTU_MAP = new Map();
+let KATEGORI_ACIK_DURUM = {};
+
+function kategoriSiniflandir(baslik) {
+  const b = String(baslik || "");
+  if (/Korner|Kart/i.test(b)) return "korner_kart";
+  if (/Maç Sonucu ve \(\d,\d\) Alt\/Üst/i.test(b)) return "ms_au";
+  if (/İlk Yarı\/Maç Sonucu/i.test(b)) return "iyms";
+  if (/^1\.\s*Yarı/i.test(b) || /1\.Yarı/i.test(b)) return "iy";
+  if (/Maç Sonucu|Çifte Şans|Handikaplı Maç Sonucu|Maç Skoru/i.test(b)) return "ms";
+  return "goller";
+}
+
+function kategoriToggle(key) {
+  KATEGORI_ACIK_DURUM[key] = !KATEGORI_ACIK_DURUM[key];
+  const item = document.querySelector(`.acc-item[data-kat="${key}"]`);
+  if (item) item.classList.toggle("open", Boolean(KATEGORI_ACIK_DURUM[key]));
+}
+
+function tumKategorileriAcKapat(acik) {
+  document.querySelectorAll(".acc-item").forEach(item => {
+    const key = item.getAttribute("data-kat");
+    KATEGORI_ACIK_DURUM[key] = acik;
+    item.classList.toggle("open", acik);
+  });
+}
+
+function filtreMatrisiniKur(ekBasliklar = []) {
+  const container = document.getElementById("filtreKategorileri");
+  if (!container) return;
+
+  CSV_KUTU_MAP.clear();
+
+  const metaKutular = [
+    { type: "date-range", label: "Tarih Baş - Bit", id1: "dateStart", id2: "dateEnd" },
+    { type: "text", label: "Sezon / Lig", id: "filterLig", ph: "Lig veya Sezon" },
+    { type: "text", label: "Ev Sahibi", id: "filterEvSahibi", ph: "Ev Sahibi" },
+    { type: "text", label: "Deplasman", id: "filterDeplasman", ph: "Deplasman" }
+  ];
+
+  const iySabit = [
+    { type: "text", label: "İY Skor", id: "filterIYSKor", ph: "1-0" },
+    { type: "select", label: "İY Sonuç", id: "filterIYSonuc", opts: [["", "Tümü"], ["1", "İY 1"], ["X", "İY X"], ["2", "İY 2"]] }
+  ];
+
+  const msSabit = [
+    { type: "text", label: "MS Skor", id: "filterMSSkor", ph: "2-1" },
+    { type: "select", label: "MS Sonuç", id: "filterMSSonuc", opts: [["", "Tümü"], ["1", "MS 1"], ["X", "MS X"], ["2", "MS 2"]] }
+  ];
+
+  const golSabit = [
+    { type: "select", label: "2.5 Alt/Üst", id: "filter25AU", opts: [["", "Tümü"], ["Alt", "2.5 Alt"], ["Ust", "2.5 Üst"]] },
+    { type: "select", label: "KG Var/Yok", id: "filterKG", opts: [["", "Tümü"], ["Var", "KG Var"], ["Yok", "KG Yok"]] },
+    { type: "select", label: "Top. Gol", id: "filterToplamGol", opts: [["", "Tümü"], ["0-1", "0-1 Gol"], ["2-3", "2-3 Gol"], ["4-5", "4-5 Gol"], ["6+", "6+ Gol"]] }
+  ];
+
+  const kornerKartSabit = [
+    { type: "text", label: "İY Korner", id: "filterIYKorner", ph: "4-1" },
+    { type: "text", label: "MS Korner", id: "filterMSKorner", ph: "9-3" },
+    { type: "text", label: "Sarı Kart", id: "filterSariKart", ph: "3-2" },
+    { type: "text", label: "Kırmızı Kart", id: "filterKirmiziKart", ph: "0-1" }
+  ];
+
+  const dinamikBasliklar = Array.from(new Set([
+    ...FUTBOL_CSV_BASLIKLARI,
+    ...ekBasliklar.map(s => String(s || "").trim()).filter(Boolean)
+  ])).filter(futbolBaslikMi);
+
+  const gruplar = {
+    iy: [...iySabit],
+    ms: [...msSabit],
+    iyms: [],
+    goller: [...golSabit],
+    ms_au: [],
+    korner_kart: [...kornerKartSabit]
+  };
+
+  for (const baslik of dinamikBasliklar) {
+    const k = kategoriSiniflandir(baslik);
+    gruplar[k].push({ type: "csv", label: baslik });
+  }
+
+  const kategoriListesi = [
+    { key: "meta", baslik: "1. Maç Metası (Tarih, Sezon, Lig, Takımlar)", kutular: metaKutular },
+    { key: "iy", baslik: "2. İlk Yarı (İY)", kutular: gruplar.iy },
+    { key: "ms", baslik: "3. Maç Sonu (MS)", kutular: gruplar.ms },
+    { key: "iyms", baslik: "4. İlk Yarı / Maç Sonu (İY/MS)", kutular: gruplar.iyms },
+    { key: "goller", baslik: "5. Goller & Takım Golleri", kutular: gruplar.goller },
+    { key: "ms_au", baslik: "6. MS + Alt/Üst Sonuçları", kutular: gruplar.ms_au },
+    { key: "korner_kart", baslik: "7. İY & MS Kornerler ve Sarı / Kırmızı Kartlar", kutular: gruplar.korner_kart }
+  ];
+
+  let kutuSayac = 0;
+  container.innerHTML = kategoriListesi.map(kat => {
+    const isOpen = Boolean(KATEGORI_ACIK_DURUM[kat.key]);
+    const cellsHtml = kat.kutular.map(cfg => {
+      if (cfg.type === "date-range") {
+        return `<div class="fcell fcell-date-range">
+          <label title="${cfg.label}">${cfg.label}</label>
+          <div class="fcell-pair">
+            <input type="date" id="${cfg.id1}" min="2010-01-01" max="2030-12-31">
+            <input type="date" id="${cfg.id2}" min="2010-01-01" max="2030-12-31">
+          </div>
+        </div>`;
+      }
+      if (cfg.type === "text") {
+        return `<div class="fcell">
+          <label title="${cfg.label}">${cfg.label}</label>
+          <input type="text" id="${cfg.id}" placeholder="${cfg.ph || ""}">
+        </div>`;
+      }
+      if (cfg.type === "select") {
+        const optsHtml = cfg.opts.map(([val, txt]) => `<option value="${val}">${txt}</option>`).join("");
+        return `<div class="fcell">
+          <label title="${cfg.label}">${cfg.label}</label>
+          <select id="${cfg.id}">${optsHtml}</select>
+        </div>`;
+      }
+      const inputId = `csv_kutu_${kutuSayac++}`;
+      CSV_KUTU_MAP.set(inputId, cfg.label);
+      return `<div class="fcell">
+        <label title="${cfg.label}">${cfg.label}</label>
+        <input type="text" id="${inputId}" placeholder="Değer" title="${cfg.label}">
+      </div>`;
+    }).join("");
+
+    return `<div class="acc-item ${isOpen ? "open" : ""}" data-kat="${kat.key}">
+      <button type="button" class="acc-header" onclick="kategoriToggle('${kat.key}')">
+        <span class="acc-left"><span class="acc-arrow">&gt;</span><span>${kat.baslik}</span></span>
+        <span class="acc-meta">${kat.kutular.length} kutu</span>
+      </button>
+      <div class="acc-body">
+        <div class="filter-grid-10">${cellsHtml}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function aktifCsvKutulariniAl() {
+  const aktifler = [];
+  for (const [inputId, baslik] of CSV_KUTU_MAP.entries()) {
+    const el = document.getElementById(inputId);
+    if (!el) continue;
+    const raw = el.value.trim().replace(",", ".");
+    if (raw !== "") {
+      aktifler.push({
+        baslik,
+        deger: trLower(raw),
+        sayi: parseFloat(raw)
+      });
+    }
+  }
+  return aktifler;
+}
+
+function temaUygula(karanlik) {
+  document.body.classList.toggle("dark-mode", karanlik);
+  const buton = document.getElementById("themeToggle");
+  if (buton) buton.textContent = karanlik ? "Light Mode" : "Dark Mode";
+  try { localStorage.setItem("oranEsleştiriciTema", karanlik ? "dark" : "light"); } catch (e) {}
+}
+
+function temaDegistir() {
+  temaUygula(!document.body.classList.contains("dark-mode"));
+}
+
+(function temaBaslat() {
+  let tercih = "light";
+  try { tercih = localStorage.getItem("oranEsleştiriciTema") || "light"; } catch (e) {}
+  document.addEventListener("DOMContentLoaded", function () {
+    temaUygula(tercih === "dark");
+    filtreMatrisiniKur();
+  });
+})();
+
+const PROXY = "/proxy?url=";
+const CSV_URL = "birlesik.csv";
+
+let CSV_ROWS = null;
+let CSV_COLS = null;
+let TUM_ESLESENLER = [];
+let GORUNEN_ESLESENLER = [];
+let AKTIF_KART_FILTRE = "";
+let SIRALAMA_SUTUN = "";
+let SIRALAMA_YON = 1;
+let GUNCEL_SAYFA = 1;
+const SAYFA_BASI = 500;
+
+const ORAN_SUTUNLARI = [
+  "Maç Sonucu | 1", "Maç Sonucu | X", "Maç Sonucu | 2",
+  "Karşılıklı Gol | Var", "Karşılıklı Gol | Yok",
+  "1,5 Alt/Üst | Alt", "1,5 Alt/Üst | Üst", 
+  "2,5 Alt/Üst | Alt", "2,5 Alt/Üst | Üst",
+  "3,5 Alt/Üst | Alt", "3,5 Alt/Üst | Üst",
+  "1. Yarı Sonucu | 1", "1. Yarı Sonucu | X", "1. Yarı Sonucu | 2",
+  "1. Yarı 0,5 Alt/Üst | Alt", "1. Yarı 0,5 Alt/Üst | Üst",
+  "1. Yarı 1,5 Alt/Üst | Alt", "1. Yarı 1,5 Alt/Üst | Üst",
+  "Toplam Gol Aralığı | 0-1 Gol", "Toplam Gol Aralığı | 2-3 Gol", 
+  "Toplam Gol Aralığı | 4-5 Gol", "Toplam Gol Aralığı | 6+ Gol",
+  "İlk Yarı/Maç Sonucu | 1/1", "İlk Yarı/Maç Sonucu | 1/X", "İlk Yarı/Maç Sonucu | 1/2",
+  "İlk Yarı/Maç Sonucu | X/1", "İlk Yarı/Maç Sonucu | X/X", "İlk Yarı/Maç Sonucu | X/2",
+  "İlk Yarı/Maç Sonucu | 2/1", "İlk Yarı/Maç Sonucu | 2/X", "İlk Yarı/Maç Sonucu | 2/2",
+  "Maç Sonucu ve (2,5) Alt/Üst | 1 ve Alt", "Maç Sonucu ve (2,5) Alt/Üst | X ve Alt", "Maç Sonucu ve (2,5) Alt/Üst | 2 ve Alt",
+  "Maç Sonucu ve (2,5) Alt/Üst | 1 ve Üst", "Maç Sonucu ve (2,5) Alt/Üst | X ve Üst", "Maç Sonucu ve (2,5) Alt/Üst | 2 ve Üst",
+  "Maç Sonucu ve (1,5) Alt/Üst | 1 ve Alt", "Maç Sonucu ve (1,5) Alt/Üst | X ve Alt", "Maç Sonucu ve (1,5) Alt/Üst | 2 ve Alt",
+  "Maç Sonucu ve (1,5) Alt/Üst | 1 ve Üst", "Maç Sonucu ve (1,5) Alt/Üst | X ve Üst", "Maç Sonucu ve (1,5) Alt/Üst | 2 ve Üst"
+];
+
+function trLower(str) { return str ? str.toLocaleLowerCase("tr-TR") : ""; }
+
+function skorNormalize(str) {
+  const m = String(str ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
+  return m ? `${Number(m[1])}-${Number(m[2])}` : trLower(str).replace(/\s+/g, "");
+}
+
+function skorSonucKodu(str) {
+  const m = String(str ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
+  if (!m) return "";
+  const ev = Number(m[1]);
+  const dep = Number(m[2]);
+  return ev > dep ? "1" : ev === dep ? "X" : "2";
+}
+
+function skorGolBilgisi(str) {
+  const m = String(str ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
+  if (!m) return null;
+  const ev = Number(m[1]);
+  const dep = Number(m[2]);
+  const toplam = ev + dep;
+  let tga = "6+";
+  if (toplam <= 1) tga = "0-1";
+  else if (toplam <= 3) tga = "2-3";
+  else if (toplam <= 5) tga = "4-5";
+  return {
+    ev,
+    dep,
+    toplam,
+    au25: toplam <= 2 ? "Alt" : "Ust",
+    kg: (ev > 0 && dep > 0) ? "Var" : "Yok",
+    tga
+  };
+}
+
+function customRound(val) {
+  if (isNaN(val) || val === null) return null;
+  const intVal = Math.round(val * 100);
+  const lastDigit = intVal % 10;
+  const base = intVal - lastDigit;
+  let roundedInt;
+  if (lastDigit <= 4) roundedInt = base;
+  else if (lastDigit === 5) roundedInt = intVal;
+  else roundedInt = base + 10;
+  return roundedInt / 100;
+}
+
+function parseCSV(text) {
+  const rows = []; let row = [], field = "", inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') { if (text[i+1] === '"') { field += '"'; i++; } else inQuotes = false; }
+      else field += c;
+    } else {
+      if (c === '"') inQuotes = true;
+      else if (c === ",") { row.push(field); field = ""; }
+      else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+      else if (c === "\r") {}
+      else field += c;
+    }
+  }
+  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+async function csvYukle() {
+  if (CSV_ROWS) return;
+  const res = await fetch(CSV_URL);
+  if (!res.ok) throw new Error("CSV yüklenemedi: " + CSV_URL);
+  const text = await res.text();
+  const rows = parseCSV(text);
+  CSV_COLS = rows[0].map(c => c.trim());
+  filtreMatrisiniKur(CSV_COLS);
+  CSV_ROWS = rows.slice(1).filter(r => r.length === CSV_COLS.length).map(r => {
+    const o = {}; for (let i = 0; i < CSV_COLS.length; i++) o[CSV_COLS[i]] = r[i]; return o;
+  });
+}
+
+function takimAdiTemizle(s) {
+  return String(s || "")
+    .replace(/\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b/g, " ")
+    .replace(/\b(?:MS|İY|1\.?\s*Yarı|2\.?\s*Yarı|Maç\s*Sonucu|Canlı|Bitti|Ertelendi)\b.*$/i, " ")
+    .replace(/\s*(?:Maç Detayları|İstatistikleri|Oranları|Canlı Sonuçlar|Maç Özeti|-\s*Mackolik).*$/i, " ")
+    .replace(/^\d{1,2}\s+/, "")
+    .replace(/\s+\d{1,2}$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function takimIsimleriniAyikla(doc, html) {
+  const evEl = doc.querySelector(".team-left, .home-team, .team-home, [class*='home'] .team-name, [class*='ev'] .team-name");
+  const depEl = doc.querySelector(".team-right, .away-team, .team-away, [class*='away'] .team-name, [class*='dep'] .team-name");
+  if (evEl && depEl) {
+    const ev = takimAdiTemizle(evEl.textContent);
+    const dep = takimAdiTemizle(depEl.textContent);
+    if (ev && dep) return { ev, dep };
+  }
+
+  const adayMetinler = [
+    doc.querySelector("meta[property='og:title']")?.getAttribute("content") || "",
+    doc.querySelector("title")?.textContent || "",
+    doc.querySelector("h1")?.textContent || "",
+    html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || ""
+  ];
+
+  for (const raw of adayMetinler) {
+    const temiz = String(raw || "")
+      .replace(/\s+/g, " ")
+      .replace(/\s*(?:Maç Detayları|İstatistikleri|Oranları|Canlı Sonuçlar|Maç Özeti|-\s*Mackolik).*$/i, "")
+      .trim();
+    const m = temiz.match(/^(.+?)\s+(?:vs\.?|–|-|—)\s+(.+?)(?:\s+\d+\s*[-:]\s*\d+|\s*\||$)/i);
+    if (m) {
+      const ev = takimAdiTemizle(m[1]);
+      const dep = takimAdiTemizle(m[2]);
+      if (ev && dep && ev.length < 60 && dep.length < 60) {
+        return { ev, dep };
+      }
+    }
+  }
+
+  const takimLinkleri = [];
+  const gorulen = new Set();
+  doc.querySelectorAll("a[href]").forEach(a => {
+    const href = a.getAttribute("href") || "";
+    if (!/(?:\/Takim\/|\/Team\/|TakimId=|TeamId=)/i.test(href)) return;
+    if (a.closest("table, .md, #tblOdds, .detail-title")) return;
+    const ad = takimAdiTemizle(a.textContent);
+    if (!ad || ad.length < 2 || ad.length > 50) return;
+    if (/^\d+$/.test(ad)) return;
+    const anahtar = trLower(ad);
+    if (gorulen.has(anahtar)) return;
+    gorulen.add(anahtar);
+    takimLinkleri.push(ad);
+  });
+
+  if (takimLinkleri.length >= 2) {
+    return { ev: takimLinkleri[0], dep: takimLinkleri[1] };
+  }
+
+  return { ev: "", dep: "" };
+}
+
+function gecerliGolSkoruMu(ev, dep) {
+  return Number.isInteger(ev) && Number.isInteger(dep) && ev >= 0 && dep >= 0 && ev <= 15 && dep <= 15;
+}
+
+function referansMacOzetiAyikla(doc, html, takimlar) {
+  const skorAlanlari = Array.from(doc.querySelectorAll(
+    ".match-score, .score, #dvScore, #spScore, [id*='Score'], [class*='score'], .match-result, .result"
+  ))
+    .filter(el => !el.closest("table, .md, #tblOdds, .detail-title"))
+    .map(el => String(el.textContent || "").trim())
+    .filter(Boolean);
+
+  let msSkor = "-";
+  for (const txt of skorAlanlari) {
+    const m = txt.match(/\b(\d{1,2})\s*[-–—:]\s*(\d{1,2})\b/);
+    if (m && gecerliGolSkoruMu(Number(m[1]), Number(m[2]))) {
+      msSkor = `${Number(m[1])}-${Number(m[2])}`;
+      break;
+    }
+  }
+
+  const metin = String(doc.body?.textContent || html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ");
+  if (msSkor === "-") {
+    const msEtiket = metin.match(/\b(?:MS|Maç Sonucu)\s*:?\s*(\d{1,2})\s*[-–—:]\s*(\d{1,2})\b/i);
+    if (msEtiket && gecerliGolSkoruMu(Number(msEtiket[1]), Number(msEtiket[2]))) {
+      msSkor = `${Number(msEtiket[1])}-${Number(msEtiket[2])}`;
+    }
+  }
+
+  let iySkor = "-";
+  const iyEtiket = metin.match(/\b(?:İY|İlk Yarı)\s*:?\s*(\d{1,2})\s*[-–—:]\s*(\d{1,2})\b/i);
+  if (iyEtiket && gecerliGolSkoruMu(Number(iyEtiket[1]), Number(iyEtiket[2]))) {
+    iySkor = `${Number(iyEtiket[1])}-${Number(iyEtiket[2])}`;
+  }
+
+  const tarihAlanlari = Array.from(doc.querySelectorAll(
+    ".match-date, .date, [class*='date'], [id*='Date'], .match-info, .match-header"
+  ))
+    .filter(el => !el.closest("table, .md, #tblOdds, .detail-title"))
+    .map(el => String(el.textContent || "").trim())
+    .join(" ");
+
+  const tarihMatch = (tarihAlanlari || metin).match(/\b(\d{2}[./-]\d{2}[./-]\d{4})\b/);
+  const ligEl = doc.querySelector(".league-name, .match-league, [class*='league'], .breadcrumb");
+  const lig = ligEl ? takimAdiTemizle(ligEl.textContent).slice(0, 45) : "";
+
+  return {
+    ev: takimlar.ev || "",
+    dep: takimlar.dep || "",
+    iySkor,
+    msSkor,
+    tarih: tarihMatch ? tarihMatch[1] : "-",
+    lig: lig || "-"
+  };
+}
+
+function referansOzetGoster(ozet) {
+  const bar = document.getElementById("refOzetBar");
+  if (!bar) return;
+  const baslik = (ozet.ev || ozet.dep) ? `${ozet.ev || "?"} - ${ozet.dep || "?"}` : "Referans Maç";
+  bar.innerHTML = `
+    <span class="ref-badge">${baslik}</span>
+    <span class="ref-badge">İY: ${ozet.iySkor}</span>
+    <span class="ref-badge">MS: ${ozet.msSkor}</span>
+    <span class="ref-badge">${ozet.tarih}</span>
+    ${ozet.lig !== "-" ? `<span class="ref-badge">${ozet.lig}</span>` : ""}
+  `;
+  bar.style.display = "flex";
+}
+
+function tumTikleriAyarla(durum) {
+  document.querySelectorAll(".ref-check").forEach(cb => { cb.checked = durum; });
+}
+
+function ustFiltreleriTemizle() {
+  ["dateStart", "dateEnd", "filterLig", "filterEvSahibi", "filterDeplasman", "filterIYSKor", "filterMSSkor", "filterIYSonuc", "filterMSSonuc", "filter25AU", "filterKG", "filterToplamGol", "filterIYKorner", "filterMSKorner", "filterSariKart", "filterKirmiziKart"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  for (const inputId of CSV_KUTU_MAP.keys()) {
+    const el = document.getElementById(inputId);
+    if (el) el.value = "";
+  }
+}
+
+function satirSutunDegeriAl(row, anahtar) {
+  if (row && Object.prototype.hasOwnProperty.call(row, anahtar)) {
+    return row[anahtar];
+  }
+  const hedef = trLower(anahtar);
+  if (row) {
+    for (const k of Object.keys(row)) {
+      if (trLower(k) === hedef) return row[k];
+    }
+  }
+  return "";
+}
+
+async function referansCek() {
+  const durum = document.getElementById("durum");
+  durum.className = "status-msg";
+  durum.textContent = "Çekiliyor...";
+  
+  const checkedBoxes = Array.from(document.querySelectorAll('.ref-check:checked')).map(cb => cb.id.replace('chk_', ''));
+  const checkAll = checkedBoxes.length === 0;
+
+  try {
+    const link = document.getElementById("url").value.trim();
+    let macId = link;
+    const m = link.match(/[?&]id=(\d+)/);
+    if (m) macId = m[1];
+    const target = `https://arsiv.mackolik.com/Match/Default.aspx?id=${macId}`;
+    const res = await fetch(PROXY + encodeURIComponent(target));
+    if (!res.ok) throw new Error("Proxy hatası: " + res.status);
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, "text/html");
+
+    const takimlar = takimIsimleriniAyikla(doc, html);
+    const evInput = document.getElementById("refEvSahibi");
+    const depInput = document.getElementById("refDeplasman");
+    if (evInput) evInput.value = takimlar.ev;
+    if (depInput) depInput.value = takimlar.dep;
+
+    const ozet = referansMacOzetiAyikla(doc, html, takimlar);
+    referansOzetGoster(ozet);
+
+    const markets = {
+      "Maç Sonucu": {},
+      "Karşılıklı Gol": {},
+      "1,5 Alt/Üst": {},
+      "2,5 Alt/Üst": {},
+      "3,5 Alt/Üst": {},
+      "1. Yarı Sonucu": {},
+      "1. Yarı 0,5 Alt/Üst": {},
+      "1. Yarı 1,5 Alt/Üst": {},
+      "Toplam Gol Aralığı": {},
+      "İlk Yarı/Maç Sonucu": {},
+      "Maç Sonucu ve (2,5) Alt/Üst": {},
+      "Maç Sonucu ve (1,5) Alt/Üst": {}
+    };
+
+    doc.querySelectorAll("div.md").forEach(blok => {
+      const titleEl = blok.querySelector(".detail-title");
+      if (!titleEl) return;
+      let market = "";
+      for (const n of titleEl.childNodes) if (n.nodeType === 3) market += n.textContent;
+      market = market.replace(/\s+/g, " ").trim();
+      if (!markets.hasOwnProperty(market)) return;
+
+      const tablo = blok.querySelector("table#tblOdds");
+      if (tablo) {
+        tablo.querySelectorAll("td").forEach(td => {
+          const secEl = td.querySelector(".market"); if (!secEl) return;
+          const sec = secEl.textContent.trim();
+          let oran = "";
+          for (const d of td.querySelectorAll("div")) {
+            if (d.classList.contains("market")) continue;
+            const t = d.textContent.trim();
+            if (/^\d+[.,]\d+$/.test(t)) { oran = t; break; }
+          }
+          if(oran) markets[market][sec] = oran;
+        });
+      }
+      blok.querySelectorAll(".sgoutcome-name").forEach(isimEl => {
+        const sec = isimEl.textContent.trim();
+        const wrap = isimEl.parentElement;
+        const valEl = wrap?.querySelector(".sgoutcome-value a") || wrap?.querySelector(".sgoutcome-value");
+        if (!valEl) return;
+        const oran = valEl.textContent.trim();
+        if (/^\d+[.,]\d+$/.test(oran)) markets[market][sec] = oran;
+      });
+    });
+
+    const fill = (id, val) => {
+      if (checkAll || checkedBoxes.includes(id)) {
+        document.getElementById("ref" + id).value = val || "";
+      }
+    };
+
+    fill("MS1", markets["Maç Sonucu"]["1"]);
+    fill("MSX", markets["Maç Sonucu"]["X"]);
+    fill("MS2", markets["Maç Sonucu"]["2"]);
+    
+    fill("KGVar", markets["Karşılıklı Gol"]["Var"]);
+    fill("KGYok", markets["Karşılıklı Gol"]["Yok"]);
+
+    fill("A15Alt", markets["1,5 Alt/Üst"]["Alt"]);
+    fill("A15Ust", markets["1,5 Alt/Üst"]["Üst"]);
+    
+    fill("A25Alt", markets["2,5 Alt/Üst"]["Alt"]);
+    fill("A25Ust", markets["2,5 Alt/Üst"]["Üst"]);
+
+    fill("A35Alt", markets["3,5 Alt/Üst"]["Alt"]);
+    fill("A35Ust", markets["3,5 Alt/Üst"]["Üst"]);
+
+    fill("IY1", markets["1. Yarı Sonucu"]["1"]);
+    fill("IYX", markets["1. Yarı Sonucu"]["X"]);
+    fill("IY2", markets["1. Yarı Sonucu"]["2"]);
+
+    fill("IY05Alt", markets["1. Yarı 0,5 Alt/Üst"]["Alt"]);
+    fill("IY05Ust", markets["1. Yarı 0,5 Alt/Üst"]["Üst"]);
+
+    fill("IY15Alt", markets["1. Yarı 1,5 Alt/Üst"]["Alt"]);
+    fill("IY15Ust", markets["1. Yarı 1,5 Alt/Üst"]["Üst"]);
+
+    fill("TGA01", markets["Toplam Gol Aralığı"]["0-1 Gol"]);
+    fill("TGA23", markets["Toplam Gol Aralığı"]["2-3 Gol"]);
+    fill("TGA45", markets["Toplam Gol Aralığı"]["4-5 Gol"]);
+    fill("TGA6", markets["Toplam Gol Aralığı"]["6+ Gol"]);
+
+    for (const kod of ["1/1","1/X","1/2","X/1","X/X","X/2","2/1","2/X","2/2"]) {
+      fill("IYMS" + kod.replace("/", ""), markets["İlk Yarı/Maç Sonucu"][kod]);
+    }
+    for (const sec of ["1 ve Alt","X ve Alt","2 ve Alt","1 ve Üst","X ve Üst","2 ve Üst"]) {
+      const keySuffix = sec.replace(/\s+ve\s+/g, "").replace("Üst", "Ust").replace("Alt", "Alt");
+      fill("MS25_" + keySuffix, markets["Maç Sonucu ve (2,5) Alt/Üst"][sec]);
+      fill("MS15_" + keySuffix, markets["Maç Sonucu ve (1,5) Alt/Üst"][sec]);
+    }
+
+    durum.className = "status-msg status-ok";
+    durum.textContent = checkAll ? "Tüm oranlar çekildi." : "Seçili oranlar çekildi.";
+  } catch (e) {
+    durum.className = "status-msg status-err";
+    durum.textContent = "Hata: " + e.message;
+  }
+}
+
+async function eslestir() {
+  const durum = document.getElementById("durum");
+  const tbody = document.querySelector("#sonucTablosu tbody");
+  const theadRow = document.getElementById("theadRow");
+  tbody.innerHTML = "";
+  document.getElementById("sayac").textContent = "";
+  document.getElementById("istatistikler").style.display = "none";
+  document.getElementById("sayfalama").style.display = "none";
+  AKTIF_KART_FILTRE = "";
+  SIRALAMA_SUTUN = "";
+  SIRALAMA_YON = 1;
+  document.querySelectorAll(".stat-chip.clickable").forEach(k => k.classList.remove("active"));
+  const btnKartTemizle = document.getElementById("btnKartTemizle");
+  if (btnKartTemizle) btnKartTemizle.style.display = "none";
+  durum.className = "status-msg";
+  durum.textContent = "";
+
+  const getVal = (id) => {
+    const el = document.getElementById(id);
+    return el ? el.value.trim().replace(",", ".") : "";
+  };
+  const raw = {
+    MS1: getVal("refMS1"), MSX: getVal("refMSX"), MS2: getVal("refMS2"),
+    KGVar: getVal("refKGVar"), KGYok: getVal("refKGYok"),
+    A15Alt: getVal("refA15Alt"), A15Ust: getVal("refA15Ust"),
+    A25Alt: getVal("refA25Alt"), A25Ust: getVal("refA25Ust"),
+    A35Alt: getVal("refA35Alt"), A35Ust: getVal("refA35Ust"),
+    IY1: getVal("refIY1"), IYX: getVal("refIYX"), IY2: getVal("refIY2"),
+    IY05Alt: getVal("refIY05Alt"), IY05Ust: getVal("refIY05Ust"),
+    IY15Alt: getVal("refIY15Alt"), IY15Ust: getVal("refIY15Ust"),
+    TGA01: getVal("refTGA01"), TGA23: getVal("refTGA23"), TGA45: getVal("refTGA45"), TGA6: getVal("refTGA6"),
+    IYMS11: getVal("refIYMS11"), IYMS1X: getVal("refIYMS1X"), IYMS12: getVal("refIYMS12"),
+    IYMSX1: getVal("refIYMSX1"), IYMSXX: getVal("refIYMSXX"), IYMSX2: getVal("refIYMSX2"),
+    IYMS21: getVal("refIYMS21"), IYMS2X: getVal("refIYMS2X"), IYMS22: getVal("refIYMS22"),
+    MS25_1Alt: getVal("refMS25_1Alt"), MS25_XAlt: getVal("refMS25_XAlt"), MS25_2Alt: getVal("refMS25_2Alt"),
+    MS25_1Ust: getVal("refMS25_1Ust"), MS25_XUst: getVal("refMS25_XUst"), MS25_2Ust: getVal("refMS25_2Ust"),
+    MS15_1Alt: getVal("refMS15_1Alt"), MS15_XAlt: getVal("refMS15_XAlt"), MS15_2Alt: getVal("refMS15_2Alt"),
+    MS15_1Ust: getVal("refMS15_1Ust"), MS15_XUst: getVal("refMS15_XUst"), MS15_2Ust: getVal("refMS15_2Ust")
+  };
+
+  const tolRaw = parseFloat(String(document.getElementById("refTolerans")?.value ?? "").replace(",", "."));
+  const tolerans = !isNaN(tolRaw) && tolRaw > 0 ? tolRaw : 0;
+
+  const dateStart = document.getElementById("dateStart")?.value || "";
+  const dateEnd = document.getElementById("dateEnd")?.value || "";
+  const filterLig = trLower(document.getElementById("filterLig")?.value.trim() || "");
+  const filterEvSahibi = trLower(document.getElementById("filterEvSahibi")?.value.trim() || "");
+  const filterDeplasman = trLower(document.getElementById("filterDeplasman")?.value.trim() || "");
+  const filterIYSKor = skorNormalize(document.getElementById("filterIYSKor")?.value.trim() || "");
+  const filterMSSkor = skorNormalize(document.getElementById("filterMSSkor")?.value.trim() || "");
+  const filterIYSonuc = document.getElementById("filterIYSonuc")?.value || "";
+  const filterMSSonuc = document.getElementById("filterMSSonuc")?.value || "";
+  const filter25AU = document.getElementById("filter25AU")?.value || "";
+  const filterKG = document.getElementById("filterKG")?.value || "";
+  const filterToplamGol = document.getElementById("filterToplamGol")?.value || "";
+  const filterIYKorner = skorNormalize(document.getElementById("filterIYKorner")?.value.trim() || "");
+  const filterMSKorner = skorNormalize(document.getElementById("filterMSKorner")?.value.trim() || "");
+  const filterSariKart = skorNormalize(document.getElementById("filterSariKart")?.value.trim() || "");
+  const filterKirmiziKart = skorNormalize(document.getElementById("filterKirmiziKart")?.value.trim() || "");
+  const aktifCsvKutular = aktifCsvKutulariniAl();
+
+  const anyFilled = Object.values(raw).some(v => v !== "") || Boolean(dateStart || dateEnd || filterLig || filterEvSahibi || filterDeplasman || filterIYSKor || filterMSSkor || filterIYSonuc || filterMSSonuc || filter25AU || filterKG || filterToplamGol || filterIYKorner || filterMSKorner || filterSariKart || filterKirmiziKart || aktifCsvKutular.length > 0);
+  if (!anyFilled) {
+    durum.className = "status-msg status-err";
+    durum.textContent = "En az bir oran veya filtre kriteri girin.";
+    return;
+  }
+
+  const cols = {
+    MS1: "Maç Sonucu | 1", MSX: "Maç Sonucu | X", MS2: "Maç Sonucu | 2",
+    KGVar: "Karşılıklı Gol | Var", KGYok: "Karşılıklı Gol | Yok",
+    A15Alt: "1,5 Alt/Üst | Alt", A15Ust: "1,5 Alt/Üst | Üst",
+    A25Alt: "2,5 Alt/Üst | Alt", A25Ust: "2,5 Alt/Üst | Üst",
+    A35Alt: "3,5 Alt/Üst | Alt", A35Ust: "3,5 Alt/Üst | Üst",
+    IY1: "1. Yarı Sonucu | 1", IYX: "1. Yarı Sonucu | X", IY2: "1. Yarı Sonucu | 2",
+    IY05Alt: "1. Yarı 0,5 Alt/Üst | Alt", IY05Ust: "1. Yarı 0,5 Alt/Üst | Üst",
+    IY15Alt: "1. Yarı 1,5 Alt/Üst | Alt", IY15Ust: "1. Yarı 1,5 Alt/Üst | Üst",
+    TGA01: "Toplam Gol Aralığı | 0-1 Gol", TGA23: "Toplam Gol Aralığı | 2-3 Gol", 
+    TGA45: "Toplam Gol Aralığı | 4-5 Gol", TGA6: "Toplam Gol Aralığı | 6+ Gol",
+    IYMS11: "İlk Yarı/Maç Sonucu | 1/1", IYMS1X: "İlk Yarı/Maç Sonucu | 1/X", IYMS12: "İlk Yarı/Maç Sonucu | 1/2",
+    IYMSX1: "İlk Yarı/Maç Sonucu | X/1", IYMSXX: "İlk Yarı/Maç Sonucu | X/X", IYMSX2: "İlk Yarı/Maç Sonucu | X/2",
+    IYMS21: "İlk Yarı/Maç Sonucu | 2/1", IYMS2X: "İlk Yarı/Maç Sonucu | 2/X", IYMS22: "İlk Yarı/Maç Sonucu | 2/2",
+    MS25_1Alt: "Maç Sonucu ve (2,5) Alt/Üst | 1 ve Alt", MS25_XAlt: "Maç Sonucu ve (2,5) Alt/Üst | X ve Alt", MS25_2Alt: "Maç Sonucu ve (2,5) Alt/Üst | 2 ve Alt",
+    MS25_1Ust: "Maç Sonucu ve (2,5) Alt/Üst | 1 ve Üst", MS25_XUst: "Maç Sonucu ve (2,5) Alt/Üst | X ve Üst", MS25_2Ust: "Maç Sonucu ve (2,5) Alt/Üst | 2 ve Üst",
+    MS15_1Alt: "Maç Sonucu ve (1,5) Alt/Üst | 1 ve Alt", MS15_XAlt: "Maç Sonucu ve (1,5) Alt/Üst | X ve Alt", MS15_2Alt: "Maç Sonucu ve (1,5) Alt/Üst | 2 ve Alt",
+    MS15_1Ust: "Maç Sonucu ve (1,5) Alt/Üst | 1 ve Üst", MS15_XUst: "Maç Sonucu ve (1,5) Alt/Üst | X ve Üst", MS15_2Ust: "Maç Sonucu ve (1,5) Alt/Üst | 2 ve Üst"
+  };
+
+  const targets = {};
+  for (const key in raw) { targets[key] = raw[key] !== "" ? parseFloat(raw[key]) : null; }
+  const aktifKeys = Object.keys(targets).filter(k => targets[k] !== null);
+  
+  try {
+    durum.textContent = "CSV yükleniyor...";
+    await csvYukle();
+
+    const oranUygunMu = (val, hedef) => {
+      if (isNaN(val) || hedef === null || isNaN(hedef)) return false;
+      if (tolerans > 0) return Math.abs(val - hedef) <= tolerans + 1e-9;
+      return val === hedef;
+    };
+
+    const alanEslesiyorMu = (row, adaySutunlar, aranan) => {
+      if (!aranan) return true;
+      for (const s of adaySutunlar) {
+        const v = skorNormalize(satirSutunDegeriAl(row, s));
+        if (v && v === aranan) return true;
+      }
+      return false;
+    };
+
+    const temelUygun = (row) => {
+      const rTarih = row["Tarih"] || "";
+      if (dateStart && rTarih < dateStart) return false;
+      if (dateEnd && rTarih > dateEnd) return false;
+      if (filterLig && !trLower(row["Lig/Sezon"] || "").includes(filterLig)) return false;
+      if (filterEvSahibi && !trLower(row["Ev Sahibi"] || "").includes(filterEvSahibi)) return false;
+      if (filterDeplasman && !trLower(row["Deplasman"] || "").includes(filterDeplasman)) return false;
+      if (filterIYSKor && skorNormalize(row["İY Skor"]) !== filterIYSKor) return false;
+      if (filterMSSkor && skorNormalize(row["Skor"]) !== filterMSSkor) return false;
+      if (filterIYSonuc && skorSonucKodu(row["İY Skor"]) !== filterIYSonuc) return false;
+      if (filterMSSonuc && skorSonucKodu(row["Skor"]) !== filterMSSonuc) return false;
+      if (!alanEslesiyorMu(row, ["İY Korner", "1. Yarı Korner", "1.Yarı Korner"], filterIYKorner)) return false;
+      if (!alanEslesiyorMu(row, ["MS Korner", "Korner", "Toplam Korner"], filterMSKorner)) return false;
+      if (!alanEslesiyorMu(row, ["Sarı Kart", "Sarı Kartlar"], filterSariKart)) return false;
+      if (!alanEslesiyorMu(row, ["Kırmızı Kart", "Kırmızı Kartlar"], filterKirmiziKart)) return false;
+      if (filter25AU || filterKG || filterToplamGol) {
+        const gol = skorGolBilgisi(row["Skor"]);
+        if (!gol) return false;
+        if (filter25AU && gol.au25 !== filter25AU) return false;
+        if (filterKG && gol.kg !== filterKG) return false;
+        if (filterToplamGol && gol.tga !== filterToplamGol) return false;
+      }
+      for (const k of aktifCsvKutular) {
+        const hucreRaw = String(row[k.baslik] ?? "").trim().replace(",", ".");
+        if (!isNaN(k.sayi) && hucreRaw !== "") {
+          const hucreSayi = parseFloat(hucreRaw);
+          if (!isNaN(hucreSayi) && oranUygunMu(hucreSayi, k.sayi)) continue;
+        }
+        if (!trLower(hucreRaw).includes(k.deger)) return false;
+      }
+      return true;
+    };
+
+    const adaylar = CSV_ROWS.filter(temelUygun);
+    let eslesenler = [];
+    let yuvarlamaKullanildi = false;
+    let kismiKullanildi = false;
+
+    if (aktifKeys.length > 0) {
+      eslesenler = adaylar.filter(row => {
+        for (const key of aktifKeys) {
+          const val = parseFloat(String(row[cols[key]] || "").replace(",", "."));
+          if (!oranUygunMu(val, targets[key])) return false;
+        }
+        return true;
+      }).map(row => ({
+        ...row,
+        __tutanSayi: aktifKeys.length,
+        __eslesmeEtiketi: `${aktifKeys.length}/${aktifKeys.length} ${tolerans > 0 ? `±${tolerans}` : "Tam"}`
+      }));
+
+      if (eslesenler.length === 0) {
+        yuvarlamaKullanildi = true;
+        eslesenler = adaylar.filter(row => {
+          for (const key of aktifKeys) {
+            const val = parseFloat(String(row[cols[key]] || "").replace(",", "."));
+            if (isNaN(val)) return false;
+            if (customRound(val) !== customRound(targets[key])) return false;
+          }
+          return true;
+        }).map(row => ({ ...row, __tutanSayi: aktifKeys.length, __eslesmeEtiketi: `${aktifKeys.length}/${aktifKeys.length} Yuvarlama` }));
+      }
+
+      if (eslesenler.length === 0) {
+        kismiKullanildi = true;
+        eslesenler = [];
+        for (const row of adaylar) {
+          let tutan = 0;
+          for (const key of aktifKeys) {
+            const val = parseFloat(String(row[cols[key]] || "").replace(",", "."));
+            if (!isNaN(val) && (oranUygunMu(val, targets[key]) || customRound(val) === customRound(targets[key]))) {
+              tutan++;
+            }
+          }
+          if (tutan > 0) {
+            eslesenler.push({ ...row, __tutanSayi: tutan, __eslesmeEtiketi: `${tutan}/${aktifKeys.length} Kısmi` });
+          }
+        }
+      }
+    } else {
+      eslesenler = adaylar.map(row => ({ ...row }));
+    }
+
+    const aktifBaslikAdlari = aktifCsvKutular.map(k => k.baslik);
+    const temelGoster = CSV_COLS.filter(c =>
+      ["Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","İY Skor","Skor"].includes(c) ||
+      Object.values(cols).includes(c) ||
+      aktifBaslikAdlari.includes(c)
+    );
+    const goster = eslesenler.some(r => r["__eslesmeEtiketi"]) ? ["Eşleşme", ...temelGoster] : temelGoster;
+    theadRow.innerHTML = goster.map(c => `<th onclick="sutunSirala('${c.replace(/'/g, "\\'")}')">${c}</th>`).join("");
+
+    if (eslesenler.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="${goster.length}" style="text-align:center; color:var(--muted); padding:28px;">Eşleşen maç bulunamadı.</td></tr>`;
+      durum.className = "status-msg status-err";
+      durum.textContent = "Kriterlere uyan maç yok.";
+      return;
+    }
+
+    eslesenler.sort((a, b) => {
+      const fark = (b.__tutanSayi || 0) - (a.__tutanSayi || 0);
+      if (fark !== 0) return fark;
+      return String(a["Tarih"]).localeCompare(String(b["Tarih"]));
+    });
+    
+    TUM_ESLESENLER = eslesenler;
+    GORUNEN_ESLESENLER = [...eslesenler];
+    GUNCEL_SAYFA = 1;
+    
+    hesaplaIstatistik(TUM_ESLESENLER);
+    cizSayfa();
+
+    document.getElementById("sayac").textContent = `— ${TUM_ESLESENLER.length} maç`;
+    
+    if (kismiKullanildi) {
+      durum.className = "status-msg status-warn";
+      durum.textContent = `Tam eşleşme yok; kısmi eşleşmeler (${TUM_ESLESENLER[0].__eslesmeEtiketi}) listelendi.`;
+    } else if (yuvarlamaKullanildi) {
+      durum.className = "status-msg status-warn";
+      durum.textContent = "Tam eşleşme yok; yuvarlanmış oran eşleşmeleri listelendi.";
+    } else {
+      durum.className = "status-msg status-ok";
+      durum.textContent = tolerans > 0 ? `Eşleşmeler bulundu (±${tolerans} tolerans).` : "Eşleşmeler bulundu.";
+    }
+  } catch (e) {
+    durum.className = "status-msg status-err";
+    durum.textContent = "Hata: " + e.message;
+  }
+}
+
+function satirKartFiltreyeUygunMu(row, filtre) {
+  if (!filtre) return true;
+  const [tip, deger] = filtre.split(":");
+  const skorParcala = (d) => {
+    const m = String(d ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
+    return m ? [Number(m[1]), Number(m[2])] : null;
+  };
+  const sonucKodu = (ev, dep) => ev > dep ? "1" : ev === dep ? "X" : "2";
+  const ms = skorParcala(row["Skor"]);
+  const iy = skorParcala(row["İY Skor"]);
+  if (!ms) return false;
+  const [ev, dep] = ms;
+  const msKod = sonucKodu(ev, dep);
+  const iyKod = iy ? sonucKodu(iy[0], iy[1]) : "";
+  const toplam = ev + dep;
+  const golBilgi = skorGolBilgisi(row["Skor"]);
+
+  if (tip === "iy") return iyKod === deger;
+  if (tip === "ms") return msKod === deger;
+  if (tip === "au25") return golBilgi && golBilgi.au25 === deger;
+  if (tip === "kg") return golBilgi && golBilgi.kg === deger;
+  if (tip === "kg25ust") return ev > 0 && dep > 0 && toplam > 2;
+  if (tip === "tga") return golBilgi && golBilgi.tga === deger;
+  if (tip === "iyms") return iy && (iyKod + msKod) === deger;
+  if (tip === "ms25") return (msKod + (toplam <= 2 ? "Alt" : "Ust")) === deger;
+  if (tip === "ms15") return (msKod + (toplam <= 1 ? "Alt" : "Ust")) === deger;
+  return true;
+}
+
+function kartFiltrele(filtre, el) {
+  if (AKTIF_KART_FILTRE === filtre) {
+    kartFiltreSifirla();
+    return;
+  }
+  AKTIF_KART_FILTRE = filtre;
+  document.querySelectorAll(".stat-chip.clickable").forEach(k => k.classList.remove("active"));
+  if (el) el.classList.add("active");
+  const btn = document.getElementById("btnKartTemizle");
+  if (btn) btn.style.display = "inline-flex";
+  GORUNEN_ESLESENLER = TUM_ESLESENLER.filter(r => satirKartFiltreyeUygunMu(r, AKTIF_KART_FILTRE));
+  GUNCEL_SAYFA = 1;
+  cizSayfa();
+  document.getElementById("sayac").textContent = `— ${GORUNEN_ESLESENLER.length} / ${TUM_ESLESENLER.length} maç`;
+}
+
+function kartFiltreSifirla() {
+  AKTIF_KART_FILTRE = "";
+  document.querySelectorAll(".stat-chip.clickable").forEach(k => k.classList.remove("active"));
+  const btn = document.getElementById("btnKartTemizle");
+  if (btn) btn.style.display = "none";
+  GORUNEN_ESLESENLER = [...TUM_ESLESENLER];
+  GUNCEL_SAYFA = 1;
+  cizSayfa();
+  document.getElementById("sayac").textContent = `— ${TUM_ESLESENLER.length} maç`;
+}
+
+function sutunSirala(kolon) {
+  if (SIRALAMA_SUTUN === kolon) {
+    SIRALAMA_YON *= -1;
+  } else {
+    SIRALAMA_SUTUN = kolon;
+    SIRALAMA_YON = 1;
+  }
+  GORUNEN_ESLESENLER.sort((a, b) => {
+    const va = kolon === "Eşleşme" ? (a["__eslesmeEtiketi"] ?? "") : (a[kolon] ?? "");
+    const vb = kolon === "Eşleşme" ? (b["__eslesmeEtiketi"] ?? "") : (b[kolon] ?? "");
+    const na = parseFloat(String(va).replace(",", "."));
+    const nb = parseFloat(String(vb).replace(",", "."));
+    if (!isNaN(na) && !isNaN(nb) && String(va).trim() !== "" && String(vb).trim() !== "") {
+      return (na - nb) * SIRALAMA_YON;
+    }
+    return String(va).localeCompare(String(vb), "tr-TR") * SIRALAMA_YON;
+  });
+  GUNCEL_SAYFA = 1;
+  cizSayfa();
+}
+
+function istatistikKutulariniRenklendir() {
+  const siniflar = ["chip-kirmizi", "chip-turuncu", "chip-yesil"];
+  document.querySelectorAll(".stats-chips").forEach(grup => {
+    const kartlar = Array.from(grup.querySelectorAll(".stat-chip.clickable")).map(chip => {
+      chip.classList.remove("chip-kirmizi", "chip-turuncu", "chip-yesil");
+      const sayiSpan = chip.querySelector("span:first-of-type");
+      const deger = Number(sayiSpan ? sayiSpan.textContent.trim() : 0);
+      return { chip, deger: isNaN(deger) ? 0 : deger };
+    });
+
+    const benzersizYuksekler = Array.from(
+      new Set(kartlar.filter(k => k.deger > 0).map(k => k.deger))
+    ).sort((a, b) => b - a).slice(0, 3);
+
+    kartlar.forEach(k => {
+      const sira = benzersizYuksekler.indexOf(k.deger);
+      if (sira !== -1 && siniflar[sira]) {
+        k.chip.classList.add(siniflar[sira]);
+      }
+    });
+  });
+}
+
+function hesaplaIstatistik(rows) {
+  let sayiIY1 = 0, sayiIYX = 0, sayiIY2 = 0;
+  let sayi1 = 0, sayiX = 0, sayi2 = 0, sayiAlt = 0, sayiUst = 0, sayiKGVar = 0, sayiKGYok = 0, sayiKG25Ust = 0;
+  let sayiTGA01 = 0, sayiTGA23 = 0, sayiTGA45 = 0, sayiTGA6 = 0;
+  let toplamMSGol = 0, toplamIYGol = 0;
+  let gecerliIY = 0, gecerliMac = 0, gecerliIYMS = 0;
+
+  const iymsSayilar = {
+    "11": 0, "1X": 0, "12": 0,
+    "X1": 0, "XX": 0, "X2": 0,
+    "21": 0, "2X": 0, "22": 0
+  };
+
+  const ms25Sayilar = {
+    "1Alt": 0, "XAlt": 0, "2Alt": 0,
+    "1Ust": 0, "XUst": 0, "2Ust": 0
+  };
+
+  const ms15Sayilar = {
+    "1Alt": 0, "XAlt": 0, "2Alt": 0,
+    "1Ust": 0, "XUst": 0, "2Ust": 0
+  };
+
+  const skorParcala = (deger) => {
+    const m = String(deger ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
+    return m ? [Number(m[1]), Number(m[2])] : null;
+  };
+  const sonucKodu = (ev, dep) => ev > dep ? "1" : ev === dep ? "X" : "2";
+
+  for (const row of rows) {
+    const msSkor = skorParcala(row["Skor"]);
+    const iySkor = skorParcala(row["İY Skor"]);
+
+    let iyKod = "";
+    if (iySkor) {
+      const [iyEv, iyDep] = iySkor;
+      gecerliIY++;
+      toplamIYGol += (iyEv + iyDep);
+      iyKod = sonucKodu(iyEv, iyDep);
+      if (iyKod === "1") sayiIY1++;
+      else if (iyKod === "X") sayiIYX++;
+      else sayiIY2++;
+    }
+
+    if (msSkor) {
+      const [ev, dep] = msSkor;
+      gecerliMac++;
+      const msKod = sonucKodu(ev, dep);
+      if (msKod === "1") sayi1++;
+      else if (msKod === "X") sayiX++;
+      else sayi2++;
+
+      const toplamGol = ev + dep;
+      toplamMSGol += toplamGol;
+      if (toplamGol <= 2) sayiAlt++;
+      else sayiUst++;
+
+      const kgVar = (ev > 0 && dep > 0);
+      if (kgVar) sayiKGVar++;
+      else sayiKGYok++;
+
+      if (kgVar && toplamGol > 2) sayiKG25Ust++;
+
+      if (toplamGol <= 1) sayiTGA01++;
+      else if (toplamGol <= 3) sayiTGA23++;
+      else if (toplamGol <= 5) sayiTGA45++;
+      else sayiTGA6++;
+
+      const altUst25 = toplamGol <= 2 ? "Alt" : "Ust";
+      ms25Sayilar[msKod + altUst25]++;
+
+      const altUst15 = toplamGol <= 1 ? "Alt" : "Ust";
+      ms15Sayilar[msKod + altUst15]++;
+
+      if (iySkor) {
+        const iymsKod = iyKod + msKod;
+        if (iymsSayilar.hasOwnProperty(iymsKod)) {
+          iymsSayilar[iymsKod]++;
+          gecerliIYMS++;
+        }
+      }
+    }
+  }
+
+  const yuzde = (s, payda) => payda === 0 ? "%0" : `(%${Math.round((s / payda) * 100)})`;
+
+  document.getElementById("sayiIY1").textContent = sayiIY1; document.getElementById("yuzdeIY1").textContent = yuzde(sayiIY1, gecerliIY);
+  document.getElementById("sayiIYX").textContent = sayiIYX; document.getElementById("yuzdeIYX").textContent = yuzde(sayiIYX, gecerliIY);
+  document.getElementById("sayiIY2").textContent = sayiIY2; document.getElementById("yuzdeIY2").textContent = yuzde(sayiIY2, gecerliIY);
+
+  document.getElementById("sayi1").textContent = sayi1; document.getElementById("yuzde1").textContent = yuzde(sayi1, gecerliMac);
+  document.getElementById("sayiX").textContent = sayiX; document.getElementById("yuzdeX").textContent = yuzde(sayiX, gecerliMac);
+  document.getElementById("sayi2").textContent = sayi2; document.getElementById("yuzde2").textContent = yuzde(sayi2, gecerliMac);
+  document.getElementById("sayiAlt").textContent = sayiAlt; document.getElementById("yuzdeAlt").textContent = yuzde(sayiAlt, gecerliMac);
+  document.getElementById("sayiUst").textContent = sayiUst; document.getElementById("yuzdeUst").textContent = yuzde(sayiUst, gecerliMac);
+  document.getElementById("sayiKGVar").textContent = sayiKGVar; document.getElementById("yuzdeKGVar").textContent = yuzde(sayiKGVar, gecerliMac);
+  document.getElementById("sayiKGYok").textContent = sayiKGYok; document.getElementById("yuzdeKGYok").textContent = yuzde(sayiKGYok, gecerliMac);
+  document.getElementById("sayiKG25Ust").textContent = sayiKG25Ust; document.getElementById("yuzdeKG25Ust").textContent = yuzde(sayiKG25Ust, gecerliMac);
+
+  document.getElementById("sayiTGA01").textContent = sayiTGA01; document.getElementById("yuzdeTGA01").textContent = yuzde(sayiTGA01, gecerliMac);
+  document.getElementById("sayiTGA23").textContent = sayiTGA23; document.getElementById("yuzdeTGA23").textContent = yuzde(sayiTGA23, gecerliMac);
+  document.getElementById("sayiTGA45").textContent = sayiTGA45; document.getElementById("yuzdeTGA45").textContent = yuzde(sayiTGA45, gecerliMac);
+  document.getElementById("sayiTGA6").textContent = sayiTGA6; document.getElementById("yuzdeTGA6").textContent = yuzde(sayiTGA6, gecerliMac);
+
+  document.getElementById("ortMSGol").textContent = gecerliMac > 0 ? (toplamMSGol / gecerliMac).toFixed(2) : "0.00";
+  document.getElementById("ortIYGol").textContent = gecerliIY > 0 ? (toplamIYGol / gecerliIY).toFixed(2) : "0.00";
+
+  for (const kod of Object.keys(iymsSayilar)) {
+    document.getElementById("sayiIYMS" + kod).textContent = iymsSayilar[kod];
+    document.getElementById("yuzdeIYMS" + kod).textContent = yuzde(iymsSayilar[kod], gecerliIYMS);
+  }
+
+  for (const kod of Object.keys(ms25Sayilar)) {
+    document.getElementById("sayiMS25_" + kod).textContent = ms25Sayilar[kod];
+    document.getElementById("yuzdeMS25_" + kod).textContent = yuzde(ms25Sayilar[kod], gecerliMac);
+  }
+
+  for (const kod of Object.keys(ms15Sayilar)) {
+    document.getElementById("sayiMS15_" + kod).textContent = ms15Sayilar[kod];
+    document.getElementById("yuzdeMS15_" + kod).textContent = yuzde(ms15Sayilar[kod], gecerliMac);
+  }
+
+  istatistikKutulariniRenklendir();
+  document.getElementById("istatistikler").style.display = "flex";
+}
+
+function oranRenkSinifiBul(val, minVal, maxVal) {
+  if (isNaN(val) || minVal === null || maxVal === null) return "";
+  if (maxVal <= minVal) return "oran-turuncu";
+  const oranKonum = (val - minVal) / (maxVal - minVal);
+  if (oranKonum <= 0.25) return "oran-mavi";
+  if (oranKonum <= 0.50) return "oran-yesil";
+  if (oranKonum <= 0.75) return "oran-turuncu";
+  return "oran-kirmizi";
+}
+
+function cizSayfa() {
+  const tbody = document.querySelector("#sonucTablosu tbody");
+  tbody.innerHTML = "";
+  
+  const toplamSayfa = Math.ceil(GORUNEN_ESLESENLER.length / SAYFA_BASI) || 1;
+  if (GUNCEL_SAYFA > toplamSayfa) GUNCEL_SAYFA = toplamSayfa;
+  
+  const start = (GUNCEL_SAYFA - 1) * SAYFA_BASI;
+  const end = start + SAYFA_BASI;
+  const sayfaVerisi = GORUNEN_ESLESENLER.slice(start, end);
+
+  const aktifBaslikAdlari = aktifCsvKutulariniAl().map(k => k.baslik);
+  const temelGoster = CSV_COLS.filter(c =>
+    ["Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","İY Skor","Skor"].includes(c) ||
+    ORAN_SUTUNLARI.includes(c) ||
+    aktifBaslikAdlari.includes(c)
+  );
+  const goster = GORUNEN_ESLESENLER.some(r => r["__eslesmeEtiketi"]) ? ["Eşleşme", ...temelGoster] : temelGoster;
+
+  const sutunSinirlari = {};
+  for (const c of goster) {
+    if (!ORAN_SUTUNLARI.includes(c) && !aktifBaslikAdlari.includes(c)) continue;
+    let min = Infinity;
+    let max = -Infinity;
+    for (const row of GORUNEN_ESLESENLER) {
+      const n = parseFloat(String(row[c] ?? "").replace(",", "."));
+      if (!isNaN(n)) {
+        if (n < min) min = n;
+        if (n > max) max = n;
+      }
+    }
+    if (min !== Infinity && max !== -Infinity) {
+      sutunSinirlari[c] = { min, max };
+    }
+  }
+
+  for (const row of sayfaVerisi) {
+    const tr = tbody.insertRow();
+    for (const c of goster) {
+      const td = tr.insertCell();
+      const hamDeger = c === "Eşleşme" ? (row["__eslesmeEtiketi"] ?? "") : (row[c] ?? "");
+      td.textContent = hamDeger;
+      if (ORAN_SUTUNLARI.includes(c) || aktifBaslikAdlari.includes(c)) {
+        const sayisal = parseFloat(String(hamDeger).replace(",", "."));
+        const sinir = sutunSinirlari[c];
+        if (!isNaN(sayisal) && sinir) {
+          td.className = `oran ${oranRenkSinifiBul(sayisal, sinir.min, sinir.max)}`;
+        } else {
+          td.className = "oran";
+        }
+      }
+    }
+  }
+
+  if (GORUNEN_ESLESENLER.length > SAYFA_BASI) {
+    document.getElementById("sayfalama").style.display = "flex";
+    document.getElementById("sayfaBilgi").textContent = `Sayfa ${GUNCEL_SAYFA} / ${toplamSayfa}`;
+    document.getElementById("btnPrev").disabled = (GUNCEL_SAYFA === 1);
+    document.getElementById("btnNext").disabled = (GUNCEL_SAYFA === toplamSayfa);
+  } else {
+    document.getElementById("sayfalama").style.display = "none";
+  }
+}
+
+function sayfaDegistir(yon) {
+  GUNCEL_SAYFA += yon;
+  cizSayfa();
+}
+
+function indirCSV() {
+  const liste = GORUNEN_ESLESENLER.length > 0 ? GORUNEN_ESLESENLER : TUM_ESLESENLER;
+  if (liste.length === 0) { alert("İndirilecek maç yok."); return; }
+
+  const aktifBaslikAdlari = aktifCsvKutulariniAl().map(k => k.baslik);
+  const temelGoster = CSV_COLS.filter(c =>
+    ["Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","İY Skor","Skor"].includes(c) ||
+    ORAN_SUTUNLARI.includes(c) ||
+    aktifBaslikAdlari.includes(c)
+  );
+  const goster = liste.some(r => r["__eslesmeEtiketi"]) ? ["Eşleşme", ...temelGoster] : temelGoster;
+
+  let csvIcerik = goster.join(";") + "\n";
+  for (const row of liste) {
+    const satir = goster.map(c => {
+      const deger = c === "Eşleşme" ? (row["__eslesmeEtiketi"] ?? "") : (row[c] ?? "");
+      return `"${String(deger).replace(/"/g, '""')}"`;
+    }).join(";");
+    csvIcerik += satir + "\n";
+  }
+
+  const blob = new Blob(["\uFEFF" + csvIcerik], { type: "text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "oran_eslesmeleri.csv";
+  link.click();
+}
+
+function temizle() {
+  document.querySelectorAll('input[type="text"]:not(#url)').forEach(el => el.value = "");
+  document.querySelectorAll('input[type="number"]').forEach(el => el.value = "");
+  document.querySelectorAll('input[type="date"]').forEach(el => el.value = "");
+  document.querySelectorAll('select').forEach(el => el.value = "");
+  document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+  document.querySelectorAll(".stat-chip.clickable").forEach(k => k.classList.remove("active", "chip-kirmizi", "chip-turuncu", "chip-yesil"));
+  const btnKartTemizle = document.getElementById("btnKartTemizle");
+  if (btnKartTemizle) btnKartTemizle.style.display = "none";
+  const ozetBar = document.getElementById("refOzetBar");
+  if (ozetBar) { ozetBar.style.display = "none"; ozetBar.innerHTML = ""; }
+  document.getElementById("durum").textContent = "";
+  document.querySelector("#sonucTablosu tbody").innerHTML = "";
+  document.getElementById("theadRow").innerHTML = "";
+  document.getElementById("sayac").textContent = "";
+  document.getElementById("istatistikler").style.display = "none";
+  document.getElementById("sayfalama").style.display = "none";
+  TUM_ESLESENLER = [];
+  GORUNEN_ESLESENLER = [];
+  AKTIF_KART_FILTRE = "";
+  SIRALAMA_SUTUN = "";
+  SIRALAMA_YON = 1;
+  GUNCEL_SAYFA = 1;
+}
+</script>
+</body>
+</html>
