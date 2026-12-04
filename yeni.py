@@ -2079,6 +2079,10 @@ async def _tek_mac_isle_async(row, tur, genis_veri, hatalar, oran_kolonlari):
                 bilgi[alan] = deger
         bilgi["Kaynak URL"] = sonuc["kaynak_url"]
 
+        # Yeni verileri eklemeden ÖNCE önceki turun oran/istatistik kalıntılarını temizle.
+        # Bu çağrı istatistikler eklendikten sonra yapılırsa yeni istatistikleri de siler.
+        _bilgiden_oran_istatistik_sil(bilgi, oran_kolonlari)
+
         # v15.14: Olaylar (sarı/kırmızı kart, gol, değişiklik)
         for alan, deger in sonuc.get("olaylar", {}).items():
             if deger not in (None, ""):
@@ -2090,9 +2094,6 @@ async def _tek_mac_isle_async(row, tur, genis_veri, hatalar, oran_kolonlari):
                 bilgi[alan] = deger
         bilgi["İstatistik Durumu"] = sonuc.get("ist_durum", "")
         bilgi["Kadro/Olay Kaynağı"] = sonuc.get("matchdata_durum", "")
-
-        # Eski oran/istatistik kalıntılarını temizle
-        _bilgiden_oran_istatistik_sil(bilgi, oran_kolonlari)
 
         # Oranları işle (basketbol marketleri zaten filtrelendi)
         gecerli_oranlar = []
