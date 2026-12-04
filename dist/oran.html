@@ -704,6 +704,24 @@
   .table-wrap { border-radius:10px; }
   table { font-size:12.5px; }
   th,td { padding:9px 11px; }
+
+  .analysis-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px; }
+  .analysis-detail-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:17px; min-width:0; }
+  .analysis-detail-card h3 { margin:0 0 14px; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .analysis-detail-card .bar-list { gap:10px; }
+  .analysis-detail-card .bar-row { grid-template-columns:105px minmax(45px,1fr) 88px; }
+  .confidence-list { display:flex; flex-direction:column; gap:9px; }
+  .confidence-row { display:grid; grid-template-columns:80px minmax(0,1fr); gap:8px; font-size:11px; align-items:start; }
+  .confidence-row strong { font-variant-numeric:tabular-nums; }
+  .confidence-row span { color:var(--muted); text-align:right; }
+  .score-matrix-wrap { overflow-x:auto; }
+  .score-matrix { border-collapse:separate; border-spacing:3px; width:100%; min-width:310px; font-size:11px; text-align:center; }
+  .score-matrix th { color:var(--muted); font-weight:650; background:transparent; padding:5px; }
+  .score-matrix td { background:var(--surface-2); border:1px solid var(--border); border-radius:5px; padding:7px 4px; font-variant-numeric:tabular-nums; }
+  .score-matrix td.matrix-hot { background:var(--primary-soft); border-color:var(--primary); font-weight:750; }
+  .analysis-detail-note { color:var(--muted); font-size:11px; margin-top:10px; line-height:1.5; }
+  @media(max-width:800px) { .analysis-detail-grid {grid-template-columns:1fr;} }
+
   @media(max-width:1050px) { .overview-grid {grid-template-columns:repeat(2,minmax(0,1fr));} .analysis-grid {grid-template-columns:1fr;} }
   @media(max-width:640px) { body {padding:12px;} .card {padding:14px;} .overview-grid {grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;} .overview-card {padding:12px;} .overview-value {font-size:21px;} .main-nav {gap:2px;} .main-nav a {padding:8px 10px;font-size:12px;} }
 
@@ -754,6 +772,42 @@
         <h3>En Sık Gerçekleşen Skorlar</h3>
         <div class="score-list" id="ovSkorListesi"><div class="analysis-empty">Henüz skor verisi yok.</div></div>
       </div>
+    </div>
+
+    <div class="analysis-detail-grid" id="analizDetayGrid">
+      <div class="analysis-detail-card">
+        <h3>Toplam Gol Dağılımı</h3>
+        <div class="bar-list" id="ovGolDagilim"><div class="analysis-empty">Analiz bekleniyor.</div></div>
+      </div>
+      <div class="analysis-detail-card">
+        <h3>KG Var / Yok</h3>
+        <div class="bar-list" id="ovKGBilgi"><div class="analysis-empty">Analiz bekleniyor.</div></div>
+        <div class="analysis-detail-note" id="ovKGNot"></div>
+      </div>
+      <div class="analysis-detail-card">
+        <h3>İlk Yarı Sonuç Dağılımı</h3>
+        <div class="bar-list" id="ovIYDagilim"><div class="analysis-empty">İlk yarı skor verisi bekleniyor.</div></div>
+      </div>
+      <div class="analysis-detail-card">
+        <h3>Skor Matrisi · Ev / Deplasman</h3>
+        <div class="score-matrix-wrap" id="ovSkorMatrisi"><div class="analysis-empty">Skor matrisi bekleniyor.</div></div>
+        <div class="analysis-detail-note">Matriste 0–4 gol aralıkları gösterilir; daha yüksek skorlar toplam analizden çıkarılmaz.</div>
+      </div>
+      <div class="analysis-detail-card">
+        <h3>Korner Analizi</h3>
+        <div class="bar-list" id="ovKorner"><div class="analysis-empty">Korner verisi aranıyor.</div></div>
+        <div class="analysis-detail-note" id="ovKornerNot"></div>
+      </div>
+      <div class="analysis-detail-card">
+        <h3>Kart Analizi</h3>
+        <div class="bar-list" id="ovKart"><div class="analysis-empty">Kart verisi aranıyor.</div></div>
+        <div class="analysis-detail-note" id="ovKartNot"></div>
+      </div>
+    </div>
+    <div class="analysis-detail-card" style="margin-top:14px">
+      <h3>Sonuç Dağılımı · %95 Güven Aralığı</h3>
+      <div class="confidence-list" id="ovGuvenAraligi"><div class="analysis-empty">Yeterli veri bekleniyor.</div></div>
+      <div class="analysis-detail-note">Wilson yöntemiyle hesaplanır. Bu aralık geçmiş örneklem oranının istatistiksel belirsizliğini gösterir; gelecek maçın kesin olasılığı değildir.</div>
     </div>
     <div class="analysis-footnote" id="ovGuvenNotu">Yüzdeler yalnızca eşleşen geçmiş maçların gerçekleşmiş sonuçlarını gösterir; gelecek maç garantisi değildir.</div>
   </section>
@@ -2135,66 +2189,124 @@ function oranFrekansiniGoster(rows, aktifKeys, cols) {
 
 function analizPaneliniGuncelle(rows) {
   const liste = Array.isArray(rows) ? rows : [];
-  let gecerli = 0, toplamGol = 0;
   const sonuc = { "1": 0, "X": 0, "2": 0 };
+  const iySonuc = { "1": 0, "X": 0, "2": 0 };
+  const golDagilim = { "0.5 Üst": 0, "1.5 Üst": 0, "2.5 Üst": 0, "3.5 Üst": 0, "4.5 Üst": 0 };
   const skorlar = new Map();
-  for (const row of liste) {
-    const skor = String(row["Skor"] ?? "").trim();
-    const m = skor.match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
-    if (!m) continue;
-    const ev = Number(m[1]), dep = Number(m[2]);
-    const kod = ev > dep ? "1" : ev === dep ? "X" : "2";
-    sonuc[kod]++;
-    gecerli++;
-    toplamGol += ev + dep;
-    skorlar.set(skor.replace(/\s+/g, ""), (skorlar.get(skor.replace(/\s+/g, "")) || 0) + 1);
+  const matris = Array.from({length:5},()=>Array(5).fill(0));
+  let gecerli = 0, toplamGol = 0, kgVar = 0, kgYok = 0, gecerliIY = 0;
+  const parseSkor = value => {
+    const m = String(value ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
+    return m ? [Number(m[1]),Number(m[2])] : null;
+  };
+  const sonucKodu = (ev,dep) => ev>dep ? "1" : ev===dep ? "X" : "2";
+  const sayisal = value => {
+    const n = Number(String(value ?? "").trim().replace(",","."));
+    return String(value ?? "").trim() !== "" && Number.isFinite(n) ? n : null;
+  };
+  const pair = value => {
+    const m = String(value ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
+    return m ? [Number(m[1]),Number(m[2])] : null;
+  };
+  const countPair = (fields,kind) => {
+    let n=0,total=0,over=0,home=0,draw=0,away=0;
+    for(const row of liste) {
+      let parsed=null;
+      for(const field of fields) { parsed=pair(row[field]); if(parsed) break; }
+      if(!parsed) continue;
+      const [a,b]=parsed; n++; total+=a+b;
+      if(kind==="corner") { if(a>b)home++; else if(a===b)draw++; else away++; }
+      else { if(a>0&&b>0)over++; }
+    }
+    return {n,total,over,home,draw,away};
+  };
+  for(const row of liste) {
+    const ms=parseSkor(row["Skor"]);
+    const iy=parseSkor(row["İY Skor"]);
+    if(iy) { iySonuc[sonucKodu(iy[0],iy[1])]++; gecerliIY++; }
+    if(!ms) continue;
+    const [ev,dep]=ms, toplam=ev+dep;
+    gecerli++; toplamGol+=toplam; sonuc[sonucKodu(ev,dep)]++;
+    if(ev>0&&dep>0)kgVar++; else kgYok++;
+    for(const [line,label] of [[0.5,"0.5 Üst"],[1.5,"1.5 Üst"],[2.5,"2.5 Üst"],[3.5,"3.5 Üst"],[4.5,"4.5 Üst"]]) if(toplam>line)golDagilim[label]++;
+    const normalized=ev+"-"+dep; skorlar.set(normalized,(skorlar.get(normalized)||0)+1);
+    if(ev<5&&dep<5)matris[ev][dep]++;
   }
-  const fmt = n => Number(n).toLocaleString("tr-TR");
-  const el = id => document.getElementById(id);
-  el("ovEslesen").textContent = fmt(liste.length);
-  el("ovSkor").textContent = fmt(gecerli);
-  el("ovGol").textContent = gecerli ? (toplamGol / gecerli).toFixed(2).replace(".", ",") : "—";
-  const siraliSkorlar = Array.from(skorlar.entries()).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0],"tr-TR"));
-  if (siraliSkorlar.length) {
-    el("ovSkorTop").textContent = siraliSkorlar[0][0];
-    el("ovSkorTopNot").textContent = fmt(siraliSkorlar[0][1]) + " kez · %" + Math.round(siraliSkorlar[0][1] / gecerli * 100);
-  } else {
-    el("ovSkorTop").textContent = "—";
-    el("ovSkorTopNot").textContent = "Geçerli skor verisi yok";
+  const fmt=n=>Number(n).toLocaleString("tr-TR");
+  const pct=(n,d)=>d?Math.round(n/d*100):0;
+  const el=id=>document.getElementById(id);
+  const drawBars=(id,items,denominator,emptyText)=>{
+    const target=el(id); target.replaceChildren();
+    if(!denominator){target.innerHTML='<div class="analysis-empty">'+emptyText+'</div>';return;}
+    for(const [label,count] of items){
+      const percent=count/denominator*100;
+      const row=document.createElement("div");row.className="bar-row";
+      const name=document.createElement("strong");name.textContent=label;
+      const track=document.createElement("div");track.className="bar-track";
+      const fill=document.createElement("div");fill.className="bar-fill";fill.style.width=percent.toFixed(1)+"%";track.appendChild(fill);
+      const value=document.createElement("span");value.className="bar-value";value.textContent=fmt(count)+" · %"+Math.round(percent);
+      row.append(name,track,value);target.appendChild(row);
+    }
+  };
+  const siraliSkorlar=Array.from(skorlar.entries()).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"tr-TR"));
+  el("ovEslesen").textContent=fmt(liste.length);
+  el("ovSkor").textContent=fmt(gecerli);
+  el("ovGol").textContent=gecerli?(toplamGol/gecerli).toFixed(2).replace(".",","):"—";
+  el("ovSkorTop").textContent=siraliSkorlar.length?siraliSkorlar[0][0]:"—";
+  el("ovSkorTopNot").textContent=siraliSkorlar.length?fmt(siraliSkorlar[0][1])+" kez · %"+pct(siraliSkorlar[0][1],gecerli):"Geçerli skor verisi yok";
+  el("analizDurumu").textContent=liste.length?"Son analiz · "+new Date().toLocaleString("tr-TR"):"Eşleşen maç bulunamadı";
+  drawBars("ovSonucDagilim",[["Ev sahibi",sonuc["1"]],["Beraberlik",sonuc.X],["Deplasman",sonuc["2"]]],gecerli,"Analiz edilebilir maç skoru yok.");
+  const scoreList=el("ovSkorListesi");scoreList.replaceChildren();
+  if(!siraliSkorlar.length)scoreList.innerHTML='<div class="analysis-empty">Henüz skor verisi yok.</div>';
+  else for(const [score,count] of siraliSkorlar.slice(0,6)){const row=document.createElement("div");row.className="score-row";const name=document.createElement("span");name.textContent=score;const value=document.createElement("strong");value.textContent=fmt(count)+" maç · %"+pct(count,gecerli);row.append(name,value);scoreList.appendChild(row);}
+  drawBars("ovGolDagilim",Object.entries(golDagilim),gecerli,"Geçerli skor verisi yok.");
+  drawBars("ovKGBilgi",[["KG Var",kgVar],["KG Yok",kgYok]],gecerli,"KG analizi için skor verisi yok.");
+  el("ovKGNot").textContent=gecerli?"Payda: "+fmt(gecerli)+" geçerli maç skoru.":"";
+  drawBars("ovIYDagilim",[["İY 1",iySonuc["1"]],["İY X",iySonuc.X],["İY 2",iySonuc["2"]]],gecerliIY,"İlk yarı skor verisi bulunamadı.");
+  const matrixEl=el("ovSkorMatrisi");matrixEl.replaceChildren();
+  if(!gecerli)matrixEl.innerHTML='<div class="analysis-empty">Geçerli skor verisi yok.</div>';
+  else {
+    const max=Math.max(...matris.flat(),0);
+    const table=document.createElement("table");table.className="score-matrix";
+    const head=document.createElement("thead");const hr=document.createElement("tr");
+    ["Ev\\Dep","0","1","2","3","4"].forEach(label=>{const th=document.createElement("th");th.textContent=label;hr.appendChild(th);});head.appendChild(hr);table.appendChild(head);
+    const body=document.createElement("tbody");
+    matris.forEach((line,home)=>{const tr=document.createElement("tr");const th=document.createElement("th");th.textContent=String(home);tr.appendChild(th);line.forEach(count=>{const td=document.createElement("td");td.textContent=fmt(count);if(count>0&&count===max)td.className="matrix-hot";tr.appendChild(td);});body.appendChild(tr);});
+    table.appendChild(body);matrixEl.appendChild(table);
   }
-  el("analizDurumu").textContent = liste.length ? "Son analiz · " + new Date().toLocaleString("tr-TR") : "Eşleşen maç bulunamadı";
-  const dagilim = el("ovSonucDagilim");
-  dagilim.innerHTML = "";
-  if (!gecerli) {
-    dagilim.innerHTML = '<div class="analysis-empty">Analiz edilebilecek geçerli maç skoru bulunamadı.</div>';
-  } else {
-    [["1","Ev sahibi"],["X","Beraberlik"],["2","Deplasman"]].forEach(([kod,ad]) => {
-      const adet = sonuc[kod], yuzde = adet / gecerli * 100;
-      const row = document.createElement("div"); row.className = "bar-row";
-      const label = document.createElement("strong"); label.textContent = ad;
-      const track = document.createElement("div"); track.className = "bar-track";
-      const fill = document.createElement("div"); fill.className = "bar-fill"; fill.style.width = yuzde.toFixed(1) + "%"; track.appendChild(fill);
-      const value = document.createElement("span"); value.className = "bar-value"; value.textContent = adet + " · %" + Math.round(yuzde);
-      row.append(label,track,value); dagilim.appendChild(row);
-    });
+  const corners=countPair(["MS Korner","Korner","Toplam Korner"],"corner");
+  drawBars("ovKorner",[
+    ["Ev sahibi fazla",corners.home],["Eşit",corners.draw],["Deplasman fazla",corners.away]
+  ],corners.n,"CSV içinde okunabilir MS korner skoru bulunamadı.");
+  el("ovKornerNot").textContent=corners.n?"Okunabilen korner kaydı: "+fmt(corners.n)+" · Ortalama toplam: "+(corners.total/corners.n).toFixed(2).replace(".",","):"";
+  const cards=countPair(["Sarı Kart","Sarı Kartlar","MS Sarı Kart"],"card");
+  const red=countPair(["Kırmızı Kart","Kırmızı Kartlar","MS Kırmızı Kart"],"card");
+  const cardRows=[];
+  if(cards.n)cardRows.push(["Sarı kart ort.",cards.total/cards.n]);
+  if(red.n)cardRows.push(["Kırmızı kart ort.",red.total/red.n]);
+  const cardEl=el("ovKart");cardEl.replaceChildren();
+  if(!cardRows.length)cardEl.innerHTML='<div class="analysis-empty">CSV içinde okunabilir kart verisi bulunamadı.</div>';
+  else for(const [label,value] of cardRows){const row=document.createElement("div");row.className="score-row";const a=document.createElement("span");a.textContent=label;const b=document.createElement("strong");b.textContent=value.toFixed(2).replace(".",",");row.append(a,b);cardEl.appendChild(row);}
+  el("ovKartNot").textContent=(cards.n||red.n)?"Sarı kart örneklemi: "+fmt(cards.n)+" · Kırmızı kart örneklemi: "+fmt(red.n):"";
+  const ci=(success,total)=>{
+    if(!total)return null;
+    const z=1.96,p=success/total,z2=z*z,den=1+z2/total;
+    const center=(p+z2/(2*total))/den;
+    const margin=z*Math.sqrt((p*(1-p)/total)+(z2/(4*total*total)))/den;
+    return [Math.max(0,center-margin)*100,Math.min(1,center+margin)*100];
+  };
+  const ciEl=el("ovGuvenAraligi");ciEl.replaceChildren();
+  if(!gecerli)ciEl.innerHTML='<div class="analysis-empty">Güven aralığı için geçerli skor örneklemi yok.</div>';
+  else for(const [label,count] of [["Ev sahibi",sonuc["1"]],["Beraberlik",sonuc.X],["Deplasman",sonuc["2"]]]){
+    const range=ci(count,gecerli);const row=document.createElement("div");row.className="confidence-row";
+    const name=document.createElement("strong");name.textContent=label;
+    const value=document.createElement("span");value.textContent="%"+(count/gecerli*100).toFixed(1).replace(".",",")+" · GA %"+range[0].toFixed(1).replace(".",",")+"–"+range[1].toFixed(1).replace(".",",");
+    row.append(name,value);ciEl.appendChild(row);
   }
-  const scoreList = el("ovSkorListesi");
-  scoreList.innerHTML = "";
-  if (!siraliSkorlar.length) {
-    scoreList.innerHTML = '<div class="analysis-empty">Henüz skor verisi yok.</div>';
-  } else {
-    siraliSkorlar.slice(0,6).forEach(([skor,adet]) => {
-      const row = document.createElement("div"); row.className = "score-row";
-      const name = document.createElement("span"); name.textContent = skor;
-      const value = document.createElement("strong"); value.textContent = adet + " maç · %" + Math.round(adet / gecerli * 100);
-      row.append(name,value); scoreList.appendChild(row);
-    });
-  }
-  el("ovGuvenNotu").textContent = gecerli
-    ? "Örneklem: " + fmt(gecerli) + " geçerli skor / " + fmt(liste.length) + " eşleşme. Yüzdeler geçmiş gerçekleşmelerdir; örneklem büyüklüğü dikkate alınmalıdır."
-    : "Geçerli skor bulunmadığı için yüzdelik analiz üretilmedi.";
+  el("ovGuvenNotu").textContent=gecerli
+    ?"Örneklem: "+fmt(gecerli)+" geçerli skor / "+fmt(liste.length)+" eşleşme. "+(gecerli<30?"Örneklem küçük; oranlar yüksek belirsizlik taşır.":gecerli<100?"Örneklem orta büyüklükte; güven aralıklarını dikkate alın.":"Örneklem 100 veya üzeri; yine de geçmiş frekanslar gelecek sonucu garanti etmez.")
+    :"Geçerli skor bulunmadığı için yüzdelik analiz üretilmedi.";
 }
-
 function cizSayfa() {
   const tbody = document.querySelector("#sonucTablosu tbody");
   tbody.innerHTML = "";
