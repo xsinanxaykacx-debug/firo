@@ -1255,7 +1255,7 @@ async function csvYukle() {
   });
   const tarihler = CSV_ROWS.map(r => String(r["Tarih"] || "").trim()).filter(Boolean).sort();
   const gecerliSkor = CSV_ROWS.reduce((n, r) => {
-    const m = String(r["Skor"] || "").trim().match(/^(\\d+)\\s*[-–—:]\\s*(\\d+)$/);
+    const m = String(r["Skor"] || "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
     return n + (m && gecerliGolSkoruMu(Number(m[1]), Number(m[2])) ? 1 : 0);
   }, 0);
   CSV_META = { toplam: CSV_ROWS.length, gecerliSkor, ilkTarih: tarihler[0] || "-", sonTarih: tarihler[tarihler.length - 1] || "-", guncelleme: res.headers.get("Last-Modified") || "" };
