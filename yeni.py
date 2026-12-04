@@ -190,6 +190,13 @@ def sure_formatla(saniye):
         return f"{dakika} dk {saniye} sn"
     return f"{saniye} sn"
 
+def sure_saat_formatla(saniye):
+    """Geçen süreyi HH:MM:SS biçiminde gösterir; 24 saati aşabilir."""
+    saniye = max(0, int(saniye))
+    saat, kalan = divmod(saniye, 3600)
+    dakika, saniye = divmod(kalan, 60)
+    return f"{saat:02d}:{dakika:02d}:{saniye:02d}"
+
 
 def _basketbol_market_mi(market, secim=""):
     """v15.14: Bahis marketi/seçimi basketbola ait mi?"""
@@ -2544,6 +2551,7 @@ async def iddaa_bahis_oranlari_async(basla, son):
                     print(
                         f"[TUR {tur}] İşlem: {oturumda_islenen:,} | "
                         f"Tamamlanan: {len(tamamlanan_idler):,} | "
+                        f"Süre: {sure_saat_formatla(time.time() - oturum_baslangici)} | "
                         f"{korner_k} {kart_k} | "
                         f"429: {tur_kisitlama_429} 401: {tur_kisitlama_401} "
                         f"403: {tur_kisitlama_403} Hata: {tur_hata}"
@@ -2618,7 +2626,7 @@ async def iddaa_bahis_oranlari_async(basla, son):
             mac_log.kapat()
         except Exception:
             pass
-        print(f"\\n[ÇALIŞMA SÜRESİ] {sure_formatla(time.time() - oturum_baslangici)}")
+        print(f"\\n[ÇALIŞMA SÜRESİ] {sure_saat_formatla(time.time() - oturum_baslangici)}")
 
 
 # ============================================================
