@@ -816,6 +816,12 @@
       <div id="ovOranAralik"><div class="analysis-empty">Analiz için eşleşen maç bekleniyor.</div></div>
       <div class="analysis-detail-note" id="ovOranAralikNot">Getiri, geçmişteki oranlarla yapılan geriye dönük simülasyondur; geleceğe yönelik tahmin değildir. Komisyon ve limitler dahil değildir.</div>
     </div>
+    <div class="analysis-detail-card" style="margin-top:14px">
+      <h3>Aylık Performans Trendi</h3>
+      <div class="analysis-detail-note">Tarih alanı bulunan eşleşmiş maçlar ay bazında gruplanır. Sonuç yüzdeleri yalnızca geçerli skorlar üzerinden hesaplanır.</div>
+      <div id="ovAylikTrend"><div class="analysis-empty">Aylık analiz için eşleşen maç bekleniyor.</div></div>
+      <div class="analysis-detail-note" id="ovAylikTrendNot"></div>
+    </div>
   </section>
 
   <section class="card" id="filtrePaneli">
@@ -2356,7 +2362,52 @@ function analizPaneliniGuncelle(rows) {
   else tablolar.forEach(t=>oranAralikEl.appendChild(t));
   el("ovOranAralikNot").textContent=tablolar.length
     ? "En az 3 maç içeren bantlar gösterilir. *Net getiri: Her maça 1 birim yatırıldığı varsayımıyla; kazanan bahis için o maçın oranı, kaybeden için -1 birim. Hesaplanan örneklem: "+fmt(toplamOrnek)+" maç. Komisyon/limit dahil değildir."
-    : "Yeterli veri bulunamadı; sonuç üretilmedi.";
+    : "Yeterli veri bulunamadı;
+
+   const aylikGruplar=new Map();
+   for(const row of liste) {
+     const rawTarih=String(row["Tarih"]??"").trim();
+     let yilAy="";
+     let tarihMatch=rawTarih.match(/^(\\d{4})[-/.](\\d{1,2})/);
+     if(tarihMatch) yilAy=tarihMatch[1]+"-"+String(tarihMatch[2]).padStart(2,"0");
+     else {
+       tarihMatch=rawTarih.match(/^(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4})$/);
+       if(tarihMatch) yilAy=tarihMatch[3]+"-"+String(tarihMatch[2]).padStart(2,"0");
+     }
+     if(!yilAy) continue;
+     if(!aylikGruplar.has(yilAy)) aylikGruplar.set(yilAy,{n:0,skorN:0,ev:0,ber:0,dep:0,gol:0});
+     const g=aylikGruplar.get(yilAy);g.n++;
+     const score=parseSkor(row["Skor"]);
+     if(score) {
+       g.skorN++;g.gol+=score[0]+score[1];
+       const code=sonucKodu(score[0],score[1]);
+       if(code==="1")g.ev++;else if(code==="X")g.ber++;else g.dep++;
+     }
+   }
+   const aylikEl=el("ovAylikTrend");aylikEl.replaceChildren();
+   const aylikListe=Array.from(aylikGruplar.entries()).sort((a,b)=>a[0].localeCompare(b[0]));
+   if(!aylikListe.length) aylikEl.innerHTML='<div class="analysis-empty">CSV içindeki Tarih alanından okunabilir ay bilgisi bulunamadı.</div>';
+   else {
+     const table=document.createElement("table");table.className="score-matrix odds-band-table";
+     const thead=document.createElement("thead"),hr=document.createElement("tr");
+     ["Ay","Maç","Skorlu maç","MS 1","MS X","MS 2","Ort. gol"].forEach(label=>{const th=document.createElement("th");th.textContent=label;hr.appendChild(th);});
+     thead.appendChild(hr);table.appendChild(thead);
+     const tbody=document.createElement("tbody");
+     for(const [key,g] of aylikListe) {
+       const [year,month]=key.split("-");
+       const monthName=new Date(Number(year),Number(month)-1,1).toLocaleDateString("tr-TR",{month:"short",year:"numeric"});
+       const rate=count=>g.skorN?"%"+(count/g.skorN*100).toFixed(1).replace(".",","):"—";
+       const values=[monthName,fmt(g.n),fmt(g.skorN),rate(g.ev),rate(g.ber),rate(g.dep),g.skorN?(g.gol/g.skorN).toFixed(2).replace(".",","):"—"];
+       const tr=document.createElement("tr");
+       values.forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.appendChild(td);});
+       tbody.appendChild(tr);
+     }
+     table.appendChild(tbody);aylikEl.appendChild(table);
+   }
+   const aylikSkorlu=aylikListe.reduce((n,item)=>n+item[1].skorN,0);
+   el("ovAylikTrendNot").textContent=aylikListe.length
+     ? fmt(aylikListe.length)+" farklı ay · "+fmt(aylikSkorlu)+" geçerli skor. Aylar kronolojik sıralanır; skorsuz maçlar sonuç yüzdelerine dahil edilmez."
+     : "Aylık trend oluşturulamadı."; sonuç üretilmedi.";
 }
 function cizSayfa() {
   const tbody = document.querySelector("#sonucTablosu tbody");
