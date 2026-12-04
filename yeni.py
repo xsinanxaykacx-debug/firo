@@ -161,13 +161,13 @@ ISTEK_HEADERS = {
 MAC_KOLONLARI = [
     "Tarih", "Saat", "Lig/Sezon", "Ev Sahibi", "Deplasman", "Maç",
     "İY Skor", "Skor", "Maç Durumu", "Maç ID",
-    "İddaa Kodu", "Kaynak URL", "Arşiv Sayfa Durumu"
+    "İddaa Kodu", "Kaynak URL", "Arşiv Sayfa Durumu", "İstatistik Durumu"
 ]
 
 HATA_KOLONLARI = ["Tarih", "ID", "Maç", "Hata"]
 
 # Takip amaçlı iç alanlar; Excel'de oran sütunu olarak gösterilmez.
-METADATA_KOLONLARI = {"İY Skor Kaynağı", "Oran Durumu", "İstatistik Durumu"}
+METADATA_KOLONLARI = {"İY Skor Kaynağı", "Oran Durumu"}
 
 
 # ============================================================
