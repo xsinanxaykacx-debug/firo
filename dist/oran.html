@@ -796,6 +796,7 @@
 
     <div id="veriKapsami" class="analysis-extra" style="display:none;"></div>
     <div id="oranFrekans" class="analysis-extra" style="display:none;"></div>
+    <div id="veriKapsami" class="analysis-extra" style="display:none;"></div>
     <div class="stats-wrap" id="istatistikler">
       <div class="stats-row-group">
         <div class="stats-row-title">İlk Yarı Sonucu</div>
@@ -1243,14 +1244,22 @@ function parseCSV(text) {
 async function csvYukle() {
   if (CSV_ROWS) return;
   const res = await fetch(CSV_URL);
-  if (!res.ok) throw new Error("CSV yüklenemedi: " + CSV_URL);
+  if (!res.ok) throw new Error("CSV yüklenemedi: " + CSV_URL + " (" + res.status + ")");
   const text = await res.text();
   const rows = parseCSV(text);
+  if (!rows.length || !rows[0].length) throw new Error("CSV dosyası boş veya başlık satırı okunamadı.");
   CSV_COLS = rows[0].map(c => c.trim());
   filtreMatrisiniKur(CSV_COLS);
   CSV_ROWS = rows.slice(1).filter(r => r.length === CSV_COLS.length).map(r => {
     const o = {}; for (let i = 0; i < CSV_COLS.length; i++) o[CSV_COLS[i]] = r[i]; return o;
   });
+  const tarihler = CSV_ROWS.map(r => String(r["Tarih"] || "").trim()).filter(Boolean).sort();
+  const gecerliSkor = CSV_ROWS.reduce((n, r) => {
+    const m = String(r["Skor"] || "").trim().match(/^(\\d+)\\s*[-–—:]\\s*(\\d+)$/);
+    return n + (m && gecerliGolSkoruMu(Number(m[1]), Number(m[2])) ? 1 : 0);
+  }, 0);
+  CSV_META = { toplam: CSV_ROWS.length, gecerliSkor, ilkTarih: tarihler[0] || "-", sonTarih: tarihler[tarihler.length - 1] || "-", guncelleme: res.headers.get("Last-Modified") || "" };
+  veriKapsaminiGoster();
 }
 
 function takimAdiTemizle(s) {
@@ -1425,7 +1434,7 @@ async function referansCek() {
 
   try {
     const link = document.getElementById("url").value.trim();
-    const m = link.match(/[?&]id=(\\d+)/) || link.match(/^(\\d+)$/);
+    const m = link.match(/[?&]id=(\d+)/) || link.match(/^(\d+)$/);
     if (!m) throw new Error("Geçerli bir Mackolik maç URL’si veya sayısal maç ID’si girin.");
     const macId = m[1];
     const target = `https://arsiv.mackolik.com/Match/Default.aspx?id=${encodeURIComponent(macId)}`;
@@ -1990,6 +1999,14 @@ function oranRenkSinifiBul(val, minVal, maxVal) {
   return "oran-kirmizi";
 }
 
+function veriKapsaminiGoster() {
+  const el = document.getElementById("veriKapsami");
+  if (!el || !CSV_META) return;
+  const guncelleme = CSV_META.guncelleme ? new Date(CSV_META.guncelleme).toLocaleString("tr-TR") : "Sunucu tarihi paylaşmadı";
+  el.textContent = `Veri kapsamı: ${CSV_META.toplam.toLocaleString("tr-TR")} maç · ${CSV_META.gecerliSkor.toLocaleString("tr-TR")} geçerli skor · ${CSV_META.ilkTarih} – ${CSV_META.sonTarih} · Dosya güncellemesi: ${guncelleme}`;
+  el.style.display = "block";
+}
+
 function oranFrekansiniGoster(rows, aktifKeys, cols) {
   const el = document.getElementById("oranFrekans");
   if (!el) return;
@@ -2023,7 +2040,7 @@ function cizSayfa() {
     ORAN_SUTUNLARI.includes(c) ||
     aktifBaslikAdlari.includes(c)
   );
-  const goster = GORUNEN_ESLESENLER.some(r => r["__eslesmeEtiketi"]) ? ["Eşleşme", ...temelGoster] : temelGoster;
+  const goster = GORUNEN_ESLESENLER.some(r => r["__eslesmeEtiketi"]) ? ["Eşleşme", "Ortalama Oran Farkı", ...temelGoster] : temelGoster;
 
   const cacheBasliklari = [...ORAN_SUTUNLARI, ...aktifBaslikAdlari].join("|");
   if (SINIR_CACHE_LISTE !== GORUNEN_ESLESENLER || SINIR_CACHE_BASLIKLAR !== cacheBasliklari) {
@@ -2083,12 +2100,12 @@ function indirCSV() {
     ORAN_SUTUNLARI.includes(c) ||
     aktifBaslikAdlari.includes(c)
   );
-  const goster = liste.some(r => r["__eslesmeEtiketi"]) ? ["Eşleşme", ...temelGoster] : temelGoster;
+  const goster = liste.some(r => r["__eslesmeEtiketi"]) ? ["Eşleşme", "Ortalama Oran Farkı", ...temelGoster] : temelGoster;
 
   let csvIcerik = goster.join(";") + "\n";
   for (const row of liste) {
     const satir = goster.map(c => {
-      const deger = c === "Eşleşme" ? (row["__eslesmeEtiketi"] ?? "") : (row[c] ?? "");
+      const deger = c === "Eşleşme" ? (row["__eslesmeEtiketi"] ?? "") : c === "Ortalama Oran Farkı" ? (Number.isFinite(row["__oranFarki"]) ? row["__oranFarki"].toFixed(3) : "—") : (row[c] ?? "");
       return `"${String(deger).replace(/"/g, '""')}"`;
     }).join(";");
     csvIcerik += satir + "\n";
