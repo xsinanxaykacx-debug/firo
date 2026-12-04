@@ -1,0 +1,4 @@
+Pencere	Komut	Ne yapar
+1	python proxy.py	Mackolik'ten veri çeker (8765 portu)
+2	python -m http.server 8000	CSV + HTML'i tarayıcıya sunar (8000 portu)
+3	Tarayıcı: http://localhost:8000/mackolik.html	Arayüz

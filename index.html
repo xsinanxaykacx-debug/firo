@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maç Filtreleme</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f5f6f8; color: #1a1a1a; }
+  header { background: #1e293b; color: #fff; padding: 16px 24px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header .info { font-size: 13px; opacity: .8; margin-top: 4px; }
+  .panel { background: #fff; margin: 16px; padding: 16px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .query-box textarea {
+    width: 100%; min-height: 80px; padding: 12px; font-size: 14px; font-family: ui-monospace, Consolas, monospace;
+    border: 1px solid #cbd5e1; border-radius: 8px; resize: vertical;
+  }
+  .query-box textarea:focus { outline: 2px solid #3b82f6; border-color: #3b82f6; }
+  .query-help { font-size: 12px; color: #64748b; margin-top: 6px; line-height: 1.5; }
+  .query-help code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+  .blocks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .blocks label {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+    background: #f1f5f9; border-radius: 20px; font-size: 13px; cursor: pointer;
+    border: 1px solid #e2e8f0; user-select: none;
+  }
+  .blocks label:hover { background: #e2e8f0; }
+  .blocks input { margin: 0; }
+  .blocks label.on { background: #1e293b; color: #fff; border-color: #1e293b; }
+  .actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  button { padding: 9px 16px; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn-primary { background: #3b82f6; color: #fff; }
+  .btn-primary:hover { background: #2563eb; }
+  .btn-secondary { background: #e2e8f0; color: #1e293b; }
+  .btn-secondary:hover { background: #cbd5e1; }
+  .count { margin-left: auto; font-size: 14px; color: #475569; font-weight: 600; }
+  .error { color: #dc2626; font-size: 13px; margin-top: 8px; }
+  .table-wrap { overflow: auto; max-height: calc(100vh - 420px); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; background: #fff; }
+  thead th { position: sticky; top: 0; background: #1e293b; color: #fff; padding: 8px 10px; text-align: left; white-space: nowrap; font-weight: 600; cursor: pointer; user-select: none; }
+  thead th:hover { background: #334155; }
+  thead th.sort-asc::after { content: " ▲"; font-size: 10px; }
+  thead th.sort-desc::after { content: " ▼"; font-size: 10px; }
+  tbody td { padding: 6px 10px; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody tr:hover { background: #eff6ff; }
+  .loading, .empty { text-align: center; padding: 40px; color: #94a3b8; font-size: 15px; }
+  .pager { display: flex; gap: 10px; align-items: center; margin-top: 12px; font-size: 14px; }
+  .pager button { padding: 6px 12px; }
+  .pager button:disabled { opacity: .4; cursor: not-allowed; }
+  h3 { margin: 0 0 10px; font-size: 15px; color: #1e293b; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Maç Filtreleme</h1>
+  <div class="info" id="info">Yükleniyor...</div>
+</header>
+
+<div class="panel query-box">
+  <h3>Sorgu (buraya yaz)</h3>
+  <textarea id="query" placeholder="MS1=1,65*
+VE Lig=Süper Lig
+VE Ev=fener"></textarea>
+  <div class="query-help">
+    <b>Örnek:</b>
+    <code>MS1=1,65*</code> → 1,65 ile başlayanlar ·
+    <code>MS1=1,65* VE Lig=Süper Lig</code> → ikisi birden ·
+    <code>Ev=fener</code> → içerir ·
+    <code>Tarih=2020</code> → 2020 tarihli.
+    <code>*</code> = "ile başlar", yoksa "içerir". <code>VE</code> / <code>AND</code> ile birleştir.
+    Kısa adlar: <code>MS1 MSX MS2 ÇŞ1X ÇŞ12 ÇŞX2 Ev Dep Lig Tarih Saat Skor İY ID Kod</code>.
+    Tam sütun adı da yazılabilir.
+  </div>
+  <div class="actions">
+    <button class="btn-primary" id="btnRun">Sorguyu Çalıştır</button>
+    <button class="btn-secondary" id="btnClear">Temizle</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="error" id="err"></div>
+</div>
+
+<div class="panel">
+  <h3>Gösterilecek bloklar</h3>
+  <div class="blocks" id="blocks"></div>
+</div>
+
+<div class="panel" style="padding:0; overflow:hidden;">
+  <div class="table-wrap">
+    <table id="tbl">
+      <thead><tr id="thead"></tr></thead>
+      <tbody id="tbody"><tr><td class="loading">Veri yükleniyor...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel pager">
+  <button class="btn-secondary" id="btnPrev">◀ Önceki</button>
+  <span id="pageInfo"></span>
+  <button class="btn-secondary" id="btnNext">Sonraki ▶</button>
+  <span style="margin-left:auto; color:#64748b;">Sayfa başına 100 satır</span>
+</div>
+
+<script>
+const CSV_URL = "birlesik.csv";
+const PAGE_SIZE = 100;
+
+const ALIAS = {
+  "MS1": "Maç Sonucu | 1",
+  "MSX": "Maç Sonucu | X",
+  "MS2": "Maç Sonucu | 2",
+  "ÇŞ1X": "Çifte Şans | 1-X",
+  "ÇŞ12": "Çifte Şans | 1-2",
+  "ÇŞX2": "Çifte Şans | X-2",
+  "EV": "Ev Sahibi",
+  "DEP": "Deplasman",
+  "LİG": "Lig/Sezon", "LIG": "Lig/Sezon",
+  "TARİH": "Tarih", "TARIH": "Tarih",
+  "SAAT": "Saat",
+  "SKOR": "Skor",
+  "İY": "İY Skor", "IY": "İY Skor",
+  "ID": "Maç ID",
+  "KOD": "İddaa Kodu",
+};
+
+// Blok tanımları: hangi sütun adı hangi bloğa girer
+// Sıra önemli: ilk eşleşen blok kazanır.
+const BLOCKS = [
+  {
+    id: "temel", name: "Temel", on: true,
+    match: c => ["Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","Maç","İY Skor","Skor","Maç Durumu","Maç ID","İddaa Kodu","Kaynak URL","Arşiv Sayfa Durumu"].includes(c)
+  },
+  {
+    id: "ms", name: "MS & Çifte Şans", on: true,
+    match: c => /^Maç Sonucu \| [1X2]$/.test(c) || /^Çifte Şans \|/.test(c)
+  },
+  {
+    id: "handikap", name: "Handikaplı MS",
+    match: c => /^Handikaplı Maç Sonucu/.test(c) || /^Handikaplı 1\. Yarı/.test(c)
+  },
+  {
+    id: "iyms", name: "İY/MS & Kombine",
+    match: c => /^İlk Yarı\/Maç Sonucu/.test(c) || /^Maç Sonucu ve \(/.test(c) || /^Maç Sonucu \(Uzt/.test(c) || /^Maç Sonucu Alt\/Üst/.test(c)
+  },
+  {
+    id: "altust", name: "Alt/Üst (Gol)",
+    match: c => /Alt\/Üst/.test(c) && !/Korner|Kart|Maç Sonucu|Handikaplı/.test(c)
+  },
+  {
+    id: "gol", name: "Gol & Skor",
+    match: c => /^İlk Gol|^Karşılıklı Gol|^Toplam Gol Aralığı|^Maç Skoru|^Gol Atacak|^Daha Çok Gol/.test(c)
+  },
+  {
+    id: "yarı", name: "Yarı Sonuçları",
+    match: c => /^1\. Yarı Sonucu|^1\. Yarı Çifte|^2\. Yarı Sonucu|^1\. Yarı Toplam Gol/.test(c)
+  },
+  {
+    id: "korner", name: "Korner",
+    match: c => /Korner/.test(c)
+  },
+  {
+    id: "kart", name: "Kart",
+    match: c => /Kart/.test(c)
+  },
+  {
+    id: "diger", name: "Diğer / Branş",
+    match: c => true  // hiçbirine uymayan buraya
+  },
+];
+
+let ALL = [], COLS = [], FILTERED = [], PAGE = 0;
+let SORT = { col: null, dir: 1 };
+let SHOW = new Set();   // gösterilecek blok id'leri
+let COL_TO_BLOCK = {};  // sütun adı -> blok id
+
+// ---------------- CSV PARSE ----------------
+function parseCSV(text) {
+  const rows = []; let row = [], field = "", inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') { if (text[i+1] === '"') { field += '"'; i++; } else inQuotes = false; }
+      else field += c;
+    } else {
+      if (c === '"') inQuotes = true;
+      else if (c === ",") { row.push(field); field = ""; }
+      else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+      else if (c === "\r") {}
+      else field += c;
+    }
+  }
+  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+// ---------------- VERİ YÜKLE ----------------
+fetch(CSV_URL)
+  .then(r => { if (!r.ok) throw new Error("CSV bulunamadı: " + CSV_URL); return r.text(); })
+  .then(text => {
+    const rows = parseCSV(text);
+    COLS = rows[0].map(c => c.trim());
+    ALL = rows.slice(1).filter(r => r.length === COLS.length).map(r => {
+      const o = {}; for (let i = 0; i < COLS.length; i++) o[COLS[i]] = r[i]; return o;
+    });
+    FILTERED = ALL.slice();
+    assignBlocks();
+    buildBlockCheckboxes();
+    document.getElementById("info").textContent =
+      `${ALL.length.toLocaleString("tr-TR")} maç · ${COLS.length} sütun · ${BLOCKS.length} blok`;
+    renderTable();
+  })
+  .catch(err => {
+    document.getElementById("tbody").innerHTML =
+      `<tr><td class="empty">Hata: ${err.message}</td></tr>`;
+    document.getElementById("info").textContent = "Yüklenemedi";
+  });
+
+// Her sütunu bir bloğa ata (ilk eşleşen kazanır)
+function assignBlocks() {
+  COL_TO_BLOCK = {};
+  for (const c of COLS) {
+    let bid = null;
+    for (const b of BLOCKS) {
+      if (b.match(c)) { bid = b.id; break; }
+    }
+    COL_TO_BLOCK[c] = bid || "diger";
+  }
+  // Varsayılan açık bloklar
+  SHOW.clear();
+  BLOCKS.filter(b => b.on).forEach(b => SHOW.add(b.id));
+}
+
+function buildBlockCheckboxes() {
+  const wrap = document.getElementById("blocks");
+  wrap.innerHTML = "";
+  // Her blokta kaç sütun var, onu da yaz
+  const counts = {};
+  for (const c in COL_TO_BLOCK) counts[COL_TO_BLOCK[c]] = (counts[COL_TO_BLOCK[c]] || 0) + 1;
+
+  BLOCKS.forEach(b => {
+    const label = document.createElement("label");
+    if (SHOW.has(b.id)) label.classList.add("on");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = SHOW.has(b.id);
+    cb.dataset.block = b.id;
+    cb.onchange = () => {
+      if (cb.checked) SHOW.add(b.id); else SHOW.delete(b.id);
+      label.classList.toggle("on", cb.checked);
+      renderTable();
+    };
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(`${b.name} (${counts[b.id] || 0})`));
+    wrap.appendChild(label);
+  });
+
+  // Hızlı seçim butonları
+  const quick = document.createElement("div");
+  quick.style.cssText = "display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;";
+  const bAll = document.createElement("button");
+  bAll.className = "btn-secondary"; bAll.textContent = "Tümünü seç";
+  bAll.onclick = () => {
+    SHOW = new Set(BLOCKS.map(b => b.id));
+    document.querySelectorAll('#blocks input[type=checkbox]').forEach(cb => { cb.checked = true; cb.parentElement.classList.add("on"); });
+    renderTable();
+  };
+  const bNone = document.createElement("button");
+  bNone.className = "btn-secondary"; bNone.textContent = "Hiçbirini seçme";
+  bNone.onclick = () => {
+    SHOW = new Set();
+    document.querySelectorAll('#blocks input[type=checkbox]').forEach(cb => { cb.checked = false; cb.parentElement.classList.remove("on"); });
+    renderTable();
+  };
+  quick.appendChild(bAll); quick.appendChild(bNone);
+  wrap.parentElement.appendChild(quick);
+}
+
+// ---------------- SORGU ----------------
+function parseQuery(q) {
+  const conds = [];
+  const parts = q.split(/\s+(?:VE|AND)\s+/i).map(s => s.trim()).filter(Boolean);
+  for (const p of parts) {
+    const m = p.match(/^([^=]+?)\s*=\s*(.*)$/);
+    if (!m) throw new Error(`Anlaşılamayan koşul: "${p}"  (format: Sütun=değer)`);
+    const rawKey = m[1].trim();
+    const rawVal = m[2].trim();
+    const col = resolveCol(rawKey);
+    if (!col) throw new Error(`Bilinmeyen sütun: "${rawKey}"`);
+    const starts = rawVal.endsWith("*");
+    const val = starts ? rawVal.slice(0, -1).trim() : rawVal;
+    if (starts) {
+      const key = normNum(val);
+      if (key === "") throw new Error(`"${val}" sayı değil, "ile başlar" için sayı gerekli.`);
+      conds.push({ col, op: "starts", key });
+    } else {
+      conds.push({ col, op: "contains", val: val.toLowerCase() });
+    }
+  }
+  return conds;
+}
+
+function resolveCol(key) {
+  if (COLS.includes(key)) return key;
+  const k = key.toUpperCase();
+  if (ALIAS[k]) return ALIAS[k];
+  for (const a in ALIAS) if (a.toUpperCase() === k) return ALIAS[a];
+  const found = COLS.find(c => c.toLowerCase().includes(key.toLowerCase()));
+  return found || null;
+}
+
+function normNum(s) {
+  s = String(s).trim().replace(/\s/g, "").replace(",", ".");
+  if (!/^\d+(\.\d+)?$/.test(s)) return "";
+  const [int, dec = ""] = s.split(".");
+  return int + dec.padEnd(2, "0").slice(0, 2);
+}
+
+function runQuery() {
+  const q = document.getElementById("query").value.trim();
+  const errEl = document.getElementById("err");
+  errEl.textContent = "";
+  if (q === "") { FILTERED = ALL.slice(); PAGE = 0; renderTable(); return; }
+  let conds;
+  try { conds = parseQuery(q); }
+  catch (e) { errEl.textContent = e.message; return; }
+  FILTERED = ALL.filter(row => {
+    for (const c of conds) {
+      const raw = String(row[c.col] ?? "").trim();
+      if (c.op === "contains") {
+        if (!raw.toLowerCase().includes(c.val)) return false;
+      } else {
+        const key = normNum(raw);
+        if (key === "" || !key.startsWith(c.key)) return false;
+      }
+    }
+    return true;
+  });
+  PAGE = 0;
+  renderTable();
+}
+
+// ---------------- TABLO ----------------
+function visibleCols() {
+  return COLS.filter(c => SHOW.has(COL_TO_BLOCK[c]));
+}
+
+function renderTable() {
+  const thead = document.getElementById("thead");
+  const tbody = document.getElementById("tbody");
+  const cols = visibleCols();
+
+  if (cols.length === 0) {
+    thead.innerHTML = `<th>Sütun seçilmedi</th>`;
+    tbody.innerHTML = `<tr><td class="empty">Yukarıdan en az bir blok seç.</td></tr>`;
+    document.getElementById("count").textContent = `${FILTERED.length.toLocaleString("tr-TR")} sonuç`;
+    return;
+  }
+
+  thead.innerHTML = "";
+  cols.forEach(col => {
+    const th = document.createElement("th");
+    th.textContent = col;
+    if (SORT.col === col) th.classList.add(SORT.dir === 1 ? "sort-asc" : "sort-desc");
+    th.onclick = () => {
+      if (SORT.col === col) SORT.dir *= -1; else { SORT.col = col; SORT.dir = 1; }
+      sortFiltered(); renderTable();
+    };
+    thead.appendChild(th);
+  });
+  if (SORT.col && cols.includes(SORT.col)) sortFiltered();
+
+  const total = FILTERED.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (PAGE >= totalPages) PAGE = totalPages - 1;
+  const slice = FILTERED.slice(PAGE * PAGE_SIZE, PAGE * PAGE_SIZE + PAGE_SIZE);
+
+  if (slice.length === 0) {
+    tbody.innerHTML = `<tr><td class="empty" colspan="${cols.length}">Sonuç yok</td></tr>`;
+  } else {
+    tbody.innerHTML = slice.map(row =>
+      "<tr>" + cols.map(c => `<td>${esc(row[c] ?? "")}</td>`).join("") + "</tr>"
+    ).join("");
+  }
+  document.getElementById("count").textContent = `${total.toLocaleString("tr-TR")} sonuç`;
+  document.getElementById("pageInfo").textContent = `Sayfa ${PAGE + 1} / ${totalPages}`;
+  document.getElementById("btnPrev").disabled = PAGE === 0;
+  document.getElementById("btnNext").disabled = PAGE >= totalPages - 1;
+}
+
+function sortFiltered() {
+  const col = SORT.col, dir = SORT.dir;
+  const numRe = /^-?\d+([.,]\d+)?$/;
+  FILTERED.sort((a, b) => {
+    const va = a[col] ?? "", vb = b[col] ?? "";
+    if (numRe.test(va) && numRe.test(vb)) {
+      return (parseFloat(va.replace(",", ".")) - parseFloat(vb.replace(",", "."))) * dir;
+    }
+    return String(va).localeCompare(String(vb), "tr") * dir;
+  });
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+// ---------------- OLAYLAR ----------------
+document.getElementById("btnRun").onclick = runQuery;
+document.getElementById("btnClear").onclick = () => {
+  document.getElementById("query").value = "";
+  document.getElementById("err").textContent = "";
+  FILTERED = ALL.slice(); PAGE = 0; SORT = { col: null, dir: 1 };
+  renderTable();
+};
+document.getElementById("btnPrev").onclick = () => { if (PAGE > 0) { PAGE--; renderTable(); } };
+document.getElementById("btnNext").onclick = () => { PAGE++; renderTable(); };
+document.getElementById("query").addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runQuery(); }
+});
+</script>
+</body>
+</html>

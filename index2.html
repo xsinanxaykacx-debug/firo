@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIRO - Oran Analiz</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#101216;
+  --panel:#191d23;
+  --panel2:#20252d;
+  --border:#303741;
+  --text:#e8ebef;
+  --muted:#929ba8;
+  --green:#267a50;
+  --red:#a94343;
+  --blue:#477fc2;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:14px;
+}
+header{
+  height:62px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 26px;background:#15191e;
+}
+.logo{font-size:20px;font-weight:800;letter-spacing:1px}
+.logo span{color:#62b78a}
+.header-right{color:var(--muted);font-size:12px}
+main{max-width:1150px;margin:28px auto;padding:0 18px}
+h2{font-size:16px;margin:0 0 16px;font-weight:700}
+h3{font-size:13px;margin:0 0 13px;color:#cbd2dc}
+.panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:10px;padding:20px;margin-bottom:18px;
+}
+.panel-head{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:16px;
+}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.status{
+  padding:8px 11px;border-radius:6px;background:var(--panel2);
+  color:var(--muted);font-size:12px;white-space:pre-line;
+}
+.status.ok{color:#79c69a}
+.status.error{color:#e58b8b}
+button{
+  border:0;border-radius:6px;padding:11px 16px;
+  font-weight:650;font-size:13px;cursor:pointer;
+  background:var(--green);color:white;
+}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:#343d49}
+button.blue{background:#356da9}
+input{
+  width:100%;background:#11151a;color:var(--text);
+  border:1px solid var(--border);border-radius:6px;
+  padding:11px 12px;font-size:14px;outline:none;
+}
+input:focus{border-color:#5688bd}
+input[type=file]{padding:9px}
+label{display:block;color:#b8c0ca;font-size:12px;margin-bottom:7px}
+.upload-row{display:grid;grid-template-columns:1fr auto;gap:12px}
+.progress{
+  height:5px;background:#303741;border-radius:8px;
+  margin-top:13px;overflow:hidden;display:none;
+}
+.progress div{height:100%;width:0;background:#55a879;transition:width .1s}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;margin-top:15px;
+}
+.stat{background:var(--panel2);padding:13px;border-radius:7px}
+.stat strong{display:block;font-size:20px;margin-top:6px}
+.stat span{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.field input{font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.result{
+  padding:14px;background:var(--panel2);border-radius:7px;
+  border:1px solid var(--border);
+}
+.result .name{font-size:12px;color:var(--muted)}
+.result .value{font-size:22px;font-weight:750;margin-top:8px}
+.result .detail{font-size:11px;color:var(--muted);margin-top:5px}
+.bar{height:5px;background:#343b45;border-radius:5px;margin-top:10px;overflow:hidden}
+.bar div{height:100%;background:#55a879}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600}
+td:last-child,th:last-child{text-align:right}
+.hidden{display:none!important}
+.footer{font-size:11px;color:var(--muted);text-align:center;padding:18px}
+@media(max-width:700px){
+  header{padding:0 15px}
+  main{margin:18px auto;padding:0 12px}
+  .grid{grid-template-columns:1fr}
+  .fields{grid-template-columns:repeat(2,1fr)}
+  .stats,.result-grid{grid-template-columns:1fr 1fr}
+  .upload-row{grid-template-columns:1fr}
+  .panel{padding:15px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">FI<span>RO</span></div>
+  <div class="header-right">Yerel Oran Analiz Sistemi</div>
+</header>
+
+<main>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>VERİ KÜTÜPHANESİ</h2>
+      <span class="small muted" id="dbState">Veri yüklenmedi</span>
+    </div>
+
+    <label for="csvFile">Maç geçmişi CSV dosyan</label>
+    <div class="upload-row">
+      <input type="file" id="csvFile" accept=".csv,.txt">
+      <button id="loadBtn">VERİYİ YÜKLE</button>
+    </div>
+
+    <div class="progress" id="progress">
+      <div id="progressBar"></div>
+    </div>
+
+    <div class="status" id="loadStatus" style="margin-top:12px">
+      CSV dosyanı seçerek yüklemeyi başlat.
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <span>TOPLAM MAÇ</span>
+        <strong id="totalMatches">0</strong>
+      </div>
+      <div class="stat">
+        <span>SKORU BULUNAN</span>
+        <strong id="scoredMatches">0</strong>
+      </div>
+      <div class="stat">
+        <span>OKUNAN VERİ</span>
+        <strong id="loadedSize">0 MB</strong>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+
+    <section class="panel">
+      <h2>MAÇKOLİK MAÇI</h2>
+      <label for="matchUrl">Maçkolik maç bağlantısı</label>
+      <input id="matchUrl"
+        placeholder="https://arsiv.mackolik.com/Match/Default.aspx?id=4550622">
+
+      <div class="actions">
+        <button class="blue" id="checkLink">BAĞLANTIYI KONTROL ET</button>
+        <button class="secondary" id="openMatch">MAÇI MAÇKOLİK'TE AÇ</button>
+      </div>
+
+      <div class="status" id="linkStatus" style="margin-top:13px">
+        Maç bağlantısını buraya gir.
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>ORAN GİRİŞİ</h2>
+      <div class="small muted" style="margin-bottom:14px">
+        Maçkolik'teki oranları ilgili alanlara gir.
+      </div>
+
+      <div class="fields">
+        <div class="field">
+          <label>Maç Sonucu 1</label>
+          <input id="o1" type="number" min="1.01" step="0.01" placeholder="1">
+        </div>
+        <div class="field">
+          <label>Maç Sonucu X</label>
+          <input id="ox" type="number" min="1.01" step="0.01" placeholder="X">
+        </div>
+        <div class="field">
+          <label>Maç Sonucu 2</label>
+          <input id="o2" type="number" min="1.01" step="0.01" placeholder="2">
+        </div>
+        <div class="field">
+          <label>2,5 Üst</label>
+          <input id="over" type="number" min="1.01" step="0.01" placeholder="Üst">
+        </div>
+        <div class="field">
+          <label>2,5 Alt</label>
+          <input id="under" type="number" min="1.01" step="0.01" placeholder="Alt">
+        </div>
+        <div class="field">
+          <label>KG Var</label>
+          <input id="bttsY" type="number" min="1.01" step="0.01" placeholder="Var">
+        </div>
+        <div class="field">
+          <label>KG Yok</label>
+          <input id="bttsN" type="number" min="1.01" step="0.01" placeholder="Yok">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="analyzeBtn" disabled>ANALİZİ BAŞLAT</button>
+        <button class="secondary" id="clearBtn">TEMİZLE</button>
+      </div>
+    </section>
+
+  </div>
+
+  <section class="panel hidden" id="resultsPanel">
+    <div class="panel-head">
+      <h2>ANALİZ SONUÇLARI</h2>
+      <span class="small muted" id="analysisInfo"></span>
+    </div>
+
+    <div class="stats" style="margin-top:0;margin-bottom:18px">
+      <div class="stat">
+        <span>DEĞERLENDİRİLEN MAÇ</span>
+        <strong id="usedMatches">0</strong>
+      </div>
+      <div class="stat">
+        <span>ORTALAMA ORAN FARKI</span>
+        <strong id="avgDifference">-</strong>
+      </div>
+      <div class="stat">
+        <span>EN YÜKSEK AĞIRLIKLI SKOR</span>
+        <strong id="topScore">-</strong>
+      </div>
+    </div>
+
+    <h3>SONUÇ DAĞILIMLARI</h3>
+    <div class="result-grid" id="resultGrid"></div>
+
+    <h3 style="margin-top:22px">EN SIK GÖRÜLEN SKORLAR</h3>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>SKOR</th>
+            <th>MAÇ SAYISI</th>
+            <th>AĞIRLIKLI PAY</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="scoreTable"></tbody>
+      </table>
+    </div>
+
+    <div class="status" id="analysisNote" style="margin-top:15px"></div>
+  </section>
+
+  <div class="footer">
+    FIRO · Veriler yalnızca bu tarayıcıda işlenir. Sunucuya yüklenmez.
+  </div>
+
+</main>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+let matches = [];
+let databaseReady = false;
+let databaseDelimiter = ",";
+
+const marketFields = [
+  {id:"o1", key:"o1"},
+  {id:"ox", key:"ox"},
+  {id:"o2", key:"o2"},
+  {id:"over", key:"over"},
+  {id:"under", key:"under"},
+  {id:"bttsY", key:"bttsY"},
+  {id:"bttsN", key:"bttsN"}
+];
+
+function normalize(value) {
+  return String(value ?? "")
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .toLocaleLowerCase("tr-TR")
+    .replace(/ı/g,"i")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .replace(/\s+/g," ");
+}
+
+function parseCSVLine(line, delimiter) {
+  const result = [];
+  let value = "";
+  let quoted = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+
+    if (char === '"') {
+      if (quoted && line[i + 1] === '"') {
+        value += '"';
+        i++;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (char === delimiter && !quoted) {
+      result.push(value.trim());
+      value = "";
+    } else {
+      value += char;
+    }
+  }
+
+  result.push(value.trim());
+  return result;
+}
+
+function detectDelimiter(line) {
+  const candidates = [",",";","\t"];
+  let best = ",";
+  let max = -1;
+
+  for (const delimiter of candidates) {
+    const count = parseCSVLine(line, delimiter).length;
+    if (count > max) {
+      max = count;
+      best = delimiter;
+    }
+  }
+
+  return best;
+}
+
+function parseNumber(value) {
+  if (value == null) return null;
+
+  let text = String(value).trim();
+  if (!text || text === "-" || text === "—") return null;
+
+  text = text.replace(/\s/g,"");
+
+  if (text.includes(",") && text.includes(".")) {
+    if (text.lastIndexOf(",") > text.lastIndexOf(".")) {
+      text = text.replace(/\./g,"").replace(",",".");
+    } else {
+      text = text.replace(/,/g,"");
+    }
+  } else if (text.includes(",")) {
+    text = text.replace(",",".");
+  }
+
+  const number = Number(text);
+  return Number.isFinite(number) && number > 1 ? number : null;
+}
+
+function parseScore(value) {
+  const text = String(value ?? "").trim();
+  const match = text.match(/(\d+)\s*[-:–—]\s*(\d+)/);
+
+  if (!match) return null;
+
+  const home = Number(match[1]);
+  const away = Number(match[2]);
+
+  if (!Number.isFinite(home) || !Number.isFinite(away)) return null;
+
+  return {home, away};
+}
+
+function findColumn(headers, aliases) {
+  const normalizedHeaders = headers.map(normalize);
+
+  for (const alias of aliases) {
+    const index = normalizedHeaders.indexOf(normalize(alias));
+    if (index !== -1) return index;
+  }
+
+  return -1;
+}
+
+function getColumnMap(headers) {
+  return {
+    o1: findColumn(headers, [
+      "Maç Sonucu | 1",
+      "Maç Sonucu 1",
+      "MS1"
+    ]),
+    ox: findColumn(headers, [
+      "Maç Sonucu | X",
+      "Maç Sonucu X",
+      "MSX"
+    ]),
+    o2: findColumn(headers, [
+      "Maç Sonucu | 2",
+      "Maç Sonucu 2",
+      "MS2"
+    ]),
+    over: findColumn(headers, [
+      "2,5 Alt/Üst | Üst",
+      "2.5 Alt/Üst | Üst",
+      "2,5 Üst",
+      "2.5 Üst",
+      "2.5U"
+    ]),
+    under: findColumn(headers, [
+      "2,5 Alt/Üst | Alt",
+      "2.5 Alt/Üst | Alt",
+      "2,5 Alt",
+      "2.5 Alt",
+      "2.5A"
+    ]),
+    bttsY: findColumn(headers, [
+      "Karşılıklı Gol | Var",
+      "Karşılıklı Gol Var",
+      "KGV"
+    ]),
+    bttsN: findColumn(headers, [
+      "Karşılıklı Gol | Yok",
+      "Karşılıklı Gol Yok",
+      "KGY"
+    ]),
+    score: findColumn(headers, [
+      "Skor",
+      "MS Skor",
+      "Maç Skoru",
+      "FT"
+    ])
+  };
+}
+
+function setLoadStatus(message, type) {
+  $("loadStatus").textContent = message;
+  $("loadStatus").className = "status" + (type ? " " + type : "");
+}
+
+function formatInt(number) {
+  return Number(number || 0).toLocaleString("tr-TR");
+}
+
+function updateProgress(value) {
+  $("progress").style.display = "block";
+  $("progressBar").style.width =
+    Math.max(0,Math.min(100,value)) + "%";
+}
+
+async function loadCSV(file) {
+  if (!file) {
+    setLoadStatus("Önce CSV dosyası seç.", "error");
+    return;
+  }
+
+  matches = [];
+  databaseReady = false;
+  $("analyzeBtn").disabled = true;
+  $("resultsPanel").classList.add("hidden");
+  $("dbState").textContent = "Yükleniyor...";
+  $("totalMatches").textContent = "0";
+  $("scoredMatches").textContent = "0";
+  $("loadedSize").textContent = (file.size / 1024 / 1024).toFixed(1) + " MB";
+
+  setLoadStatus("Dosya okunuyor...");
+  updateProgress(0);
+
+  try {
+    const text = await file.text();
+    const lines = text.split(/\r?\n/);
+
+    if (lines.length < 2) {
+      throw new Error("CSV dosyasında yeterli satır bulunamadı.");
+    }
+
+    const headerLine = lines[0].replace(/^\uFEFF/,"");
+    databaseDelimiter = detectDelimiter(headerLine);
+    const headers = parseCSVLine(headerLine,databaseDelimiter);
+    const columns = getColumnMap(headers);
+
+    const missing = Object.entries(columns)
+      .filter(([key,index]) => index < 0)
+      .map(([key]) => key);
+
+    if (columns.score < 0) {
+      throw new Error("Skor sütunu bulunamadı. CSV başlığındaki sütun adını kontrol et.");
+    }
+
+    const missingOdds = missing.filter(key => key !== "score");
+
+    if (missingOdds.length === 7) {
+      throw new Error("Oran sütunları bulunamadı. CSV sütun başlıkları beklenen yapıda değil.");
+    }
+
+    const parsed = [];
+    let scored = 0;
+    let processed = 0;
+    const totalLines = lines.length - 1;
+
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i];
+
+      if (!line || !line.trim()) continue;
+
+      const cells = parseCSVLine(line,databaseDelimiter);
+      const score = parseScore(cells[columns.score]);
+
+      if (!score) continue;
+
+      const row = {
+        o1: columns.o1 >= 0 ? parseNumber(cells[columns.o1]) : null,
+        ox: columns.ox >= 0 ? parseNumber(cells[columns.ox]) : null,
+        o2: columns.o2 >= 0 ? parseNumber(cells[columns.o2]) : null,
+        over: columns.over >= 0 ? parseNumber(cells[columns.over]) : null,
+        under: columns.under >= 0 ? parseNumber(cells[columns.under]) : null,
+        bttsY: columns.bttsY >= 0 ? parseNumber(cells[columns.bttsY]) : null,
+        bttsN: columns.bttsN >= 0 ? parseNumber(cells[columns.bttsN]) : null,
+        home: score.home,
+        away: score.away
+      };
+
+      row.result = score.home > score.away ? "1" :
+                   score.home < score.away ? "2" : "X";
+
+      row.total = score.home + score.away;
+      row.overResult = row.total > 2 ? "Üst" : "Alt";
+      row.bttsResult = score.home > 0 && score.away > 0 ? "Var" : "Yok";
+
+      parsed.push(row);
+      scored++;
+      processed++;
+
+      if (i % 1500 === 0) {
+        updateProgress(i / totalLines * 100);
+        setLoadStatus(
+          "CSV işleniyor...\n" +
+          formatInt(i) + " / " + formatInt(totalLines) + " satır tarandı."
+        );
+        await new Promise(resolve => setTimeout(resolve,0));
+      }
+    }
+
+    matches = parsed;
+
+    if (!matches.length) {
+      throw new Error("Skoru okunabilen maç bulunamadı.");
+    }
+
+    databaseReady = true;
+    $("analyzeBtn").disabled = false;
+    $("dbState").textContent = "Veri hazır";
+    $("totalMatches").textContent = formatInt(lines.length - 1);
+    $("scoredMatches").textContent = formatInt(scored);
+    updateProgress(100);
+
+    setLoadStatus(
+      "Yükleme tamamlandı.\n" +
+      "Skoru bulunan maç: " + formatInt(scored) +
+      "\nOran sütunları: " + (7 - missingOdds.length) + " / 7",
+      "ok"
+    );
+
+  } catch (error) {
+    databaseReady = false;
+    matches = [];
+    $("dbState").textContent = "Yükleme başarısız";
+    setLoadStatus(error.message || "CSV okunamadı.", "error");
+  }
+}
+
+$("loadBtn").addEventListener("click", () => {
+  loadCSV($("csvFile").files[0]);
+});
+
+$("csvFile").addEventListener("change", () => {
+  const file = $("csvFile").files[0];
+  if (file) {
+    setLoadStatus(
+      file.name + " seçildi. Yüklemek için VERİYİ YÜKLE düğmesine bas."
+    );
+  }
+});
+
+function getMatchUrl() {
+  const value = $("matchUrl").value.trim();
+
+  if (!value) throw new Error("Maçkolik bağlantısını gir.");
+
+  let url;
+
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error("Geçerli bir bağlantı gir. https:// ile başlamalı.");
+  }
+
+  const host = url.hostname.toLowerCase();
+
+  if (
+    host !== "mackolik.com" &&
+    !host.endsWith(".mackolik.com")
+  ) {
+    throw new Error("Bu bağlantı Maçkolik alan adına ait değil.");
+  }
+
+  const id = url.searchParams.get("id");
+
+  if (!id || !/^\d+$/.test(id)) {
+    throw new Error("Bağlantıda geçerli maç ID'si bulunamadı.");
+  }
+
+  return {url,id};
+}
+
+$("checkLink").addEventListener("click", () => {
+  try {
+    const result = getMatchUrl();
+
+    $("linkStatus").textContent =
+      "Maçkolik bağlantısı geçerli.\n" +
+      "Maç ID: " + result.id +
+      "\nOranları aşağıdaki alanlara elle gir.";
+    $("linkStatus").className = "status ok";
+
+  } catch (error) {
+    $("linkStatus").textContent = error.message;
+    $("linkStatus").className = "status error";
+  }
+});
+
+$("openMatch").addEventListener("click", () => {
+  try {
+    const result = getMatchUrl();
+    window.open(result.url.href,"_blank","noopener,noreferrer");
+  } catch (error) {
+    $("linkStatus").textContent = error.message;
+    $("linkStatus").className = "status error";
+  }
+});
+
+function getTargetOdds() {
+  const target = {};
+
+  for (const field of marketFields) {
+    const raw = $(field.id).value.trim();
+
+    if (!raw) continue;
+
+    const value = parseNumber(raw);
+
+    if (!value || value <= 1) {
+      throw new Error(field.id + " oranı geçersiz.");
+    }
+
+    target[field.key] = value;
+  }
+
+  if (!Object.keys(target).length) {
+    throw new Error("En az bir oran girmelisin.");
+  }
+
+  return target;
+}
+
+function calculateDistance(row,target,keys) {
+  let distance = 0;
+  let common = 0;
+
+  for (const key of keys) {
+    const historical = row[key];
+    const wanted = target[key];
+
+    if (
+      historical == null ||
+      wanted == null ||
+      historical <= 1 ||
+      wanted <= 1
+    ) continue;
+
+    distance += Math.abs(Math.log(historical / wanted));
+    common++;
+  }
+
+  if (!common) return null;
+
+  return {
+    distance: distance / common,
+    common
+  };
+}
+
+function weightedPercentage(items,totalWeight) {
+  if (!totalWeight) return 0;
+  return items / totalWeight * 100;
+}
+
+function analyze() {
+  if (!databaseReady || !matches.length) {
+    alert("Önce CSV verisini yükle.");
+    return;
+  }
+
+  let target;
+
+  try {
+    target = getTargetOdds();
+  } catch (error) {
+    alert(error.message);
+    return;
+  }
+
+  const keys = Object.keys(target);
+  const minCommon = Math.max(1,Math.ceil(keys.length * 0.5));
+
+  const outcomes = {
+    "Maç Sonucu": {"1":0,"X":0,"2":0},
+    "2,5 Alt / Üst": {"Üst":0,"Alt":0},
+    "Karşılıklı Gol": {"Var":0,"Yok":0}
+  };
+
+  const scoreCounts = new Map();
+
+  let used = 0;
+  let totalWeight = 0;
+  let totalDistance = 0;
+
+  for (const row of matches) {
+    const comparison = calculateDistance(row,target,keys);
+
+    if (!comparison || comparison.common < minCommon) continue;
+
+    const weight = Math.exp(-comparison.distance * 4);
+
+    if (!Number.isFinite(weight) || weight <= 0) continue;
+
+    used++;
+    totalWeight += weight;
+    totalDistance += comparison.distance * weight;
+
+    outcomes["Maç Sonucu"][row.result] += weight;
+    outcomes["2,5 Alt / Üst"][row.overResult] += weight;
+    outcomes["Karşılıklı Gol"][row.bttsResult] += weight;
+
+    const score = row.home + "-" + row.away;
+
+    scoreCounts.set(
+      score,
+      (scoreCounts.get(score) || 0) + weight
+    );
+  }
+
+  if (!used || !totalWeight) {
+    alert("Girilen oranlarla karşılaştırılabilecek geçmiş maç bulunamadı.");
+    return;
+  }
+
+  const resultGrid = $("resultGrid");
+  resultGrid.innerHTML = "";
+
+  const definitions = [
+    {
+      title:"Maç Sonucu",
+      values:[
+        ["1",outcomes["Maç Sonucu"]["1"]],
+        ["X",outcomes["Maç Sonucu"]["X"]],
+        ["2",outcomes["Maç Sonucu"]["2"]]
+      ]
+    },
+    {
+      title:"2,5 Alt / Üst",
+      values:[
+        ["Üst",outcomes["2,5 Alt / Üst"]["Üst"]],
+        ["Alt",outcomes["2,5 Alt / Üst"]["Alt"]]
+      ]
+    },
+    {
+      title:"Karşılıklı Gol",
+      values:[
+        ["Var",outcomes["Karşılıklı Gol"]["Var"]],
+        ["Yok",outcomes["Karşılıklı Gol"]["Yok"]]
+      ]
+    }
+  ];
+
+  for (const group of definitions) {
+    const sorted = [...group.values].sort((a,b) => b[1] - a[1]);
+    const winner = sorted[0];
+
+    const value = weightedPercentage(winner[1],totalWeight);
+
+    const card = document.createElement("div");
+    card.className = "result";
+
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = group.title;
+
+    const amount = document.createElement("div");
+    amount.className = "value";
+    amount.textContent = winner[0] + " · %" + value.toFixed(1);
+
+    const detail = document.createElement("div");
+    detail.className = "detail";
+    detail.textContent = sorted.map(item =>
+      item[0] + " %" + weightedPercentage(item[1],totalWeight).toFixed(1)
+    ).join("  |  ");
+
+    const bar = document.createElement("div");
+    bar.className = "bar";
+
+    const fill = document.createElement("div");
+    fill.style.width = value + "%";
+    bar.appendChild(fill);
+
+    card.append(name,amount,detail,bar);
+    resultGrid.appendChild(card);
+  }
+
+  const scores = [...scoreCounts.entries()]
+    .sort((a,b) => b[1] - a[1])
+    .slice(0,10);
+
+  const scoreTable = $("scoreTable");
+  scoreTable.innerHTML = "";
+
+  for (const [score,weight] of scores) {
+    const row = document.createElement("tr");
+
+    const scoreCell = document.createElement("td");
+    scoreCell.textContent = score;
+
+    const countCell = document.createElement("td");
+    countCell.textContent = "-";
+
+    const percentageCell = document.createElement("td");
+    const percentage = weightedPercentage(weight,totalWeight);
+    percentageCell.textContent = "%" + percentage.toFixed(2);
+
+    const barCell = document.createElement("td");
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    bar.style.width = "100%";
+
+    const fill = document.createElement("div");
+    fill.style.width = percentage + "%";
+    bar.appendChild(fill);
+    barCell.appendChild(bar);
+
+    row.append(scoreCell,countCell,percentageCell,barCell);
+    scoreTable.appendChild(row);
+  }
+
+  const mostLikelyScore = scores.length ? scores[0][0] : "-";
+
+  $("usedMatches").textContent = formatInt(used);
+  $("avgDifference").textContent =
+    (totalDistance / totalWeight).toFixed(4);
+  $("topScore").textContent = mostLikelyScore;
+
+  $("analysisInfo").textContent =
+    keys.length + " oran alanı karşılaştırıldı";
+
+  $("analysisNote").textContent =
+    "Analiz edilen " + formatInt(used) +
+    " geçmiş maçın tamamı değerlendirmeye alındı. " +
+    "Sabit bir 500 maç sınırı yoktur. " +
+    "Oran benzerliği, girilen oranlarla geçmiş oranların logaritmik farkına göre ağırlıklandırılır. " +
+    "Yüzdeler ağırlıklı geçmiş sonuç dağılımıdır; kesin maç tahmini veya garanti değildir.";
+
+  $("resultsPanel").classList.remove("hidden");
+  $("resultsPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+$("analyzeBtn").addEventListener("click",analyze);
+
+$("clearBtn").addEventListener("click",() => {
+  for (const field of marketFields) {
+    $(field.id).value = "";
+  }
+
+  $("resultsPanel").classList.add("hidden");
+});
+</script>
+
+</body>
+</html>
