@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EXOR</title>
+<title>FIRO | Futbol Oran Analizi</title>
 <style>
   :root {
     --bg: #f1f5f9;
@@ -656,6 +656,57 @@
   .analysis-extra { margin: 8px 0 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-2); color: var(--text); }
   .analysis-extra-title { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
   .analysis-extra-content { display: flex; flex-wrap: wrap; gap: 7px 14px; font-size: 11.5px; }
+
+  /* FIRO modern workspace layer */
+  body { padding: 22px 28px 48px; font-size: 14px; line-height: 1.5; }
+  .app-shell { max-width: 1680px; gap: 18px; }
+  .topbar { padding: 16px 20px; border-radius: 14px; }
+  .brand-mark { width: 40px; height: 40px; border-radius: 11px; font-size: 16px; }
+  .brand-title { font-size: 19px; letter-spacing: .01em; }
+  .brand-sub { font-size: 11px; letter-spacing: .08em; }
+  .card { padding: 20px; border-radius: 14px; }
+  .card-head { margin-bottom: 16px; padding-bottom: 13px; }
+  .card-title { font-size: 12px; letter-spacing: .08em; }
+  .main-nav { display:flex; align-items:center; gap:8px; padding:7px; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); flex-wrap:wrap; }
+  .main-nav a { color:var(--muted); text-decoration:none; padding:9px 14px; border-radius:8px; font-size:13px; font-weight:650; transition:background .15s,color .15s; }
+  .main-nav a:hover,.main-nav a:focus { color:var(--primary); background:var(--surface-2); outline:none; }
+  .overview-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+  .overview-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px; min-width:0; }
+  .overview-label { color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .overview-value { margin-top:7px; font-size:25px; line-height:1.15; font-weight:750; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+  .overview-note { margin-top:5px; color:var(--muted); font-size:11px; }
+  .analysis-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:14px; margin-top:14px; }
+  .analysis-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:17px; min-width:0; }
+  .analysis-card h3 { margin:0 0 14px; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .bar-list { display:flex; flex-direction:column; gap:12px; }
+  .bar-row { display:grid; grid-template-columns:70px minmax(50px,1fr) 82px; gap:10px; align-items:center; font-size:12px; }
+  .bar-track { height:9px; background:var(--surface-2); border-radius:99px; overflow:hidden; border:1px solid var(--border); }
+  .bar-fill { height:100%; width:0; border-radius:99px; background:var(--primary); transition:width .25s ease; }
+  .bar-value { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .score-list { display:flex; flex-direction:column; gap:8px; }
+  .score-row { display:flex; justify-content:space-between; gap:12px; padding:8px 10px; border-radius:8px; background:var(--surface-2); font-size:12px; }
+  .score-row strong { font-variant-numeric:tabular-nums; }
+  .analysis-empty { padding:22px; color:var(--muted); text-align:center; border:1px dashed var(--border-strong); border-radius:10px; font-size:13px; }
+  .analysis-footnote { margin-top:12px; color:var(--muted); font-size:11px; }
+  .fcell,.odd-cell { border-radius:8px; }
+  .fcell { padding:7px; gap:5px; }
+  .fcell label,.odd-cell small { font-size:11px; }
+  .fcell input[type="text"],.fcell input[type="number"],.fcell input[type="date"],.fcell select,
+  input[type="text"],input[type="number"],input[type="date"],select { height:34px; padding:0 9px; border-radius:7px; font-size:13px; }
+  .odd-cell { padding:8px; }
+  .odd-cell input[type="text"] { height:32px; font-size:13px; }
+  button { height:36px; border-radius:8px; font-size:13px; padding:0 14px; }
+  .btn-sm { height:31px; font-size:12px; }
+  .acc-item { border-radius:9px; }
+  .acc-header { height:44px; font-size:13px; padding:0 14px; }
+  .acc-body { padding:13px; }
+  .stat-chip { padding:7px 11px; border-radius:8px; font-size:12px; }
+  .table-wrap { border-radius:10px; }
+  table { font-size:12.5px; }
+  th,td { padding:9px 11px; }
+  @media(max-width:1050px) { .overview-grid {grid-template-columns:repeat(2,minmax(0,1fr));} .analysis-grid {grid-template-columns:1fr;} }
+  @media(max-width:640px) { body {padding:12px;} .card {padding:14px;} .overview-grid {grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;} .overview-card {padding:12px;} .overview-value {font-size:21px;} .main-nav {gap:2px;} .main-nav a {padding:8px 10px;font-size:12px;} }
+
 </style>
 </head>
 <body>
@@ -663,10 +714,10 @@
 
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark">EX</div>
+      <div class="brand-mark">F</div>
       <div>
-        <div class="brand-title">EXOR</div>
-        <div class="brand-sub">EXCEL ORAN ANALİZ</div>
+        <div class="brand-title">FIRO</div>
+        <div class="brand-sub">FUTBOL ORAN & MAÇ ANALİZİ</div>
       </div>
     </div>
     <div class="topbar-actions">
@@ -676,7 +727,38 @@
     </div>
   </header>
 
-  <section class="card">
+  <nav class="main-nav" aria-label="Ana gezinme">
+    <a href="#genelBakis">Genel Bakış</a>
+    <a href="#filtrePaneli">Oran & Filtreler</a>
+    <a href="#analizPaneli">Maç Analizi</a>
+    <a href="#macSonuclari">Geçmiş Maçlar</a>
+  </nav>
+
+  <section class="card" id="genelBakis">
+    <div class="card-head">
+      <h2 class="card-title">Analiz Özeti</h2>
+      <span class="overview-note" id="analizDurumu">Henüz analiz çalıştırılmadı</span>
+    </div>
+    <div class="overview-grid">
+      <div class="overview-card"><div class="overview-label">Eşleşen Maç</div><div class="overview-value" id="ovEslesen">—</div><div class="overview-note">Aktif analiz örneklemi</div></div>
+      <div class="overview-card"><div class="overview-label">Geçerli Skor</div><div class="overview-value" id="ovSkor">—</div><div class="overview-note">İstatistiğe dahil edilen maç</div></div>
+      <div class="overview-card"><div class="overview-label">Ortalama Gol</div><div class="overview-value" id="ovGol">—</div><div class="overview-note">Maç başına toplam gol</div></div>
+      <div class="overview-card"><div class="overview-label">En Sık Skor</div><div class="overview-value" id="ovSkorTop">—</div><div class="overview-note" id="ovSkorTopNot">Skor verisi bekleniyor</div></div>
+    </div>
+    <div class="analysis-grid" id="analizPaneli">
+      <div class="analysis-card">
+        <h3>Maç Sonucu Dağılımı</h3>
+        <div class="bar-list" id="ovSonucDagilim"><div class="analysis-empty">Analiz için önce oranları girip eşleştirme yapın.</div></div>
+      </div>
+      <div class="analysis-card">
+        <h3>En Sık Gerçekleşen Skorlar</h3>
+        <div class="score-list" id="ovSkorListesi"><div class="analysis-empty">Henüz skor verisi yok.</div></div>
+      </div>
+    </div>
+    <div class="analysis-footnote" id="ovGuvenNotu">Yüzdeler yalnızca eşleşen geçmiş maçların gerçekleşmiş sonuçlarını gösterir; gelecek maç garantisi değildir.</div>
+  </section>
+
+  <section class="card" id="filtrePaneli">
     <div class="card-head">
       <h2 class="card-title">Filtre Seç</h2>
     </div>
@@ -780,7 +862,7 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card" id="macSonuclari">
     <div class="card-head">
       <h2 class="card-title">Eşleşen Maçlar <span id="sayac" style="font-weight:500; text-transform:none; letter-spacing:0;"></span></h2>
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1772,6 +1854,7 @@ async function eslestir() {
     GUNCEL_SAYFA = 1;
     
     hesaplaIstatistik(TUM_ESLESENLER);
+    analizPaneliniGuncelle(TUM_ESLESENLER);
     oranFrekansiniGoster(TUM_ESLESENLER, aktifKeys, cols);
     cizSayfa();
 
@@ -1827,6 +1910,7 @@ function kartFiltrele(filtre, el) {
   const btn = document.getElementById("btnKartTemizle");
   if (btn) btn.style.display = "inline-flex";
   GORUNEN_ESLESENLER = TUM_ESLESENLER.filter(r => satirKartFiltreyeUygunMu(r, AKTIF_KART_FILTRE));
+  analizPaneliniGuncelle(GORUNEN_ESLESENLER);
   GUNCEL_SAYFA = 1;
   cizSayfa();
   document.getElementById("sayac").textContent = `— ${GORUNEN_ESLESENLER.length} / ${TUM_ESLESENLER.length} maç`;
@@ -1838,6 +1922,7 @@ function kartFiltreSifirla() {
   const btn = document.getElementById("btnKartTemizle");
   if (btn) btn.style.display = "none";
   GORUNEN_ESLESENLER = [...TUM_ESLESENLER];
+  analizPaneliniGuncelle(GORUNEN_ESLESENLER);
   GUNCEL_SAYFA = 1;
   cizSayfa();
   document.getElementById("sayac").textContent = `— ${TUM_ESLESENLER.length} maç`;
@@ -2045,6 +2130,69 @@ function oranFrekansiniGoster(rows, aktifKeys, cols) {
     const item = document.createElement("span"); item.textContent = `${key}: ${top.map(x => `${x[0]} (${x[1]})`).join(" · ") || "Veri yok"}`; content.appendChild(item);
   });
   el.append(title, content); el.style.display = "block";
+}
+
+
+function analizPaneliniGuncelle(rows) {
+  const liste = Array.isArray(rows) ? rows : [];
+  let gecerli = 0, toplamGol = 0;
+  const sonuc = { "1": 0, "X": 0, "2": 0 };
+  const skorlar = new Map();
+  for (const row of liste) {
+    const skor = String(row["Skor"] ?? "").trim();
+    const m = skor.match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
+    if (!m) continue;
+    const ev = Number(m[1]), dep = Number(m[2]);
+    const kod = ev > dep ? "1" : ev === dep ? "X" : "2";
+    sonuc[kod]++;
+    gecerli++;
+    toplamGol += ev + dep;
+    skorlar.set(skor.replace(/\s+/g, ""), (skorlar.get(skor.replace(/\s+/g, "")) || 0) + 1);
+  }
+  const fmt = n => Number(n).toLocaleString("tr-TR");
+  const el = id => document.getElementById(id);
+  el("ovEslesen").textContent = fmt(liste.length);
+  el("ovSkor").textContent = fmt(gecerli);
+  el("ovGol").textContent = gecerli ? (toplamGol / gecerli).toFixed(2).replace(".", ",") : "—";
+  const siraliSkorlar = Array.from(skorlar.entries()).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0],"tr-TR"));
+  if (siraliSkorlar.length) {
+    el("ovSkorTop").textContent = siraliSkorlar[0][0];
+    el("ovSkorTopNot").textContent = fmt(siraliSkorlar[0][1]) + " kez · %" + Math.round(siraliSkorlar[0][1] / gecerli * 100);
+  } else {
+    el("ovSkorTop").textContent = "—";
+    el("ovSkorTopNot").textContent = "Geçerli skor verisi yok";
+  }
+  el("analizDurumu").textContent = liste.length ? "Son analiz · " + new Date().toLocaleString("tr-TR") : "Eşleşen maç bulunamadı";
+  const dagilim = el("ovSonucDagilim");
+  dagilim.innerHTML = "";
+  if (!gecerli) {
+    dagilim.innerHTML = '<div class="analysis-empty">Analiz edilebilecek geçerli maç skoru bulunamadı.</div>';
+  } else {
+    [["1","Ev sahibi"],["X","Beraberlik"],["2","Deplasman"]].forEach(([kod,ad]) => {
+      const adet = sonuc[kod], yuzde = adet / gecerli * 100;
+      const row = document.createElement("div"); row.className = "bar-row";
+      const label = document.createElement("strong"); label.textContent = ad;
+      const track = document.createElement("div"); track.className = "bar-track";
+      const fill = document.createElement("div"); fill.className = "bar-fill"; fill.style.width = yuzde.toFixed(1) + "%"; track.appendChild(fill);
+      const value = document.createElement("span"); value.className = "bar-value"; value.textContent = adet + " · %" + Math.round(yuzde);
+      row.append(label,track,value); dagilim.appendChild(row);
+    });
+  }
+  const scoreList = el("ovSkorListesi");
+  scoreList.innerHTML = "";
+  if (!siraliSkorlar.length) {
+    scoreList.innerHTML = '<div class="analysis-empty">Henüz skor verisi yok.</div>';
+  } else {
+    siraliSkorlar.slice(0,6).forEach(([skor,adet]) => {
+      const row = document.createElement("div"); row.className = "score-row";
+      const name = document.createElement("span"); name.textContent = skor;
+      const value = document.createElement("strong"); value.textContent = adet + " maç · %" + Math.round(adet / gecerli * 100);
+      row.append(name,value); scoreList.appendChild(row);
+    });
+  }
+  el("ovGuvenNotu").textContent = gecerli
+    ? "Örneklem: " + fmt(gecerli) + " geçerli skor / " + fmt(liste.length) + " eşleşme. Yüzdeler geçmiş gerçekleşmelerdir; örneklem büyüklüğü dikkate alınmalıdır."
+    : "Geçerli skor bulunmadığı için yüzdelik analiz üretilmedi.";
 }
 
 function cizSayfa() {
