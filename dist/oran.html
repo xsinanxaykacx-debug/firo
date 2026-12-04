@@ -810,6 +810,12 @@
       <div class="analysis-detail-note">Wilson yöntemiyle hesaplanır. Bu aralık geçmiş örneklem oranının istatistiksel belirsizliğini gösterir; gelecek maçın kesin olasılığı değildir.</div>
     </div>
     <div class="analysis-footnote" id="ovGuvenNotu">Yüzdeler yalnızca eşleşen geçmiş maçların gerçekleşmiş sonuçlarını gösterir; gelecek maç garantisi değildir.</div>
+    <div class="analysis-detail-card" style="margin-top:14px">
+      <h3>Oran Aralığı Performansı · MS 1 / X / 2</h3>
+      <div class="analysis-detail-note">Geçmiş maçların CSV oranları 0,25'lik bantlarda gruplanır. İsabet ve sabit 1 birim bahis için teorik net getiri hesaplanır.</div>
+      <div id="ovOranAralik"><div class="analysis-empty">Analiz için eşleşen maç bekleniyor.</div></div>
+      <div class="analysis-detail-note" id="ovOranAralikNot">Getiri, geçmişteki oranlarla yapılan geriye dönük simülasyondur; geleceğe yönelik tahmin değildir. Komisyon ve limitler dahil değildir.</div>
+    </div>
   </section>
 
   <section class="card" id="filtrePaneli">
@@ -2306,6 +2312,51 @@ function analizPaneliniGuncelle(rows) {
   el("ovGuvenNotu").textContent=gecerli
     ?"Örneklem: "+fmt(gecerli)+" geçerli skor / "+fmt(liste.length)+" eşleşme. "+(gecerli<30?"Örneklem küçük; oranlar yüksek belirsizlik taşır.":gecerli<100?"Örneklem orta büyüklükte; güven aralıklarını dikkate alın.":"Örneklem 100 veya üzeri; yine de geçmiş frekanslar gelecek sonucu garanti etmez.")
     :"Geçerli skor bulunmadığı için yüzdelik analiz üretilmedi.";
+
+  const oranGruplari = [
+    {key:"Maç Sonucu | 1",label:"MS 1",sonuc:"1"},
+    {key:"Maç Sonucu | X",label:"MS X",sonuc:"X"},
+    {key:"Maç Sonucu | 2",label:"MS 2",sonuc:"2"}
+  ];
+  const oranAralikEl=el("ovOranAralik");
+  oranAralikEl.replaceChildren();
+  let toplamOrnek=0;
+  const tablolar=[];
+  for(const market of oranGruplari) {
+    const gruplar=new Map();
+    for(const row of liste) {
+      const score=parseSkor(row["Skor"]);
+      const odd=sayisal(row[market.key]);
+      if(!score||odd===null||odd<=1) continue;
+      const bandAlt=Math.floor((odd+1e-9)*4)/4;
+      const bandUst=bandAlt+0.25;
+      const bandKey=bandAlt.toFixed(2);
+      if(!gruplar.has(bandKey)) gruplar.set(bandKey,{alt:bandAlt,ust:bandUst,n:0,wins:0,oddsTotal:0});
+      const g=gruplar.get(bandKey);
+      g.n++;g.oddsTotal+=odd;
+      if(sonucKodu(score[0],score[1])===market.sonuc) g.wins++;
+    }
+    const secilen=Array.from(gruplar.values()).filter(g=>g.n>=3).sort((a,b)=>a.alt-b.alt);
+    if(!secilen.length) continue;
+    const table=document.createElement("table");table.className="score-matrix odds-band-table";
+    const caption=document.createElement("caption");caption.textContent=market.label;caption.style.textAlign="left";caption.style.fontWeight="700";caption.style.padding="8px 0";table.appendChild(caption);
+    const thead=document.createElement("thead"),hr=document.createElement("tr");
+    ["Oran bandı","Maç","İsabet","İsabet %","Net getiri*"].forEach(t=>{const th=document.createElement("th");th.textContent=t;hr.appendChild(th);});
+    thead.appendChild(hr);table.appendChild(thead);
+    const tbody=document.createElement("tbody");
+    for(const g of secilen) {
+      const roi=(g.wins*(g.oddsTotal/g.n)-g.n)/g.n*100;
+      const tr=document.createElement("tr");
+      [g.alt.toFixed(2).replace(".",",")+"–"+g.ust.toFixed(2).replace(".",","),fmt(g.n),fmt(g.wins),"%"+(g.wins/g.n*100).toFixed(1).replace(".",","),"%"+roi.toFixed(1).replace(".",",")].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});
+      tbody.appendChild(tr);toplamOrnek+=g.n;
+    }
+    table.appendChild(tbody);tablolar.push(table);
+  }
+  if(!tablolar.length) oranAralikEl.innerHTML='<div class="analysis-empty">En az 3 maç içeren oran bantları bulunamadı. CSV’de MS 1/X/2 oranları ve geçerli skorlar olmalı.</div>';
+  else tablolar.forEach(t=>oranAralikEl.appendChild(t));
+  el("ovOranAralikNot").textContent=tablolar.length
+    ? "En az 3 maç içeren bantlar gösterilir. *Net getiri: Her maça 1 birim yatırıldığı varsayımıyla; kazanan bahis için o maçın oranı, kaybeden için -1 birim. Hesaplanan örneklem: "+fmt(toplamOrnek)+" maç. Komisyon/limit dahil değildir."
+    : "Yeterli veri bulunamadı; sonuç üretilmedi.";
 }
 function cizSayfa() {
   const tbody = document.querySelector("#sonucTablosu tbody");
