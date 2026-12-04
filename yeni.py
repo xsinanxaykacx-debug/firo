@@ -2548,7 +2548,41 @@ async def iddaa_bahis_oranlari_async(basla, son):
             tasks = [asyncio.create_task(process_row(row))
                      for _, row in kalan_df_tur.iterrows()]
             if tasks:
-                await asyncio.gather(*tasks, return_exceptions=True)
+                try:
+                    await asyncio.gather(*tasks, return_exceptions=True)
+                except asyncio.CancelledError:
+                    # Ctrl+C: devam eden istekleri durdur, bitmiş kayıtları kaydet.
+                    for task in tasks:
+                        if not task.done():
+                            task.cancel()
+                    await asyncio.gather(*tasks, return_exceptions=True)
+
+                    print("\\n[CTRL+C] Durdurma isteği alındı. Tamamlanan maçlar kaydediliyor...")
+                    try:
+                        json_ok, excel_ok, hata_ok = await guvenli_tam_kaydet(
+                            yollar, basla, son, genis_veri, hatalar,
+                            oran_kolonlari,
+                            mac_listesi_=df_mac_records,
+                            mac_listesi_durum_=mac_listesi_durum,
+                            excel_dosya_=excel_dosya, hata_dosya_=hata_dosya,
+                            mac_log_=mac_log, excel_yazilsin_=True,
+                            tamamlanan_gunler_=tamamlanan_gunler,
+                            kalici_hata_idler_=kalici_hata_idler,
+                        )
+                        if json_ok:
+                            print("[CTRL+C] Checkpoint kaydedildi.")
+                        else:
+                            print("[CTRL+C] Checkpoint kaydedilemedi!")
+                        if excel_ok:
+                            print(f"[CTRL+C] Excel kaydedildi: {excel_dosya.resolve()}")
+                        else:
+                            print("[CTRL+C] Excel kaydı başarısız; JSON checkpoint korundu.")
+                        if not hata_ok:
+                            print("[CTRL+C] Hata raporu yazılamadı.")
+                    except Exception as kayit_hatasi:
+                        print(f"[CTRL+C] Kayıt sırasında hata: {kayit_hatasi}")
+                    print("[CTRL+C] Güvenli durdurma tamamlandı.")
+                    return
 
             print(f"\n[TUR {tur}] Özet — 429: {tur_kisitlama_429} | "
                   f"401: {tur_kisitlama_401} | 403: {tur_kisitlama_403} | "
