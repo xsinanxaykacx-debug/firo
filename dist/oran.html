@@ -1330,6 +1330,24 @@ const ORAN_SUTUNLARI = [
   "Maç Sonucu ve (1,5) Alt/Üst | 1 ve Üst", "Maç Sonucu ve (1,5) Alt/Üst | X ve Üst", "Maç Sonucu ve (1,5) Alt/Üst | 2 ve Üst"
 ];
 
+// Basketbol kayıtlarını dışarıda bırakmak için yalnızca futbola özgü pazar sütunları kullanılır.
+const FUTBOL_TANIMA_SUTUNLARI = [
+  "Maç Sonucu | 1",
+  "Karşılıklı Gol | Var",
+  "Toplam Gol Aralığı | 0-1 Gol",
+  "İlk Gol | 1",
+  "1. Yarı Sonucu | 1",
+  "Maç Sonucu ve (2,5) Alt/Üst | 1 ve Alt",
+  "(7,5) Korner Alt/Üst | Alt",
+  "(1,5) Kart Alt/Üst | Alt"
+];
+
+function futbolMacimiMi(row) {
+  return FUTBOL_TANIMA_SUTUNLARI.some(baslik =>
+    String(row[baslik] ?? "").trim() !== ""
+  );
+}
+
 function trLower(str) { return str ? str.toLocaleLowerCase("tr-TR") : ""; }
 
 function skorNormalize(str) {
@@ -1422,15 +1440,17 @@ async function csvYukle() {
   if (!rows.length || !rows[0].length) throw new Error("CSV dosyası boş veya başlık satırı okunamadı.");
   CSV_COLS = rows[0].map(c => c.trim());
   filtreMatrisiniKur(CSV_COLS);
-  CSV_ROWS = rows.slice(1).filter(r => r.length === CSV_COLS.length).map(r => {
+  const hamKayitlar = rows.slice(1).filter(r => r.length === CSV_COLS.length).map(r => {
     const o = {}; for (let i = 0; i < CSV_COLS.length; i++) o[CSV_COLS[i]] = r[i]; return o;
   });
+  CSV_ROWS = hamKayitlar.filter(futbolMacimiMi);
+  const futbolDisiKayit = hamKayitlar.length - CSV_ROWS.length;
   const tarihler = CSV_ROWS.map(r => String(r["Tarih"] || "").trim()).filter(Boolean).sort();
   const gecerliSkor = CSV_ROWS.reduce((n, r) => {
     const m = String(r["Skor"] || "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
     return n + (m && gecerliGolSkoruMu(Number(m[1]), Number(m[2])) ? 1 : 0);
   }, 0);
-  CSV_META = { toplam: CSV_ROWS.length, gecerliSkor, ilkTarih: tarihler[0] || "-", sonTarih: tarihler[tarihler.length - 1] || "-", guncelleme: res.headers.get("Last-Modified") || "" };
+  CSV_META = { toplam: CSV_ROWS.length, futbolDisiKayit, kaynakToplam: hamKayitlar.length, gecerliSkor, ilkTarih: tarihler[0] || "-", sonTarih: tarihler[tarihler.length - 1] || "-", guncelleme: res.headers.get("Last-Modified") || "" };
   veriKapsaminiGoster();
 }
 
@@ -2178,7 +2198,8 @@ function veriKapsaminiGoster() {
   const el = document.getElementById("veriKapsami");
   if (!el || !CSV_META) return;
   const guncelleme = CSV_META.guncelleme ? new Date(CSV_META.guncelleme).toLocaleString("tr-TR") : "Sunucu tarihi paylaşmadı";
-  el.textContent = `Veri kapsamı: ${CSV_META.toplam.toLocaleString("tr-TR")} maç · ${CSV_META.gecerliSkor.toLocaleString("tr-TR")} geçerli skor · ${CSV_META.ilkTarih} – ${CSV_META.sonTarih} · Dosya güncellemesi: ${guncelleme}`;
+  const futbolDisiBilgi = CSV_META.futbolDisiKayit ? ` · ${CSV_META.futbolDisiKayit.toLocaleString("tr-TR")} futbol dışı kayıt atlandı` : "";
+  el.textContent = `Veri kapsamı: ${CSV_META.toplam.toLocaleString("tr-TR")} futbol maçı · ${CSV_META.gecerliSkor.toLocaleString("tr-TR")} geçerli skor · ${CSV_META.ilkTarih} – ${CSV_META.sonTarih}${futbolDisiBilgi} · Dosya güncellemesi: ${guncelleme}`;
   el.style.display = "block";
 }
 
