@@ -1833,7 +1833,7 @@ function mackolikTopluXlsxIndir() {
 
   const notes = [
     ["Açıklama",""],
-    ["Tercih sırası","Her maçın kendi içinde tarihsel gerçekleşme yüzdesine göre sıralanmış ilk 3 market tercihidir. Uygun tercih sayısı 3'ten azsa bulunanların tamamı listelenir."],
+    ["Tercih sırası","Her maçın kendi girilmiş market oranları ayrı ayrı eşleştirilir; tarihsel gerçekleşme yüzdesi en yüksek 5 tercih gösterilir. Kartlar da en yüksek tercih yüzdesine göre sıralanır."],
     ["Tarihsel gerçekleşme","Geçmiş eşleşmelerde tercih edilen sonucun görülme yüzdesidir; gelecek maç için garanti veya kesin olasılık değildir."],
     ["Güncel oran","Maçkolik maç detay sayfasından okunabilen seçili market oranıdır. Sayfada bulunamazsa boş bırakılır."],
     ["Örneklem düzeyi","30–99: Sınırlı; 100–299: Orta; 300 ve üzeri: Geniş."],
@@ -2079,7 +2079,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
   heading.textContent = "Toplu Analiz – Her Maçın En Yüksek 5 Tercihi";
   const subtitle = document.createElement("div");
   subtitle.className = "recommendation-subtitle";
-  subtitle.textContent = "Tüm marketlerin tüm sonuçları tarihsel gerçekleşme yüzdesiyle hesaplanır. Her maçta yüzdeye göre en yüksek 5 tercih büyükten küçüğe listelenir; 5'ten az uygun tercih varsa bulunanların tamamı gösterilir.";
+  subtitle.textContent = "Tüm marketlerin tüm sonuçları tarihsel gerçekleşme yüzdesiyle hesaplanır. Her tercih yalnızca kendi market oranıyla analiz edilir. Her maçta en yüksek 5 tercih yüzdeye göre büyükten küçüğe listelenir; maç kartları da en yüksek tercih yüzdesine göre sıralanır.";
   head.append(heading, subtitle);
   output.appendChild(head);
 
@@ -2093,7 +2093,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
 
       const panelAfter = document.getElementById("matchRecommendations");
       const candidates = panelAfter && Array.isArray(panelAfter._bulkOneriler) ? panelAfter._bulkOneriler : [];
-      const topFive = candidates.slice(0, 5).map(item => {
+      const topFive = candidates.slice().sort((a,b)=>Number(b.percent)-Number(a.percent)||Number(b.count)-Number(a.count)).slice(0, 5).map(item => {
         const count = Number(item.count) || 0;
         const isabet = Math.round(Number(item.percent) * count / 100);
         const z = 1.96, p = count ? isabet / count : 0, z2 = z * z;
@@ -2124,6 +2124,8 @@ async function mackolikSecilenleriTopluAnalizEt() {
         results.push({ match, failed: false, recommendations: topFive });
       }
     }
+
+    results.sort((a,b)=>{ const ap=a.recommendations?.[0]?.percent ?? -1; const bp=b.recommendations?.[0]?.percent ?? -1; return bp-ap || (b.recommendations?.[0]?.count ?? 0)-(a.recommendations?.[0]?.count ?? 0); });
 
     MACKOLIK_TOPLU_ANALIZ_SONUCLARI = results.map(group => ({
       ...group,
@@ -2190,7 +2192,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
     summary.className = "recommendation-subtitle";
     summary.style.marginTop = "12px";
     const completed = results.filter(group => !group.failed).length;
-    summary.textContent = secilenler.length + " maç analiz edildi · " + completed + " maçta tercih bulundu · " + (secilenler.length - completed) + " maçta uygun market bulunamadı · Toplam " + totalPicks + " tercih listelendi. Her maç kendi içinde yüzdeye göre sıralıdır.";
+    summary.textContent = secilenler.length + " maç analiz edildi · " + completed + " maçta tercih bulundu · " + (secilenler.length - completed) + " maçta uygun market bulunamadı · Toplam " + totalPicks + " tercih listelendi. Her maçın kendi oranlarından hesaplanan ilk 5 tercih yüzdeye göre sıralıdır; maç kartları da en yüksek tercih yüzdesine göre sıralanmıştır.";
     output.appendChild(summary);
     if (status) status.textContent = "Toplu analiz tamamlandı · " + completed + "/" + secilenler.length + " maçta tercih bulundu · " + totalPicks + " tercih.";
   } catch (error) {
@@ -2795,49 +2797,32 @@ async function eslestir() {
       };
       const oneriler=[];
       for(const market of marketSonuclari){
-        if(market.rows.length){
-          const dagilim=new Map(market.outcomes.map(outcome=>[outcome,0]));
-          let gecerli=0;
-          for(const row of market.rows){
+        const noVig=marjdanArindirilmisOlasiliklar(market);
+        // Her tercih yalnızca kendi maçında girilmiş ilgili market oranıyla eşleştirilir.
+        for(const key of market.aktifKeys){
+          const outcomeIndex=market.keys.indexOf(key);
+          const hedefSonuc=market.outcomes[outcomeIndex];
+          const hedefOran=targets[key];
+          if(hedefSonuc===undefined||!Number.isFinite(hedefOran))continue;
+          const exactRows=adaylar.filter(row=>oranUygunMu(sayiAl(row[cols[key]]),hedefOran));
+          const min=Math.floor((hedefOran+1e-9)*20)/20;
+          const max=Math.ceil((hedefOran-1e-9)*20)/20;
+          const rows=exactRows.length?exactRows:adaylar.filter(row=>{
+            const value=sayiAl(row[cols[key]]);
+            return value!==null&&value>=min-1e-9&&value<=max+1e-9;
+          });
+          let gecerli=0,isabet=0;
+          for(const row of rows){
             const outcome=market.getOutcome(row);
-            if(dagilim.has(outcome)){dagilim.set(outcome,dagilim.get(outcome)+1);gecerli++;}
+            if(!market.outcomes.includes(outcome))continue;
+            gecerli++;
+            if(outcome===hedefSonuc)isabet++;
           }
-          if(gecerli>=MIN_ORNEKLEM){
-            const noVig=marjdanArindirilmisOlasiliklar(market);
-            for(const [choice,isabet] of dagilim.entries()){
-              if(isabet>0) oneriler.push({
-                market:market.title,choice,percent:isabet/gecerli*100,count:gecerli,
-                type:market.type,method:"Tüm seçili oranlar birlikte eşleşti",
-                noVigPercent:noVig?.get(choice)??null
-              });
-            }
-          }
-        }else{
-          const noVig=marjdanArindirilmisOlasiliklar(market);
-          for(const key of market.aktifKeys){
-            const outcomeIndex=market.keys.indexOf(key);
-            const hedefSonuc=market.outcomes[outcomeIndex];
-            if(hedefSonuc===undefined)continue;
-            const exactRows=adaylar.filter(row=>oranUygunMu(sayiAl(row[cols[key]]),targets[key]));
-            const min=Math.floor((targets[key]+1e-9)*20)/20;
-            const max=Math.ceil((targets[key]-1e-9)*20)/20;
-            const rows=exactRows.length?exactRows:adaylar.filter(row=>{
-              const value=sayiAl(row[cols[key]]);
-              return value!==null&&value>=min-1e-9&&value<=max+1e-9;
-            });
-            let gecerli=0,isabet=0;
-            for(const row of rows){
-              const outcome=market.getOutcome(row);
-              if(!market.outcomes.includes(outcome))continue;
-              gecerli++;
-              if(outcome===hedefSonuc)isabet++;
-            }
-            if(gecerli>=MIN_ORNEKLEM&&isabet>0) oneriler.push({
-              market:market.title,choice:hedefSonuc,percent:isabet/gecerli*100,count:gecerli,
-              type:exactRows.length?"Tam":"Yakın eşleşme",method:"Tek oran eşleşmesi",
-              noVigPercent:noVig?.get(hedefSonuc)??null
-            });
-          }
+          if(gecerli>=MIN_ORNEKLEM&&isabet>0) oneriler.push({
+            market:market.title,choice:hedefSonuc,percent:isabet/gecerli*100,count:gecerli,
+            type:exactRows.length?"Tam":"Yakın eşleşme",method:"Yalnızca bu tercihin oranı eşleşti",
+            noVigPercent:noVig?.get(hedefSonuc)??null
+          });
         }
       }
       
