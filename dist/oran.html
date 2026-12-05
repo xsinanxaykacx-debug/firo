@@ -1949,10 +1949,12 @@ async function mackolikSecilenleriTopluAnalizEt() {
     for (let i = 0; i < secilenler.length; i++) {
       const match = secilenler[i];
       if (status) status.textContent = (i + 1) + "/" + secilenler.length + " analiz ediliyor · " + match.home + " - " + match.away;
+      const panel = document.getElementById("matchRecommendations");
+      if (panel) { panel.replaceChildren(); panel.style.display = "none"; }
       await mackolikBultenMaciniSec(match, { disabled: false }, { silent: true });
 
-      const panel = document.getElementById("matchRecommendations");
-      const first = panel ? panel.querySelector(".recommendation-item") : null;
+      const panelAfter = document.getElementById("matchRecommendations");
+      const first = panelAfter ? panelAfter.querySelector(".recommendation-item") : null;
       if (!first) {
         results.push({ match, failed: true, reason: "En az 30 geçerli tarihsel sonuç içeren tercih bulunamadı." });
         continue;
