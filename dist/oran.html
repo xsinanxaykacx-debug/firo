@@ -2841,6 +2841,7 @@ async function eslestir() {
         }
       }
       
+      oneriler.sort((a,b)=>b.percent-a.percent||b.count-a.count);
       tercihPanel._bulkOneriler = oneriler.slice();
       const head=document.createElement("div");head.className="recommendation-head";
       const intro=document.createElement("div");
