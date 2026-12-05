@@ -732,6 +732,10 @@
   .recommendation-percent { margin-top:5px; color:var(--rec-color); font-size:25px; line-height:1.1; font-weight:850; font-variant-numeric:tabular-nums; }
   .recommendation-meta { margin-top:7px; color:var(--muted); font-size:10px; line-height:1.4; }
   .recommendation-empty { padding:12px; color:var(--muted); background:var(--surface-2); border-radius:9px; font-size:12px; }
+  .common-overlap-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; margin-top:12px; }
+  .common-overlap-item { padding:10px; border:1px solid var(--border); border-radius:9px; background:var(--surface-2); }
+  .common-overlap-item strong { display:block; font-size:17px; font-variant-numeric:tabular-nums; }
+  .common-overlap-item span { color:var(--muted); font-size:10px; }
 
   .analysis-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px; }
   .analysis-detail-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:17px; min-width:0; }
@@ -909,6 +913,7 @@
     <div id="veriKapsami" class="analysis-extra" style="display:none;"></div>
     <div id="oranFrekans" class="analysis-extra" style="display:none;"></div>
     <section id="matchRecommendations" class="recommendation-panel" style="display:none;" aria-live="polite"></section>
+    <section id="commonMarketMatches" class="recommendation-panel" style="display:none;" aria-live="polite"></section>
     <div id="marketAnalysisCards" class="market-analysis-grid" style="display:none;"></div>
     <div id="veriKapsami" class="analysis-extra" style="display:none;"></div>
     <div class="stats-wrap" id="istatistikler">
@@ -1968,6 +1973,55 @@ async function eslestir() {
       {id:"ms15",title:"MS + 1,5 Alt / Üst",keys:["MS15_1Alt","MS15_XAlt","MS15_2Alt","MS15_1Ust","MS15_XUst","MS15_2Ust"],outcomes:["1 ve Alt","X ve Alt","2 ve Alt","1 ve Üst","X ve Üst","2 ve Üst"],getOutcome:row=>{const s=skorAl(row["Skor"]);return s?sonucKodu(s)+" ve "+(s[0]+s[1]<=1?"Alt":"Üst"):"";}}
     ];
     const aktifGruplar=gruplar.map(g=>({...g,aktifKeys:g.keys.filter(k=>targets[k]!==null)})).filter(g=>g.aktifKeys.length);
+    const ortakOranAnalizi=()=>{
+      if(aktifKeys.length<2)return null;
+      const araliklar={};
+      const modlar={};
+      for(const key of aktifKeys){
+        const min=altSinir(targets[key]),max=ustSinir(targets[key]);
+        araliklar[key]={min,max};
+        const exactVar=adaylar.some(row=>oranUygunMu(sayiAl(row[cols[key]]),targets[key]));
+        modlar[key]=exactVar?"Tam":"Yakın";
+      }
+      const dagilim=new Map();
+      const satirlar=[];
+      for(const row of adaylar){
+        const tutan=[];
+        for(const key of aktifKeys){
+          const val=sayiAl(row[cols[key]]);
+          const eslesme=modlar[key]==="Tam"
+            ?oranUygunMu(val,targets[key])
+            :val!==null&&val>=araliklar[key].min-1e-9&&val<=araliklar[key].max+1e-9;
+          if(eslesme)tutan.push(key);
+        }
+        if(!tutan.length)continue;
+        dagilim.set(tutan.length,(dagilim.get(tutan.length)||0)+1);
+        satirlar.push({row,tutan});
+      }
+      if(!satirlar.length)return {dagilim,max:0,topRows:[],conflict:aktifGruplar.some(g=>g.aktifKeys.length>1),compatible:false};
+      const max=Math.max(...satirlar.map(x=>x.tutan.length));
+      const topRows=satirlar.filter(x=>x.tutan.length===max);
+      const conflict=aktifGruplar.some(g=>g.aktifKeys.length>1);
+      const keyGroups=new Map();
+      for(const group of gruplar)for(const key of group.keys)keyGroups.set(key,group);
+      let valid=0,wins=0;
+      if(!conflict){
+        for(const item of topRows){
+          let checked=0,allWon=true;
+          for(const key of item.tutan){
+            const group=keyGroups.get(key);
+            if(!group)continue;
+            const actual=group.getOutcome(item.row);
+            const expected=group.outcomes[group.keys.indexOf(key)];
+            if(!actual)continue;
+            checked++;
+            if(actual!==expected)allWon=false;
+          }
+          if(checked){valid++;if(allWon)wins++;}
+        }
+      }
+      return {dagilim,max,topRows,conflict,compatible:!conflict,valid,wins,percent:valid?wins/valid*100:null,selectedCount:aktifKeys.length};
+    };
     const marketSonuclari=[];
     const tekilMap=new Map();
     let toplamTam=0,toplamYuvarlanmis=0;
@@ -2082,6 +2136,42 @@ async function eslestir() {
       }
     };
     kartlariGoster();
+
+    const ortakPanel=document.getElementById("commonMarketMatches");
+    const ortak=ortakOranAnalizi();
+    if(ortakPanel&&ortak){
+      ortakPanel.replaceChildren();
+      const head=document.createElement("div");head.className="recommendation-head";
+      const title=document.createElement("div");title.className="recommendation-title";title.textContent="Ortak Market Eşleşmesi";
+      const intro=document.createElement("div");intro.className="recommendation-subtitle";
+      intro.textContent=aktifKeys.length+" seçili oran aynı tarihsel maç satırlarında birlikte kontrol edildi. Her oran için birebir eşleşme varsa yalnızca birebir; yoksa ±0,05 aralığı kullanıldı.";
+      head.append(title);ortakPanel.append(head,intro);
+      if(!ortak.max){
+        const empty=document.createElement("div");empty.className="recommendation-empty";empty.style.marginTop="10px";empty.textContent="Seçili oranlardan en az biriyle eşleşen tarihsel maç bulunamadı.";ortakPanel.appendChild(empty);
+      }else{
+        const summary=document.createElement("div");summary.className="recommendation-choice";summary.style.marginTop="12px";
+        summary.textContent="En yüksek ortaklık: "+ortak.max+"/"+aktifKeys.length+" oran · "+ortak.topRows.length.toLocaleString("tr-TR")+" tarihsel maç";
+        ortakPanel.appendChild(summary);
+        const list=document.createElement("div");list.className="common-overlap-list";
+        [...ortak.dagilim.entries()].sort((a,b)=>b[0]-a[0]).forEach(([count,total])=>{
+          const item=document.createElement("div");item.className="common-overlap-item";
+          const strong=document.createElement("strong");strong.textContent=count+"/"+aktifKeys.length;
+          const small=document.createElement("span");small.textContent=total.toLocaleString("tr-TR")+" maç";
+          item.append(strong,small);list.appendChild(item);
+        });
+        ortakPanel.appendChild(list);
+        const note=document.createElement("div");note.className="recommendation-meta";
+        if(ortak.conflict){
+          note.textContent="Birlikte kazanma yüzdesi hesaplanmadı: aynı markette birden fazla zıt/alternatif sonuç seçilmiş. Örneğin KG Var + KG Yok, MS 1 + X veya 2, aynı gol çizgisinde Alt + Üst. Yukarıdaki dağılım yalnızca oran benzerliğini gösterir.";
+        }else if(ortak.valid){
+          note.textContent="En yüksek ortaklık grubunda birlikte kazanma: "+ortak.wins+"/"+ortak.valid+" geçerli sonuç · %"+ortak.percent.toFixed(1).replace(".",",")+". Payda yalnızca bu grupta eşleşen ve sonucu okunabilen maçlardır; "+(ortak.topRows.length-ortak.valid)+" maçın skoru/sonucu hesaplanamadı.";
+        }else{
+          note.textContent="Oran eşleşmeleri bulundu ancak en yüksek ortaklık grubunda sonuç yüzdesi hesaplanacak okunabilir skor bulunamadı.";
+        }
+        ortakPanel.appendChild(note);
+      }
+      ortakPanel.style.display="block";
+    }else if(ortakPanel){ortakPanel.style.display="none";ortakPanel.replaceChildren();}
 
     const tercihPanel=document.getElementById("matchRecommendations");
     const onerileriOlustur=()=>{
