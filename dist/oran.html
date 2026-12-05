@@ -2034,7 +2034,7 @@ async function eslestir() {
         let valid=0;
         for(const row of market.rows){const outcome=market.getOutcome(row);if(counts.has(outcome)){counts.set(outcome,counts.get(outcome)+1);valid++;}}
         if(!valid){
-          const empty=document.createElement("div");empty.className="analysis-empty";empty.textContent=market.matched?"Eşleşme bulundu ancak sonuç skoru okunamadı.":"Bu markette üç oran aynı maçta eşleşmedi.";card.appendChild(empty);
+          const empty=document.createElement("div");empty.className="analysis-empty";empty.textContent=market.matched?"Eşleşme bulundu ancak sonuç skoru okunamadı.":(market.aktifKeys.length===1?"Bu markette seçilen oran için eşleşme bulunamadı.":"Seçilen "+market.aktifKeys.length+" oranın tamamı aynı maçta eşleşmedi.");card.appendChild(empty);
           if(!market.matched&&market.diagnostics?.length){
             const diag=document.createElement("div");diag.className="market-analysis-note";
             const heading=document.createElement("strong");heading.textContent="Oran bazında kontrol (tek tek)";diag.appendChild(heading);
