@@ -1960,15 +1960,27 @@ async function eslestir() {
     };
 
     for(const group of aktifGruplar){
+      // Her market kendi içinde eşleştirilir: önce birebir, sonra ±0,02, son olarak ±0,05.
       const exact=adaylar.filter(row=>group.aktifKeys.every(key=>oranUygunMu(sayiAl(row[cols[key]]),targets[key])));
-      const rounded=exact.length?[]:adaylar.filter(row=>group.aktifKeys.every(key=>{
-        const val=sayiAl(row[cols[key]]);return val!==null&&customRound(val)===customRound(targets[key]);
+      const toleranceMatch=tolerance=>adaylar.filter(row=>group.aktifKeys.every(key=>{
+        const val=sayiAl(row[cols[key]]);
+        return val!==null&&Math.abs(val-targets[key])<=tolerance+1e-9;
       }));
-      const found=exact.length?exact:rounded;
-      const type=exact.length?"Tam":"Yuvarlanmış";
-      if(exact.length)toplamTam+=exact.length;else toplamYuvarlanmis+=rounded.length;
-      const enriched=found.map(row=>({...row,__tutanSayi:group.aktifKeys.length,__eslesmeTipi:type,__oranFarki:exact.length?0:oranFarki(row,group.aktifKeys),__eslesmeEtiketi:group.title+" · "+type}));
-      marketSonuclari.push({...group,rows:enriched,type,matched:enriched.length});
+      let found=exact;
+      let type="Tam";
+      let tolerance=0;
+      if(!found.length){
+        found=toleranceMatch(0.02);
+        if(found.length){type="±0,02";tolerance=0.02;}
+        else{
+          found=toleranceMatch(0.05);
+          if(found.length){type="±0,05";tolerance=0.05;}
+        }
+      }
+      if(type==="Tam")toplamTam+=found.length;else toplamYuvarlanmis+=found.length;
+      const enriched=found.map(row=>({...row,__tutanSayi:group.aktifKeys.length,__eslesmeTipi:type,__oranFarki:oranFarki(row,group.aktifKeys),__eslesmeEtiketi:group.title+" · "+type}));
+      enriched.sort((a,b)=>(a.__oranFarki||0)-(b.__oranFarki||0));
+      marketSonuclari.push({...group,rows:enriched,type,matched:enriched.length,tolerance});
       for(const row of enriched){
         const matchId=String(row["Maç ID"]||row["Maç Id"]||"").trim();
         const identity=matchId||[row["Tarih"],row["Saat"],row["Ev Sahibi"],row["Deplasman"],row["İY Skor"],row["Skor"]].join("|");
@@ -2013,7 +2025,7 @@ async function eslestir() {
             line.append(label,track,value);card.appendChild(line);
           }
           const note=document.createElement("div");note.className="market-analysis-note";
-          note.textContent="Yüzde paydası: "+fmt(valid)+" geçerli sonuç / "+fmt(market.matched)+" eşleşme. Eşleşme tipi: "+(market.type==="Tam"?"birebir":"yuvarlanmış");
+          note.textContent="Yüzde paydası: "+fmt(valid)+" geçerli sonuç / "+fmt(market.matched)+" eşleşme. Eşleşme tipi: "+(market.type==="Tam"?"birebir":market.type+" tolerans");
           card.appendChild(note);
         }
         marketCardsEl.appendChild(card);
@@ -2053,7 +2065,7 @@ async function eslestir() {
 
     document.getElementById("sayac").textContent="— "+TUM_ESLESENLER.length+" tekil maç";
     if(aktifGruplar.length){
-      const detay=marketSonuclari.map(m=>m.title+" "+m.matched+" maç").join(" · ");
+      const detay=marketSonuclari.map(m=>m.title+" "+m.matched+" maç ("+(m.type==="Tam"?"birebir":m.type+")")).join(" · ");
       durum.className=toplamYuvarlanmis?"status-msg status-warn":"status-msg status-ok";
       durum.textContent="Market bazlı eşleştirme tamamlandı. "+detay+". "+toplamTam+" tam / "+toplamYuvarlanmis+" yuvarlanmış market eşleşmesi; tabloda tekil maçlar gösteriliyor.";
     }else{
