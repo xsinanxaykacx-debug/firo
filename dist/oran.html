@@ -2089,6 +2089,13 @@ async function eslestir() {
       tercihPanel.style.display="none";
       if(!marketSonuclari.length)return;
       const MIN_ORNEKLEM=30;
+      const wilsonAraligi=(isabet,toplam)=>{
+        if(!toplam)return null;
+        const z=1.96,p=isabet/toplam,z2=z*z,den=1+z2/toplam;
+        const merkez=(p+z2/(2*toplam))/den;
+        const pay=z*Math.sqrt((p*(1-p)/toplam)+(z2/(4*toplam*toplam)))/den;
+        return [Math.max(0,merkez-pay)*100,Math.min(1,merkez+pay)*100];
+      };
       const oneriler=[];
       for(const market of marketSonuclari){
         let aday=null;
@@ -2143,16 +2150,21 @@ async function eslestir() {
         const list=document.createElement("div");list.className="recommendation-list";
         for(const item of oneriler.slice(0,5)){
           const card=document.createElement("article");
-          card.className="recommendation-item "+(item.percent>=65?"high":item.percent>=50?"mid":"low");
+          const orneklemDuzeyi=item.count>=300?"Geniş":item.count>=100?"Orta":"Sınırlı";
+          card.className="recommendation-item "+(item.count>=300?"high":item.count>=100?"mid":"low");
           const marketName=document.createElement("div");marketName.className="recommendation-market";marketName.textContent=item.market;
           const choice=document.createElement("div");choice.className="recommendation-choice";choice.textContent=item.choice;
           const percent=document.createElement("div");percent.className="recommendation-percent";percent.textContent="%"+item.percent.toFixed(1).replace(".",",");
           const meta=document.createElement("div");meta.className="recommendation-meta";meta.textContent=item.count.toLocaleString("tr-TR")+" geçerli maç · "+(item.type==="Tam"?"birebir":item.type==="Yakın eşleşme"?"yakın eşleşme":"birlikte eşleşme")+" · "+item.method;
-          card.append(marketName,choice,percent,meta);list.appendChild(card);
+          const isabet=Math.round(item.percent*item.count/100);
+          const aralik=wilsonAraligi(isabet,item.count);
+          const guven=document.createElement("div");guven.className="recommendation-meta";
+          guven.textContent="Örneklem düzeyi: "+orneklemDuzeyi+" · %95 güven aralığı: %"+aralik[0].toFixed(1).replace(".",",")+"–%"+aralik[1].toFixed(1).replace(".",",");
+          card.append(marketName,choice,percent,meta,guven);list.appendChild(card);
         }
         tercihPanel.appendChild(list);
       }
-      const foot=document.createElement("div");foot.className="recommendation-subtitle";foot.style.marginTop="12px";foot.textContent="Yalnızca en az "+MIN_ORNEKLEM+" geçerli sonuç içeren örneklemler gösterilir.";
+      const foot=document.createElement("div");foot.className="recommendation-subtitle";foot.style.marginTop="12px";foot.textContent="Yalnızca en az "+MIN_ORNEKLEM+" geçerli sonuç içeren örneklemler gösterilir. Örneklem düzeyi: 30–99 sınırlı, 100–299 orta, 300+ geniş. %95 güven aralığı Wilson yöntemiyle hesaplanır; aralık geçmiş örneklem oranının belirsizliğini gösterir, maç sonucunun olasılık garantisi değildir.";
       tercihPanel.appendChild(foot);
       tercihPanel.style.display="block";
     };
