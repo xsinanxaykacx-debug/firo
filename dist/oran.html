@@ -2085,9 +2085,9 @@ async function mackolikSecilenleriTopluAnalizEt() {
       const method = meta.includes("Tek oran eşleşmesi") ? "Tek oran eşleşmesi" : meta.includes("birlikte") ? "Birlikte eşleşme" : "";
       const currentOdds = mackolikTopluOranOku(market, choice);
       const confidenceText = extra.find(value => value.includes("güven aralığı")) || "";
-      const confidenceMatch = confidenceText.match(/%95 güven aralığı:\s*(%[\\d,.-]+–%[\\d,.-]+)/i);
+      const confidenceMatch = confidenceText.match(/%95 güven aralığı:\s*(%[\d,.-]+–%[\d,.-]+)/i);
       const noVigText = extra.find(value => value.includes("Marjdan arındırılmış piyasa olasılığı")) || "";
-      const noVigMatch = noVigText.match(/%([\\d,]+)/);
+      const noVigMatch = noVigText.match(/%([\d,]+)/);
       const noVigPercent = noVigMatch ? Number(noVigMatch[1].replace(",", ".")) : null;
       results.push({ match, market, choice, percent, count, meta, extra, currentOdds, matchType, method, confidence: confidenceMatch ? confidenceMatch[1] : "", noVigPercent });
     }
