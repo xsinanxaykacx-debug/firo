@@ -818,6 +818,12 @@
         <div class="odd-cell"><div class="odd-cell-top"><small>TGA 2-3</small><input type="checkbox" class="ref-check" id="chk_TGA23"></div><input type="text" id="refTGA23"></div>
         <div class="odd-cell"><div class="odd-cell-top"><small>TGA 4-5</small><input type="checkbox" class="ref-check" id="chk_TGA45"></div><input type="text" id="refTGA45"></div>
         <div class="odd-cell"><div class="odd-cell-top"><small>TGA 6+</small><input type="checkbox" class="ref-check" id="chk_TGA6"></div><input type="text" id="refTGA6"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>0.5 Alt</small><input type="checkbox" class="ref-check" id="chk_A05Alt"></div><input type="text" id="refA05Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>0.5 Üst</small><input type="checkbox" class="ref-check" id="chk_A05Ust"></div><input type="text" id="refA05Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>4.5 Alt</small><input type="checkbox" class="ref-check" id="chk_A45Alt"></div><input type="text" id="refA45Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>4.5 Üst</small><input type="checkbox" class="ref-check" id="chk_A45Ust"></div><input type="text" id="refA45Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>5.5 Alt</small><input type="checkbox" class="ref-check" id="chk_A55Alt"></div><input type="text" id="refA55Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>5.5 Üst</small><input type="checkbox" class="ref-check" id="chk_A55Ust"></div><input type="text" id="refA55Ust"></div>
         <div class="odd-cell"><div class="odd-cell-top"><small>1.5 Alt</small><input type="checkbox" class="ref-check" id="chk_A15Alt"></div><input type="text" id="refA15Alt"></div>
         <div class="odd-cell"><div class="odd-cell-top"><small>1.5 Üst</small><input type="checkbox" class="ref-check" id="chk_A15Ust"></div><input type="text" id="refA15Ust"></div>
         <div class="odd-cell"><div class="odd-cell-top"><small>2.5 Alt</small><input type="checkbox" class="ref-check" id="chk_A25Alt"></div><input type="text" id="refA25Alt"></div>
@@ -1329,9 +1335,11 @@ const SAYFA_BASI = 500;
 const ORAN_SUTUNLARI = [
   "Maç Sonucu | 1", "Maç Sonucu | X", "Maç Sonucu | 2",
   "Karşılıklı Gol | Var", "Karşılıklı Gol | Yok",
+  "0,5 Alt/Üst | Alt", "0,5 Alt/Üst | Üst",
   "1,5 Alt/Üst | Alt", "1,5 Alt/Üst | Üst", 
   "2,5 Alt/Üst | Alt", "2,5 Alt/Üst | Üst",
   "3,5 Alt/Üst | Alt", "3,5 Alt/Üst | Üst",
+  "4,5 Alt/Üst | Alt", "4,5 Alt/Üst | Üst", "5,5 Alt/Üst | Alt", "5,5 Alt/Üst | Üst",
   "1. Yarı Sonucu | 1", "1. Yarı Sonucu | X", "1. Yarı Sonucu | 2",
   "1. Yarı 0,5 Alt/Üst | Alt", "1. Yarı 0,5 Alt/Üst | Üst",
   "1. Yarı 1,5 Alt/Üst | Alt", "1. Yarı 1,5 Alt/Üst | Üst",
@@ -1663,9 +1671,12 @@ async function referansCek() {
     const markets = {
       "Maç Sonucu": {},
       "Karşılıklı Gol": {},
+      "0,5 Alt/Üst": {},
       "1,5 Alt/Üst": {},
       "2,5 Alt/Üst": {},
       "3,5 Alt/Üst": {},
+      "4,5 Alt/Üst": {},
+      "5,5 Alt/Üst": {},
       "1. Yarı Sonucu": {},
       "1. Yarı 0,5 Alt/Üst": {},
       "1. Yarı 1,5 Alt/Üst": {},
@@ -1723,6 +1734,8 @@ async function referansCek() {
     fill("KGVar", markets["Karşılıklı Gol"]["Var"]);
     fill("KGYok", markets["Karşılıklı Gol"]["Yok"]);
 
+    fill("A05Alt", markets["0,5 Alt/Üst"]["Alt"]);
+    fill("A05Ust", markets["0,5 Alt/Üst"]["Üst"]);
     fill("A15Alt", markets["1,5 Alt/Üst"]["Alt"]);
     fill("A15Ust", markets["1,5 Alt/Üst"]["Üst"]);
     
@@ -1731,6 +1744,10 @@ async function referansCek() {
 
     fill("A35Alt", markets["3,5 Alt/Üst"]["Alt"]);
     fill("A35Ust", markets["3,5 Alt/Üst"]["Üst"]);
+    fill("A45Alt", markets["4,5 Alt/Üst"]["Alt"]);
+    fill("A45Ust", markets["4,5 Alt/Üst"]["Üst"]);
+    fill("A55Alt", markets["5,5 Alt/Üst"]["Alt"]);
+    fill("A55Ust", markets["5,5 Alt/Üst"]["Üst"]);
 
     fill("IY1", markets["1. Yarı Sonucu"]["1"]);
     fill("IYX", markets["1. Yarı Sonucu"]["X"]);
@@ -1773,6 +1790,7 @@ async function eslestir() {
   theadRow.innerHTML = "";
   document.getElementById("sayac").textContent = "";
   document.getElementById("istatistikler").style.display = "none";
+  document.getElementById("genelBakis").style.display = "none";
   document.getElementById("sayfalama").style.display = "none";
   marketCardsEl.replaceChildren();
   marketCardsEl.style.display = "none";
@@ -1792,9 +1810,12 @@ async function eslestir() {
   const raw = {
     MS1:getVal("refMS1"), MSX:getVal("refMSX"), MS2:getVal("refMS2"),
     KGVar:getVal("refKGVar"), KGYok:getVal("refKGYok"),
+    A05Alt:getVal("refA05Alt"), A05Ust:getVal("refA05Ust"),
     A15Alt:getVal("refA15Alt"), A15Ust:getVal("refA15Ust"),
     A25Alt:getVal("refA25Alt"), A25Ust:getVal("refA25Ust"),
     A35Alt:getVal("refA35Alt"), A35Ust:getVal("refA35Ust"),
+    A45Alt:getVal("refA45Alt"), A45Ust:getVal("refA45Ust"),
+    A55Alt:getVal("refA55Alt"), A55Ust:getVal("refA55Ust"),
     IY1:getVal("refIY1"), IYX:getVal("refIYX"), IY2:getVal("refIY2"),
     IY05Alt:getVal("refIY05Alt"), IY05Ust:getVal("refIY05Ust"),
     IY15Alt:getVal("refIY15Alt"), IY15Ust:getVal("refIY15Ust"),
@@ -1836,9 +1857,12 @@ async function eslestir() {
   const cols = {
     MS1:"Maç Sonucu | 1", MSX:"Maç Sonucu | X", MS2:"Maç Sonucu | 2",
     KGVar:"Karşılıklı Gol | Var", KGYok:"Karşılıklı Gol | Yok",
+    A05Alt:"0,5 Alt/Üst | Alt", A05Ust:"0,5 Alt/Üst | Üst",
     A15Alt:"1,5 Alt/Üst | Alt", A15Ust:"1,5 Alt/Üst | Üst",
     A25Alt:"2,5 Alt/Üst | Alt", A25Ust:"2,5 Alt/Üst | Üst",
     A35Alt:"3,5 Alt/Üst | Alt", A35Ust:"3,5 Alt/Üst | Üst",
+    A45Alt:"4,5 Alt/Üst | Alt", A45Ust:"4,5 Alt/Üst | Üst",
+    A55Alt:"5,5 Alt/Üst | Alt", A55Ust:"5,5 Alt/Üst | Üst",
     IY1:"1. Yarı Sonucu | 1", IYX:"1. Yarı Sonucu | X", IY2:"1. Yarı Sonucu | 2",
     IY05Alt:"1. Yarı 0,5 Alt/Üst | Alt", IY05Ust:"1. Yarı 0,5 Alt/Üst | Üst",
     IY15Alt:"1. Yarı 1,5 Alt/Üst | Alt", IY15Ust:"1. Yarı 1,5 Alt/Üst | Üst",
@@ -1912,8 +1936,11 @@ async function eslestir() {
       {id:"ms",title:"MS · Maç Sonucu",keys:["MS1","MSX","MS2"],outcomes:["1","X","2"],getOutcome:row=>sonucKodu(skorAl(row["Skor"]))},
       {id:"iy",title:"İY · İlk Yarı Sonucu",keys:["IY1","IYX","IY2"],outcomes:["1","X","2"],getOutcome:row=>sonucKodu(skorAl(row["İY Skor"]))},
       {id:"kg",title:"KG · Karşılıklı Gol",keys:["KGVar","KGYok"],outcomes:["Var","Yok"],getOutcome:row=>{const s=skorAl(row["Skor"]);return s?(s[0]>0&&s[1]>0?"Var":"Yok"):"";}},
+      {id:"au05",title:"0,5 Alt / Üst",keys:["A05Alt","A05Ust"],outcomes:["Alt","Üst"],getOutcome:row=>{const s=skorAl(row["Skor"]);return s?(s[0]+s[1]===0?"Alt":"Üst"):"";}},
       {id:"au15",title:"1,5 Alt / Üst",keys:["A15Alt","A15Ust"],outcomes:["Alt","Üst"],getOutcome:row=>{const s=skorAl(row["Skor"]);return s?(s[0]+s[1]<=1?"Alt":"Üst"):"";}},
       {id:"au25",title:"2,5 Alt / Üst",keys:["A25Alt","A25Ust"],outcomes:["Alt","Üst"],getOutcome:row=>{const s=skorAl(row["Skor"]);return s?(s[0]+s[1]<=2?"Alt":"Üst"):"";}},
+      {id:"au45",title:"4,5 Alt / Üst",keys:["A45Alt","A45Ust"],outcomes:["Alt","Üst"],getOutcome:row=>{const s=skorAl(row["Skor"]);return s?(s[0]+s[1]<=4?"Alt":"Üst"):"";}},
+      {id:"au55",title:"5,5 Alt / Üst",keys:["A55Alt","A55Ust"],outcomes:["Alt","Üst"],getOutcome:row=>{const s=skorAl(row["Skor"]);return s?(s[0]+s[1]<=5?"Alt":"Üst"):"";}},
       {id:"au35",title:"3,5 Alt / Üst",keys:["A35Alt","A35Ust"],outcomes:["Alt","Üst"],getOutcome:row=>{const s=skorAl(row["Skor"]);return s?(s[0]+s[1]<=3?"Alt":"Üst"):"";}},
       {id:"iy05",title:"İY 0,5 Alt / Üst",keys:["IY05Alt","IY05Ust"],outcomes:["Alt","Üst"],getOutcome:row=>{const s=skorAl(row["İY Skor"]);return s?(s[0]+s[1]===0?"Alt":"Üst"):"";}},
       {id:"iy15",title:"İY 1,5 Alt / Üst",keys:["IY15Alt","IY15Ust"],outcomes:["Alt","Üst"],getOutcome:row=>{const s=skorAl(row["İY Skor"]);return s?(s[0]+s[1]<=1?"Alt":"Üst"):"";}},
@@ -2011,9 +2038,17 @@ async function eslestir() {
     TUM_ESLESENLER=eslesenler;
     GORUNEN_ESLESENLER=[...eslesenler];
     GUNCEL_SAYFA=1;
-    hesaplaIstatistik(TUM_ESLESENLER);
-    analizPaneliniGuncelle(TUM_ESLESENLER);
-    oranFrekansiniGoster(TUM_ESLESENLER,aktifKeys,cols);
+    if(aktifGruplar.length<=1) {
+      document.getElementById("genelBakis").style.display="";
+      hesaplaIstatistik(TUM_ESLESENLER);
+      analizPaneliniGuncelle(TUM_ESLESENLER);
+      oranFrekansiniGoster(TUM_ESLESENLER,aktifKeys,cols);
+    } else {
+      document.getElementById("istatistikler").style.display="none";
+      document.getElementById("genelBakis").style.display="none";
+      const freq=document.getElementById("oranFrekans");
+      if(freq){freq.style.display="none";freq.replaceChildren();}
+    }
     cizSayfa();
 
     document.getElementById("sayac").textContent="— "+TUM_ESLESENLER.length+" tekil maç";
@@ -2615,6 +2650,9 @@ function temizle() {
   document.getElementById("theadRow").innerHTML = "";
   document.getElementById("sayac").textContent = "";
   document.getElementById("istatistikler").style.display = "none";
+  document.getElementById("genelBakis").style.display = "";
+  const marketCards = document.getElementById("marketAnalysisCards");
+  if (marketCards) { marketCards.replaceChildren(); marketCards.style.display = "none"; }
   document.getElementById("sayfalama").style.display = "none";
   TUM_ESLESENLER = [];
   GORUNEN_ESLESENLER = [];
