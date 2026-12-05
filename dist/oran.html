@@ -736,6 +736,16 @@
   .common-overlap-item { padding:10px; border:1px solid var(--border); border-radius:9px; background:var(--surface-2); }
   .common-overlap-item strong { display:block; font-size:17px; font-variant-numeric:tabular-nums; }
   .common-overlap-item span { color:var(--muted); font-size:10px; }
+  .bulletin-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin:0 0 12px; }
+  .bulletin-toolbar .btn-primary { white-space:nowrap; }
+  .bulletin-status { color:var(--muted); font-size:11px; }
+  .bulletin-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:9px; margin:10px 0 16px; }
+  .bulletin-match { border:1px solid var(--border); border-radius:10px; padding:11px; background:var(--surface-2); min-width:0; }
+  .bulletin-league { color:var(--muted); font-size:10px; margin-bottom:6px; }
+  .bulletin-teams { font-size:13px; font-weight:750; line-height:1.4; }
+  .bulletin-meta { color:var(--muted); font-size:10px; margin:5px 0 9px; }
+  .bulletin-match button { width:100%; }
+  .bulletin-empty { color:var(--muted); font-size:12px; padding:12px; border:1px dashed var(--border); border-radius:9px; }
 
   .analysis-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px; }
   .analysis-detail-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:17px; min-width:0; }
@@ -799,6 +809,11 @@
       <h2 class="card-title">Referans Oranlar ve Eşleştirme</h2>
     </div>
 
+    <div class="bulletin-toolbar">
+      <button type="button" class="btn-primary" id="bulletinLoadBtn" onclick="iddaaBulteniniCek()">İddaa Bültenini Çek</button>
+      <span class="bulletin-status" id="bulletinStatus">İddaa.com günlük futbol bülteni</span>
+    </div>
+    <div id="bulletinList" class="bulletin-list" style="display:none"></div>
     <div class="ref-toolbar">
       <input type="text" id="url" value="https://arsiv.mackolik.com/Match/Default.aspx?id=4550622" placeholder="Mackolik maç URL veya ID">
       <button type="button" class="btn-primary" onclick="referansCek()">Mackolik'ten Çek</button>
@@ -1659,6 +1674,134 @@ function satirSutunDegeriAl(row, anahtar) {
     }
   }
   return "";
+}
+
+
+let IDDAA_BULTEN_MACLARI = [];
+let IDDAA_BULTEN_LIGLERI = new Map();
+
+async function iddaaProxyJson(url) {
+  const response = await fetch(PROXY + encodeURIComponent(url), { headers: { "Accept": "application/json" } });
+  if (!response.ok) throw new Error("İddaa bağlantısı başarısız: HTTP " + response.status);
+  const payload = await response.json();
+  if (payload && payload.isSuccess === false) throw new Error(payload.message || "İddaa servisi isteği reddetti.");
+  return payload;
+}
+
+function iddaaOranAnahtarlari(markets) {
+  const odds = {};
+  const put = (key, value) => {
+    const n = Number(String(value ?? "").replace(",", "."));
+    if (key && Number.isFinite(n) && n > 1) odds[key] = n.toFixed(2);
+  };
+  for (const market of markets || []) {
+    const type = Number(market.t), subType = Number(market.st), line = String(market.sov ?? "").replace(",", ".");
+    for (const outcome of market.o || []) {
+      const name = String(outcome.n ?? "").trim();
+      if (type === 1 && subType === 1) put(({ "1":"MS1", "0":"MSX", "2":"MS2" })[name], outcome.odd);
+      else if (type === 2 && subType === 88) put(({ "1":"IY1", "0":"IYX", "2":"IY2" })[name], outcome.odd);
+      else if (type === 2 && subType === 89) put(({ "Var":"KGVar", "Yok":"KGYok" })[name], outcome.odd);
+      else if (type === 2 && subType === 101 && line) {
+        const key = "A" + line.replace(".", "").replace(/\D/g, "");
+        put(key + (name === "Üst" ? "Ust" : name === "Alt" ? "Alt" : ""), outcome.odd);
+      } else if (type === 2 && subType === 60 && line) {
+        const key = "IY" + line.replace(".", "").replace(/\D/g, "");
+        put(key + (name === "Üst" ? "Ust" : name === "Alt" ? "Alt" : ""), outcome.odd);
+      }
+    }
+  }
+  return odds;
+}
+
+async function iddaaBulteniniCek() {
+  const button = document.getElementById("bulletinLoadBtn");
+  const status = document.getElementById("bulletinStatus");
+  const list = document.getElementById("bulletinList");
+  button.disabled = true;
+  status.textContent = "İddaa.com bülteni alınıyor...";
+  list.style.display = "grid";
+  list.replaceChildren();
+  try {
+    const [eventPayload, competitionPayload] = await Promise.all([
+      iddaaProxyJson("https://sportsbookv2.iddaa.com/sportsbook/events?st=1&type=0&version=0"),
+      iddaaProxyJson("https://sportsbookv2.iddaa.com/sportsbook/competitions")
+    ]);
+    const events = eventPayload?.data?.events || [];
+    const competitions = competitionPayload?.data || [];
+    IDDAA_BULTEN_LIGLERI = new Map(competitions.map(item => [String(item.i), item.n || "Lig"]));
+    const now = Date.now() / 1000;
+    const unique = new Map();
+    for (const event of events) {
+      if (!event || !event.i || !event.hn || !event.an || event.il || Number(event.d) < now - 300) continue;
+      unique.set(String(event.i), event);
+    }
+    IDDAA_BULTEN_MACLARI = [...unique.values()].sort((a,b) => Number(a.d)-Number(b.d));
+    if (!IDDAA_BULTEN_MACLARI.length) {
+      list.innerHTML = '<div class="bulletin-empty">Şu anda listelenecek yaklaşan futbol maçı bulunamadı.</div>';
+      status.textContent = "Bülten alındı · 0 maç";
+      return;
+    }
+    const fragment = document.createDocumentFragment();
+    for (const event of IDDAA_BULTEN_MACLARI) {
+      const card = document.createElement("article");
+      card.className = "bulletin-match";
+      const league = document.createElement("div");
+      league.className = "bulletin-league";
+      league.textContent = IDDAA_BULTEN_LIGLERI.get(String(event.ci)) || "Diğer lig";
+      const teams = document.createElement("div");
+      teams.className = "bulletin-teams";
+      teams.textContent = event.hn + " - " + event.an;
+      const meta = document.createElement("div");
+      meta.className = "bulletin-meta";
+      meta.textContent = new Date(Number(event.d) * 1000).toLocaleString("tr-TR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" });
+      const select = document.createElement("button");
+      select.type = "button";
+      select.className = "btn-secondary btn-sm";
+      select.textContent = "Maçı Seç ve Oranları Aktar";
+      select.addEventListener("click", () => iddaaBultenMaciniSec(event, select));
+      card.append(league, teams, meta, select);
+      fragment.appendChild(card);
+    }
+    list.appendChild(fragment);
+    status.textContent = "İddaa bülteni alındı · " + IDDAA_BULTEN_MACLARI.length.toLocaleString("tr-TR") + " maç · " + IDDAA_BULTEN_LIGLERI.size + " lig";
+  } catch (error) {
+    list.innerHTML = '<div class="bulletin-empty"></div>';
+    list.firstElementChild.textContent = "Bülten alınamadı: " + error.message;
+    status.textContent = "Bağlantı hatası";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function iddaaBultenMaciniSec(event, button) {
+  const status = document.getElementById("bulletinStatus");
+  const durum = document.getElementById("durum");
+  button.disabled = true;
+  status.textContent = event.hn + " - " + event.an + " oranları alınıyor...";
+  try {
+    const payload = await iddaaProxyJson("https://sportsbookv2.iddaa.com/sportsbook/event/" + encodeURIComponent(event.i));
+    const detail = payload?.data || {};
+    const odds = iddaaOranAnahtarlari(detail.m || event.m || []);
+    if (!Object.keys(odds).length) throw new Error("Seçilen maç için desteklenen market oranı bulunamadı.");
+    document.getElementById("refEvSahibi").value = event.hn || "";
+    document.getElementById("refDeplasman").value = event.an || "";
+    document.getElementById("url").value = "İddaa Maç ID: " + event.i;
+    referansOzetGoster({ ev:event.hn || "", dep:event.an || "", iySkor:"-", msSkor:"-", tarih:new Date(Number(event.d)*1000).toLocaleDateString("tr-TR"), lig:IDDAA_BULTEN_LIGLERI.get(String(event.ci)) || "-" });
+    document.querySelectorAll('.ref-check').forEach(box => { box.checked = false; });
+    const inputIds = ["MS1","MSX","MS2","KGVar","KGYok","A05Alt","A05Ust","A15Alt","A15Ust","A25Alt","A25Ust","A35Alt","A35Ust","A45Alt","A45Ust","A55Alt","A55Ust","IY1","IYX","IY2","IY05Alt","IY05Ust","IY15Alt","IY15Ust"];
+    inputIds.forEach(id => { const input=document.getElementById("ref"+id); if(input) input.value=odds[id] || ""; });
+    for (const id of inputIds) if (odds[id]) { const check=document.getElementById("chk_"+id); if(check) check.checked=true; }
+    status.textContent = "Oranlar aktarıldı · " + Object.keys(odds).length + " oran · " + (IDDAA_BULTEN_LIGLERI.get(String(event.ci)) || "Lig");
+    durum.className = "status-msg status-ok";
+    durum.textContent = "İddaa bülteninden " + Object.keys(odds).length + " oran aktarıldı. Tarihsel analiz için Eşleştir'e basabilirsin.";
+    document.getElementById("refEvSahibi").scrollIntoView({ behavior:"smooth", block:"center" });
+  } catch (error) {
+    status.textContent = "Oranlar alınamadı";
+    durum.className = "status-msg status-err";
+    durum.textContent = "İddaa maç oranları alınamadı: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function referansCek() {
