@@ -2076,10 +2076,10 @@ async function mackolikSecilenleriTopluAnalizEt() {
   head.className = "recommendation-head";
   const heading = document.createElement("div");
   heading.className = "recommendation-title";
-  heading.textContent = "Toplu Analiz – Her Maçın En Yüksek 3 Tercihi";
+  heading.textContent = "Toplu Analiz – Her Maçın En Yüksek 5 Tercihi";
   const subtitle = document.createElement("div");
   subtitle.className = "recommendation-subtitle";
-  subtitle.textContent = "Her maçın tüm uygun market tercihleri tarihsel gerçekleşme yüzdesine göre sıralanır ve ilk 3 gösterilir. Bir maçta 3'ten az uygun market varsa bulunanların tamamı listelenir.";
+  subtitle.textContent = "Tüm marketlerin tüm sonuçları tarihsel gerçekleşme yüzdesiyle hesaplanır. Her maçta yüzdeye göre en yüksek 5 tercih büyükten küçüğe listelenir; 5'ten az uygun tercih varsa bulunanların tamamı gösterilir.";
   head.append(heading, subtitle);
   output.appendChild(head);
 
@@ -2093,7 +2093,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
 
       const panelAfter = document.getElementById("matchRecommendations");
       const candidates = panelAfter && Array.isArray(panelAfter._bulkOneriler) ? panelAfter._bulkOneriler : [];
-      const topThree = candidates.slice(0, 3).map(item => {
+      const topFive = candidates.slice(0, 5).map(item => {
         const count = Number(item.count) || 0;
         const isabet = Math.round(Number(item.percent) * count / 100);
         const z = 1.96, p = count ? isabet / count : 0, z2 = z * z;
@@ -2118,10 +2118,10 @@ async function mackolikSecilenleriTopluAnalizEt() {
         };
       }).filter(item => Number.isFinite(item.percent));
 
-      if (!topThree.length) {
+      if (!topFive.length) {
         results.push({ match, failed: true, reason: "En az 30 geçerli tarihsel sonuç içeren uygun market bulunamadı.", recommendations: [] });
       } else {
-        results.push({ match, failed: false, recommendations: topThree });
+        results.push({ match, failed: false, recommendations: topFive });
       }
     }
 
@@ -2795,7 +2795,6 @@ async function eslestir() {
       };
       const oneriler=[];
       for(const market of marketSonuclari){
-        let aday=null;
         if(market.rows.length){
           const dagilim=new Map(market.outcomes.map(outcome=>[outcome,0]));
           let gecerli=0;
@@ -2804,14 +2803,21 @@ async function eslestir() {
             if(dagilim.has(outcome)){dagilim.set(outcome,dagilim.get(outcome)+1);gecerli++;}
           }
           if(gecerli>=MIN_ORNEKLEM){
-            const enIyi=[...dagilim.entries()].sort((a,b)=>b[1]-a[1])[0];
-            if(enIyi&&enIyi[1]>0){const noVig=marjdanArindirilmisOlasiliklar(market);aday={market:market.title,choice:enIyi[0],percent:enIyi[1]/gecerli*100,count:gecerli,type:market.type,method:"Tüm seçili oranlar birlikte eşleşti",noVigPercent:noVig?.get(enIyi[0])??null};}
+            const noVig=marjdanArindirilmisOlasiliklar(market);
+            for(const [choice,isabet] of dagilim.entries()){
+              if(isabet>0) oneriler.push({
+                market:market.title,choice,percent:isabet/gecerli*100,count:gecerli,
+                type:market.type,method:"Tüm seçili oranlar birlikte eşleşti",
+                noVigPercent:noVig?.get(choice)??null
+              });
+            }
           }
         }else{
-          const tekilAdaylar=[];
+          const noVig=marjdanArindirilmisOlasiliklar(market);
           for(const key of market.aktifKeys){
             const outcomeIndex=market.keys.indexOf(key);
             const hedefSonuc=market.outcomes[outcomeIndex];
+            if(hedefSonuc===undefined)continue;
             const exactRows=adaylar.filter(row=>oranUygunMu(sayiAl(row[cols[key]]),targets[key]));
             const min=Math.floor((targets[key]+1e-9)*20)/20;
             const max=Math.ceil((targets[key]-1e-9)*20)/20;
@@ -2826,17 +2832,15 @@ async function eslestir() {
               gecerli++;
               if(outcome===hedefSonuc)isabet++;
             }
-            if(gecerli>=MIN_ORNEKLEM&&isabet>0){
-              const noVig=marjdanArindirilmisOlasiliklar(market);
-              tekilAdaylar.push({market:market.title,choice:hedefSonuc,percent:isabet/gecerli*100,count:gecerli,type:exactRows.length?"Tam":"Yakın eşleşme",method:"Tek oran eşleşmesi",noVigPercent:noVig?.get(hedefSonuc)??null});
-            }
+            if(gecerli>=MIN_ORNEKLEM&&isabet>0) oneriler.push({
+              market:market.title,choice:hedefSonuc,percent:isabet/gecerli*100,count:gecerli,
+              type:exactRows.length?"Tam":"Yakın eşleşme",method:"Tek oran eşleşmesi",
+              noVigPercent:noVig?.get(hedefSonuc)??null
+            });
           }
-          tekilAdaylar.sort((a,b)=>b.percent-a.percent||b.count-a.count);
-          aday=tekilAdaylar[0]||null;
         }
-        if(aday)oneriler.push(aday);
       }
-      oneriler.sort((a,b)=>b.percent-a.percent||b.count-a.count);
+      
       tercihPanel._bulkOneriler = oneriler.slice();
       const head=document.createElement("div");head.className="recommendation-head";
       const intro=document.createElement("div");
