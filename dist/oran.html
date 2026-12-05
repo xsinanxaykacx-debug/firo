@@ -1995,11 +1995,20 @@ async function eslestir() {
       marketSonuclari.push({...group,rows:enriched,type,matched:enriched.length,tolerance:0,ranges,diagnostics});
       for(const row of enriched){
         const matchId=String(row["Maç ID"]||row["Maç Id"]||"").trim();
-        const identity=matchId||[row["Tarih"],row["Saat"],row["Ev Sahibi"],row["Deplasman"],row["İY Skor"],row["Skor"]].join("|");
+        const normKey=value=>{
+          let v=String(value??"").normalize("NFD").toLocaleLowerCase("tr-TR"),temiz="";
+          for(const ch of v){const code=ch.charCodeAt(0);if(code<768||code>879)temiz+=ch;}
+          return temiz.trim().split(" ").filter(Boolean).join(" ");
+        };
+        const identity=matchId
+          ?"id:"+normKey(matchId)
+          :"match:"+[row["Tarih"],row["Saat"],row["Lig/Sezon"],row["Ev Sahibi"],row["Deplasman"],row["İY Skor"],row["Skor"]].map(normKey).join("|");
+        const marketLabel=group.title+" · "+type;
         if(!tekilMap.has(identity)){
-          tekilMap.set(identity,{...row,__marketler:[group.title+" · "+type],__farkToplam:Number.isFinite(row.__oranFarki)?row.__oranFarki:0,__farkAdet:Number.isFinite(row.__oranFarki)?1:0});
+          tekilMap.set(identity,{...row,__marketler:[marketLabel],__farkToplam:Number.isFinite(row.__oranFarki)?row.__oranFarki:0,__farkAdet:Number.isFinite(row.__oranFarki)?1:0});
         }else{
-          const item=tekilMap.get(identity);item.__marketler.push(group.title+" · "+type);
+          const item=tekilMap.get(identity);
+          if(!item.__marketler.includes(marketLabel))item.__marketler.push(marketLabel);
           if(Number.isFinite(row.__oranFarki)){item.__farkToplam+=row.__oranFarki;item.__farkAdet++;}
           item.__tutanSayi=Math.max(item.__tutanSayi||0,row.__tutanSayi||0);
         }
