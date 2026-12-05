@@ -739,20 +739,23 @@
   .bulletin-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin:0 0 12px; }
   .bulletin-toolbar .btn-primary { white-space:nowrap; }
   .bulletin-status { color:var(--muted); font-size:11px; }
-  .bulletin-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); gap:13px; margin:12px 0 18px; align-items:stretch; }
-  .bulletin-match { display:flex; flex-direction:column; gap:0; border:1px solid var(--border-strong); border-radius:13px; padding:15px; background:var(--surface); box-shadow:var(--shadow); min-width:0; transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease; }
-  .bulletin-match:hover { border-color:var(--primary); transform:translateY(-2px); box-shadow:0 7px 18px rgba(15,23,42,.09); }
-  .bulletin-league { display:inline-flex; align-self:flex-start; max-width:100%; color:var(--primary); background:var(--surface-2); border:1px solid var(--border); border-radius:6px; padding:4px 8px; font-size:10px; font-weight:700; margin-bottom:10px; }
-  .bulletin-teams { font-size:15px; font-weight:800; line-height:1.4; min-height:42px; }
-  .bulletin-meta { color:var(--muted); font-size:11px; margin:8px 0 11px; font-variant-numeric:tabular-nums; }
-  .bulletin-odds { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:0 0 12px; }
-  .bulletin-odd { min-width:0; padding:8px 5px; text-align:center; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); }
-  .bulletin-odd-label { display:block; color:var(--muted); font-size:10px; font-weight:700; margin-bottom:3px; }
-  .bulletin-odd-value { display:block; font-size:14px; font-weight:800; font-variant-numeric:tabular-nums; }
-  .bulletin-no-odds { color:var(--muted); font-size:11px; padding:10px; margin:0 0 12px; text-align:center; border:1px dashed var(--border-strong); border-radius:8px; background:var(--surface-2); }
-  .bulletin-match button { width:100%; margin-top:auto; }
+  .bulletin-list { display:block; margin:10px 0 18px; overflow-x:auto; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
+  .bulletin-group { min-width:650px; }
+  .bulletin-group + .bulletin-group { border-top:1px solid var(--border-strong); }
+  .bulletin-league { padding:7px 10px; color:var(--primary); background:var(--surface-2); font-size:11px; font-weight:750; border-bottom:1px solid var(--border); }
+  .bulletin-match { display:grid; grid-template-columns:58px minmax(220px,1fr) repeat(3,58px) 74px; align-items:center; gap:7px; min-height:39px; padding:4px 9px; border-bottom:1px solid var(--border); background:var(--surface); min-width:650px; }
+  .bulletin-match:last-child { border-bottom:0; }
+  .bulletin-match:hover { background:var(--surface-2); }
+  .bulletin-meta { color:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .bulletin-teams { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:650; }
+  .bulletin-odds { display:contents; }
+  .bulletin-odd { min-width:0; text-align:center; padding:4px 3px; border:1px solid var(--border); border-radius:4px; background:var(--surface-2); font-size:11px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .bulletin-odd-label { display:none; }
+  .bulletin-odd-value { display:block; font-size:11px; font-weight:750; }
+  .bulletin-no-odds { grid-column:3 / 6; color:var(--muted); font-size:10px; text-align:center; }
+  .bulletin-match button { width:74px; height:27px; padding:0 7px; margin:0; font-size:10px; }
   .bulletin-empty { color:var(--muted); font-size:12px; padding:12px; border:1px dashed var(--border); border-radius:9px; }
-  @media (max-width:640px) { .bulletin-list { grid-template-columns:1fr; gap:10px; } .bulletin-match { padding:13px; } }
+  @media (max-width:700px) { .bulletin-list { overflow-x:auto; } }
 
   .analysis-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px; }
   .analysis-detail-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:17px; min-width:0; }
@@ -1779,9 +1782,9 @@ async function mackolikBulteniniCek() {
     }
 
     MACKOLIK_BULTEN_MACLARI = [...unique.values()].sort((a, b) => {
-      const aTime = a.time || "99:99";
-      const bTime = b.time || "99:99";
-      return aTime.localeCompare(bTime, "tr");
+      const leagueOrder = a.league.localeCompare(b.league, "tr");
+      if (leagueOrder) return leagueOrder;
+      return (a.time || "99:99").localeCompare(b.time || "99:99", "tr");
     });
 
     if (!MACKOLIK_BULTEN_MACLARI.length) {
@@ -1791,53 +1794,61 @@ async function mackolikBulteniniCek() {
     }
 
     const fragment = document.createDocumentFragment();
+    let currentLeague = "";
+    let currentGroup = null;
     for (const match of MACKOLIK_BULTEN_MACLARI) {
-      const card = document.createElement("article");
-      card.className = "bulletin-match";
+      if (match.league !== currentLeague) {
+        currentLeague = match.league;
+        currentGroup = document.createElement("section");
+        currentGroup.className = "bulletin-group";
+        const league = document.createElement("div");
+        league.className = "bulletin-league";
+        league.textContent = match.league + " · " + match.date;
+        currentGroup.appendChild(league);
+        fragment.appendChild(currentGroup);
+      }
 
-      const league = document.createElement("div");
-      league.className = "bulletin-league";
-      league.textContent = match.league;
+      const row = document.createElement("article");
+      row.className = "bulletin-match";
+
+      const meta = document.createElement("div");
+      meta.className = "bulletin-meta";
+      meta.textContent = match.time || "—";
 
       const teams = document.createElement("div");
       teams.className = "bulletin-teams";
       teams.textContent = match.home + " - " + match.away;
-
-      const meta = document.createElement("div");
-      meta.className = "bulletin-meta";
-      meta.textContent = [match.date, match.time, match.state].filter(Boolean).join(" · ");
+      teams.title = teams.textContent;
 
       const hasOdds = [match.odds.MS1, match.odds.MSX, match.odds.MS2].some(Boolean);
       let odds;
       if (hasOdds) {
         odds = document.createElement("div");
         odds.className = "bulletin-odds";
-        for (const [label, value] of [["1", match.odds.MS1], ["X", match.odds.MSX], ["2", match.odds.MS2]]) {
+        for (const value of [match.odds.MS1, match.odds.MSX, match.odds.MS2]) {
           const item = document.createElement("div");
           item.className = "bulletin-odd";
-          const itemLabel = document.createElement("span");
-          itemLabel.className = "bulletin-odd-label";
-          itemLabel.textContent = "MS " + label;
           const itemValue = document.createElement("strong");
           itemValue.className = "bulletin-odd-value";
           itemValue.textContent = value || "—";
-          item.append(itemLabel, itemValue);
+          item.appendChild(itemValue);
           odds.appendChild(item);
         }
       } else {
         odds = document.createElement("div");
         odds.className = "bulletin-no-odds";
-        odds.textContent = "Maç sonucu oranı henüz yayınlanmamış";
+        odds.textContent = "Oran yok";
       }
 
       const select = document.createElement("button");
       select.type = "button";
       select.className = "btn-secondary btn-sm";
-      select.textContent = "Maçı Seç ve Oranları Aktar";
+      select.textContent = "Seç";
+      select.title = "Maçı seç ve oranları aktar";
       select.addEventListener("click", () => mackolikBultenMaciniSec(match, select));
 
-      card.append(league, teams, meta, odds, select);
-      fragment.appendChild(card);
+      row.append(meta, teams, odds, select);
+      currentGroup.appendChild(row);
     }
     list.appendChild(fragment);
     status.textContent = "Maçkolik bülteni alındı · " + MACKOLIK_BULTEN_MACLARI.length.toLocaleString("tr-TR") + " futbol maçı";
