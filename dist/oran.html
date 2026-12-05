@@ -746,6 +746,7 @@
   .bulletin-pick { width:16px; height:16px; margin:0 auto; accent-color:var(--primary); cursor:pointer; }
   .bulk-results { margin:14px 0 18px; }
   .bulk-results .recommendation-head { margin-bottom:12px; }
+  .bulk-export-btn { margin-left:auto; flex-shrink:0; }
   .bulk-result-item { display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:8px 12px; align-items:center; padding:12px; border:1px solid var(--border); border-radius:9px; background:var(--surface); margin-top:8px; }
   .bulk-result-rank { color:var(--muted); font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; }
   .bulk-result-match { font-size:12px; font-weight:750; }
@@ -1132,6 +1133,7 @@
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const FUTBOL_CSV_BASLIKLARI = [
   "Maç Sonucu | 1","Maç Sonucu | X","Maç Sonucu | 2",
@@ -1716,6 +1718,106 @@ function satirSutunDegeriAl(row, anahtar) {
 
 let MACKOLIK_BULTEN_MACLARI = [];
 let MACKOLIK_SECILI_MACLAR = new Set();
+let MACKOLIK_TOPLU_ANALIZ_SONUCLARI = [];
+
+function mackolikTopluOranOku(market, choice) {
+  const secim = String(choice || "").trim();
+  const keyMap = {
+    "MS · Maç Sonucu": { "1":"MS1", "X":"MSX", "2":"MS2" },
+    "İY · İlk Yarı Sonucu": { "1":"IY1", "X":"IYX", "2":"IY2" },
+    "KG · Karşılıklı Gol": { "Var":"KGVar", "Yok":"KGYok" },
+    "0,5 Alt / Üst": { "Alt":"A05Alt", "Üst":"A05Ust" },
+    "1,5 Alt / Üst": { "Alt":"A15Alt", "Üst":"A15Ust" },
+    "2,5 Alt / Üst": { "Alt":"A25Alt", "Üst":"A25Ust" },
+    "3,5 Alt / Üst": { "Alt":"A35Alt", "Üst":"A35Ust" },
+    "4,5 Alt / Üst": { "Alt":"A45Alt", "Üst":"A45Ust" },
+    "5,5 Alt / Üst": { "Alt":"A55Alt", "Üst":"A55Ust" },
+    "İY 0,5 Alt / Üst": { "Alt":"IY05Alt", "Üst":"IY05Ust" },
+    "İY 1,5 Alt / Üst": { "Alt":"IY15Alt", "Üst":"IY15Ust" },
+    "Toplam Gol Aralığı": { "0-1 Gol":"TGA01", "2-3 Gol":"TGA23", "4-5 Gol":"TGA45", "6+ Gol":"TGA6" }
+  };
+  let inputKey = keyMap[market]?.[secim] || "";
+  if (market === "İY / MS") inputKey = "IYMS" + secim.replace("/", "");
+  if (market === "MS + 2,5 Alt / Üst" || market === "MS + 1,5 Alt / Üst") {
+    const prefix = market.includes("2,5") ? "MS25_" : "MS15_";
+    const match = secim.match(/^([1X2]) ve (Alt|Üst)$/);
+    if (match) inputKey = prefix + match[1] + (match[2] === "Üst" ? "Ust" : "Alt");
+  }
+  if (!inputKey) return null;
+  const input = document.getElementById("ref" + inputKey);
+  const value = String(input?.value || "").trim().replace(",", ".");
+  const number = Number(value);
+  return value && Number.isFinite(number) && number > 1 ? number : null;
+}
+
+function mackolikTopluXlsxIndir() {
+  const rows = MACKOLIK_TOPLU_ANALIZ_SONUCLARI;
+  if (!Array.isArray(rows) || !rows.length) {
+    alert("İndirilecek toplu analiz sonucu bulunamadı.");
+    return;
+  }
+  if (typeof XLSX === "undefined") {
+    alert("Excel dışa aktarma bileşeni yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenileyin.");
+    return;
+  }
+
+  const data = [[
+    "Sıra","Tarih","Saat","Lig","Ev Sahibi","Deplasman","Market","Tercih",
+    "Güncel Oran","Tarihsel Gerçekleşme (%)","Geçerli Tarihsel Maç",
+    "Eşleşme Türü","Eşleşme Yöntemi","Örneklem Düzeyi","%95 Güven Aralığı",
+    "Marjdan Arındırılmış Piyasa Olasılığı (%)","Analiz Durumu"
+  ]];
+  let rank = 0;
+  for (const item of rows) {
+    if (item.failed) {
+      data.push([
+        "",item.match.date || "",item.match.time || "",item.match.league || "",
+        item.match.home || "",item.match.away || "","","",null,null,null,
+        "","","","",null,item.reason || "Analiz tamamlanamadı"
+      ]);
+      continue;
+    }
+    const sampleLevel = item.count >= 300 ? "Geniş" : item.count >= 100 ? "Orta" : "Sınırlı";
+    data.push([
+      ++rank,item.match.date || "",item.match.time || "",item.match.league || "",
+      item.match.home || "",item.match.away || "",item.market || "",item.choice || "",
+      item.currentOdds ?? null,item.percent / 100,item.count,
+      item.matchType || "",item.method || "",sampleLevel,item.confidence || "",
+      item.noVigPercent ?? null,"Tercih bulundu"
+    ]);
+  }
+
+  const sheet = XLSX.utils.aoa_to_sheet(data);
+  sheet["!cols"] = [
+    {wch:7},{wch:13},{wch:9},{wch:28},{wch:24},{wch:24},{wch:25},{wch:16},
+    {wch:13},{wch:20},{wch:22},{wch:17},{wch:22},{wch:17},{wch:24},{wch:30},{wch:38}
+  ];
+  sheet["!autofilter"] = { ref: XLSX.utils.encode_range({s:{r:0,c:0},e:{r:data.length-1,c:data[0].length-1}}) };
+  sheet["!freeze"] = { xSplit:0, ySplit:1, topLeftCell:"A2", activePane:"bottomLeft", state:"frozen" };
+  for (let row = 1; row < data.length; row++) {
+    const percentCell = sheet[XLSX.utils.encode_cell({r:row,c:9})];
+    if (percentCell && typeof percentCell.v === "number") percentCell.z = "0.0%";
+    const oddCell = sheet[XLSX.utils.encode_cell({r:row,c:8})];
+    if (oddCell && typeof oddCell.v === "number") oddCell.z = "0.00";
+    const noVigCell = sheet[XLSX.utils.encode_cell({r:row,c:15})];
+    if (noVigCell && typeof noVigCell.v === "number") { noVigCell.v /= 100; noVigCell.z = "0.0%"; }
+  }
+
+  const notes = [
+    ["Açıklama",""],
+    ["Tarihsel gerçekleşme","Geçmiş eşleşmelerde tercih edilen sonucun görülme yüzdesidir; gelecek maç için garanti veya kesin olasılık değildir."],
+    ["Güncel oran","Maçkolik maç detay sayfasından okunabilen seçili market oranıdır. Sayfada bulunamazsa boş bırakılır."],
+    ["Örneklem düzeyi","30–99: Sınırlı; 100–299: Orta; 300 ve üzeri: Geniş."],
+    ["Eşleşme türü","Tam: oran birebir eşleşti. Yakın: birebir eşleşme bulunmayınca mevcut ±0,05 aralığı kullanıldı."],
+    ["Güven aralığı","%95 Wilson güven aralığı, geçmiş örneklem yüzdesinin istatistiksel belirsizliğini gösterir."],
+    ["Marjsız piyasa olasılığı","Aynı marketin karşılıklı tüm oranları okunabildiyse normalize edilmiş piyasa olasılığıdır."]
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, sheet, "Toplu Analiz");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(notes), "Açıklamalar");
+  const date = new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, "toplu_mac_analizi_" + date + ".xlsx");
+}
 
 function mackolikTarihFormatla(value) {
   const parts = String(value || "").split("-");
@@ -1979,13 +2081,29 @@ async function mackolikSecilenleriTopluAnalizEt() {
         results.push({ match, failed: true, reason: "Analiz sonucu okunamadı." });
         continue;
       }
-      results.push({ match, market, choice, percent, count, meta, extra });
+      const matchType = meta.includes("yakın eşleşme") ? "Yakın eşleşme" : meta.includes("birebir") ? "Tam" : "Birlikte eşleşme";
+      const method = meta.includes("Tek oran eşleşmesi") ? "Tek oran eşleşmesi" : meta.includes("birlikte") ? "Birlikte eşleşme" : "";
+      const currentOdds = mackolikTopluOranOku(market, choice);
+      const confidenceText = extra.find(value => value.includes("güven aralığı")) || "";
+      const confidenceMatch = confidenceText.match(/%95 güven aralığı:\s*(%[\\d,.-]+–%[\\d,.-]+)/i);
+      const noVigText = extra.find(value => value.includes("Marjdan arındırılmış piyasa olasılığı")) || "";
+      const noVigMatch = noVigText.match(/%([\\d,]+)/);
+      const noVigPercent = noVigMatch ? Number(noVigMatch[1].replace(",", ".")) : null;
+      results.push({ match, market, choice, percent, count, meta, extra, currentOdds, matchType, method, confidence: confidenceMatch ? confidenceMatch[1] : "", noVigPercent });
     }
 
     results.sort((a, b) => {
       if (a.failed !== b.failed) return a.failed ? 1 : -1;
       return (b.percent || 0) - (a.percent || 0) || (b.count || 0) - (a.count || 0);
     });
+    MACKOLIK_TOPLU_ANALIZ_SONUCLARI = results.slice();
+
+    const exportButton = document.createElement("button");
+    exportButton.type = "button";
+    exportButton.className = "btn-success btn-sm bulk-export-btn";
+    exportButton.textContent = "Excel (.xlsx) İndir";
+    exportButton.addEventListener("click", mackolikTopluXlsxIndir);
+    head.appendChild(exportButton);
 
     const list = document.createElement("div");
     list.className = "recommendation-list";
