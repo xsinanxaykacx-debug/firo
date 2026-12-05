@@ -1953,58 +1953,46 @@ async function eslestir() {
     const marketSonuclari=[];
     const tekilMap=new Map();
     let toplamTam=0,toplamYuvarlanmis=0;
-    const oranFarki=(row,keys,hedefler=targets)=>{
+    const oranFarki=(row,keys)=>{
       let sum=0;
-      for(const key of keys){const val=sayiAl(row[cols[key]]);if(val===null)return null;sum+=Math.abs(val-hedefler[key]);}
+      for(const key of keys){const val=sayiAl(row[cols[key]]);if(val===null)return null;sum+=Math.abs(val-targets[key]);}
       return sum/keys.length;
     };
-    const asagiYuvarla=oran=>Math.floor((oran+1e-9)*20)/20;
-    const yukariYuvarla=oran=>Math.ceil((oran-1e-9)*20)/20;
+    const altSinir=oran=>Math.floor((oran+1e-9)*20)/20;
+    const ustSinir=oran=>Math.ceil((oran-1e-9)*20)/20;
 
     for(const group of aktifGruplar){
-      // Her market bağımsızdır: önce girilen oranlar, sonra tüm oranlar 0,05 basamakla aşağı, sonra yukarı yuvarlanır.
-      const eslestir=hedefler=>adaylar.filter(row=>group.aktifKeys.every(key=>
-        oranUygunMu(sayiAl(row[cols[key]]),hedefler[key])
+      // Her market bağımsızdır. Önce birebir; sonuç yoksa her oranın kendi 0,05 alt-üst aralığı aranır.
+      const exact=adaylar.filter(row=>group.aktifKeys.every(key=>
+        oranUygunMu(sayiAl(row[cols[key]]),targets[key])
       ));
-      let found=eslestir(targets);
+      let found=exact;
       let type="Tam";
-      let matchTargets=targets;
+      const ranges={};
+      for(const key of group.aktifKeys)ranges[key]={min:altSinir(targets[key]),max:ustSinir(targets[key])};
       if(!found.length){
-        const downTargets={...targets};
-        for(const key of group.aktifKeys)downTargets[key]=asagiYuvarla(targets[key]);
-        const downFarkli=group.aktifKeys.some(key=>Math.abs(downTargets[key]-targets[key])>1e-9);
-        if(downFarkli){
-          found=eslestir(downTargets);
-          if(found.length){type="Aşağı yuvarlama";matchTargets=downTargets;}
-        }
-        if(!found.length){
-          const upTargets={...targets};
-          for(const key of group.aktifKeys)upTargets[key]=yukariYuvarla(targets[key]);
-          const upFarkli=group.aktifKeys.some(key=>Math.abs(upTargets[key]-targets[key])>1e-9);
-          if(upFarkli){
-            found=eslestir(upTargets);
-            if(found.length){type="Yukarı yuvarlama";matchTargets=upTargets;}
-          }
-        }
+        found=adaylar.filter(row=>group.aktifKeys.every(key=>{
+          const val=sayiAl(row[cols[key]]);
+          return val!==null&&val>=ranges[key].min-1e-9&&val<=ranges[key].max+1e-9;
+        }));
+        if(found.length)type="Yakın eşleşme";
       }
-      // Sonuç yoksa tek tek kontrol: her oran için birebir, aşağı ve yukarı yuvarlanmış kayıt sayısı.
       const diagnostics=group.aktifKeys.map(key=>{
-        let valid=0,exactCount=0,downCount=0,upCount=0;
-        const down=asagiYuvarla(targets[key]),up=yukariYuvarla(targets[key]);
+        let valid=0,exactCount=0,rangeCount=0;
+        const {min,max}=ranges[key];
         for(const row of adaylar){
           const val=sayiAl(row[cols[key]]);
           if(val===null)continue;
           valid++;
           if(oranUygunMu(val,targets[key]))exactCount++;
-          if(oranUygunMu(val,down))downCount++;
-          if(oranUygunMu(val,up))upCount++;
+          if(val>=min-1e-9&&val<=max+1e-9)rangeCount++;
         }
-        return {key,label:cols[key],target:targets[key],down,up,valid,exact:exactCount,downCount,upCount};
+        return {key,label:cols[key],target:targets[key],min,max,valid,exact:exactCount,rangeCount};
       });
       if(type==="Tam")toplamTam+=found.length;else toplamYuvarlanmis+=found.length;
-      const enriched=found.map(row=>({...row,__tutanSayi:group.aktifKeys.length,__eslesmeTipi:type,__oranFarki:oranFarki(row,group.aktifKeys,matchTargets),__eslesmeEtiketi:group.title+" · "+type}));
+      const enriched=found.map(row=>({...row,__tutanSayi:group.aktifKeys.length,__eslesmeTipi:type,__oranFarki:oranFarki(row,group.aktifKeys),__eslesmeEtiketi:group.title+" · "+type}));
       enriched.sort((a,b)=>(a.__oranFarki||0)-(b.__oranFarki||0));
-      marketSonuclari.push({...group,rows:enriched,type,matched:enriched.length,tolerance:0,matchTargets,diagnostics});
+      marketSonuclari.push({...group,rows:enriched,type,matched:enriched.length,tolerance:0,ranges,diagnostics});
       for(const row of enriched){
         const matchId=String(row["Maç ID"]||row["Maç Id"]||"").trim();
         const identity=matchId||[row["Tarih"],row["Saat"],row["Ev Sahibi"],row["Deplasman"],row["İY Skor"],row["Skor"]].join("|");
@@ -2043,7 +2031,7 @@ async function eslestir() {
             const heading=document.createElement("strong");heading.textContent="Oran bazında kontrol (tek tek)";diag.appendChild(heading);
             for(const d of market.diagnostics){
               const line=document.createElement("div");
-              line.textContent=d.label+" · "+d.target.toLocaleString("tr-TR")+" → Tam: "+fmt(d.exact)+" | Aşağı "+d.down.toLocaleString("tr-TR")+": "+fmt(d.downCount)+" | Yukarı "+d.up.toLocaleString("tr-TR")+": "+fmt(d.upCount)+" | Dolu veri: "+fmt(d.valid);
+              line.textContent=d.label+" · "+d.target.toLocaleString("tr-TR")+" → Aralık "+d.min.toLocaleString("tr-TR")+"–"+d.max.toLocaleString("tr-TR")+": "+fmt(d.rangeCount)+" | Tam: "+fmt(d.exact)+" | Dolu veri: "+fmt(d.valid);
               diag.appendChild(line);
             }
             diag.appendChild(document.createElement("div")).textContent="Üç oran birlikte eşleşme: "+fmt(market.matched);
