@@ -2043,7 +2043,7 @@ async function eslestir() {
               line.textContent=d.label+" · "+d.target.toLocaleString("tr-TR")+" → Aralık "+d.min.toLocaleString("tr-TR")+"–"+d.max.toLocaleString("tr-TR")+": "+fmt(d.rangeCount)+" | Tam: "+fmt(d.exact)+" | Dolu veri: "+fmt(d.valid);
               diag.appendChild(line);
             }
-            diag.appendChild(document.createElement("div")).textContent="Üç oran birlikte eşleşme: "+fmt(market.matched);
+            diag.appendChild(document.createElement("div")).textContent="Seçilen "+market.aktifKeys.length+" oranın tamamı birlikte eşleşme: "+fmt(market.matched);
             card.appendChild(diag);
           }
         }else{
@@ -2097,7 +2097,7 @@ async function eslestir() {
 
     document.getElementById("sayac").textContent="— "+TUM_ESLESENLER.length+" tekil maç";
     if(aktifGruplar.length){
-      const detay=marketSonuclari.map(m=>m.title+" "+m.matched+" maç ("+(m.type==="Tam"?"birebir":m.type+")")).join(" · ");
+      const detay=marketSonuclari.map(m=>m.title+" "+m.matched+" maç ("+(m.type==="Tam"?"birebir":m.type)+")").join(" · ");
       durum.className=toplamYuvarlanmis?"status-msg status-warn":"status-msg status-ok";
       durum.textContent="Market bazlı eşleştirme tamamlandı. "+detay+". "+toplamTam+" tam / "+toplamYuvarlanmis+" yuvarlanmış market eşleşmesi; tabloda tekil maçlar gösteriliyor.";
     }else{
