@@ -2032,6 +2032,16 @@ async function eslestir() {
     };
     const altSinir=oran=>Math.floor((oran+1e-9)*20)/20;
     const ustSinir=oran=>Math.ceil((oran-1e-9)*20)/20;
+    // Piyasa olasılığı: aynı marketteki tüm karşılıklı oranlar mevcutsa bookmaker marjı normalize edilerek çıkarılır.
+    const marjdanArindirilmisOlasiliklar=group=>{
+      if(!group||!group.keys.length)return null;
+      const odds=group.keys.map(key=>targets[key]);
+      if(odds.some(odd=>!Number.isFinite(odd)||odd<=1))return null;
+      const implied=odds.map(odd=>1/odd);
+      const total=implied.reduce((sum,value)=>sum+value,0);
+      if(!Number.isFinite(total)||total<=0)return null;
+      return new Map(group.outcomes.map((outcome,index)=>[outcome,implied[index]/total*100]));
+    };
 
     for(const group of aktifGruplar){
       // Her market bağımsızdır. Önce birebir; sonuç yoksa her oranın kendi 0,05 alt-üst aralığı aranır.
@@ -2102,6 +2112,7 @@ async function eslestir() {
         const title=document.createElement("div");title.className="market-analysis-title";title.textContent=market.title;
         const count=document.createElement("span");count.className="market-analysis-count";count.textContent=fmt(market.matched)+" eşleşme";
         head.append(title,count);card.appendChild(head);
+        const noVig=marjdanArindirilmisOlasiliklar(market);
         const counts=new Map(market.outcomes.map(outcome=>[outcome,0]));
         let valid=0;
         for(const row of market.rows){const outcome=market.getOutcome(row);if(counts.has(outcome)){counts.set(outcome,counts.get(outcome)+1);valid++;}}
@@ -2125,11 +2136,11 @@ async function eslestir() {
             const label=document.createElement("strong");label.className="market-analysis-label";label.textContent=outcome;
             const track=document.createElement("div");track.className="market-analysis-track";
             const fill=document.createElement("div");fill.className="market-analysis-fill";fill.style.width=percent.toFixed(2)+"%";track.appendChild(fill);
-            const value=document.createElement("span");value.className="market-analysis-value";value.textContent=fmt(n)+" · %"+percent.toFixed(1).replace(".",",");
+            const value=document.createElement("span");value.className="market-analysis-value";value.textContent=fmt(n)+" · %"+percent.toFixed(1).replace(".",",")+(noVig&&noVig.has(outcome)?" · Marjsız %"+noVig.get(outcome).toFixed(1).replace(".",","):"");
             line.append(label,track,value);card.appendChild(line);
           }
           const note=document.createElement("div");note.className="market-analysis-note";
-          note.textContent="Yüzde paydası: "+fmt(valid)+" geçerli sonuç / "+fmt(market.matched)+" eşleşme. Eşleşme tipi: "+(market.type==="Tam"?"birebir":market.type+" tolerans");
+          note.textContent="Tarihsel yüzde: "+fmt(valid)+" geçerli sonuç / "+fmt(market.matched)+" eşleşme. "+(noVig?"Marjsız piyasa yüzdesi, aynı marketteki tüm oranların 1/oran değerleri normalize edilerek hesaplandı.":"Marjsız piyasa yüzdesi için bu marketin tüm karşılıklı oranları girilmiş olmalı.")+" Eşleşme tipi: "+(market.type==="Tam"?"birebir":market.type+" tolerans");
           card.appendChild(note);
         }
         marketCardsEl.appendChild(card);
@@ -2198,7 +2209,7 @@ async function eslestir() {
           }
           if(gecerli>=MIN_ORNEKLEM){
             const enIyi=[...dagilim.entries()].sort((a,b)=>b[1]-a[1])[0];
-            if(enIyi&&enIyi[1]>0)aday={market:market.title,choice:enIyi[0],percent:enIyi[1]/gecerli*100,count:gecerli,type:market.type,method:"Tüm seçili oranlar birlikte eşleşti"};
+            if(enIyi&&enIyi[1]>0){const noVig=marjdanArindirilmisOlasiliklar(market);aday={market:market.title,choice:enIyi[0],percent:enIyi[1]/gecerli*100,count:gecerli,type:market.type,method:"Tüm seçili oranlar birlikte eşleşti",noVigPercent:noVig?.get(enIyi[0])??null};}
           }
         }else{
           const tekilAdaylar=[];
@@ -2220,7 +2231,8 @@ async function eslestir() {
               if(outcome===hedefSonuc)isabet++;
             }
             if(gecerli>=MIN_ORNEKLEM&&isabet>0){
-              tekilAdaylar.push({market:market.title,choice:hedefSonuc,percent:isabet/gecerli*100,count:gecerli,type:exactRows.length?"Tam":"Yakın eşleşme",method:"Tek oran eşleşmesi"});
+              const noVig=marjdanArindirilmisOlasiliklar(market);
+              tekilAdaylar.push({market:market.title,choice:hedefSonuc,percent:isabet/gecerli*100,count:gecerli,type:exactRows.length?"Tam":"Yakın eşleşme",method:"Tek oran eşleşmesi",noVigPercent:noVig?.get(hedefSonuc)??null});
             }
           }
           tekilAdaylar.sort((a,b)=>b.percent-a.percent||b.count-a.count);
@@ -2246,6 +2258,7 @@ async function eslestir() {
           const choice=document.createElement("div");choice.className="recommendation-choice";choice.textContent=item.choice;
           const percent=document.createElement("div");percent.className="recommendation-percent";percent.textContent="%"+item.percent.toFixed(1).replace(".",",");
           const meta=document.createElement("div");meta.className="recommendation-meta";meta.textContent=item.count.toLocaleString("tr-TR")+" geçerli maç · "+(item.type==="Tam"?"birebir":item.type==="Yakın eşleşme"?"yakın eşleşme":"birlikte eşleşme")+" · "+item.method;
+          if(item.noVigPercent!==null&&item.noVigPercent!==undefined){const noVig=document.createElement("div");noVig.className="recommendation-meta";noVig.textContent="Marjdan arındırılmış piyasa olasılığı: %"+item.noVigPercent.toFixed(1).replace(".",",");card.appendChild(noVig);}
           const isabet=Math.round(item.percent*item.count/100);
           const aralik=wilsonAraligi(isabet,item.count);
           const guven=document.createElement("div");guven.className="recommendation-meta";
