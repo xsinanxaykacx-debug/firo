@@ -762,6 +762,8 @@
   .bulletin-group + .bulletin-group { border-top:1px solid var(--border-strong); }
   .bulletin-league { padding:7px 10px; color:var(--primary); background:var(--surface-2); font-size:11px; font-weight:750; border-bottom:1px solid var(--border); }
   .bulletin-match { display:grid; grid-template-columns:58px minmax(220px,1fr) repeat(3,58px) 74px; align-items:center; gap:7px; min-height:39px; padding:4px 9px; border-bottom:1px solid var(--border); background:var(--surface); min-width:650px; }
+  .bulletin-match { grid-template-columns:22px 58px minmax(220px,1fr) repeat(3,58px) 74px; }
+  .bulletin-match .bulletin-pick { display:block !important; visibility:visible !important; opacity:1 !important; width:16px; height:16px; min-width:16px; margin:0 auto; padding:0; accent-color:var(--primary); cursor:pointer; }
   .bulletin-match:last-child { border-bottom:0; }
   .bulletin-match:hover { background:var(--surface-2); }
   .bulletin-meta { color:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; white-space:nowrap; }
