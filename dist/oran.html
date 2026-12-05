@@ -1977,10 +1977,24 @@ async function eslestir() {
           if(found.length){type="±0,05";tolerance=0.05;}
         }
       }
+      // Sonuç yoksa her oranı tek başına da say: sorun sütunda mı, üçlü kombinasyonda mı görülsün.
+      const diagnostics=group.aktifKeys.map(key=>{
+        let valid=0,exactCount=0,near02=0,near05=0;
+        for(const row of adaylar){
+          const val=sayiAl(row[cols[key]]);
+          if(val===null)continue;
+          valid++;
+          const diff=Math.abs(val-targets[key]);
+          if(diff<1e-9)exactCount++;
+          if(diff<=0.02+1e-9)near02++;
+          if(diff<=0.05+1e-9)near05++;
+        }
+        return {key,label:cols[key],target:targets[key],valid,exact:exactCount,near02,near05};
+      });
       if(type==="Tam")toplamTam+=found.length;else toplamYuvarlanmis+=found.length;
       const enriched=found.map(row=>({...row,__tutanSayi:group.aktifKeys.length,__eslesmeTipi:type,__oranFarki:oranFarki(row,group.aktifKeys),__eslesmeEtiketi:group.title+" · "+type}));
       enriched.sort((a,b)=>(a.__oranFarki||0)-(b.__oranFarki||0));
-      marketSonuclari.push({...group,rows:enriched,type,matched:enriched.length,tolerance});
+      marketSonuclari.push({...group,rows:enriched,type,matched:enriched.length,tolerance,diagnostics});
       for(const row of enriched){
         const matchId=String(row["Maç ID"]||row["Maç Id"]||"").trim();
         const identity=matchId||[row["Tarih"],row["Saat"],row["Ev Sahibi"],row["Deplasman"],row["İY Skor"],row["Skor"]].join("|");
@@ -2013,7 +2027,18 @@ async function eslestir() {
         let valid=0;
         for(const row of market.rows){const outcome=market.getOutcome(row);if(counts.has(outcome)){counts.set(outcome,counts.get(outcome)+1);valid++;}}
         if(!valid){
-          const empty=document.createElement("div");empty.className="analysis-empty";empty.textContent=market.matched?"Eşleşme bulundu ancak sonuç skoru okunamadı.":"Bu markette eşleşme bulunamadı.";card.appendChild(empty);
+          const empty=document.createElement("div");empty.className="analysis-empty";empty.textContent=market.matched?"Eşleşme bulundu ancak sonuç skoru okunamadı.":"Bu markette üç oran aynı maçta eşleşmedi.";card.appendChild(empty);
+          if(!market.matched&&market.diagnostics?.length){
+            const diag=document.createElement("div");diag.className="market-analysis-note";
+            const heading=document.createElement("strong");heading.textContent="Oran bazında kontrol (tek tek)";diag.appendChild(heading);
+            for(const d of market.diagnostics){
+              const line=document.createElement("div");
+              line.textContent=d.label+" · "+d.target.toLocaleString("tr-TR")+" → Tam: "+fmt(d.exact)+" | ±0,02: "+fmt(d.near02)+" | ±0,05: "+fmt(d.near05)+" | Dolu veri: "+fmt(d.valid);
+              diag.appendChild(line);
+            }
+            diag.appendChild(document.createElement("div")).textContent="Üç oran birlikte eşleşme: "+fmt(market.matched);
+            card.appendChild(diag);
+          }
         }else{
           for(const outcome of market.outcomes){
             const n=counts.get(outcome)||0,percent=n/valid*100;
