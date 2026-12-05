@@ -1787,7 +1787,11 @@ async function iddaaBultenMaciniSec(event, button) {
     document.getElementById("refDeplasman").value = event.an || "";
     document.getElementById("url").value = "İddaa Maç ID: " + event.i;
     referansOzetGoster({ ev:event.hn || "", dep:event.an || "", iySkor:"-", msSkor:"-", tarih:new Date(Number(event.d)*1000).toLocaleDateString("tr-TR"), lig:IDDAA_BULTEN_LIGLERI.get(String(event.ci)) || "-" });
-    document.querySelectorAll('.ref-check').forEach(box => { box.checked = false; });
+    document.querySelectorAll('.ref-check').forEach(box => {
+      box.checked = false;
+      const input = document.getElementById("ref" + box.id.replace("chk_", ""));
+      if (input) input.value = "";
+    });
     const inputIds = ["MS1","MSX","MS2","KGVar","KGYok","A05Alt","A05Ust","A15Alt","A15Ust","A25Alt","A25Ust","A35Alt","A35Ust","A45Alt","A45Ust","A55Alt","A55Ust","IY1","IYX","IY2","IY05Alt","IY05Ust","IY15Alt","IY15Ust"];
     inputIds.forEach(id => { const input=document.getElementById("ref"+id); if(input) input.value=odds[id] || ""; });
     for (const id of inputIds) if (odds[id]) { const check=document.getElementById("chk_"+id); if(check) check.checked=true; }
