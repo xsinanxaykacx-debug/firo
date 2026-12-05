@@ -2258,12 +2258,12 @@ async function eslestir() {
           const choice=document.createElement("div");choice.className="recommendation-choice";choice.textContent=item.choice;
           const percent=document.createElement("div");percent.className="recommendation-percent";percent.textContent="%"+item.percent.toFixed(1).replace(".",",");
           const meta=document.createElement("div");meta.className="recommendation-meta";meta.textContent=item.count.toLocaleString("tr-TR")+" geçerli maç · "+(item.type==="Tam"?"birebir":item.type==="Yakın eşleşme"?"yakın eşleşme":"birlikte eşleşme")+" · "+item.method;
-          if(item.noVigPercent!==null&&item.noVigPercent!==undefined){const noVig=document.createElement("div");noVig.className="recommendation-meta";noVig.textContent="Marjdan arındırılmış piyasa olasılığı: %"+item.noVigPercent.toFixed(1).replace(".",",");card.appendChild(noVig);}
+          const noVig=document.createElement("div");noVig.className="recommendation-meta";if(item.noVigPercent!==null&&item.noVigPercent!==undefined)noVig.textContent="Marjdan arındırılmış piyasa olasılığı: %"+item.noVigPercent.toFixed(1).replace(".",",");
           const isabet=Math.round(item.percent*item.count/100);
           const aralik=wilsonAraligi(isabet,item.count);
           const guven=document.createElement("div");guven.className="recommendation-meta";
           guven.textContent="Örneklem düzeyi: "+orneklemDuzeyi+" · %95 güven aralığı: %"+aralik[0].toFixed(1).replace(".",",")+"–%"+aralik[1].toFixed(1).replace(".",",");
-          card.append(marketName,choice,percent,meta,guven);list.appendChild(card);
+          card.append(marketName,choice,percent,meta);if(item.noVigPercent!==null&&item.noVigPercent!==undefined)card.appendChild(noVig);card.appendChild(guven);list.appendChild(card);
         }
         tercihPanel.appendChild(list);
       }
