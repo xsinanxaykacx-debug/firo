@@ -810,8 +810,9 @@
     </div>
 
     <div class="bulletin-toolbar">
-      <button type="button" class="btn-primary" id="bulletinLoadBtn" onclick="iddaaBulteniniCek()">İddaa Bültenini Çek</button>
-      <span class="bulletin-status" id="bulletinStatus">İddaa.com günlük futbol bülteni</span>
+      <input type="date" id="bulletinDate" aria-label="Bülten tarihi">
+      <button type="button" class="btn-primary" id="bulletinLoadBtn" onclick="mackolikBulteniniCek()">Maçkolik Bültenini Çek</button>
+      <span class="bulletin-status" id="bulletinStatus">Maçkolik günlük futbol bülteni</span>
     </div>
     <div id="bulletinList" class="bulletin-list" style="display:none"></div>
     <div class="ref-toolbar">
@@ -1677,133 +1678,209 @@ function satirSutunDegeriAl(row, anahtar) {
 }
 
 
-let IDDAA_BULTEN_MACLARI = [];
-let IDDAA_BULTEN_LIGLERI = new Map();
+let MACKOLIK_BULTEN_MACLARI = [];
 
-async function iddaaProxyJson(url) {
-  const response = await fetch(PROXY + encodeURIComponent(url), { headers: { "Accept": "application/json" } });
-  if (!response.ok) throw new Error("İddaa bağlantısı başarısız: HTTP " + response.status);
+function mackolikTarihFormatla(value) {
+  const parts = String(value || "").split("-");
+  if (parts.length !== 3) throw new Error("Geçerli bir bülten tarihi seçin.");
+  return parts[2] + "/" + parts[1] + "/" + parts[0];
+}
+
+function mackolikSayi(value) {
+  const n = Number(String(value ?? "").replace(",", ".").trim());
+  return Number.isFinite(n) && n > 1 ? n.toFixed(2) : "";
+}
+
+async function mackolikProxyJson(url) {
+  const response = await fetch(PROXY + encodeURIComponent(url), {
+    headers: { "Accept": "application/json, text/plain, */*" },
+    cache: "no-store"
+  });
+  if (!response.ok) {
+    let detail = "";
+    try { detail = (await response.text()).slice(0, 180); } catch (_) {}
+    throw new Error("Maçkolik bağlantısı başarısız: HTTP " + response.status + (detail ? " · " + detail : ""));
+  }
   const payload = await response.json();
-  if (payload && payload.isSuccess === false) throw new Error(payload.message || "İddaa servisi isteği reddetti.");
+  if (!payload || !Array.isArray(payload.m)) {
+    throw new Error("Maçkolik bülten yanıtı beklenen maç listesini içermiyor.");
+  }
   return payload;
 }
 
-function iddaaOranAnahtarlari(markets) {
-  const odds = {};
-  const put = (key, value) => {
-    const n = Number(String(value ?? "").replace(",", "."));
-    if (key && Number.isFinite(n) && n > 1) odds[key] = n.toFixed(2);
-  };
-  for (const market of markets || []) {
-    const type = Number(market.t), subType = Number(market.st), line = String(market.sov ?? "").replace(",", ".");
-    for (const outcome of market.o || []) {
-      const name = String(outcome.n ?? "").trim();
-      if (type === 1 && subType === 1) put(({ "1":"MS1", "0":"MSX", "2":"MS2" })[name], outcome.odd);
-      else if (type === 2 && subType === 88) put(({ "1":"IY1", "0":"IYX", "2":"IY2" })[name], outcome.odd);
-      else if (type === 2 && subType === 89) put(({ "Var":"KGVar", "Yok":"KGYok" })[name], outcome.odd);
-      else if (type === 2 && subType === 101 && line) {
-        const key = "A" + line.replace(".", "").replace(/\D/g, "");
-        put(key + (name === "Üst" ? "Ust" : name === "Alt" ? "Alt" : ""), outcome.odd);
-      } else if (type === 2 && subType === 60 && line) {
-        const key = "IY" + line.replace(".", "").replace(/\D/g, "");
-        put(key + (name === "Üst" ? "Ust" : name === "Alt" ? "Alt" : ""), outcome.odd);
-      }
+function mackolikSatirMaciniHazirla(row) {
+  if (!Array.isArray(row) || row.length < 37 || !row[0] || !row[2] || !row[4]) return null;
+
+  // Maçkolik livedata satırındaki 23. alan futbol maçları için 1 değerini taşır.
+  if (Number(row[23]) !== 1) return null;
+
+  const leagueRow = Array.isArray(row[36]) ? row[36] : [];
+  const league = String(leagueRow[3] || leagueRow[9] || "Diğer Lig");
+  const country = String(leagueRow[1] || "");
+  const dateText = String(row[35] || "");
+  const timeText = String(row[16] || "");
+  const state = Number(row[5]);
+  const statusText = String(row[6] || "").trim();
+  const finished = state === 4 || ["MS", "Ert.", "İpt.", "Tatil", "Hük."].includes(statusText);
+  const live = [1, 2, 3].includes(state) || (!!statusText && !finished);
+
+  return {
+    id: String(row[0]),
+    home: String(row[2]),
+    away: String(row[4]),
+    league: country && !league.toLocaleLowerCase("tr-TR").includes(country.toLocaleLowerCase("tr-TR"))
+      ? country + " · " + league : league,
+    date: dateText,
+    time: timeText,
+    state: finished ? "Bitti" : live ? (statusText || "Canlı") : "Başlamadı",
+    live,
+    finished,
+    odds: {
+      MS1: mackolikSayi(row[18]),
+      MSX: mackolikSayi(row[19]),
+      MS2: mackolikSayi(row[20]),
+      A25Alt: mackolikSayi(row[21]),
+      A25Ust: mackolikSayi(row[22])
     }
-  }
-  return odds;
+  };
 }
 
-async function iddaaBulteniniCek() {
+async function mackolikBulteniniCek() {
   const button = document.getElementById("bulletinLoadBtn");
   const status = document.getElementById("bulletinStatus");
   const list = document.getElementById("bulletinList");
+  const dateInput = document.getElementById("bulletinDate");
   button.disabled = true;
-  status.textContent = "İddaa.com bülteni alınıyor...";
+  status.textContent = "Maçkolik bülteni alınıyor...";
   list.style.display = "grid";
   list.replaceChildren();
+
   try {
-    const [eventPayload, competitionPayload] = await Promise.all([
-      iddaaProxyJson("https://sportsbookv2.iddaa.com/sportsbook/events?st=1&type=0&version=0"),
-      iddaaProxyJson("https://sportsbookv2.iddaa.com/sportsbook/competitions")
-    ]);
-    const events = eventPayload?.data?.events || [];
-    const competitions = competitionPayload?.data || [];
-    IDDAA_BULTEN_LIGLERI = new Map(competitions.map(item => [String(item.i), item.n || "Lig"]));
-    const now = Date.now() / 1000;
-    const unique = new Map();
-    for (const event of events) {
-      if (!event || !event.i || !event.hn || !event.an || event.il || Number(event.d) < now - 300) continue;
-      unique.set(String(event.i), event);
+    if (!dateInput.value) {
+      const now = new Date();
+      dateInput.value = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
     }
-    IDDAA_BULTEN_MACLARI = [...unique.values()].sort((a,b) => Number(a.d)-Number(b.d));
-    if (!IDDAA_BULTEN_MACLARI.length) {
-      list.innerHTML = '<div class="bulletin-empty">Şu anda listelenecek yaklaşan futbol maçı bulunamadı.</div>';
-      status.textContent = "Bülten alındı · 0 maç";
+    const dateText = mackolikTarihFormatla(dateInput.value);
+    const url = "https://vd.mackolik.com/livedata?date=" + encodeURIComponent(dateText);
+    const payload = await mackolikProxyJson(url);
+    const unique = new Map();
+
+    for (const row of payload.m) {
+      const match = mackolikSatirMaciniHazirla(row);
+      if (!match || match.finished) continue;
+      unique.set(match.id, match);
+    }
+
+    MACKOLIK_BULTEN_MACLARI = [...unique.values()].sort((a, b) => {
+      const aTime = a.time || "99:99";
+      const bTime = b.time || "99:99";
+      return aTime.localeCompare(bTime, "tr");
+    });
+
+    if (!MACKOLIK_BULTEN_MACLARI.length) {
+      list.innerHTML = '<div class="bulletin-empty">Seçilen tarihte listelenecek futbol maçı bulunamadı.</div>';
+      status.textContent = "Maçkolik bülteni alındı · 0 maç";
       return;
     }
+
     const fragment = document.createDocumentFragment();
-    for (const event of IDDAA_BULTEN_MACLARI) {
+    for (const match of MACKOLIK_BULTEN_MACLARI) {
       const card = document.createElement("article");
       card.className = "bulletin-match";
+
       const league = document.createElement("div");
       league.className = "bulletin-league";
-      league.textContent = IDDAA_BULTEN_LIGLERI.get(String(event.ci)) || "Diğer lig";
+      league.textContent = match.league;
+
       const teams = document.createElement("div");
       teams.className = "bulletin-teams";
-      teams.textContent = event.hn + " - " + event.an;
+      teams.textContent = match.home + " - " + match.away;
+
       const meta = document.createElement("div");
       meta.className = "bulletin-meta";
-      meta.textContent = new Date(Number(event.d) * 1000).toLocaleString("tr-TR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" });
+      meta.textContent = [match.date, match.time, match.state].filter(Boolean).join(" · ");
+
+      const odds = document.createElement("div");
+      odds.className = "bulletin-meta";
+      const hasOdds = [match.odds.MS1, match.odds.MSX, match.odds.MS2].some(Boolean);
+      odds.textContent = hasOdds
+        ? "MS 1: " + (match.odds.MS1 || "-") + " · X: " + (match.odds.MSX || "-") + " · 2: " + (match.odds.MS2 || "-")
+        : "Maç sonucu oranı henüz yayınlanmamış";
+
       const select = document.createElement("button");
       select.type = "button";
       select.className = "btn-secondary btn-sm";
       select.textContent = "Maçı Seç ve Oranları Aktar";
-      select.addEventListener("click", () => iddaaBultenMaciniSec(event, select));
-      card.append(league, teams, meta, select);
+      select.addEventListener("click", () => mackolikBultenMaciniSec(match, select));
+
+      card.append(league, teams, meta, odds, select);
       fragment.appendChild(card);
     }
     list.appendChild(fragment);
-    status.textContent = "İddaa bülteni alındı · " + IDDAA_BULTEN_MACLARI.length.toLocaleString("tr-TR") + " maç · " + IDDAA_BULTEN_LIGLERI.size + " lig";
+    status.textContent = "Maçkolik bülteni alındı · " + MACKOLIK_BULTEN_MACLARI.length.toLocaleString("tr-TR") + " futbol maçı";
   } catch (error) {
-    list.innerHTML = '<div class="bulletin-empty"></div>';
-    list.firstElementChild.textContent = "Bülten alınamadı: " + error.message;
+    const empty = document.createElement("div");
+    empty.className = "bulletin-empty";
+    empty.textContent = "Bülten alınamadı: " + error.message;
+    list.replaceChildren(empty);
     status.textContent = "Bağlantı hatası";
   } finally {
     button.disabled = false;
   }
 }
 
-async function iddaaBultenMaciniSec(event, button) {
+async function mackolikBultenMaciniSec(match, button) {
   const status = document.getElementById("bulletinStatus");
   const durum = document.getElementById("durum");
   button.disabled = true;
-  status.textContent = event.hn + " - " + event.an + " oranları alınıyor...";
+  status.textContent = match.home + " - " + match.away + " Maçkolik detayları alınıyor...";
+
   try {
-    const payload = await iddaaProxyJson("https://sportsbookv2.iddaa.com/sportsbook/event/" + encodeURIComponent(event.i));
-    const detail = payload?.data || {};
-    const odds = iddaaOranAnahtarlari(detail.m || event.m || []);
-    if (!Object.keys(odds).length) throw new Error("Seçilen maç için desteklenen market oranı bulunamadı.");
-    document.getElementById("refEvSahibi").value = event.hn || "";
-    document.getElementById("refDeplasman").value = event.an || "";
-    document.getElementById("url").value = "İddaa Maç ID: " + event.i;
-    referansOzetGoster({ ev:event.hn || "", dep:event.an || "", iySkor:"-", msSkor:"-", tarih:new Date(Number(event.d)*1000).toLocaleDateString("tr-TR"), lig:IDDAA_BULTEN_LIGLERI.get(String(event.ci)) || "-" });
-    document.querySelectorAll('.ref-check').forEach(box => {
-      box.checked = false;
-      const input = document.getElementById("ref" + box.id.replace("chk_", ""));
-      if (input) input.value = "";
+    // Önce önceki maçtan kalabilecek tüm oranları temizle.
+    document.querySelectorAll(".ref-check").forEach(box => { box.checked = false; });
+    document.querySelectorAll('[id^="ref"]').forEach(input => {
+      if (input && "value" in input && input.id !== "refEvSahibi" && input.id !== "refDeplasman") input.value = "";
     });
-    const inputIds = ["MS1","MSX","MS2","KGVar","KGYok","A05Alt","A05Ust","A15Alt","A15Ust","A25Alt","A25Ust","A35Alt","A35Ust","A45Alt","A45Ust","A55Alt","A55Ust","IY1","IYX","IY2","IY05Alt","IY05Ust","IY15Alt","IY15Ust"];
-    inputIds.forEach(id => { const input=document.getElementById("ref"+id); if(input) input.value=odds[id] || ""; });
-    for (const id of inputIds) if (odds[id]) { const check=document.getElementById("chk_"+id); if(check) check.checked=true; }
-    status.textContent = "Oranlar aktarıldı · " + Object.keys(odds).length + " oran · " + (IDDAA_BULTEN_LIGLERI.get(String(event.ci)) || "Lig");
+
+    document.getElementById("refEvSahibi").value = match.home;
+    document.getElementById("refDeplasman").value = match.away;
+    document.getElementById("url").value = "https://arsiv.mackolik.com/Match/Default.aspx?id=" + encodeURIComponent(match.id);
+
+    // Maçkolik arşiv maç sayfasından tüm yayınlanan marketleri oku.
+    await referansCek();
+
+    // Arşiv detay sayfası bazı fikstürlerde oran döndürmezse, livedata'daki
+    // mevcut MS 1-X-2 ve 2,5 Alt/Üst değerlerini yedek olarak kullan.
+    const fallback = {
+      MS1: "MS1", MSX: "MSX", MS2: "MS2",
+      A25Alt: "A25Alt", A25Ust: "A25Ust"
+    };
+    for (const [key, inputId] of Object.entries(fallback)) {
+      const input = document.getElementById("ref" + inputId);
+      if (input && !input.value && match.odds[key]) input.value = match.odds[key];
+      if (input && input.value) {
+        const check = document.getElementById("chk_" + inputId);
+        if (check) check.checked = true;
+      }
+    }
+
+    document.getElementById("refEvSahibi").value = match.home;
+    document.getElementById("refDeplasman").value = match.away;
+
+    const available = Array.from(document.querySelectorAll('[id^="ref"]'))
+      .filter(el => el.id !== "refEvSahibi" && el.id !== "refDeplasman" && el.value && Number(el.value.replace(",", ".")) > 1).length;
+
+    if (!available) throw new Error("Maçkolik maç sayfasında bu maç için okunabilir oran bulunamadı.");
+
     durum.className = "status-msg status-ok";
-    durum.textContent = "İddaa bülteninden " + Object.keys(odds).length + " oran aktarıldı. Tarihsel analiz başlatılıyor...";
-    document.getElementById("refEvSahibi").scrollIntoView({ behavior:"smooth", block:"center" });
+    durum.textContent = "Maçkolik bülteninden " + available + " oran aktarıldı. Tarihsel analiz başlatılıyor...";
+    status.textContent = "Oranlar aktarıldı · " + available + " oran · " + match.league;
+    document.getElementById("refEvSahibi").scrollIntoView({ behavior: "smooth", block: "center" });
     await eslestir();
   } catch (error) {
-    status.textContent = "Oranlar alınamadı";
+    status.textContent = "Maç seçimi tamamlanamadı";
     durum.className = "status-msg status-err";
-    durum.textContent = "İddaa maç oranları alınamadı: " + error.message;
+    durum.textContent = "Maçkolik maç oranları alınamadı: " + error.message;
   } finally {
     button.disabled = false;
   }
