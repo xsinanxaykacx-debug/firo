@@ -740,6 +740,21 @@
   .common-overlap-item strong { display:block; font-size:17px; font-variant-numeric:tabular-nums; }
   .common-overlap-item span { color:var(--muted); font-size:10px; }
   .bulletin-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin:0 0 12px; }
+  .bulk-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:10px 0 14px; }
+  .bulk-status { color:var(--muted); font-size:11px; }
+  .bulletin-match { grid-template-columns:22px 58px minmax(220px,1fr) repeat(3,58px) 74px; }
+  .bulletin-pick { width:16px; height:16px; margin:0 auto; accent-color:var(--primary); cursor:pointer; }
+  .bulk-results { margin:14px 0 18px; }
+  .bulk-results .recommendation-head { margin-bottom:12px; }
+  .bulk-result-item { display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:8px 12px; align-items:center; padding:12px; border:1px solid var(--border); border-radius:9px; background:var(--surface); margin-top:8px; }
+  .bulk-result-rank { color:var(--muted); font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .bulk-result-match { font-size:12px; font-weight:750; }
+  .bulk-result-market { color:var(--muted); font-size:11px; margin-top:3px; }
+  .bulk-result-choice { font-size:12px; font-weight:800; margin-top:5px; }
+  .bulk-result-percent { color:var(--success); font-size:19px; font-weight:850; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .bulk-result-meta { grid-column:2 / -1; color:var(--muted); font-size:10px; line-height:1.5; }
+  .bulk-result-item.failed .bulk-result-percent { color:var(--muted); font-size:12px; }
+  @media (max-width:600px) { .bulk-result-item { grid-template-columns:24px minmax(0,1fr) auto; padding:9px; } .bulk-result-percent { font-size:16px; } }
   .bulletin-toolbar .btn-primary { white-space:nowrap; }
   .bulletin-status { color:var(--muted); font-size:11px; }
   .bulletin-list { display:block; margin:10px 0 18px; overflow-x:auto; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
@@ -828,6 +843,11 @@
       <span class="bulletin-status" id="bulletinStatus">Maçkolik günlük futbol bülteni</span>
     </div>
     <div id="bulletinList" class="bulletin-list" style="display:none"></div>
+    <div id="bulkToolbar" class="bulk-toolbar" style="display:none">
+      <button type="button" class="btn-primary" id="bulkAnalyzeBtn" onclick="mackolikSecilenleriTopluAnalizEt()" disabled>Seçilenleri Toplu Analiz Et</button>
+      <span class="bulk-status" id="bulkStatus">0 maç seçildi · En fazla 25 maç</span>
+    </div>
+    <section id="bulkRecommendations" class="recommendation-panel bulk-results" style="display:none" aria-live="polite"></section>
     <div class="ref-toolbar">
       <input type="text" id="url" value="https://arsiv.mackolik.com/Match/Default.aspx?id=4550622" placeholder="Mackolik maç URL veya ID">
       <button type="button" class="btn-primary" onclick="referansCek()">Mackolik'ten Çek</button>
@@ -1692,6 +1712,7 @@ function satirSutunDegeriAl(row, anahtar) {
 
 
 let MACKOLIK_BULTEN_MACLARI = [];
+let MACKOLIK_SECILI_MACLAR = new Set();
 
 function mackolikTarihFormatla(value) {
   const parts = String(value || "").split("-");
@@ -1767,6 +1788,11 @@ async function mackolikBulteniniCek() {
   status.textContent = "Maçkolik bülteni alınıyor...";
   list.style.display = "grid";
   list.replaceChildren();
+  MACKOLIK_SECILI_MACLAR.clear();
+  const bulkToolbar = document.getElementById("bulkToolbar");
+  const bulkPanel = document.getElementById("bulkRecommendations");
+  if (bulkToolbar) bulkToolbar.style.display = "none";
+  if (bulkPanel) { bulkPanel.style.display = "none"; bulkPanel.replaceChildren(); }
 
   try {
     if (!dateInput.value) {
@@ -1843,6 +1869,13 @@ async function mackolikBulteniniCek() {
         odds.textContent = "Oran yok";
       }
 
+      const pick = document.createElement("input");
+      pick.type = "checkbox";
+      pick.className = "bulletin-pick";
+      pick.setAttribute("aria-label", match.home + " - " + match.away + " maçını toplu analize ekle");
+      pick.checked = MACKOLIK_SECILI_MACLAR.has(String(match.id));
+      pick.addEventListener("change", () => mackolikBultenSecimDegistir(match, pick));
+
       const select = document.createElement("button");
       select.type = "button";
       select.className = "btn-secondary btn-sm";
@@ -1850,7 +1883,7 @@ async function mackolikBulteniniCek() {
       select.title = "Maçı seç ve oranları aktar";
       select.addEventListener("click", () => mackolikBultenMaciniSec(match, select));
 
-      row.append(meta, teams, odds, select);
+      row.append(pick, meta, teams, odds, select);
       currentGroup.appendChild(row);
     }
     list.appendChild(fragment);
@@ -1866,7 +1899,131 @@ async function mackolikBulteniniCek() {
   }
 }
 
-async function mackolikBultenMaciniSec(match, button) {
+function mackolikBultenSecimDegistir(match, checkbox) {
+  const id = String(match.id);
+  if (checkbox.checked && !MACKOLIK_SECILI_MACLAR.has(id) && MACKOLIK_SECILI_MACLAR.size >= 25) {
+    checkbox.checked = false;
+    const status = document.getElementById("bulkStatus");
+    if (status) status.textContent = "En fazla 25 maç seçebilirsiniz.";
+    return;
+  }
+  if (checkbox.checked) MACKOLIK_SECILI_MACLAR.add(id);
+  else MACKOLIK_SECILI_MACLAR.delete(id);
+
+  const toolbar = document.getElementById("bulkToolbar");
+  const button = document.getElementById("bulkAnalyzeBtn");
+  const status = document.getElementById("bulkStatus");
+  const count = MACKOLIK_SECILI_MACLAR.size;
+  if (toolbar) toolbar.style.display = count ? "flex" : "none";
+  if (button) {
+    button.disabled = count === 0;
+    button.textContent = "Seçilenleri Toplu Analiz Et (" + count + ")";
+  }
+  if (status) status.textContent = count + " maç seçildi · En fazla 25 maç";
+}
+
+async function mackolikSecilenleriTopluAnalizEt() {
+  const secilenler = MACKOLIK_BULTEN_MACLARI.filter(match => MACKOLIK_SECILI_MACLAR.has(String(match.id)));
+  if (!secilenler.length) return;
+
+  const runButton = document.getElementById("bulkAnalyzeBtn");
+  const status = document.getElementById("bulkStatus");
+  const output = document.getElementById("bulkRecommendations");
+  const results = [];
+  runButton.disabled = true;
+  output.replaceChildren();
+  output.style.display = "block";
+
+  const head = document.createElement("div");
+  head.className = "recommendation-head";
+  const heading = document.createElement("div");
+  heading.className = "recommendation-title";
+  heading.textContent = "Toplu Analiz – Seçilen Maçların En Güçlü Tercihleri";
+  const subtitle = document.createElement("div");
+  subtitle.className = "recommendation-subtitle";
+  subtitle.textContent = "Maçlar mevcut tarihsel analiz motoruyla sırayla incelenir. Her maçın en yüksek tarihsel gerçekleşme yüzdesine sahip tercihi listelenir; yüzdeler garanti veya kesin tahmin değildir.";
+  head.append(heading, subtitle);
+  output.appendChild(head);
+
+  try {
+    for (let i = 0; i < secilenler.length; i++) {
+      const match = secilenler[i];
+      if (status) status.textContent = (i + 1) + "/" + secilenler.length + " analiz ediliyor · " + match.home + " - " + match.away;
+      await mackolikBultenMaciniSec(match, { disabled: false }, { silent: true });
+
+      const panel = document.getElementById("matchRecommendations");
+      const first = panel ? panel.querySelector(".recommendation-item") : null;
+      if (!first) {
+        results.push({ match, failed: true, reason: "En az 30 geçerli tarihsel sonuç içeren tercih bulunamadı." });
+        continue;
+      }
+
+      const market = first.querySelector(".recommendation-market")?.textContent?.trim() || "";
+      const choice = first.querySelector(".recommendation-choice")?.textContent?.trim() || "";
+      const percentText = first.querySelector(".recommendation-percent")?.textContent?.trim() || "";
+      const percent = Number(percentText.replace("%", "").replace(",", "."));
+      const meta = first.querySelector(".recommendation-meta")?.textContent?.trim() || "";
+      const extra = Array.from(first.querySelectorAll(".recommendation-meta")).slice(1).map(el => el.textContent.trim()).filter(Boolean);
+      const countMatch = meta.match(/([\d.]+)\s+geçerli maç/);
+      const count = countMatch ? Number(countMatch[1].replace(/\./g, "")) : 0;
+      if (!Number.isFinite(percent)) {
+        results.push({ match, failed: true, reason: "Analiz sonucu okunamadı." });
+        continue;
+      }
+      results.push({ match, market, choice, percent, count, meta, extra });
+    }
+
+    results.sort((a, b) => {
+      if (a.failed !== b.failed) return a.failed ? 1 : -1;
+      return (b.percent || 0) - (a.percent || 0) || (b.count || 0) - (a.count || 0);
+    });
+
+    const list = document.createElement("div");
+    list.className = "recommendation-list";
+    let rank = 0;
+    for (const item of results) {
+      const card = document.createElement("article");
+      card.className = "bulk-result-item" + (item.failed ? " failed" : "");
+      const rankEl = document.createElement("div");
+      rankEl.className = "bulk-result-rank";
+      rankEl.textContent = item.failed ? "—" : String(++rank) + ".";
+      const info = document.createElement("div");
+      const teams = document.createElement("div");
+      teams.className = "bulk-result-match";
+      teams.textContent = item.match.home + " – " + item.match.away;
+      const marketEl = document.createElement("div");
+      marketEl.className = "bulk-result-market";
+      marketEl.textContent = item.failed ? "Analiz tamamlanamadı" : item.market;
+      const choiceEl = document.createElement("div");
+      choiceEl.className = "bulk-result-choice";
+      choiceEl.textContent = item.failed ? (item.reason || "Yeterli veri yok") : item.choice;
+      info.append(teams, marketEl, choiceEl);
+      const percentEl = document.createElement("div");
+      percentEl.className = "bulk-result-percent";
+      percentEl.textContent = item.failed ? "—" : "%" + item.percent.toFixed(1).replace(".", ",");
+      const metaEl = document.createElement("div");
+      metaEl.className = "bulk-result-meta";
+      metaEl.textContent = item.failed ? "Bu maç için öneri üretilemedi." : [item.meta, ...item.extra].filter(Boolean).join(" · ");
+      card.append(rankEl, info, percentEl, metaEl);
+      list.appendChild(card);
+    }
+    output.appendChild(list);
+
+    const summary = document.createElement("div");
+    summary.className = "recommendation-subtitle";
+    summary.style.marginTop = "12px";
+    const completed = results.filter(item => !item.failed).length;
+    summary.textContent = secilenler.length + " maç analiz edildi · " + completed + " maç için tercih bulundu · " + (secilenler.length - completed) + " maçta yeterli eşleşme/sonuç bulunamadı. Sıralama önce yüzdeye, eşitlikte geçerli tarihsel maç sayısına göredir.";
+    output.appendChild(summary);
+    if (status) status.textContent = "Toplu analiz tamamlandı · " + completed + "/" + secilenler.length + " maçta tercih bulundu.";
+  } catch (error) {
+    if (status) status.textContent = "Toplu analiz durdu: " + error.message;
+  } finally {
+    runButton.disabled = false;
+  }
+}
+
+async function mackolikBultenMaciniSec(match, button, options = {}) {
   const status = document.getElementById("bulletinStatus");
   const durum = document.getElementById("durum");
   button.disabled = true;
@@ -1912,7 +2069,7 @@ async function mackolikBultenMaciniSec(match, button) {
     durum.className = "status-msg status-ok";
     durum.textContent = "Maçkolik bülteninden " + available + " oran aktarıldı. Tarihsel analiz başlatılıyor...";
     status.textContent = "Oranlar aktarıldı · " + available + " oran · " + match.league;
-    document.getElementById("refEvSahibi").scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!options.silent) document.getElementById("refEvSahibi").scrollIntoView({ behavior: "smooth", block: "center" });
     await eslestir();
   } catch (error) {
     status.textContent = "Maç seçimi tamamlanamadı";
