@@ -2100,7 +2100,6 @@ async function mackolikSecilenleriTopluAnalizEt() {
         const den = count ? 1 + z2 / count : 1;
         const center = count ? (p + z2 / (2 * count)) / den : 0;
         const margin = count ? z * Math.sqrt((p * (1-p) / count) + (z2 / (4 * count * count))) / den : 0;
-        const confidence = count ? "%" + Math.max(0, center-margin)*100 .toFixed(1) : "";
         const lower = count ? (Math.max(0, center-margin)*100).toFixed(1).replace(".", ",") : "";
         const upper = count ? (Math.min(1, center+margin)*100).toFixed(1).replace(".", ",") : "";
         const matchType = item.type === "Yakın eşleşme" ? "Yakın eşleşme" : item.type === "Tam" ? "Tam" : "Birlikte eşleşme";
