@@ -1793,8 +1793,9 @@ async function iddaaBultenMaciniSec(event, button) {
     for (const id of inputIds) if (odds[id]) { const check=document.getElementById("chk_"+id); if(check) check.checked=true; }
     status.textContent = "Oranlar aktarıldı · " + Object.keys(odds).length + " oran · " + (IDDAA_BULTEN_LIGLERI.get(String(event.ci)) || "Lig");
     durum.className = "status-msg status-ok";
-    durum.textContent = "İddaa bülteninden " + Object.keys(odds).length + " oran aktarıldı. Tarihsel analiz için Eşleştir'e basabilirsin.";
+    durum.textContent = "İddaa bülteninden " + Object.keys(odds).length + " oran aktarıldı. Tarihsel analiz başlatılıyor...";
     document.getElementById("refEvSahibi").scrollIntoView({ behavior:"smooth", block:"center" });
+    await eslestir();
   } catch (error) {
     status.textContent = "Oranlar alınamadı";
     durum.className = "status-msg status-err";
