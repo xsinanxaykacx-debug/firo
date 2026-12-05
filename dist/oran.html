@@ -739,13 +739,20 @@
   .bulletin-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin:0 0 12px; }
   .bulletin-toolbar .btn-primary { white-space:nowrap; }
   .bulletin-status { color:var(--muted); font-size:11px; }
-  .bulletin-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:9px; margin:10px 0 16px; }
-  .bulletin-match { border:1px solid var(--border); border-radius:10px; padding:11px; background:var(--surface-2); min-width:0; }
-  .bulletin-league { color:var(--muted); font-size:10px; margin-bottom:6px; }
-  .bulletin-teams { font-size:13px; font-weight:750; line-height:1.4; }
-  .bulletin-meta { color:var(--muted); font-size:10px; margin:5px 0 9px; }
-  .bulletin-match button { width:100%; }
+  .bulletin-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); gap:13px; margin:12px 0 18px; align-items:stretch; }
+  .bulletin-match { display:flex; flex-direction:column; gap:0; border:1px solid var(--border-strong); border-radius:13px; padding:15px; background:var(--surface); box-shadow:var(--shadow); min-width:0; transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease; }
+  .bulletin-match:hover { border-color:var(--primary); transform:translateY(-2px); box-shadow:0 7px 18px rgba(15,23,42,.09); }
+  .bulletin-league { display:inline-flex; align-self:flex-start; max-width:100%; color:var(--primary); background:var(--surface-2); border:1px solid var(--border); border-radius:6px; padding:4px 8px; font-size:10px; font-weight:700; margin-bottom:10px; }
+  .bulletin-teams { font-size:15px; font-weight:800; line-height:1.4; min-height:42px; }
+  .bulletin-meta { color:var(--muted); font-size:11px; margin:8px 0 11px; font-variant-numeric:tabular-nums; }
+  .bulletin-odds { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:0 0 12px; }
+  .bulletin-odd { min-width:0; padding:8px 5px; text-align:center; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); }
+  .bulletin-odd-label { display:block; color:var(--muted); font-size:10px; font-weight:700; margin-bottom:3px; }
+  .bulletin-odd-value { display:block; font-size:14px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .bulletin-no-odds { color:var(--muted); font-size:11px; padding:10px; margin:0 0 12px; text-align:center; border:1px dashed var(--border-strong); border-radius:8px; background:var(--surface-2); }
+  .bulletin-match button { width:100%; margin-top:auto; }
   .bulletin-empty { color:var(--muted); font-size:12px; padding:12px; border:1px dashed var(--border); border-radius:9px; }
+  @media (max-width:640px) { .bulletin-list { grid-template-columns:1fr; gap:10px; } .bulletin-match { padding:13px; } }
 
   .analysis-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px; }
   .analysis-detail-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:17px; min-width:0; }
@@ -1800,12 +1807,28 @@ async function mackolikBulteniniCek() {
       meta.className = "bulletin-meta";
       meta.textContent = [match.date, match.time, match.state].filter(Boolean).join(" · ");
 
-      const odds = document.createElement("div");
-      odds.className = "bulletin-meta";
       const hasOdds = [match.odds.MS1, match.odds.MSX, match.odds.MS2].some(Boolean);
-      odds.textContent = hasOdds
-        ? "MS 1: " + (match.odds.MS1 || "-") + " · X: " + (match.odds.MSX || "-") + " · 2: " + (match.odds.MS2 || "-")
-        : "Maç sonucu oranı henüz yayınlanmamış";
+      let odds;
+      if (hasOdds) {
+        odds = document.createElement("div");
+        odds.className = "bulletin-odds";
+        for (const [label, value] of [["1", match.odds.MS1], ["X", match.odds.MSX], ["2", match.odds.MS2]]) {
+          const item = document.createElement("div");
+          item.className = "bulletin-odd";
+          const itemLabel = document.createElement("span");
+          itemLabel.className = "bulletin-odd-label";
+          itemLabel.textContent = "MS " + label;
+          const itemValue = document.createElement("strong");
+          itemValue.className = "bulletin-odd-value";
+          itemValue.textContent = value || "—";
+          item.append(itemLabel, itemValue);
+          odds.appendChild(item);
+        }
+      } else {
+        odds = document.createElement("div");
+        odds.className = "bulletin-no-odds";
+        odds.textContent = "Maç sonucu oranı henüz yayınlanmamış";
+      }
 
       const select = document.createElement("button");
       select.type = "button";
