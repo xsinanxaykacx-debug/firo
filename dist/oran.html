@@ -718,6 +718,21 @@
   .market-analysis-value { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
   .market-analysis-note { margin-top:10px; color:var(--muted); font-size:11px; line-height:1.45; }
 
+  .recommendation-panel { margin:12px 0 16px; padding:16px; border:1px solid var(--border); border-radius:14px; background:var(--surface); }
+  .recommendation-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:13px; }
+  .recommendation-title { font-size:15px; font-weight:800; }
+  .recommendation-subtitle { margin-top:4px; color:var(--muted); font-size:11px; line-height:1.45; }
+  .recommendation-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+  .recommendation-item { --rec-color:#3986D7; padding:12px; border:1px solid var(--border); border-left:4px solid var(--rec-color); border-radius:10px; background:var(--surface-2); min-width:0; }
+  .recommendation-item.high { --rec-color:#269B68; }
+  .recommendation-item.mid { --rec-color:#3986D7; }
+  .recommendation-item.low { --rec-color:#D99A35; }
+  .recommendation-market { color:var(--muted); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+  .recommendation-choice { margin-top:4px; font-size:14px; font-weight:800; }
+  .recommendation-percent { margin-top:5px; color:var(--rec-color); font-size:25px; line-height:1.1; font-weight:850; font-variant-numeric:tabular-nums; }
+  .recommendation-meta { margin-top:7px; color:var(--muted); font-size:10px; line-height:1.4; }
+  .recommendation-empty { padding:12px; color:var(--muted); background:var(--surface-2); border-radius:9px; font-size:12px; }
+
   .analysis-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px; }
   .analysis-detail-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:17px; min-width:0; }
   .analysis-detail-card h3 { margin:0 0 14px; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
@@ -893,6 +908,7 @@
 
     <div id="veriKapsami" class="analysis-extra" style="display:none;"></div>
     <div id="oranFrekans" class="analysis-extra" style="display:none;"></div>
+    <section id="matchRecommendations" class="recommendation-panel" style="display:none;" aria-live="polite"></section>
     <div id="marketAnalysisCards" class="market-analysis-grid" style="display:none;"></div>
     <div id="veriKapsami" class="analysis-extra" style="display:none;"></div>
     <div class="stats-wrap" id="istatistikler">
@@ -1794,6 +1810,8 @@ async function eslestir() {
   document.getElementById("sayfalama").style.display = "none";
   marketCardsEl.replaceChildren();
   marketCardsEl.style.display = "none";
+  const recommendationPanel=document.getElementById("matchRecommendations");
+  if(recommendationPanel){recommendationPanel.replaceChildren();recommendationPanel.style.display="none";}
   AKTIF_KART_FILTRE = "";
   SIRALAMA_SUTUN = "";
   SIRALAMA_YON = 1;
@@ -2064,6 +2082,81 @@ async function eslestir() {
       }
     };
     kartlariGoster();
+
+    const tercihPanel=document.getElementById("matchRecommendations");
+    const onerileriOlustur=()=>{
+      tercihPanel.replaceChildren();
+      tercihPanel.style.display="none";
+      if(!marketSonuclari.length)return;
+      const MIN_ORNEKLEM=30;
+      const oneriler=[];
+      for(const market of marketSonuclari){
+        let aday=null;
+        if(market.rows.length){
+          const dagilim=new Map(market.outcomes.map(outcome=>[outcome,0]));
+          let gecerli=0;
+          for(const row of market.rows){
+            const outcome=market.getOutcome(row);
+            if(dagilim.has(outcome)){dagilim.set(outcome,dagilim.get(outcome)+1);gecerli++;}
+          }
+          if(gecerli>=MIN_ORNEKLEM){
+            const enIyi=[...dagilim.entries()].sort((a,b)=>b[1]-a[1])[0];
+            if(enIyi&&enIyi[1]>0)aday={market:market.title,choice:enIyi[0],percent:enIyi[1]/gecerli*100,count:gecerli,type:market.type,method:"Tüm seçili oranlar birlikte eşleşti"};
+          }
+        }else{
+          const tekilAdaylar=[];
+          for(const key of market.aktifKeys){
+            const outcomeIndex=market.keys.indexOf(key);
+            const hedefSonuc=market.outcomes[outcomeIndex];
+            const exactRows=adaylar.filter(row=>oranUygunMu(sayiAl(row[cols[key]]),targets[key]));
+            const min=Math.floor((targets[key]+1e-9)*20)/20;
+            const max=Math.ceil((targets[key]-1e-9)*20)/20;
+            const rows=exactRows.length?exactRows:adaylar.filter(row=>{
+              const value=sayiAl(row[cols[key]]);
+              return value!==null&&value>=min-1e-9&&value<=max+1e-9;
+            });
+            let gecerli=0,isabet=0;
+            for(const row of rows){
+              const outcome=market.getOutcome(row);
+              if(!market.outcomes.includes(outcome))continue;
+              gecerli++;
+              if(outcome===hedefSonuc)isabet++;
+            }
+            if(gecerli>=MIN_ORNEKLEM&&isabet>0){
+              tekilAdaylar.push({market:market.title,choice:hedefSonuc,percent:isabet/gecerli*100,count:gecerli,type:exactRows.length?"Tam":"Yakın eşleşme",method:"Tek oran eşleşmesi"});
+            }
+          }
+          tekilAdaylar.sort((a,b)=>b.percent-a.percent||b.count-a.count);
+          aday=tekilAdaylar[0]||null;
+        }
+        if(aday)oneriler.push(aday);
+      }
+      oneriler.sort((a,b)=>b.percent-a.percent||b.count-a.count);
+      const head=document.createElement("div");head.className="recommendation-head";
+      const intro=document.createElement("div");
+      const title=document.createElement("div");title.className="recommendation-title";title.textContent="Maçın Öne Çıkan Tercihleri";
+      const subtitle=document.createElement("div");subtitle.className="recommendation-subtitle";subtitle.textContent="Geçmiş eşleşmelerde en sık gerçekleşen sonuçlar. Yüzdeler tahmin veya garanti değil, tarihsel gerçekleşme oranıdır.";
+      intro.append(title,subtitle);head.appendChild(intro);tercihPanel.appendChild(head);
+      if(!oneriler.length){
+        const empty=document.createElement("div");empty.className="recommendation-empty";empty.textContent="En az "+MIN_ORNEKLEM+" geçerli tarihsel maç şartını karşılayan tercih bulunamadı.";tercihPanel.appendChild(empty);
+      }else{
+        const list=document.createElement("div");list.className="recommendation-list";
+        for(const item of oneriler.slice(0,5)){
+          const card=document.createElement("article");
+          card.className="recommendation-item "+(item.percent>=65?"high":item.percent>=50?"mid":"low");
+          const marketName=document.createElement("div");marketName.className="recommendation-market";marketName.textContent=item.market;
+          const choice=document.createElement("div");choice.className="recommendation-choice";choice.textContent=item.choice;
+          const percent=document.createElement("div");percent.className="recommendation-percent";percent.textContent="%"+item.percent.toFixed(1).replace(".",",");
+          const meta=document.createElement("div");meta.className="recommendation-meta";meta.textContent=item.count.toLocaleString("tr-TR")+" geçerli maç · "+(item.type==="Tam"?"birebir":item.type==="Yakın eşleşme"?"yakın eşleşme":"birlikte eşleşme")+" · "+item.method;
+          card.append(marketName,choice,percent,meta);list.appendChild(card);
+        }
+        tercihPanel.appendChild(list);
+      }
+      const foot=document.createElement("div");foot.className="recommendation-subtitle";foot.style.marginTop="12px";foot.textContent="Yalnızca en az "+MIN_ORNEKLEM+" geçerli sonuç içeren örneklemler gösterilir.";
+      tercihPanel.appendChild(foot);
+      tercihPanel.style.display="block";
+    };
+    onerileriOlustur();
 
     const aktifBaslikAdlari=aktifCsvKutular.map(k=>k.baslik);
     const temelGoster=CSV_COLS.filter(c=>["Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","İY Skor","Skor"].includes(c)||Object.values(cols).includes(c)||aktifBaslikAdlari.includes(c));
@@ -2697,6 +2790,8 @@ function temizle() {
   document.getElementById("genelBakis").style.display = "";
   const marketCards = document.getElementById("marketAnalysisCards");
   if (marketCards) { marketCards.replaceChildren(); marketCards.style.display = "none"; }
+  const recommendationPanel = document.getElementById("matchRecommendations");
+  if (recommendationPanel) { recommendationPanel.replaceChildren(); recommendationPanel.style.display = "none"; }
   document.getElementById("sayfalama").style.display = "none";
   TUM_ESLESENLER = [];
   GORUNEN_ESLESENLER = [];
