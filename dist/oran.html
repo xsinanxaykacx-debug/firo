@@ -2964,12 +2964,25 @@ async function eslestir(matchContext = null) {
       ?Array.from(tekilMap.values()).map(row=>({...row,__eslesmeEtiketi:row.__marketler.join(" / "),__oranFarki:row.__farkAdet?row.__farkToplam/row.__farkAdet:0}))
       :adaylar.map(row=>({...row}));
 
-    const kartlariGoster=()=>{
+    const kartlariGoster=(sourceRows=null,selectedKdoLabel="")=>{
       marketCardsEl.replaceChildren();
       if(!marketSonuclari.length){marketCardsEl.style.display="none";return;}
       marketCardsEl.style.display="grid";
       const fmt=n=>Number(n).toLocaleString("tr-TR");
-      for(const market of marketSonuclari){
+      const selectedIds=sourceRows?new Set(sourceRows.map(kademeliMacKimligi)):null;
+      const visibleMarkets=marketSonuclari.map(market=>{
+        if(!selectedIds)return market;
+        const rows=market.rows.filter(row=>selectedIds.has(kademeliMacKimligi(row)));
+        return {...market,rows,matched:rows.length};
+      });
+      if(selectedKdoLabel){
+        const context=document.createElement("div");
+        context.className="recommendation-meta";
+        context.style.gridColumn="1 / -1";
+        context.textContent="Seçili KDO kombinasyonu: "+selectedKdoLabel+" · Alt market sonuçları yalnızca bu KDO ile eşleşen "+sourceRows.length.toLocaleString("tr-TR")+" tarihsel maç üzerinden hesaplanır.";
+        marketCardsEl.appendChild(context);
+      }
+      for(const market of visibleMarkets){
         const card=document.createElement("div");card.className="market-analysis-card "+firoMarketTone(market.title);
         const head=document.createElement("div");head.className="market-analysis-head";
         const title=document.createElement("div");title.className="market-analysis-title";title.textContent=market.title;
@@ -3121,7 +3134,7 @@ async function eslestir(matchContext = null) {
         if(checked===subset.length){jointValid++;if(allHit)jointHits++;}
       }
       const labels=subset.map(key=>keyStats.find(x=>x.key===key)?.label||cols[key]);
-      return {
+      const result={
         subset:subset.slice(),labels,matchCount:found.length,
         validCount:jointValid,jointHits,jointPercent:jointValid?jointHits/jointValid*100:0,
         keyStats,method:isExact?"Birebir":"±0,05 tolerans",
@@ -3133,6 +3146,8 @@ async function eslestir(matchContext = null) {
           ht:String(row["İY Skor"]||""),score:String(row["Skor"]||""),id:String(row["Maç ID"]||row["Maç Id"]||"")
         }))
       };
+      Object.defineProperty(result,"matchedRows",{value:found,enumerable:false});
+      return result;
     };
     const altKombinasyonlariTara=(start,subset,exactSet,nearSet)=>{
       for(let i=start;i<aktifKeys.length;i++){
@@ -3206,6 +3221,18 @@ async function eslestir(matchContext = null) {
         for(const market of levelItems){
           const card=document.createElement("div");
           card.className="market-analysis-card";
+          card.style.cursor="pointer";
+          card.tabIndex=0;
+          card.setAttribute("role","button");
+          card.setAttribute("aria-label","Bu KDO kombinasyonuna göre alttaki market sonuçlarını göster");
+          const selectKdo=()=>{
+            const rows=market.matchedRows||[];
+            kartlariGoster(rows,market.labels.join(" + ")+" · "+market.subset.length+"/"+aktifKeys.length);
+          };
+          card.addEventListener("click",selectKdo);
+          card.addEventListener("keydown",event=>{
+            if(event.key==="Enter"||event.key===" "){event.preventDefault();selectKdo();}
+          });
           const head=document.createElement("div");head.className="market-analysis-head";
           const name=document.createElement("div");name.className="market-analysis-title";name.textContent=market.labels.join(" + ");
           const count=document.createElement("span");count.className="market-analysis-count";count.textContent=market.subset.length+"/"+aktifKeys.length;
