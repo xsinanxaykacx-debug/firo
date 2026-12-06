@@ -2545,6 +2545,14 @@ async function mackolikSecilenleriTopluAnalizEt() {
   }
 }
 
+function durumMesajiGoster(metin, sinif = "status-msg") {
+  const hedef = document.getElementById("durum");
+  if (hedef) { hedef.className = sinif; hedef.textContent = metin; return; }
+  const yedek = document.getElementById("refOzetBar") || document.getElementById("bulletinStatus");
+  if (yedek) yedek.textContent = metin;
+  else console.warn("FIRO durum mesajı:", metin);
+}
+
 async function mackolikBultenMaciniSec(match, button, options = {}) {
   const status = document.getElementById("bulletinStatus");
   const durum = document.getElementById("durum");
@@ -2610,10 +2618,7 @@ async function mackolikBultenMaciniSec(match, button, options = {}) {
 
 async function referansCek() {
   const durum = document.getElementById("durum");
-  if (durum) {
-    durum.className = "status-msg";
-    durum.textContent = "Çekiliyor...";
-  }
+  durumMesajiGoster("Çekiliyor...");
   
   const checkedBoxes = Array.from(document.querySelectorAll('.ref-check:checked')).map(cb => cb.id.replace('chk_', ''));
   const checkAll = checkedBoxes.length === 0;
@@ -2742,17 +2747,9 @@ async function referansCek() {
       fill("MS15_" + keySuffix, markets["Maç Sonucu ve (1,5) Alt/Üst"][sec]);
     }
 
-    if (durum) {
-      durum.className = cekilenOranlar > 0 ? "status-msg status-ok" : "status-msg status-warn";
-      durum.textContent = cekilenOranlar > 0 ? `${cekilenPazarlar} pazar / ${cekilenOranlar} oran bulundu.` : "Sayfa açıldı ancak okunabilir oran bulunamadı; Mackolik sayfa yapısı değişmiş olabilir.";
-    }
+    durumMesajiGoster(cekilenOranlar > 0 ? cekilenPazarlar + " pazar / " + cekilenOranlar + " oran bulundu." : "Sayfa açıldı ancak okunabilir oran bulunamadı; Mackolik sayfa yapısı değişmiş olabilir.", cekilenOranlar > 0 ? "status-msg status-ok" : "status-msg status-warn");
   } catch (e) {
-    if (durum) {
-      durum.className = "status-msg status-err";
-      durum.textContent = "Hata: " + e.message;
-    } else {
-      console.error("Maçkolik oranları alınamadı:", e);
-    }
+    durumMesajiGoster("Hata: " + e.message, "status-msg status-err");
   }
 }
 
@@ -2777,8 +2774,7 @@ async function eslestir(matchContext = null) {
   document.querySelectorAll(".stat-chip.clickable").forEach(k => k.classList.remove("active"));
   const btnKartTemizle = document.getElementById("btnKartTemizle");
   if (btnKartTemizle) btnKartTemizle.style.display = "none";
-  durum.className = "status-msg";
-  durum.textContent = "";
+  durumMesajiGoster("");
 
   const getVal = id => {
     const el = document.getElementById(id);
@@ -2859,7 +2855,7 @@ async function eslestir(matchContext = null) {
   const aktifKeys=Object.keys(targets).filter(k=>targets[k]!==null);
 
   try {
-    durum.textContent="CSV yükleniyor...";
+    durumMesajiGoster("CSV yükleniyor...");
     await csvYukle();
 
     const oranUygunMu=(val,hedef)=>Number.isFinite(val)&&hedef!==null&&Number.isFinite(hedef)&&Math.abs(val-hedef)<1e-9;
@@ -3603,8 +3599,7 @@ async function eslestir(matchContext = null) {
       durum.textContent="Filtre eşleşmesi tamamlandı. "+TUM_ESLESENLER.length+" maç bulundu.";
     }
   } catch(e){
-    durum.className="status-msg status-err";
-    durum.textContent="Hata: "+e.message;
+    durumMesajiGoster("Hata: " + e.message, "status-msg status-err");
   }
 }
 function satirKartFiltreyeUygunMu(row, filtre) {
@@ -4225,7 +4220,7 @@ function temizle() {
   if (btnKartTemizle) btnKartTemizle.style.display = "none";
   const ozetBar = document.getElementById("refOzetBar");
   if (ozetBar) { ozetBar.style.display = "none"; ozetBar.innerHTML = ""; }
-  document.getElementById("durum").textContent = "";
+  durumMesajiGoster("");
   document.querySelector("#sonucTablosu tbody").innerHTML = "";
   document.getElementById("theadRow").innerHTML = "";
   document.getElementById("sayac").textContent = "";
