@@ -777,14 +777,29 @@
     .bulk-result-percent { padding:6px 7px; font-size:17px; }
     .bulk-result-meta { font-size:10px; }
   }
-  .bulk-match-list { display:grid; gap:7px; }
-  .bulk-match-group { display:flex; align-items:center; flex-wrap:wrap; gap:7px 14px; min-width:0; padding:8px 11px; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
-  .bulk-match-heading { flex:0 0 auto; margin:0; color:var(--text); font-size:12px; font-weight:850; white-space:nowrap; }
-  .bulk-picks-list { display:flex; align-items:center; flex:1 1 420px; flex-wrap:wrap; gap:5px 14px; min-width:0; }
-  .bulk-pick-row { display:inline-flex; align-items:baseline; gap:5px; min-width:0; white-space:nowrap; font-size:12px; line-height:1.5; }
-  .bulk-pick-market { color:var(--muted); }
-  .bulk-pick-choice { color:var(--text); font-weight:700; }
-  .bulk-pick-percent { color:var(--success); font-weight:850; font-variant-numeric:tabular-nums; }
+  .bulk-match-list { display:grid; gap:8px; }
+  .bulk-match-group { display:grid; grid-template-columns:minmax(175px,205px) minmax(0,1fr); align-items:stretch; gap:9px; min-width:0; padding:9px; border:1px solid var(--border); border-radius:10px; background:var(--surface); box-shadow:0 1px 4px rgba(0,0,0,.035); }
+  .bulk-match-heading { display:flex; flex-direction:column; justify-content:center; gap:5px; min-width:0; margin:0; padding:5px 9px; border-right:1px solid var(--border); font-size:12px; font-weight:850; line-height:1.35; }
+  .bulk-team-home { color:var(--primary); }
+  .bulk-team-away { color:var(--success); }
+  .bulk-match-vs { color:var(--muted); font-size:9px; font-weight:700; letter-spacing:.08em; }
+  .bulk-picks-list { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:stretch; gap:6px; min-width:0; }
+  .bulk-pick-row { display:flex; flex-direction:column; justify-content:space-between; gap:5px; min-width:0; min-height:54px; padding:6px 7px; border:1px solid var(--border); border-radius:7px; background:var(--surface-2); font-size:10px; line-height:1.3; }
+  .bulk-pick-market { color:var(--muted); font-size:9px; line-height:1.25; }
+  .bulk-pick-choice { color:var(--text); font-size:11px; font-weight:750; }
+  .bulk-pick-percent { display:block; align-self:stretch; margin-top:auto; color:var(--success); font-size:13px; font-weight:850; font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+  .bulk-match-failed { align-self:center; color:var(--muted); font-size:11px; }
+  @media (max-width:1050px) {
+    .bulk-match-group { grid-template-columns:minmax(145px,175px) minmax(0,1fr); }
+    .bulk-picks-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  }
+  @media (max-width:650px) {
+    .bulk-match-group { grid-template-columns:minmax(0,1fr); gap:7px; padding:8px; }
+    .bulk-match-heading { flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:6px; padding:2px 3px 7px; border-right:0; border-bottom:1px solid var(--border); }
+    .bulk-match-vs { padding:0 2px; }
+    .bulk-picks-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+    .bulk-pick-row { min-height:52px; }
+  }
   .bulk-match-failed { color:var(--muted); font-size:11px; }
   .bulletin-toolbar .btn-primary { white-space:nowrap; }
   .bulletin-status { color:var(--muted); font-size:11px; }
@@ -2152,7 +2167,16 @@ async function mackolikSecilenleriTopluAnalizEt() {
       section.className = "bulk-match-group";
       const groupTitle = document.createElement("div");
       groupTitle.className = "bulk-match-heading";
-      groupTitle.textContent = group.match.home + " – " + group.match.away;
+      const homeEl = document.createElement("span");
+      homeEl.className = "bulk-team-home";
+      homeEl.textContent = group.match.home;
+      const vsEl = document.createElement("span");
+      vsEl.className = "bulk-match-vs";
+      vsEl.textContent = "VS";
+      const awayEl = document.createElement("span");
+      awayEl.className = "bulk-team-away";
+      awayEl.textContent = group.match.away;
+      groupTitle.append(homeEl, vsEl, awayEl);
       section.appendChild(groupTitle);
 
       if (group.failed) {
