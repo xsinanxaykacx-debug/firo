@@ -4171,6 +4171,21 @@ function temizle() {
   if (marketCards) { marketCards.replaceChildren(); marketCards.style.display = "none"; }
   const recommendationPanel = document.getElementById("matchRecommendations");
   if (recommendationPanel) { recommendationPanel.replaceChildren(); recommendationPanel.style.display = "none"; }
+
+  // Ortak market ve kademeli oran analizlerini de ana Temizle işlemine dahil et.
+  const commonMarketPanel = document.getElementById("commonMarketMatches");
+  if (commonMarketPanel) {
+    commonMarketPanel.replaceChildren();
+    commonMarketPanel.style.display = "none";
+  }
+  const steppedOddsPanel = document.getElementById("steppedOddsAnalysis");
+  if (steppedOddsPanel) steppedOddsPanel.remove();
+  try {
+    localStorage.removeItem("firo_kademeli_oran_analizleri_v1");
+  } catch (storageError) {
+    console.warn("Kademeli analiz geçmişi temizlenemedi:", storageError);
+  }
+
   document.getElementById("sayfalama").style.display = "none";
   TUM_ESLESENLER = [];
   GORUNEN_ESLESENLER = [];
