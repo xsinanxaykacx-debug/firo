@@ -2415,7 +2415,8 @@ async function mackolikBultenMaciniSec(match, button, options = {}) {
     document.getElementById("refDeplasman").value = match.away;
     document.getElementById("url").value = "https://arsiv.mackolik.com/Match/Default.aspx?id=" + encodeURIComponent(match.id);
 
-    // Maçkolik arşiv maç sayfasından tüm yayınlanan marketleri oku.    await referansCek();
+    // Maçkolik arşiv maç sayfasından tüm yayınlanan marketleri oku.
+    await referansCek();
 
     // Arşiv detay sayfası bazı fikstürlerde oran döndürmezse, livedata'daki
     // mevcut MS 1-X-2 ve 2,5 Alt/Üst değerlerini yedek olarak kullan.
