@@ -3036,7 +3036,7 @@ async function eslestir() {
         const counts=new Map(group.outcomes.map(outcome=>[outcome,0]));
         let valid=0;
         for(const row of found){const outcome=group.getOutcome(row);if(counts.has(outcome)){counts.set(outcome,counts.get(outcome)+1);valid++;}}
-        const labels=subset.map(key=>cols[key]);
+        const labels=subset.map(key=>group.outcomes[group.keys.indexOf(key)]||cols[key]);
         const outcomeStats=group.outcomes.map(outcome=>({outcome,hits:counts.get(outcome)||0,percent:valid?(counts.get(outcome)||0)/valid*100:0}));
         kademeliSonuclar.push({marketId:group.id,title:group.title,subset:subset.slice(),labels,matchCount:found.length,validCount:valid,matchRate:arsivSatirlari.length?found.length/arsivSatirlari.length*100:0,method:exact.length?"Birebir":"±0,05 tolerans",outcomes:outcomeStats});
       }
