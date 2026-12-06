@@ -723,6 +723,16 @@
   .market-analysis-fill.is-low,.bar-fill.is-low { background:#DC2626; }
   .market-analysis-value { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
   .market-analysis-note { margin-top:10px; color:var(--muted); font-size:11px; line-height:1.45; }
+  .market-analysis-outcomes { display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; white-space:nowrap; }
+  .market-analysis-outcome { display:flex; align-items:baseline; gap:4px; min-width:0; font-size:13px; line-height:1.4; }
+  .market-analysis-outcome-label { font-weight:750; color:var(--text); }
+  .market-analysis-outcome-count { color:var(--muted); font-variant-numeric:tabular-nums; }
+  .market-analysis-outcome-percent { font-size:14px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .market-analysis-outcome-percent.is-high { color:#16A34A; }
+  .market-analysis-outcome-percent.is-mid { color:#2563EB; }
+  .market-analysis-outcome-percent.is-low { color:#DC2626; }
+  .market-analysis-note { font-size:12px; line-height:1.5; }
+  .market-analysis-card .recommendation-meta { font-size:12px; line-height:1.5; }
   /* Kademeli analizdeki market sonuç kartları: pastel renk yalnızca market kartında ve çubukta kullanılır. */
   .market-analysis-card[class*="tone-"] {
     border:1px solid var(--market-card-border);
@@ -3096,11 +3106,13 @@ async function eslestir(matchContext = null) {
         const total=document.createElement("div");total.className="recommendation-choice";
         total.textContent="Eşleşme: "+market.matchCount.toLocaleString("tr-TR")+" / "+arsivSatirlari.length.toLocaleString("tr-TR")+" maç · "+market.validCount.toLocaleString("tr-TR")+" geçerli skor · "+market.method;
         card.appendChild(total);
-        const outcomes=document.createElement("div");outcomes.className="market-analysis-note";
+        const outcomes=document.createElement("div");outcomes.className="market-analysis-outcomes";
         for(const stat of market.outcomes){
-          const line=document.createElement("div");
-          line.textContent=stat.outcome+": "+stat.hits.toLocaleString("tr-TR")+" maç · %"+stat.percent.toFixed(1).replace(".",",");
-          outcomes.appendChild(line);
+          const line=document.createElement("div");line.className="market-analysis-outcome";
+          const label=document.createElement("strong");label.className="market-analysis-outcome-label";label.textContent=stat.outcome+":";
+          const hits=document.createElement("span");hits.className="market-analysis-outcome-count";hits.textContent=stat.hits.toLocaleString("tr-TR")+" maç";
+          const percent=document.createElement("span");percent.className="market-analysis-outcome-percent "+(stat.percent>=60?"is-high":stat.percent>=30?"is-mid":"is-low");percent.textContent="%"+stat.percent.toFixed(1).replace(".",",");
+          line.append(label,hits,percent);outcomes.appendChild(line);
         }
         card.appendChild(outcomes);
         const foot=document.createElement("div");foot.className="recommendation-meta";
