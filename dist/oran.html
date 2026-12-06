@@ -778,6 +778,11 @@
   .bulk-result-item.failed::before { background:var(--muted); }
   .bulk-result-item.failed .bulk-result-percent { border-color:var(--border); background:var(--surface-2); color:var(--muted); font-size:13px; }
   .recommendation-item { padding:15px; border:1px solid var(--border); border-left:0; border-radius:12px; background:linear-gradient(145deg,var(--surface),var(--surface-2)); box-shadow:0 2px 8px rgba(0,0,0,.04); }
+  .recommendation-item.rank-1 { --rec-color:#16A34A; }
+  .recommendation-item.rank-2 { --rec-color:#2563EB; }
+  .recommendation-item.rank-3 { --rec-color:#EAB308; }
+  .recommendation-item.rank-4 { --rec-color:#F97316; }
+  .recommendation-item.rank-5 { --rec-color:#DC2626; }
   .recommendation-item::before { content:""; display:block; width:28px; height:3px; margin-bottom:11px; border-radius:5px; background:var(--rec-color); }
   .recommendation-choice { font-size:15px; line-height:1.35; }
   .recommendation-percent { font-size:29px; letter-spacing:-.03em; }
@@ -3155,10 +3160,10 @@ async function eslestir() {
         const empty=document.createElement("div");empty.className="recommendation-empty";empty.textContent=window.FIRO_TOPLU_ANALIZ_AKTIF?"Eşleşen maç havuzunda geçerli tarihsel sonucu olan tercih bulunamadı.":"Eşleşen maç havuzunda en az "+MIN_ORNEKLEM+" geçerli sonuç içeren tercih bulunamadı.";tercihPanel.appendChild(empty);
       }else{
         const list=document.createElement("div");list.className="recommendation-list";
-        for(const item of oneriler.slice(0,5)){
+        for(const [rank,item] of oneriler.slice(0,5).entries()){
           const card=document.createElement("article");
           const orneklemDuzeyi=item.count>=300?"Geniş":item.count>=100?"Orta":"Sınırlı";
-          card.className="recommendation-item "+(item.count>=300?"high":item.count>=100?"mid":"low")+" "+firoMarketTone(item.market);
+          card.className="recommendation-item rank-"+(rank+1)+" "+firoMarketTone(item.market);
           const marketName=document.createElement("div");marketName.className="recommendation-market";marketName.textContent=item.market;
           const choice=document.createElement("div");choice.className="recommendation-choice";choice.textContent=item.choice;
           const percent=document.createElement("div");percent.className="recommendation-percent";percent.textContent="%"+item.percent.toFixed(1).replace(".",",");
