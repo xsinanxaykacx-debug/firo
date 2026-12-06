@@ -1200,7 +1200,10 @@
   <section class="card" id="genelBakis" hidden>
     <div class="card-head">
       <h2 class="card-title">Analiz Özeti</h2>
-      <span class="overview-note" id="analizDurumu">Henüz analiz çalıştırılmadı</span>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="overview-note" id="analizDurumu">Henüz analiz çalıştırılmadı</span>
+        <button type="button" id="btnAnalizOzetiTemizle" class="btn-secondary btn-sm" onclick="analizOzetiniTemizle()">Analiz Özetini Temizle</button>
+      </div>
     </div>
     <div class="overview-grid">
       <div class="overview-card"><div class="overview-label">Eşleşen Maç</div><div class="overview-value" id="ovEslesen">—</div><div class="overview-note">Aktif analiz örneklemi</div></div>
@@ -3900,6 +3903,12 @@ function oranFrekansiniGoster(rows, aktifKeys, cols) {
   el.append(title, content); el.style.display = "block";
 }
 
+
+function analizOzetiniTemizle() {
+  // Yalnızca Analiz Özeti kartını gizle; eşleşen maçlara ve oran girişlerine dokunma.
+  const panel = document.getElementById("genelBakis");
+  if (panel) panel.hidden = true;
+}
 
 function analizPaneliniGuncelle(rows) {
   document.getElementById("genelBakis").hidden = false;
