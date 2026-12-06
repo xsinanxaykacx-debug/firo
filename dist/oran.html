@@ -3225,13 +3225,25 @@ async function eslestir(matchContext = null) {
           card.tabIndex=0;
           card.setAttribute("role","button");
           card.setAttribute("aria-label","Bu KDO kombinasyonuna göre alttaki market sonuçlarını göster");
-          const selectKdo=()=>{
-            const rows=market.matchedRows||[];
+          const selectKdo=(event)=>{
+            if(event){event.preventDefault();event.stopPropagation();}
+            const rows=Array.isArray(market.matchedRows)?market.matchedRows:[];
+            if(!rows.length)return;
+            const cards=document.getElementById("marketAnalysisCards");
+            if(!cards)return;
             kartlariGoster(rows,market.labels.join(" + ")+" · "+market.subset.length+"/"+aktifKeys.length);
+            document.querySelectorAll("#steppedOddsAnalysis .market-analysis-card[data-kdo-selectable='true']").forEach(item=>{
+              item.classList.remove("kdo-selected");
+              item.setAttribute("aria-pressed","false");
+            });
+            card.classList.add("kdo-selected");
+            card.setAttribute("aria-pressed","true");
           };
-          card.addEventListener("click",selectKdo);
+          card.dataset.kdoSelectable="true";
+          card.setAttribute("aria-pressed","false");
+          card.addEventListener("click",selectKdo,true);
           card.addEventListener("keydown",event=>{
-            if(event.key==="Enter"||event.key===" "){event.preventDefault();selectKdo();}
+            if(event.key==="Enter"||event.key===" "){selectKdo(event);}
           });
           const head=document.createElement("div");head.className="market-analysis-head";
           const name=document.createElement("div");name.className="market-analysis-title";name.textContent=market.labels.join(" + ");
