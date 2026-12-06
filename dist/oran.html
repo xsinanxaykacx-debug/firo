@@ -3092,7 +3092,7 @@ async function eslestir() {
     }
     cizSayfa();
 
-    document.getElementById("sayac").textContent="— "+TUM_ESLESENLER.length+" tekil maç";
+    document.getElementById("sayac").textContent="— "+TUM_ESLESENLER.length+" tekil maç"+(aktifGruplar.length?" · tam market eşleşmelerinin birleşimi":"");
     if(aktifGruplar.length){
       const detay=marketSonuclari.map(m=>m.title+" "+m.matched+" maç ("+(m.type==="Tam"?"birebir":m.type)+")").join(" · ");
       durum.className=toplamYuvarlanmis?"status-msg status-warn":"status-msg status-ok";
