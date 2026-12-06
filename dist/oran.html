@@ -2596,21 +2596,13 @@ async function mackolikBultenMaciniSec(match, button, options = {}) {
 
     if (!available) throw new Error("Maçkolik maç sayfasında bu maç için okunabilir oran bulunamadı.");
 
-    if (durum) {
-      durum.className = "status-msg status-ok";
-      durum.textContent = "Maçkolik bülteninden " + available + " oran aktarıldı. Tarihsel analiz başlatılıyor...";
-    }
+    durumMesajiGoster("Maçkolik bülteninden " + available + " oran aktarıldı. Tarihsel analiz başlatılıyor...", "status-msg status-ok");
     status.textContent = "Oranlar aktarıldı · " + available + " oran · " + match.league;
     if (!options.silent) document.getElementById("refEvSahibi").scrollIntoView({ behavior: "smooth", block: "center" });
     await eslestir(match);
   } catch (error) {
     status.textContent = "Maç seçimi tamamlanamadı";
-    if (durum) {
-      durum.className = "status-msg status-err";
-      durum.textContent = "Maçkolik maç oranları alınamadı: " + error.message;
-    } else {
-      console.error("Maçkolik maç oranları alınamadı:", error);
-    }
+    durumMesajiGoster("Maçkolik maç oranları alınamadı: " + error.message, "status-msg status-err");
   } finally {
     button.disabled = false;
   }
@@ -3566,8 +3558,7 @@ async function eslestir(matchContext = null) {
 
     if(!eslesenler.length){
       tbody.innerHTML="<tr><td colspan=\""+goster.length+"\" style=\"text-align:center;color:var(--muted);padding:28px;\">Eşleşen maç bulunamadı.</td></tr>";
-      durum.className="status-msg status-err";
-      durum.textContent=aktifGruplar.length?"Girilen marketlerin hiçbirinde eşleşen maç bulunamadı.":"Kriterlere uyan maç yok.";
+      durumMesajiGoster(aktifGruplar.length ? "Girilen marketlerin hiçbirinde eşleşen maç bulunamadı." : "Kriterlere uyan maç yok.", "status-msg status-err");
       TUM_ESLESENLER=[];GORUNEN_ESLESENLER=[];GUNCEL_SAYFA=1;
       return;
     }
@@ -3595,8 +3586,7 @@ async function eslestir(matchContext = null) {
       durum.className=toplamYuvarlanmis?"status-msg status-warn":"status-msg status-ok";
       durum.textContent="Market bazlı eşleştirme tamamlandı. "+detay+". "+toplamTam+" tam / "+toplamYuvarlanmis+" yuvarlanmış market eşleşmesi; tabloda tekil maçlar gösteriliyor.";
     }else{
-      durum.className="status-msg status-ok";
-      durum.textContent="Filtre eşleşmesi tamamlandı. "+TUM_ESLESENLER.length+" maç bulundu.";
+      durumMesajiGoster("Filtre eşleşmesi tamamlandı. " + TUM_ESLESENLER.length + " maç bulundu.", "status-msg status-ok");
     }
   } catch(e){
     durumMesajiGoster("Hata: " + e.message, "status-msg status-err");
