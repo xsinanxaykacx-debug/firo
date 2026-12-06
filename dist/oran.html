@@ -3023,7 +3023,7 @@ async function eslestir(matchContext = null) {
         return {key,label:cols[key],target:targets[key],min,max,valid,exact:exactCount,rangeCount};
       });
       if(type==="Tam")toplamTam+=found.length;else toplamYuvarlanmis+=found.length;
-      const enriched=found.map(row=>({...row,__tutanSayi:group.aktifKeys.length,__eslesmeTipi:type,__oranFarki:oranFarki(row,group.aktifKeys),__eslesmeEtiketi:group.title+" · "+type}));
+      const enriched=found.map(row=>({...row,__oranEslesmesi:true,__tutanSayi:group.aktifKeys.length,__eslesmeTipi:type,__oranFarki:oranFarki(row,group.aktifKeys),__eslesmeEtiketi:group.title+" · "+type}));
       enriched.sort((a,b)=>(a.__oranFarki||0)-(b.__oranFarki||0));
       marketSonuclari.push({...group,rows:enriched,type,matched:enriched.length,tolerance:0,ranges,diagnostics});
       for(const row of enriched){
@@ -3548,7 +3548,7 @@ async function eslestir(matchContext = null) {
 
     const aktifBaslikAdlari=aktifCsvKutular.map(k=>k.baslik);
     const temelGoster=CSV_COLS.filter(c=>["Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","İY Skor","Skor"].includes(c)||Object.values(cols).includes(c)||aktifBaslikAdlari.includes(c));
-    const goster=eslesenler.some(r=>r["__eslesmeEtiketi"])?["Eşleşme","Ortalama Oran Farkı",...temelGoster]:temelGoster;
+    const goster=eslesenler.some(r=>r.__oranEslesmesi===true)?["Eşleşme","Ortalama Oran Farkı",...temelGoster]:temelGoster;
     theadRow.innerHTML=goster.map(c=>"<th onclick=\"sutunSirala('"+c.replace(/'/g,"\\'")+"')\">"+c+"</th>").join("");
 
     if(!eslesenler.length){
@@ -4115,7 +4115,7 @@ function cizSayfa() {
     ORAN_SUTUNLARI.includes(c) ||
     aktifBaslikAdlari.includes(c)
   );
-  const goster = GORUNEN_ESLESENLER.some(r => r["__eslesmeEtiketi"]) ? ["Eşleşme", "Ortalama Oran Farkı", ...temelGoster] : temelGoster;
+  const goster = GORUNEN_ESLESENLER.some(r => r.__oranEslesmesi === true) ? ["Eşleşme", "Ortalama Oran Farkı", ...temelGoster] : temelGoster;
 
   const cacheBasliklari = [...ORAN_SUTUNLARI, ...aktifBaslikAdlari].join("|");
   if (SINIR_CACHE_LISTE !== GORUNEN_ESLESENLER || SINIR_CACHE_BASLIKLAR !== cacheBasliklari) {
@@ -4173,7 +4173,7 @@ function indirCSV() {
     ORAN_SUTUNLARI.includes(c) ||
     aktifBaslikAdlari.includes(c)
   );
-  const goster = liste.some(r => r["__eslesmeEtiketi"]) ? ["Eşleşme", "Ortalama Oran Farkı", ...temelGoster] : temelGoster;
+  const goster = liste.some(r => r.__oranEslesmesi === true) ? ["Eşleşme", "Ortalama Oran Farkı", ...temelGoster] : temelGoster;
 
   let csvIcerik = goster.join(";") + "\n";
   for (const row of liste) {
