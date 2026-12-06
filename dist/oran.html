@@ -3276,6 +3276,13 @@ async function eslestir(matchContext = null) {
               if(!details.open)return;
               const rows=Array.isArray(market.matchedRows)?market.matchedRows:[];
               if(!rows.length)return;
+              kartlariGoster(rows,market.labels.join(" + ")+" · "+market.subset.length+"/"+aktifKeys.length);
+              document.querySelectorAll("#steppedOddsAnalysis .market-analysis-card[data-kdo-selectable='true']").forEach(item=>{
+                item.classList.remove("kdo-selected");
+                item.setAttribute("aria-pressed","false");
+              });
+              card.classList.add("kdo-selected");
+              card.setAttribute("aria-pressed","true");
               TUM_ESLESENLER=rows;
               GORUNEN_ESLESENLER=[...rows];
               AKTIF_KART_FILTRE="";
