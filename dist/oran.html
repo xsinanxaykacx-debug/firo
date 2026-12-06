@@ -397,8 +397,7 @@
   .odds-group-label {
     font-size: 11px;
     font-weight: 700;
-    color: var(--muted);    margin: 10px 0 6px;    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    color: var(--muted);    margin: 10px 0 6px;    text-transform: uppercase;    letter-spacing: 0.03em;
   }
   .odds-group-label:first-of-type { margin-top: 0; }
 
@@ -797,8 +796,7 @@
   .bulk-pick-row:nth-child(5n) { background:#2878c8; border-color:#2878c8; color:#fff; }
   .bulk-pick-row:nth-child(5n+1) .bulk-pick-market,  .bulk-pick-row:nth-child(5n+1) .bulk-pick-choice,
   .bulk-pick-row:nth-child(5n+1) .bulk-pick-metric-label,  .bulk-pick-row:nth-child(5n+1) .bulk-pick-odds,
-  .bulk-pick-row:nth-child(5n+1) .bulk-pick-percent,
-  .bulk-pick-row:nth-child(5n+2) .bulk-pick-market,
+  .bulk-pick-row:nth-child(5n+1) .bulk-pick-percent,  .bulk-pick-row:nth-child(5n+2) .bulk-pick-market,
   .bulk-pick-row:nth-child(5n+2) .bulk-pick-choice,
   .bulk-pick-row:nth-child(5n+2) .bulk-pick-metric-label,
   .bulk-pick-row:nth-child(5n+2) .bulk-pick-odds,
@@ -1197,8 +1195,7 @@
       <div class="analysis-detail-card">
         <h3>Skor Matrisi · Ev / Deplasman</h3>        <div class="score-matrix-wrap" id="ovSkorMatrisi"><div class="analysis-empty">Skor matrisi bekleniyor.</div></div>
         <div class="analysis-detail-note">Matriste 0–4 gol aralıkları gösterilir; daha yüksek skorlar toplam analizden çıkarılmaz.</div>
-      </div>
-      <div class="analysis-detail-card">
+      </div>      <div class="analysis-detail-card">
         <h3>Korner Analizi</h3>
         <div class="bar-list" id="ovKorner"><div class="analysis-empty">Korner verisi aranıyor.</div></div>
         <div class="analysis-detail-note" id="ovKornerNot"></div>
@@ -1597,8 +1594,7 @@ function parseCSV(text) {
       else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }      else if (c === "\r") {}
       else field += c;
     }
-  }
-  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+  }  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
   return rows;
 }
 
@@ -1997,8 +1993,7 @@ function mackolikBultenFiltreleriniKur() {
   if (!wrap || !leagueSelect || !fromInput || !toInput || !resetButton) return;
 
   const leagues = [...new Set(MACKOLIK_BULTEN_MACLARI.map(match => match.league).filter(Boolean))]
-    .sort((a,b) => a.localeCompare(b,"tr"));
-  leagueSelect.replaceChildren();
+    .sort((a,b) => a.localeCompare(b,"tr"));  leagueSelect.replaceChildren();
   const allOption = document.createElement("option");
   allOption.value = "";
   allOption.textContent = "Tüm ligler (" + leagues.length + ")";
@@ -2397,8 +2392,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
     output.appendChild(summary);
     if (status) status.textContent = "Toplu analiz tamamlandı · " + completed + "/" + secilenler.length + " maçta tercih bulundu · " + totalPicks + " tercih.";
   } catch (error) {
-    if (status) status.textContent = "Toplu analiz durdu: " + error.message;
-  } finally {
+    if (status) status.textContent = "Toplu analiz durdu: " + error.message;  } finally {
     runButton.disabled = false;
   }
 }
@@ -2797,8 +2791,7 @@ async function eslestir() {
       }
       if(!satirlar.length)return {dagilim,max:0,topRows:[],conflict:aktifGruplar.some(g=>g.aktifKeys.length>1),compatible:false};
       const max=Math.max(...satirlar.map(x=>x.tutan.length));
-      const topRows=satirlar.filter(x=>x.tutan.length===max);
-      const conflict=aktifGruplar.some(g=>g.aktifKeys.length>1);
+      const topRows=satirlar.filter(x=>x.tutan.length===max);      const conflict=aktifGruplar.some(g=>g.aktifKeys.length>1);
       const keyGroups=new Map();
       for(const group of gruplar)for(const key of group.keys)keyGroups.set(key,group);
       let valid=0,wins=0;
@@ -2995,29 +2988,22 @@ async function eslestir() {
       const oneriler=[];
       for(const market of marketSonuclari){
         const noVig=marjdanArindirilmisOlasiliklar(market);
-        // Her tercih yalnızca kendi maçında girilmiş ilgili market oranıyla eşleştirilir.
-        for(const key of market.aktifKeys){
-          const outcomeIndex=market.keys.indexOf(key);
-          const hedefSonuc=market.outcomes[outcomeIndex];
-          const hedefOran=targets[key];
-          if(hedefSonuc===undefined||!Number.isFinite(hedefOran))continue;
-          const exactRows=adaylar.filter(row=>oranUygunMu(sayiAl(row[cols[key]]),hedefOran));
-          const min=Math.floor((hedefOran+1e-9)*20)/20;
-          const max=Math.ceil((hedefOran-1e-9)*20)/20;
-          const rows=exactRows.length?exactRows:adaylar.filter(row=>{
-            const value=sayiAl(row[cols[key]]);
-            return value!==null&&value>=min-1e-9&&value<=max+1e-9;
-          });
-          let gecerli=0,isabet=0;
-          for(const row of rows){
-            const outcome=market.getOutcome(row);
-            if(!market.outcomes.includes(outcome))continue;
-            gecerli++;
-            if(outcome===hedefSonuc)isabet++;
-          }
-          if(gecerli>=MIN_ORNEKLEM&&isabet>0) oneriler.push({
+        // Aynı marketteki tüm seçenekler aynı ortak eşleşme kümesinden hesaplanır.
+        // Böylece Alt/Üst veya Var/Yok yüzdeleri farklı paydalardan gelmez.
+        const sayac=new Map(market.outcomes.map(outcome=>[outcome,0]));
+        let gecerli=0;
+        for(const row of market.rows){
+          const outcome=market.getOutcome(row);
+          if(!sayac.has(outcome))continue;
+          sayac.set(outcome,sayac.get(outcome)+1);
+          gecerli++;
+        }
+        if(gecerli<MIN_ORNEKLEM)continue;
+        for(const hedefSonuc of market.outcomes){
+          const isabet=sayac.get(hedefSonuc)||0;
+          if(isabet>0) oneriler.push({
             market:market.title,choice:hedefSonuc,percent:isabet/gecerli*100,count:gecerli,
-            type:exactRows.length?"Tam":"Yakın eşleşme",method:"Yalnızca bu tercihin oranı eşleşti",
+            type:market.type,method:"Aynı marketteki tüm girilmiş oranların ortak eşleşmesi",
             noVigPercent:noVig?.get(hedefSonuc)??null
           });
         }
@@ -3197,8 +3183,7 @@ function istatistikKutulariniRenklendir() {
     kartlar.forEach(k => {
       const sira = benzersizYuksekler.indexOf(k.deger);
       if (sira !== -1 && siniflar[sira]) {
-        k.chip.classList.add(siniflar[sira]);
-      }
+        k.chip.classList.add(siniflar[sira]);      }
     });
   });
 }
@@ -3597,8 +3582,7 @@ function cizSayfa() {
     SINIR_CACHE = {};
     for (const c of [...new Set([...ORAN_SUTUNLARI, ...aktifBaslikAdlari])]) {
       let min = Infinity, max = -Infinity;
-      for (const row of GORUNEN_ESLESENLER) {
-        const n = parseFloat(String(row[c] ?? "").replace(",", "."));
+      for (const row of GORUNEN_ESLESENLER) {        const n = parseFloat(String(row[c] ?? "").replace(",", "."));
         if (Number.isFinite(n)) { if (n < min) min = n; if (n > max) max = n; }
       }
       if (min !== Infinity && max !== -Infinity) SINIR_CACHE[c] = { min, max };
