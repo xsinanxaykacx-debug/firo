@@ -2252,6 +2252,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
   head.append(heading, subtitle);
   output.appendChild(head);
 
+  window.FIRO_TOPLU_ANALIZ_AKTIF = true;
   try {
     for (let i = 0; i < secilenler.length; i++) {
       const match = secilenler[i];
@@ -2288,7 +2289,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
       }).filter(item => Number.isFinite(item.percent));
 
       if (!topFive.length) {
-        results.push({ match, failed: true, reason: "En az 30 geçerli tarihsel sonuç içeren uygun market bulunamadı.", recommendations: [] });
+        results.push({ match, failed: true, reason: "Geçerli tarihsel sonucu bulunan uygun market bulunamadı.", recommendations: [] });
       } else {
         results.push({ match, failed: false, recommendations: topFive });
       }
@@ -2393,7 +2394,9 @@ async function mackolikSecilenleriTopluAnalizEt() {
     output.appendChild(summary);
     if (status) status.textContent = "Toplu analiz tamamlandı · " + completed + "/" + secilenler.length + " maçta tercih bulundu · " + totalPicks + " tercih.";
   } catch (error) {
-    if (status) status.textContent = "Toplu analiz durdu: " + error.message;  } finally {
+    if (status) status.textContent = "Toplu analiz durdu: " + error.message;
+  } finally {
+    window.FIRO_TOPLU_ANALIZ_AKTIF = false;
     runButton.disabled = false;
   }
 }
@@ -2998,7 +3001,7 @@ async function eslestir() {
       tercihPanel.replaceChildren();
       tercihPanel.style.display="none";
       if(!aktifGruplar.length||!eslesenler.length)return;
-      const MIN_ORNEKLEM=30;
+      const MIN_ORNEKLEM = window.FIRO_TOPLU_ANALIZ_AKTIF ? 1 : 30;
       const wilsonAraligi=(isabet,toplam)=>{
         if(!toplam)return null;
         const z=1.96,p=isabet/toplam,z2=z*z,den=1+z2/toplam;
@@ -3036,7 +3039,7 @@ async function eslestir() {
       const subtitle=document.createElement("div");subtitle.className="recommendation-subtitle";subtitle.textContent="İşaretlenen oranlarla eşleşen tarihsel maçlar baz alınır; bu maçların MS, İY, KG, Alt/Üst ve diğer desteklenen market sonuçları birlikte taranır. En yüksek 5 gerçekleşme yüzdesi gösterilir.";
       intro.append(title,subtitle);head.appendChild(intro);tercihPanel.appendChild(head);
       if(!oneriler.length){
-        const empty=document.createElement("div");empty.className="recommendation-empty";empty.textContent="Eşleşen maç havuzunda en az "+MIN_ORNEKLEM+" geçerli sonuç içeren tercih bulunamadı.";tercihPanel.appendChild(empty);
+        const empty=document.createElement("div");empty.className="recommendation-empty";empty.textContent=window.FIRO_TOPLU_ANALIZ_AKTIF?"Eşleşen maç havuzunda geçerli tarihsel sonucu olan tercih bulunamadı.":"Eşleşen maç havuzunda en az "+MIN_ORNEKLEM+" geçerli sonuç içeren tercih bulunamadı.";tercihPanel.appendChild(empty);
       }else{
         const list=document.createElement("div");list.className="recommendation-list";
         for(const item of oneriler.slice(0,5)){
@@ -3054,7 +3057,7 @@ async function eslestir() {
         }
         tercihPanel.appendChild(list);
       }
-      const foot=document.createElement("div");foot.className="recommendation-subtitle";foot.style.marginTop="12px";foot.textContent="Sıralama tüm marketlerin gerçekleşme yüzdelerine göre yapılır; oranı işaretlenmemiş marketler de değerlendirilir. Her market kendi geçerli sonuç sayısını payda alır. Yalnızca en az "+MIN_ORNEKLEM+" geçerli sonuç gösterilir. Yüzdeler tarihsel frekanstır, tahmin veya garanti değildir.";
+      const foot=document.createElement("div");foot.className="recommendation-subtitle";foot.style.marginTop="12px";foot.textContent="Sıralama tüm marketlerin gerçekleşme yüzdelerine göre yapılır; oranı işaretlenmemiş marketler de değerlendirilir. Her market kendi geçerli sonuç sayısını payda alır. "+(window.FIRO_TOPLU_ANALIZ_AKTIF?"En az 1 geçerli sonucu olan marketler gösterilir; düşük örneklem sayıları ayrıca belirtilir.":"Yalnızca en az "+MIN_ORNEKLEM+" geçerli sonuç gösterilir.")+" Yüzdeler tarihsel frekanstır, tahmin veya garanti değildir.";
       tercihPanel.appendChild(foot);
       tercihPanel.style.display="block";
     };
