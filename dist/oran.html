@@ -2966,15 +2966,15 @@ async function eslestir(matchContext = null) {
 
     const kartlariGoster=(sourceRows=null,selectedKdoLabel="")=>{
       marketCardsEl.replaceChildren();
-      if(!marketSonuclari.length){marketCardsEl.style.display="none";return;}
+      const visibleMarkets=sourceRows
+        ?gruplar.map(group=>{
+          const activeMarket=marketSonuclari.find(market=>market.title===group.title);
+          return {...group,...(activeMarket||{}),rows:sourceRows,matched:sourceRows.length,aktifKeys:activeMarket?.aktifKeys||[],type:"KDO"};
+        })
+        :marketSonuclari;
+      if(!visibleMarkets.length){marketCardsEl.style.display="none";return;}
       marketCardsEl.style.display="grid";
       const fmt=n=>Number(n).toLocaleString("tr-TR");
-      // Seçilen KDO'nun eşleşme havuzundaki TÜM maçları her market için sonuç kaynağıdır.
-      // Başka marketin oranının da ayrıca eşleşmesini şart koşma; yalnızca skor/sonuçları oku.
-      const visibleMarkets=marketSonuclari.map(market=>{
-        if(!sourceRows)return market;
-        return {...market,rows:sourceRows,matched:sourceRows.length};
-      });
       if(selectedKdoLabel){
         const context=document.createElement("div");
         context.className="recommendation-meta";
@@ -2988,12 +2988,12 @@ async function eslestir(matchContext = null) {
         const title=document.createElement("div");title.className="market-analysis-title";title.textContent=market.title;
         const count=document.createElement("span");count.className="market-analysis-count";count.textContent=fmt(market.matched)+" eşleşme";
         head.append(title,count);card.appendChild(head);
-        const noVig=marjdanArindirilmisOlasiliklar(market);
+        const noVig=sourceRows?null:marjdanArindirilmisOlasiliklar(market);
         const counts=new Map(market.outcomes.map(outcome=>[outcome,0]));
         let valid=0;
         for(const row of market.rows){const outcome=market.getOutcome(row);if(counts.has(outcome)){counts.set(outcome,counts.get(outcome)+1);valid++;}}
         if(!valid){
-          const empty=document.createElement("div");empty.className="analysis-empty";empty.textContent=market.matched?"Eşleşme bulundu ancak sonuç skoru okunamadı.":(market.aktifKeys.length===1?"Bu markette seçilen oran için eşleşme bulunamadı.":"Seçilen "+market.aktifKeys.length+" oranın tamamı aynı maçta eşleşmedi.");card.appendChild(empty);
+          const empty=document.createElement("div");empty.className="analysis-empty";empty.textContent=sourceRows?"Seçilen KDO eşleşmelerinde bu marketin sonucu hesaplanabilecek skor verisi bulunamadı.":(market.matched?"Eşleşme bulundu ancak sonuç skoru okunamadı.":(market.aktifKeys.length===1?"Bu markette seçilen oran için eşleşme bulunamadı.":"Seçilen "+market.aktifKeys.length+" oranın tamamı aynı maçta eşleşmedi."));card.appendChild(empty);
           if(!market.matched&&market.diagnostics?.length){
             const diag=document.createElement("div");diag.className="market-analysis-note";
             const heading=document.createElement("strong");heading.textContent="Oran bazında kontrol (tek tek)";diag.appendChild(heading);
@@ -3015,7 +3015,7 @@ async function eslestir(matchContext = null) {
             line.append(label,track,value);card.appendChild(line);
           }
           const note=document.createElement("div");note.className="market-analysis-note";
-          note.textContent="Tarihsel yüzde: "+fmt(valid)+" geçerli sonuç / "+fmt(market.matched)+" eşleşme. "+(noVig?"Marjsız piyasa yüzdesi, aynı marketteki tüm oranların 1/oran değerleri normalize edilerek hesaplandı.":"Marjsız piyasa yüzdesi için bu marketin tüm karşılıklı oranları girilmiş olmalı.")+" Eşleşme tipi: "+(market.type==="Tam"?"birebir":market.type+" tolerans");
+          note.textContent="Tarihsel yüzde: "+fmt(valid)+" geçerli sonuç / "+fmt(market.matched)+" eşleşme. "+(sourceRows?"Bu dağılım, seçili KDO kartındaki tarihsel maçların skorlarından hesaplandı; bu marketin oran eşleşmesi ayrıca aranmadı.":(noVig?"Marjsız piyasa yüzdesi, aynı marketteki tüm oranların 1/oran değerleri normalize edilerek hesaplandı.":"Marjsız piyasa yüzdesi için bu marketin tüm karşılıklı oranları girilmiş olmalı.")+" Eşleşme tipi: "+(market.type==="Tam"?"birebir":market.type+" tolerans"));
           card.appendChild(note);
         }
         marketCardsEl.appendChild(card);
