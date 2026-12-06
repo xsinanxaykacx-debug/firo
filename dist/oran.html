@@ -792,11 +792,36 @@
   .bulk-pick-metric-label { color:var(--muted); font-size:7px; font-weight:800; letter-spacing:0; }
   .bulk-pick-odds { color:var(--text); font-size:9px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .bulk-pick-percent { color:var(--success); font-size:10px; font-weight:900; font-variant-numeric:tabular-nums; text-align:left; white-space:nowrap; }
-  .bulk-pick-row:nth-child(5n+1) { background:color-mix(in srgb,#d94a4a 13%,var(--surface)); border-color:color-mix(in srgb,#d94a4a 48%,var(--border)); }
-  .bulk-pick-row:nth-child(5n+2) { background:color-mix(in srgb,#e58a2b 13%,var(--surface)); border-color:color-mix(in srgb,#e58a2b 48%,var(--border)); }
-  .bulk-pick-row:nth-child(5n+3) { background:color-mix(in srgb,#d6ad24 14%,var(--surface)); border-color:color-mix(in srgb,#d6ad24 50%,var(--border)); }
-  .bulk-pick-row:nth-child(5n+4) { background:color-mix(in srgb,#269b62 13%,var(--surface)); border-color:color-mix(in srgb,#269b62 48%,var(--border)); }
-  .bulk-pick-row:nth-child(5n) { background:color-mix(in srgb,#2878c8 13%,var(--surface)); border-color:color-mix(in srgb,#2878c8 48%,var(--border)); }
+  .bulk-pick-row:nth-child(5n+1) { background:#d94a4a; border-color:#d94a4a; color:#fff; }
+  .bulk-pick-row:nth-child(5n+2) { background:#e58a2b; border-color:#e58a2b; color:#fff; }
+  .bulk-pick-row:nth-child(5n+3) { background:#d6ad24; border-color:#d6ad24; color:#252525; }
+  .bulk-pick-row:nth-child(5n+4) { background:#269b62; border-color:#269b62; color:#fff; }
+  .bulk-pick-row:nth-child(5n) { background:#2878c8; border-color:#2878c8; color:#fff; }
+  .bulk-pick-row:nth-child(5n+1) .bulk-pick-market,
+  .bulk-pick-row:nth-child(5n+1) .bulk-pick-choice,
+  .bulk-pick-row:nth-child(5n+1) .bulk-pick-metric-label,
+  .bulk-pick-row:nth-child(5n+1) .bulk-pick-odds,
+  .bulk-pick-row:nth-child(5n+1) .bulk-pick-percent,
+  .bulk-pick-row:nth-child(5n+2) .bulk-pick-market,
+  .bulk-pick-row:nth-child(5n+2) .bulk-pick-choice,
+  .bulk-pick-row:nth-child(5n+2) .bulk-pick-metric-label,
+  .bulk-pick-row:nth-child(5n+2) .bulk-pick-odds,
+  .bulk-pick-row:nth-child(5n+2) .bulk-pick-percent,
+  .bulk-pick-row:nth-child(5n+4) .bulk-pick-market,
+  .bulk-pick-row:nth-child(5n+4) .bulk-pick-choice,
+  .bulk-pick-row:nth-child(5n+4) .bulk-pick-metric-label,
+  .bulk-pick-row:nth-child(5n+4) .bulk-pick-odds,
+  .bulk-pick-row:nth-child(5n+4) .bulk-pick-percent,
+  .bulk-pick-row:nth-child(5n) .bulk-pick-market,
+  .bulk-pick-row:nth-child(5n) .bulk-pick-choice,
+  .bulk-pick-row:nth-child(5n) .bulk-pick-metric-label,
+  .bulk-pick-row:nth-child(5n) .bulk-pick-odds,
+  .bulk-pick-row:nth-child(5n) .bulk-pick-percent { color:#fff; }
+  .bulk-pick-row:nth-child(5n+3) .bulk-pick-market,
+  .bulk-pick-row:nth-child(5n+3) .bulk-pick-choice,
+  .bulk-pick-row:nth-child(5n+3) .bulk-pick-metric-label,
+  .bulk-pick-row:nth-child(5n+3) .bulk-pick-odds,
+  .bulk-pick-row:nth-child(5n+3) .bulk-pick-percent { color:#252525; }
   .bulk-match-failed { align-self:center; color:var(--muted); font-size:11px; }
   @media (max-width:1050px) {
     .bulk-match-group { grid-template-columns:minmax(135px,155px) minmax(0,1fr); gap:7px; }
