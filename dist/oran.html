@@ -2461,7 +2461,8 @@ async function mackolikSecilenleriTopluAnalizEt() {
     summary.textContent = secilenler.length + " maç analiz edildi · " + completed + " maçta tercih bulundu · " + (secilenler.length - completed) + " maçta uygun market bulunamadı · Tercih bulunan tüm maçlar gösterildi; her maçta gerçekleşme yüzdesi en yüksek 5 tercih listelendi. Excel aktarımı tüm analiz edilen maçları içerir.";
     output.appendChild(summary);
 
-    // Ana tablonun altındaki Maçın Öne Çıkan Tercihleri panelini global ilk 5 ile güncelle.
+    // Yalnızca ana tablonun altındaki Maçın Öne Çıkan Tercihleri paneli güncellenir.
+    // Üstteki Toplu Analiz – Her Maçın En Yüksek 5 Tercihi bölümü değiştirilmez.
     const recommendationPanel = document.getElementById("matchRecommendations");
     if (recommendationPanel) {
       recommendationPanel.replaceChildren();
@@ -2474,24 +2475,32 @@ async function mackolikSecilenleriTopluAnalizEt() {
       recTitle.textContent = "Maçın Öne Çıkan Tercihleri";
       const recSubtitle = document.createElement("div");
       recSubtitle.className = "recommendation-subtitle";
-      recSubtitle.textContent = "Seçilen maçların tüm geçerli tercihleri tek havuzda birleştirilir; gerçekleşme yüzdesi en yüksek 5 tercih gösterilir.";
+      recSubtitle.textContent = "Seçilen maçların analizlerinden gelen bütün geçerli tercihler tek havuzda birleştirilir; gerçekleşme yüzdesi en yüksek 5 tercih gösterilir. Her tercih kendi tarihsel eşleşme havuzuna göre hesaplanır.";
       recIntro.append(recTitle, recSubtitle);
       recHead.appendChild(recIntro);
       recommendationPanel.appendChild(recHead);
+
       if (!globalTopFive.length) {
         const empty = document.createElement("div");
         empty.className = "recommendation-empty";
-        empty.textContent = "Seçilen maçlarda oranı ve geçerli tarihsel sonucu bulunan tercih bulunamadı.";
+        empty.textContent = "Seçilen maçlarda geçerli tarihsel sonucu bulunan tercih bulunamadı.";
         recommendationPanel.appendChild(empty);
       } else {
         const recList = document.createElement("div");
         recList.className = "recommendation-list";
         globalTopFive.forEach((item, rank) => {
           const card = document.createElement("article");
+          const sampleLevel = item.count >= 300 ? "Geniş" : item.count >= 100 ? "Orta" : "Sınırlı";
+          const z = 1.96;
+          const p = item.count ? item.hits / item.count : 0;
+          const z2 = z * z;
+          const denominator = item.count ? 1 + z2 / item.count : 1;
+          const center = item.count ? (p + z2 / (2 * item.count)) / denominator : 0;
+          const margin = item.count ? z * Math.sqrt((p * (1 - p) / item.count) + (z2 / (4 * item.count * item.count))) / denominator : 0;
+          const lower = Math.max(0, center - margin) * 100;
+          const upper = Math.min(1, center + margin) * 100;
+
           card.className = "recommendation-item rank-" + (rank + 1) + " " + firoMarketTone(item.market);
-          const matchName = document.createElement("div");
-          matchName.className = "recommendation-market";
-          matchName.textContent = item.matchName;
           const marketName = document.createElement("div");
           marketName.className = "recommendation-market";
           marketName.textContent = item.market;
@@ -2501,21 +2510,22 @@ async function mackolikSecilenleriTopluAnalizEt() {
           const percent = document.createElement("div");
           percent.className = "recommendation-percent";
           percent.textContent = "%" + item.percent.toFixed(1).replace(".", ",");
-          const odds = document.createElement("div");
-          odds.className = "recommendation-meta";
-          odds.textContent = "Oran: " + Number(item.currentOdds).toFixed(2).replace(".", ",");
           const meta = document.createElement("div");
           meta.className = "recommendation-meta";
           meta.textContent = item.hits.toLocaleString("tr-TR") + " isabet / " + item.count.toLocaleString("tr-TR") + " geçerli maç · " + item.method;
-          card.append(matchName, marketName, choice, percent, odds, meta);
+          const confidence = document.createElement("div");
+          confidence.className = "recommendation-meta";
+          confidence.textContent = "Örneklem düzeyi: " + sampleLevel + " · %95 güven aralığı: %" + lower.toFixed(1).replace(".", ",") + "–%" + upper.toFixed(1).replace(".", ",");
+          card.append(marketName, choice, percent, meta, confidence);
           recList.appendChild(card);
         });
         recommendationPanel.appendChild(recList);
       }
+
       const recFoot = document.createElement("div");
       recFoot.className = "recommendation-subtitle";
       recFoot.style.marginTop = "12px";
-      recFoot.textContent = "Sıralama seçilen maçların tüm tercihlerinin gerçekleşme yüzdesine göredir. Yüzdeler tarihsel frekanstır, tahmin veya garanti değildir.";
+      recFoot.textContent = "Sıralama seçilen maçların analizlerinden gelen tercihlerin gerçekleşme yüzdelerine göre yapılır. Her tercih kendi geçerli tarihsel sonuç sayısını payda alır; düşük örneklem düzeyleri ayrıca belirtilir. Yüzdeler tarihsel frekanstır, tahmin veya garanti değildir.";
       recommendationPanel.appendChild(recFoot);
     }
     if (status) status.textContent = "Toplu analiz tamamlandı · " + completed + "/" + secilenler.length + " maçta tercih bulundu · " + totalPicks + " maçlık tercih gösterildi; alt kartlarda global ilk " + globalTopFive.length + " tercih gösteriliyor.";
