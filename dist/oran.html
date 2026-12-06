@@ -397,8 +397,7 @@
   .odds-group-label {
     font-size: 11px;
     font-weight: 700;
-    color: var(--muted);    margin: 10px 0 6px;
-    text-transform: uppercase;
+    color: var(--muted);    margin: 10px 0 6px;    text-transform: uppercase;
     letter-spacing: 0.03em;
   }
   .odds-group-label:first-of-type { margin-top: 0; }
@@ -797,8 +796,7 @@
   .bulk-pick-row:nth-child(5n+4) { background:#269b62; border-color:#269b62; color:#fff; }
   .bulk-pick-row:nth-child(5n) { background:#2878c8; border-color:#2878c8; color:#fff; }
   .bulk-pick-row:nth-child(5n+1) .bulk-pick-market,  .bulk-pick-row:nth-child(5n+1) .bulk-pick-choice,
-  .bulk-pick-row:nth-child(5n+1) .bulk-pick-metric-label,
-  .bulk-pick-row:nth-child(5n+1) .bulk-pick-odds,
+  .bulk-pick-row:nth-child(5n+1) .bulk-pick-metric-label,  .bulk-pick-row:nth-child(5n+1) .bulk-pick-odds,
   .bulk-pick-row:nth-child(5n+1) .bulk-pick-percent,
   .bulk-pick-row:nth-child(5n+2) .bulk-pick-market,
   .bulk-pick-row:nth-child(5n+2) .bulk-pick-choice,
@@ -1197,8 +1195,7 @@
         <div class="bar-list" id="ovIYDagilim"><div class="analysis-empty">İlk yarı skor verisi bekleniyor.</div></div>
       </div>
       <div class="analysis-detail-card">
-        <h3>Skor Matrisi · Ev / Deplasman</h3>
-        <div class="score-matrix-wrap" id="ovSkorMatrisi"><div class="analysis-empty">Skor matrisi bekleniyor.</div></div>
+        <h3>Skor Matrisi · Ev / Deplasman</h3>        <div class="score-matrix-wrap" id="ovSkorMatrisi"><div class="analysis-empty">Skor matrisi bekleniyor.</div></div>
         <div class="analysis-detail-note">Matriste 0–4 gol aralıkları gösterilir; daha yüksek skorlar toplam analizden çıkarılmaz.</div>
       </div>
       <div class="analysis-detail-card">
@@ -1597,8 +1594,7 @@ function parseCSV(text) {
     } else {
       if (c === '"') inQuotes = true;
       else if (c === ",") { row.push(field); field = ""; }
-      else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
-      else if (c === "\r") {}
+      else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }      else if (c === "\r") {}
       else field += c;
     }
   }
@@ -1997,8 +1993,7 @@ function mackolikBultenFiltreleriniKur() {
   const wrap = document.getElementById("bulletinFilters");
   const leagueSelect = document.getElementById("bulletinLeagueFilter");
   const fromInput = document.getElementById("bulletinTimeFrom");
-  const toInput = document.getElementById("bulletinTimeTo");
-  const resetButton = document.getElementById("bulletinFilterReset");
+  const toInput = document.getElementById("bulletinTimeTo");  const resetButton = document.getElementById("bulletinFilterReset");
   if (!wrap || !leagueSelect || !fromInput || !toInput || !resetButton) return;
 
   const leagues = [...new Set(MACKOLIK_BULTEN_MACLARI.map(match => match.league).filter(Boolean))]
@@ -2218,6 +2213,27 @@ function mackolikBultenSecimDegistir(match, checkbox) {
   if (status) status.textContent = count + " maç seçildi · En fazla 25 maç";
 }
 
+function mackolikTopluAnalizTemizle() {
+  const output = document.getElementById("bulkRecommendations");
+  const status = document.getElementById("bulkStatus");
+  const count = MACKOLIK_SECILI_MACLAR.size;
+
+  if (output) {
+    output.replaceChildren();
+    output.style.display = "none";
+  }
+  MACKOLIK_TOPLU_ANALIZ_SONUCLARI = [];
+
+  const runButton = document.getElementById("bulkAnalyzeBtn");
+  if (runButton) {
+    runButton.disabled = count === 0;
+    runButton.textContent = "Seçilenleri Toplu Analiz Et (" + count + ")";
+  }
+  if (status) status.textContent = count
+    ? count + " maç seçildi · En fazla 25 maç"
+    : "Toplu analiz sonuçları temizlendi.";
+}
+
 async function mackolikSecilenleriTopluAnalizEt() {
   const secilenler = MACKOLIK_BULTEN_MACLARI.filter(match => MACKOLIK_SECILI_MACLAR.has(String(match.id)));
   if (!secilenler.length) return;
@@ -2296,6 +2312,13 @@ async function mackolikSecilenleriTopluAnalizEt() {
     exportButton.textContent = "Excel (.xlsx) İndir";
     exportButton.addEventListener("click", mackolikTopluXlsxIndir);
     head.appendChild(exportButton);
+
+    const clearButton = document.createElement("button");
+    clearButton.type = "button";
+    clearButton.className = "btn-secondary btn-sm bulk-clear-btn";
+    clearButton.textContent = "Temizle";
+    clearButton.addEventListener("click", mackolikTopluAnalizTemizle);
+    head.appendChild(clearButton);
 
     const list = document.createElement("div");
     list.className = "bulk-match-list";
@@ -2397,8 +2420,7 @@ async function mackolikBultenMaciniSec(match, button, options = {}) {
     document.getElementById("refDeplasman").value = match.away;
     document.getElementById("url").value = "https://arsiv.mackolik.com/Match/Default.aspx?id=" + encodeURIComponent(match.id);
 
-    // Maçkolik arşiv maç sayfasından tüm yayınlanan marketleri oku.
-    await referansCek();
+    // Maçkolik arşiv maç sayfasından tüm yayınlanan marketleri oku.    await referansCek();
 
     // Arşiv detay sayfası bazı fikstürlerde oran döndürmezse, livedata'daki
     // mevcut MS 1-X-2 ve 2,5 Alt/Üst değerlerini yedek olarak kullan.
@@ -2797,8 +2819,7 @@ async function eslestir() {
       }
       return {dagilim,max,topRows,conflict,compatible:!conflict,valid,wins,percent:valid?wins/valid*100:null,selectedCount:aktifKeys.length};
     };
-    const marketSonuclari=[];
-    const tekilMap=new Map();
+    const marketSonuclari=[];    const tekilMap=new Map();
     let toplamTam=0,toplamYuvarlanmis=0;
     const oranFarki=(row,keys)=>{
       let sum=0;
@@ -3197,8 +3218,7 @@ function hesaplaIstatistik(rows) {
 
   const ms25Sayilar = {
     "1Alt": 0, "XAlt": 0, "2Alt": 0,
-    "1Ust": 0, "XUst": 0, "2Ust": 0
-  };
+    "1Ust": 0, "XUst": 0, "2Ust": 0  };
 
   const ms15Sayilar = {
     "1Alt": 0, "XAlt": 0, "2Alt": 0,
@@ -3597,8 +3617,7 @@ function cizSayfa() {
         const sayisal = parseFloat(String(hamDeger).replace(",", "."));
         const sinir = sutunSinirlari[c];
         if (!isNaN(sayisal) && sinir) {
-          td.className = `oran ${oranRenkSinifiBul(sayisal, sinir.min, sinir.max)}`;
-        } else {
+          td.className = `oran ${oranRenkSinifiBul(sayisal, sinir.min, sinir.max)}`;        } else {
           td.className = "oran";
         }
       }
