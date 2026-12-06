@@ -3000,6 +3000,94 @@ async function eslestir() {
       ortakPanel.style.display="block";
     }else if(ortakPanel){ortakPanel.style.display="none";ortakPanel.replaceChildren();}
 
+    // Kademeli oran eşleşmesi: MS, KG ve 2,5 AÜ marketlerinde tüm alt kombinasyonları ayrı hesapla.
+    const kademeliPanel=document.createElement("section");
+    kademeliPanel.id="steppedOddsAnalysis";
+    kademeliPanel.className="recommendation-panel";
+    const kademeliMarketIds=new Set(["ms","kg","au25"]);
+    const normMacKey=value=>{
+      let v=String(value??"").normalize("NFD").toLocaleLowerCase("tr-TR"),temiz="";
+      for(const ch of v){const code=ch.charCodeAt(0);if(code<768||code>879)temiz+=ch;}
+      return temiz.trim().split(" ").filter(Boolean).join(" ");
+    };
+    const kademeliMacKimligi=row=>{
+      const id=String(row["Maç ID"]||row["Maç Id"]||"").trim();
+      return id?"id:"+normMacKey(id):"match:"+[row["Tarih"],row["Saat"],row["Lig/Sezon"],row["Ev Sahibi"],row["Deplasman"],row["İY Skor"],row["Skor"]].map(normMacKey).join("|");
+    };
+    const arsivTekil=new Map();
+    for(const row of adaylar){const id=kademeliMacKimligi(row);if(!arsivTekil.has(id))arsivTekil.set(id,row);}
+    const arsivSatirlari=Array.from(arsivTekil.values());
+    const altKombinasyonlar=(items,size,start=0,prefix=[],out=[])=>{
+      if(prefix.length===size){out.push(prefix.slice());return out;}
+      for(let i=start;i<=items.length-(size-prefix.length);i++){prefix.push(items[i]);altKombinasyonlar(items,size,i+1,prefix,out);prefix.pop();}
+      return out;
+    };
+    const kademeliSonuclar=[];
+    for(const group of aktifGruplar.filter(g=>kademeliMarketIds.has(g.id)&&g.aktifKeys.length)){
+      const keySubsets=[];
+      for(let size=group.aktifKeys.length;size>=1;size--)keySubsets.push(...altKombinasyonlar(group.aktifKeys,size));
+      for(const subset of keySubsets){
+        const exact=arsivSatirlari.filter(row=>subset.every(key=>oranUygunMu(sayiAl(row[cols[key]]),targets[key])));
+        const minMax=Object.fromEntries(subset.map(key=>[key,{min:altSinir(targets[key]),max:ustSinir(targets[key])}]));
+        const found=exact.length?exact:arsivSatirlari.filter(row=>subset.every(key=>{
+          const value=sayiAl(row[cols[key]]),range=minMax[key];
+          return value!==null&&value>=range.min-1e-9&&value<=range.max+1e-9;
+        }));
+        const counts=new Map(group.outcomes.map(outcome=>[outcome,0]));
+        let valid=0;
+        for(const row of found){const outcome=group.getOutcome(row);if(counts.has(outcome)){counts.set(outcome,counts.get(outcome)+1);valid++;}}
+        const labels=subset.map(key=>cols[key]);
+        const outcomeStats=group.outcomes.map(outcome=>({outcome,hits:counts.get(outcome)||0,percent:valid?(counts.get(outcome)||0)/valid*100:0}));
+        kademeliSonuclar.push({marketId:group.id,title:group.title,subset:subset.slice(),labels,matchCount:found.length,validCount:valid,matchRate:arsivSatirlari.length?found.length/arsivSatirlari.length*100:0,method:exact.length?"Birebir":"±0,05 tolerans",outcomes:outcomeStats});
+      }
+    }
+    if(kademeliSonuclar.length){
+      const storageKey="firo_kademeli_oran_analizleri_v1";
+      const signature=JSON.stringify({markets:kademeliSonuclar.map(x=>({id:x.marketId,subset:x.subset,odds:x.subset.map(k=>targets[k])})),archive:arsivSatirlari.length});
+      const now=new Date().toISOString();
+      const savedRecord={signature,createdAt:now,archiveCount:arsivSatirlari.length,results:kademeliSonuclar};
+      try{
+        const old=JSON.parse(localStorage.getItem(storageKey)||"[]");
+        const history=Array.isArray(old)?old:[];
+        const existing=history.findIndex(x=>x.signature===signature);
+        if(existing>=0)history.splice(existing,1);
+        history.unshift(savedRecord);
+        localStorage.setItem(storageKey,JSON.stringify(history.slice(0,100)));
+      }catch(storageError){console.warn("Kademeli analiz tarayıcıya kaydedilemedi:",storageError);}
+      const title=document.createElement("div");title.className="recommendation-title";title.textContent="Kademeli Oran Eşleşme Analizi";
+      const subtitle=document.createElement("div");subtitle.className="recommendation-subtitle";
+      subtitle.textContent="Her markette önce tüm girilen oranlar, ardından ikili ve tekli oran kombinasyonları ayrı ayrı aranır. Tam eşleşme varsa birebir sonuç, yoksa ±0,05 tolerans kullanılır. Sonuçlar bu tarayıcıya otomatik kaydedilir.";
+      kademeliPanel.append(title,subtitle);
+      const meta=document.createElement("div");meta.className="recommendation-meta";meta.textContent="Analiz havuzu: "+arsivSatirlari.length.toLocaleString("tr-TR")+" tekil tarihsel maç · Kayıt: "+new Date(now).toLocaleString("tr-TR");kademeliPanel.appendChild(meta);
+      for(const market of kademeliSonuclar){
+        const card=document.createElement("div");card.className="market-analysis-card";
+        const head=document.createElement("div");head.className="market-analysis-head";
+        const name=document.createElement("div");name.className="market-analysis-title";name.textContent=market.title+" · "+market.labels.join(" + ");
+        const count=document.createElement("span");count.className="market-analysis-count";count.textContent=market.subset.length+"/"+aktifGruplar.find(g=>g.id===market.marketId).aktifKeys.length;
+        head.append(name,count);card.appendChild(head);
+        const total=document.createElement("div");total.className="recommendation-choice";
+        total.textContent="Eşleşme: "+market.matchCount.toLocaleString("tr-TR")+" / "+arsivSatirlari.length.toLocaleString("tr-TR")+" maç · "+market.validCount.toLocaleString("tr-TR")+" geçerli skor · "+market.method;
+        card.appendChild(total);
+        const outcomes=document.createElement("div");outcomes.className="market-analysis-note";
+        for(const stat of market.outcomes){
+          const line=document.createElement("div");
+          line.textContent=stat.outcome+": "+stat.hits.toLocaleString("tr-TR")+" maç · %"+stat.percent.toFixed(1).replace(".",",");
+          outcomes.appendChild(line);
+        }
+        card.appendChild(outcomes);
+        const foot=document.createElement("div");foot.className="recommendation-meta";
+        foot.textContent="Eşleşme oranı: %"+market.matchRate.toFixed(2).replace(".",",")+" · Yüzdeler yalnızca geçerli skoru bulunan eşleşmeler üzerinden hesaplanır.";
+        card.appendChild(foot);kademeliPanel.appendChild(card);
+      }
+      const historyInfo=document.createElement("div");historyInfo.className="recommendation-meta";
+      try{const history=JSON.parse(localStorage.getItem(storageKey)||"[]");historyInfo.textContent="Bu tarayıcıda saklanan kademeli analiz kaydı: "+(Array.isArray(history)?history.length:0)+" · Aynı oranlarla yeniden analiz edildiğinde son kayıt güncellenir.";}catch(_){historyInfo.textContent="Analiz sonuçları bu tarayıcıda saklanır.";}
+      kademeliPanel.appendChild(historyInfo);
+      const insertionPoint=document.getElementById("commonMarketMatches");
+      if(insertionPoint&&insertionPoint.parentNode)insertionPoint.parentNode.insertBefore(kademeliPanel,insertionPoint.nextSibling);
+    }else{
+      const oldPanel=document.getElementById("steppedOddsAnalysis");if(oldPanel)oldPanel.remove();
+    }
+
     const tercihPanel=document.getElementById("matchRecommendations");
     const onerileriOlustur=()=>{
       tercihPanel.replaceChildren();
