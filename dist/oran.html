@@ -3226,6 +3226,7 @@ async function eslestir(matchContext = null) {
           card.setAttribute("role","button");
           card.setAttribute("aria-label","Bu KDO kombinasyonuna göre alttaki market sonuçlarını göster");
           const selectKdo=(event)=>{
+            if(event?.target?.closest?.("details"))return;
             if(event){event.preventDefault();event.stopPropagation();}
             const rows=Array.isArray(market.matchedRows)?market.matchedRows:[];
             if(!rows.length)return;
@@ -3271,6 +3272,23 @@ async function eslestir(matchContext = null) {
           if(market.matchedMatches&&market.matchedMatches.length){
             const details=document.createElement("details");details.className="recommendation-meta";details.style.marginTop="8px";
             const summary=document.createElement("summary");summary.textContent="Eşleşen maçları göster ("+market.matchedTotal.toLocaleString("tr-TR")+")";summary.style.cursor="pointer";summary.style.fontWeight="600";details.appendChild(summary);
+            details.addEventListener("toggle",()=>{
+              if(!details.open)return;
+              const rows=Array.isArray(market.matchedRows)?market.matchedRows:[];
+              if(!rows.length)return;
+              TUM_ESLESENLER=rows;
+              GORUNEN_ESLESENLER=[...rows];
+              AKTIF_KART_FILTRE="";
+              SIRALAMA_SUTUN="";
+              SIRALAMA_YON=1;
+              GUNCEL_SAYFA=1;
+              document.querySelectorAll(".stat-chip.clickable").forEach(chip=>chip.classList.remove("active"));
+              const clearButton=document.getElementById("btnKartTemizle");
+              if(clearButton)clearButton.style.display="none";
+              cizSayfa();
+              document.getElementById("sayac").textContent="— "+rows.length.toLocaleString("tr-TR")+" KDO eşleşen maç";
+              document.querySelector(".table-wrap")?.scrollIntoView({behavior:"smooth",block:"start"});
+            });
             const list=document.createElement("div");list.style.display="grid";list.style.gap="7px";list.style.marginTop="9px";
             const visible=market.matchedMatches.slice(0,25);
             for(const match of visible){
