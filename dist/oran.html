@@ -3389,7 +3389,8 @@ async function eslestir(matchContext = null) {
               const clearButton=document.getElementById("btnKartTemizle");
               if(clearButton)clearButton.style.display="none";
               cizSayfa();
-              document.getElementById("sayac").textContent="— "+rows.length.toLocaleString("tr-TR")+" KDO eşleşen maç";
+              const sayacEl = document.getElementById("sayac");
+  if (sayacEl) sayacEl.textContent = "— " + rows.length.toLocaleString("tr-TR") + " KDO eşleşen maç";
               document.querySelector(".table-wrap")?.scrollIntoView({behavior:"smooth",block:"start"});
             });
             const list=document.createElement("div");list.style.display="grid";list.style.gap="7px";list.style.marginTop="9px";
@@ -3583,7 +3584,8 @@ async function eslestir(matchContext = null) {
     }
     cizSayfa();
 
-    document.getElementById("sayac").textContent="— "+TUM_ESLESENLER.length+" tekil maç"+(aktifGruplar.length?" · tam market eşleşmelerinin birleşimi":"");
+    const sayacEl = document.getElementById("sayac");
+  if (sayacEl) sayacEl.textContent = "— " + TUM_ESLESENLER.length + " tekil maç" + (aktifGruplar.length ? " · tam market eşleşmelerinin birleşimi" : "");
     if(aktifGruplar.length){
       const detay=marketSonuclari.map(m=>m.title+" "+m.matched+" maç ("+(m.type==="Tam"?"birebir":m.type)+")").join(" · ");
       durumMesajiGoster("Market bazlı eşleştirme tamamlandı. " + detay + ". " + toplamTam + " tam / " + toplamYuvarlanmis + " yuvarlanmış market eşleşmesi; tabloda tekil maçlar gösteriliyor.", toplamYuvarlanmis ? "status-msg status-warn" : "status-msg status-ok");
@@ -3637,7 +3639,8 @@ function kartFiltrele(filtre, el) {
   analizPaneliniGuncelle(GORUNEN_ESLESENLER);
   GUNCEL_SAYFA = 1;
   cizSayfa();
-  document.getElementById("sayac").textContent = `— ${GORUNEN_ESLESENLER.length} / ${TUM_ESLESENLER.length} maç`;
+  const sayacEl = document.getElementById("sayac");
+  if (sayacEl) sayacEl.textContent = `— ${GORUNEN_ESLESENLER.length} / ${TUM_ESLESENLER.length} maç`;
 }
 
 function eslesenMaclariTemizle() {
@@ -3686,7 +3689,8 @@ function kartFiltreSifirla() {
   analizPaneliniGuncelle(GORUNEN_ESLESENLER);
   GUNCEL_SAYFA = 1;
   cizSayfa();
-  document.getElementById("sayac").textContent = `— ${TUM_ESLESENLER.length} maç`;
+  const sayacEl = document.getElementById("sayac");
+  if (sayacEl) sayacEl.textContent = `— ${TUM_ESLESENLER.length} maç`;
 }
 
 function sutunSirala(kolon) {
