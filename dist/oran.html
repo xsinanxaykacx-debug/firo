@@ -1948,7 +1948,7 @@ function mackolikTopluXlsxIndir() {
 
   const notes = [
     ["Açıklama",""],
-    ["Tercih sırası","Her maçın kendi girilmiş market oranları ayrı ayrı eşleştirilir; tarihsel gerçekleşme yüzdesi en yüksek 5 tercih gösterilir. Kartlar da en yüksek tercih yüzdesine göre sıralanır."],
+    ["Tercih sırası","Seçilen maçların tüm geçerli market tercihleri tek havuzda karşılaştırılır; gerçekleşme yüzdesi en yüksek global ilk 5 tercih gösterilir. Her satır kendi maçını belirtir."],
     ["Tarihsel gerçekleşme","Geçmiş eşleşmelerde tercih edilen sonucun görülme yüzdesidir; gelecek maç için garanti veya kesin olasılık değildir."],
     ["Güncel oran","Maçkolik maç detay sayfasından okunabilen seçili market oranıdır. Sayfada bulunamazsa boş bırakılır."],
     ["Örneklem düzeyi","30–99: Sınırlı; 100–299: Orta; 300 ve üzeri: Geniş."],
@@ -2294,10 +2294,10 @@ async function mackolikSecilenleriTopluAnalizEt() {
   head.className = "recommendation-head";
   const heading = document.createElement("div");
   heading.className = "recommendation-title";
-  heading.textContent = "Toplu Analiz – Her Maçın En Yüksek 5 Tercihi";
+  heading.textContent = "Toplu Analiz – Seçilen Maçlar Arasından En Yüksek 5 Tercih";
   const subtitle = document.createElement("div");
   subtitle.className = "recommendation-subtitle";
-  subtitle.textContent = "Her maçta her marketin seçili oranları önce birlikte aranır; eşleşme yoksa oranlar tek tek aranır (önce birebir, sonra ±0,05). Her market kendi tarihsel eşleşme havuzundan hesaplanır. Güncel oranı bulunan marketlerden en yüksek 5 tercih gösterilir; seçilen maçların tamamı listelenir.";
+  subtitle.textContent = "Seçilen maçların her birindeki tüm geçerli market tercihleri tek havuzda toplanır. Yüzdesi en yüksek ilk 5 tercih, ait olduğu maç adıyla birlikte gösterilir. Her tercih kendi tarihsel eşleşme havuzundan hesaplanır; eşleşme mantığı tek maç analizindekiyle aynıdır.";
   head.append(heading, subtitle);
   output.appendChild(head);
 
@@ -2312,47 +2312,50 @@ async function mackolikSecilenleriTopluAnalizEt() {
 
       const panelAfter = document.getElementById("matchRecommendations");
       const candidates = panelAfter && Array.isArray(panelAfter._bulkOneriler) ? panelAfter._bulkOneriler : [];
-      const topFive = candidates.slice().map(item => ({
-        ...item,
-        currentOdds: mackolikTopluOranOku(item.market || "", item.choice || "")
-      })).filter(item => item.currentOdds !== null && Number.isFinite(Number(item.currentOdds)) && Number(item.currentOdds) > 1)
-        .sort((a,b)=>Number(b.percent)-Number(a.percent)||Number(b.count)-Number(a.count)).slice(0, 5).map(item => {
+      const recommendations = candidates.map(item => {
+        const currentOdds = mackolikTopluOranOku(item.market || "", item.choice || "");
         const count = Number(item.count) || 0;
-        const isabet = Math.round(Number(item.percent) * count / 100);
-        const z = 1.96, p = count ? isabet / count : 0, z2 = z * z;
-        const den = count ? 1 + z2 / count : 1;
-        const center = count ? (p + z2 / (2 * count)) / den : 0;
-        const margin = count ? z * Math.sqrt((p * (1-p) / count) + (z2 / (4 * count * count))) / den : 0;
-        const lower = count ? (Math.max(0, center-margin)*100).toFixed(1).replace(".", ",") : "";
-        const upper = count ? (Math.min(1, center+margin)*100).toFixed(1).replace(".", ",") : "";
-        const matchType = item.type === "Yakın eşleşme" ? "Yakın eşleşme" : item.type === "Tam" ? "Tam" : "Birlikte eşleşme";
+        const percent = Number(item.percent);
+        if (currentOdds === null || !Number.isFinite(Number(currentOdds)) || Number(currentOdds) <= 1 || !Number.isFinite(percent) || count < 1) return null;
+        const hits = Math.max(0, Math.min(count, Math.round(percent * count / 100)));
+        const z = 1.96, p = hits / count, z2 = z * z;
+        const den = 1 + z2 / count;
+        const center = (p + z2 / (2 * count)) / den;
+        const margin = z * Math.sqrt((p * (1-p) / count) + (z2 / (4 * count * count))) / den;
+        const lower = (Math.max(0, center-margin)*100).toFixed(1).replace(".", ",");
+        const upper = (Math.min(1, center+margin)*100).toFixed(1).replace(".", ",");
         return {
-          market: item.market || "", choice: item.choice || "",
-          percent: Number(item.percent), count, currentOdds: item.currentOdds,
-          meta: count.toLocaleString("tr-TR") + " geçerli maç · " + (item.type === "Tam" ? "birebir" : item.type === "Yakın eşleşme" ? "yakın eşleşme" : "birlikte eşleşme") + " · " + (item.method || ""),
-          extra: [
-            item.noVigPercent !== null && item.noVigPercent !== undefined ? "Marjdan arındırılmış piyasa olasılığı: %" + Number(item.noVigPercent).toFixed(1).replace(".", ",") : "",
-            count ? "Örneklem düzeyi: " + (count >= 300 ? "Geniş" : count >= 100 ? "Orta" : "Sınırlı") + " · %95 güven aralığı: %" + lower + "–%" + upper : ""
-          ].filter(Boolean),
-          matchType,
+          market: item.market || "",
+          choice: item.choice || "",
+          percent,
+          count,
+          hits,
+          currentOdds,
+          matchName: match.home + " – " + match.away,
+          meta: hits.toLocaleString("tr-TR") + " isabet / " + count.toLocaleString("tr-TR") + " geçerli maç · " + (item.type === "Tam" ? "birebir" : item.type === "Yakın eşleşme" ? "±0,05 yakın eşleşme" : "birlikte eşleşme") + (item.method ? " · " + item.method : ""),
+          matchType: item.type === "Yakın eşleşme" ? "Yakın eşleşme" : item.type === "Tam" ? "Tam" : "Birlikte eşleşme",
           method: item.method || "",
-          confidence: count ? "%" + lower + "–%" + upper : "",
+          confidence: "%" + lower + "–%" + upper,
           noVigPercent: item.noVigPercent ?? null
         };
-      }).filter(item => Number.isFinite(item.percent));
-
-      if (!topFive.length) {
-        results.push({ match, failed: true, reason: "Güncel oranı bulunan ve geçerli tarihsel sonucu olan uygun market bulunamadı.", recommendations: [] });
-      } else {
-        results.push({ match, failed: false, recommendations: topFive });
-      }
+      }).filter(Boolean);
+      results.push({ match, failed: !recommendations.length, reason: "Güncel oranı bulunan ve geçerli tarihsel sonucu olan uygun market bulunamadı.", recommendations });
     }
 
-    // Her maç kendi en yüksek 5 tercihiyle gösterilir; maçların tamamı seçilme sırasını korur.
+    const allRecommendations = results.flatMap(group => (group.recommendations || []).map(item => ({
+      ...item,
+      match: group.match
+    }))).sort((a,b) => b.percent-a.percent || b.count-a.count || String(a.match.home).localeCompare(String(b.match.home), "tr")).slice(0,5);
 
+    const topByMatch = new Map();
+    for (const item of allRecommendations) {
+      const id = String(item.match.id);
+      if (!topByMatch.has(id)) topByMatch.set(id, []);
+      topByMatch.get(id).push(item);
+    }
     MACKOLIK_TOPLU_ANALIZ_SONUCLARI = results.map(group => ({
       ...group,
-      recommendations: (group.recommendations || []).map(item => ({...item}))
+      recommendations: topByMatch.get(String(group.match.id)) || []
     }));
 
     const exportButton = document.createElement("button");
@@ -2370,82 +2373,42 @@ async function mackolikSecilenleriTopluAnalizEt() {
     head.appendChild(clearButton);
 
     const list = document.createElement("div");
-    list.className = "bulk-match-list";
-    let totalPicks = 0;
-    const displayedResults = results;
-    for (const group of displayedResults) {
-      const section = document.createElement("section");
-      section.className = "bulk-match-group";
-      const groupTitle = document.createElement("div");
-      groupTitle.className = "bulk-match-heading";
-      const homeEl = document.createElement("span");
-      homeEl.className = "bulk-team-home";
-      homeEl.textContent = group.match.home;
-      const vsEl = document.createElement("span");
-      vsEl.className = "bulk-match-vs";
-      vsEl.textContent = "VS";
-      const awayEl = document.createElement("span");
-      awayEl.className = "bulk-team-away";
-      awayEl.textContent = group.match.away;
-      groupTitle.append(homeEl, vsEl, awayEl);
-      section.appendChild(groupTitle);
-
-      if (group.failed) {
-        const failed = document.createElement("div");
-        failed.className = "bulk-match-failed";
-        failed.textContent = group.reason;
-        section.appendChild(failed);
-      } else {
-        const picks = document.createElement("div");
-        picks.className = "bulk-picks-list";
-        group.recommendations.forEach((item, index) => {
-          totalPicks++;
-          const pick = document.createElement("div");
-          pick.className = "bulk-pick-row " + firoMarketTone(item.market);
-          pick.title = [item.currentOdds ? "Güncel oran: " + item.currentOdds : "Güncel oran yok", item.meta, ...item.extra].filter(Boolean).join(" · ");
-          const marketEl = document.createElement("span");
-          marketEl.className = "bulk-pick-market";
-          marketEl.textContent = item.market;
-          const choiceEl = document.createElement("span");
-          choiceEl.className = "bulk-pick-choice";
-          choiceEl.textContent = item.choice;
-          const bottomEl = document.createElement("div");
-          bottomEl.className = "bulk-pick-bottom";
-          const oddsMetric = document.createElement("div");
-          oddsMetric.className = "bulk-pick-metric";
-          const oddsLabel = document.createElement("span");
-          oddsLabel.className = "bulk-pick-metric-label";
-          oddsLabel.textContent = "ORAN";
-          const oddsEl = document.createElement("span");
-          oddsEl.className = "bulk-pick-odds";
-          oddsEl.textContent = item.currentOdds || "Oran yok";
-          oddsMetric.append(oddsLabel, oddsEl);
-          const percentMetric = document.createElement("div");
-          percentMetric.className = "bulk-pick-metric";
-          const percentLabel = document.createElement("span");
-          percentLabel.className = "bulk-pick-metric-label";
-          percentLabel.textContent = "YÜZDE";
-          const percentEl = document.createElement("span");
-          percentEl.className = "bulk-pick-percent";
-          percentEl.textContent = "%" + item.percent.toFixed(1).replace(".", ",");
-          percentMetric.append(percentLabel, percentEl);
-          bottomEl.append(oddsMetric, percentMetric);
-          pick.append(marketEl, choiceEl, bottomEl);
-          picks.appendChild(pick);
-        });
-        section.appendChild(picks);
-      }
-      list.appendChild(section);
-    }
+    list.className = "recommendation-list";
+    allRecommendations.forEach((item, index) => {
+      const card = document.createElement("article");
+      card.className = "bulk-result-item";
+      const rank = document.createElement("div");
+      rank.className = "bulk-result-rank";
+      rank.textContent = String(index + 1);
+      const info = document.createElement("div");
+      info.style.minWidth = "0";
+      const matchName = document.createElement("div");
+      matchName.className = "bulk-result-match";
+      matchName.textContent = item.matchName;
+      const market = document.createElement("div");
+      market.className = "bulk-result-market " + firoMarketTone(item.market);
+      market.textContent = item.market;
+      const choice = document.createElement("div");
+      choice.className = "bulk-result-choice";
+      choice.textContent = item.choice;
+      info.append(matchName, market, choice);
+      const percent = document.createElement("div");
+      percent.className = "bulk-result-percent";
+      percent.textContent = "%" + item.percent.toFixed(1).replace(".", ",");
+      const meta = document.createElement("div");
+      meta.className = "bulk-result-meta";
+      meta.textContent = "Oran: " + item.currentOdds + " · " + item.meta + " · %95 güven aralığı: " + item.confidence;
+      card.append(rank, info, percent, meta);
+      list.appendChild(card);
+    });
     output.appendChild(list);
 
     const summary = document.createElement("div");
     summary.className = "recommendation-subtitle";
     summary.style.marginTop = "12px";
-    const completed = results.filter(group => !group.failed).length;
-    summary.textContent = secilenler.length + " maç analiz edildi · " + completed + " maçta tercih bulundu · " + (secilenler.length - completed) + " maçta uygun market bulunamadı · Tercih bulunan tüm maçlar gösterildi; her maçta gerçekleşme yüzdesi en yüksek 5 tercih listelendi. Excel aktarımı tüm analiz edilen maçları içerir.";
+    summary.textContent = secilenler.length + " maç analiz edildi · " + allRecommendations.length + " tercih gösteriliyor. İlk 5, seçilen maçların tüm geçerli tercihlerinin gerçekleşme yüzdesine göre global olarak sıralandı; her kartta ilgili maç adı yer alır. Excel aktarımı da aynı global ilk 5 tercihi içerir.";
     output.appendChild(summary);
-    if (status) status.textContent = "Toplu analiz tamamlandı · " + completed + "/" + secilenler.length + " maçta tercih bulundu · " + totalPicks + " tercih.";
+    if (status) status.textContent = "Toplu analiz tamamlandı · " + secilenler.length + " maç tarandı · Global ilk 5 tercih gösteriliyor.";
   } catch (error) {
     if (status) status.textContent = "Toplu analiz durdu: " + error.message;
   } finally {
