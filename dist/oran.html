@@ -787,7 +787,9 @@
   .bulk-pick-row { display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0; min-height:48px; padding:6px 7px; border:1px solid var(--border); border-radius:7px; background:var(--surface-2); font-size:10px; line-height:1.2; }
   .bulk-pick-market { display:block; min-width:0; overflow:hidden; color:var(--muted); font-size:9px; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
   .bulk-pick-choice { min-width:0; overflow:hidden; color:var(--text); font-size:11px; font-weight:800; text-overflow:ellipsis; white-space:nowrap; }
-  .bulk-pick-percent { flex:0 0 auto; align-self:flex-end; margin-left:auto; color:var(--success); font-size:12px; font-weight:900; font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+  .bulk-pick-bottom { display:flex; align-items:center; justify-content:space-between; gap:5px; min-width:0; margin-top:2px; }
+  .bulk-pick-odds { color:var(--text); font-size:10px; font-weight:750; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .bulk-pick-percent { flex:0 0 auto; margin-left:auto; color:var(--success); font-size:12px; font-weight:900; font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
   .bulk-pick-row:nth-child(5n+1) { background:color-mix(in srgb,#2878c8 10%,var(--surface)); border-color:color-mix(in srgb,#2878c8 35%,var(--border)); }
   .bulk-pick-row:nth-child(5n+2) { background:color-mix(in srgb,#198b68 10%,var(--surface)); border-color:color-mix(in srgb,#198b68 35%,var(--border)); }
   .bulk-pick-row:nth-child(5n+3) { background:color-mix(in srgb,#a36bce 10%,var(--surface)); border-color:color-mix(in srgb,#a36bce 35%,var(--border)); }
@@ -2201,10 +2203,16 @@ async function mackolikSecilenleriTopluAnalizEt() {
           const choiceEl = document.createElement("span");
           choiceEl.className = "bulk-pick-choice";
           choiceEl.textContent = item.choice;
+          const bottomEl = document.createElement("div");
+          bottomEl.className = "bulk-pick-bottom";
+          const oddsEl = document.createElement("span");
+          oddsEl.className = "bulk-pick-odds";
+          oddsEl.textContent = item.currentOdds ? "Oran " + item.currentOdds : "Oran yok";
           const percentEl = document.createElement("span");
           percentEl.className = "bulk-pick-percent";
           percentEl.textContent = "%" + item.percent.toFixed(1).replace(".", ",");
-          pick.append(marketEl, choiceEl, percentEl);
+          bottomEl.append(oddsEl, percentEl);
+          pick.append(marketEl, choiceEl, bottomEl);
           picks.appendChild(pick);
         });
         section.appendChild(picks);
