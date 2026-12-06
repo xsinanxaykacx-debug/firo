@@ -3173,7 +3173,15 @@ async function eslestir(matchContext = null) {
       subtitle.textContent="Seçilen bütün marketlerdeki oranların tüm çapraz kombinasyonları aranır. Her kombinasyonda önce birebir, eşleşme yoksa ±0,05 tolerans kullanılır. Aynı tarihsel maç farklı kombinasyonlarda bağımsız eşleşebilir.";
       recordBody.appendChild(subtitle);
       const meta=document.createElement("div");meta.className="recommendation-meta";meta.textContent="Analiz havuzu: "+arsivSatirlari.length.toLocaleString("tr-TR")+" tekil tarihsel maç · Kayıt: "+new Date(now).toLocaleString("tr-TR");recordBody.appendChild(meta);
-      for(const market of kademeliSonuclar){
+      let ilkSeviyeAcildi=false;
+      for(let size=aktifKeys.length;size>=1;size--){
+        const levelItems=kademeliSonuclar.filter(item=>item.subset.length===size);
+        if(!levelItems.length)continue;
+        const level=document.createElement("details");level.className="recommendation-meta";level.style.marginTop="10px";level.style.border="1px solid var(--border)";level.style.borderRadius="10px";level.style.padding="10px";
+        if(!ilkSeviyeAcildi){level.open=true;ilkSeviyeAcildi=true;}
+        const levelSummary=document.createElement("summary");levelSummary.textContent=size+"/"+aktifKeys.length+" oran kombinasyonları · "+levelItems.length.toLocaleString("tr-TR")+" sonuç";levelSummary.style.cursor="pointer";levelSummary.style.fontWeight="700";level.appendChild(levelSummary);
+        const levelBody=document.createElement("div");levelBody.style.display="grid";levelBody.style.gap="10px";levelBody.style.marginTop="10px";level.appendChild(levelBody);
+        for(const market of levelItems){
         const card=document.createElement("div");card.className="market-analysis-card "+firoMarketTone(market.title);
         const head=document.createElement("div");head.className="market-analysis-head";
         const name=document.createElement("div");name.className="market-analysis-title";name.textContent=market.labels.join(" + ");
@@ -3190,7 +3198,9 @@ async function eslestir(matchContext = null) {
           const hits=document.createElement("span");hits.className="market-analysis-outcome-count";hits.textContent=stat.hits.toLocaleString("tr-TR")+" / "+stat.valid.toLocaleString("tr-TR")+" geçerli maç";
           const percent=document.createElement("span");percent.className="market-analysis-outcome-percent "+(stat.percent>=60?"is-high":stat.percent>=30?"is-mid":"is-low");percent.textContent="%"+stat.percent.toFixed(1).replace(".",",");
           line.append(label,hits,percent);outcomes.appendChild(line);
-        }
+          }
+        recordBody.appendChild(level);
+      }
         body.appendChild(outcomes);
         const joint=document.createElement("div");joint.className="recommendation-choice";joint.style.marginTop="8px";joint.textContent="Tüm seçili sonuçların birlikte gerçekleşmesi: "+market.jointHits.toLocaleString("tr-TR")+" / "+market.validCount.toLocaleString("tr-TR")+" · %"+market.jointPercent.toFixed(1).replace(".",",");body.appendChild(joint);
         const foot=document.createElement("div");foot.className="recommendation-meta";
@@ -3212,7 +3222,7 @@ async function eslestir(matchContext = null) {
           if(market.matchedTotal>visible.length){const more=document.createElement("div");more.style.marginTop="7px";more.textContent="İlk 25 maç gösteriliyor. Toplam eşleşme: "+market.matchedTotal.toLocaleString("tr-TR")+".";details.appendChild(more);}
           body.appendChild(details);
         }
-        recordBody.appendChild(card);
+        levelBody.appendChild(card);
       }
       const historyInfo=document.createElement("div");historyInfo.className="recommendation-meta";
       try{const history=JSON.parse(localStorage.getItem(storageKey)||"[]");historyInfo.textContent="Bu tarayıcıda saklanan kademeli analiz kaydı: "+(Array.isArray(history)?history.length:0)+" · Aynı oranlarla yeniden analiz edildiğinde son kayıt güncellenir.";}catch(_){historyInfo.textContent="Analiz sonuçları bu tarayıcıda saklanır.";}
