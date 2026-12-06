@@ -719,13 +719,13 @@
   .market-analysis-note { margin-top:10px; color:var(--muted); font-size:11px; line-height:1.45; }
   /* Kademeli analizdeki market sonuç kartları: pastel renk yalnızca market kartında ve çubukta kullanılır. */
   .market-analysis-card[class*="tone-"] {
-    border-color:color-mix(in srgb,var(--market-tone) 52%,var(--border));
-    border-left:3px solid var(--market-tone);
-    background:linear-gradient(145deg,var(--surface),var(--market-tone-bg));
+    border:1px solid var(--market-card-border);
+    border-left:5px solid var(--market-tone);
+    background:var(--market-card-bg);
   }
   .market-analysis-card[class*="tone-"] .market-analysis-count {
     background:var(--market-tone-bg);
-    border-color:color-mix(in srgb,var(--market-tone) 42%,var(--border));
+    border-color:var(--market-card-border);
   }
   .market-analysis-card[class*="tone-"] .market-analysis-fill { background:var(--market-tone); }
 
@@ -777,12 +777,12 @@
   .recommendation-percent { font-size:29px; letter-spacing:-.03em; }
   .recommendation-meta { font-size:11px; line-height:1.5; }
   /* Doğal pastel market renkleri: yalnızca market vurguları */
-  .tone-ms { --market-tone:#AAB8A5; --market-tone-bg:rgba(170,184,165,.13); }
-  .tone-goals { --market-tone:#A8B4BD; --market-tone-bg:rgba(168,180,189,.14); }
-  .tone-kg { --market-tone:#C2AAAA; --market-tone-bg:rgba(194,170,170,.14); }
-  .tone-half { --market-tone:#B6B0BD; --market-tone-bg:rgba(182,176,189,.14); }
-  .tone-corner { --market-tone:#C2B6A2; --market-tone-bg:rgba(194,182,162,.15); }
-  .tone-card { --market-tone:#B5B2AA; --market-tone-bg:rgba(181,178,170,.15); }
+  .tone-ms { --market-tone:#91A98B; --market-tone-bg:rgba(170,190,162,.34); --market-card-bg:#E1EBDD; --market-card-border:#A8BEA2; }
+  .tone-goals { --market-tone:#829EAF; --market-tone-bg:rgba(157,184,202,.34); --market-card-bg:#DFEAF1; --market-card-border:#A3BDCD; }
+  .tone-kg { --market-tone:#B58E91; --market-tone-bg:rgba(207,164,167,.34); --market-card-bg:#F0E0E0; --market-card-border:#D0AAAC; }
+  .tone-half { --market-tone:#9B8EAE; --market-tone-bg:rgba(184,169,203,.34); --market-card-bg:#EAE3F0; --market-card-border:#B9A9CA; }
+  .tone-corner { --market-tone:#AE9876; --market-tone-bg:rgba(204,184,151,.36); --market-card-bg:#F0E7D8; --market-card-border:#CFB994; }
+  .tone-card { --market-tone:#99958A; --market-tone-bg:rgba(190,186,174,.36); --market-card-bg:#E9E7E1; --market-card-border:#C3BFB3; }
   /* Örneklem güven rengi korunur; pastel ton yalnızca market etiketindedir. */
   .recommendation-item[class*="tone-"]::before { background:var(--rec-color); }
   .recommendation-item[class*="tone-"] .recommendation-market { color:var(--market-tone); }
@@ -790,12 +790,12 @@
   .bulk-pick-row[class*="tone-"] { background:var(--market-tone-bg); border-color:color-mix(in srgb,var(--market-tone) 48%,var(--border)); }
   .bulk-pick-row[class*="tone-"] .bulk-pick-market { color:var(--market-tone); }
   .bulk-pick-row[class*="tone-"] .bulk-pick-percent { color:var(--success); }
-  body.dark-mode .tone-ms { --market-tone:#AAB8A5; --market-tone-bg:rgba(170,184,165,.10); }
-  body.dark-mode .tone-goals { --market-tone:#A8B4BD; --market-tone-bg:rgba(168,180,189,.10); }
-  body.dark-mode .tone-kg { --market-tone:#C2AAAA; --market-tone-bg:rgba(194,170,170,.10); }
-  body.dark-mode .tone-half { --market-tone:#B6B0BD; --market-tone-bg:rgba(182,176,189,.10); }
-  body.dark-mode .tone-corner { --market-tone:#C2B6A2; --market-tone-bg:rgba(194,182,162,.10); }
-  body.dark-mode .tone-card { --market-tone:#B5B2AA; --market-tone-bg:rgba(181,178,170,.10); }
+  body.dark-mode .tone-ms { --market-tone:#B4CBAE; --market-tone-bg:rgba(170,190,162,.22); --market-card-bg:#29362A; --market-card-border:#60765D; }
+  body.dark-mode .tone-goals { --market-tone:#B0C8D8; --market-tone-bg:rgba(157,184,202,.22); --market-card-bg:#293641; --market-card-border:#607C8D; }
+  body.dark-mode .tone-kg { --market-tone:#D6B0B2; --market-tone-bg:rgba(207,164,167,.22); --market-card-bg:#3B2D30; --market-card-border:#805D62; }
+  body.dark-mode .tone-half { --market-tone:#C6B7D8; --market-tone-bg:rgba(184,169,203,.22); --market-card-bg:#352E3E; --market-card-border:#716181; }
+  body.dark-mode .tone-corner { --market-tone:#D2BE9D; --market-tone-bg:rgba(204,184,151,.22); --market-card-bg:#3A3429; --market-card-border:#796A4E; }
+  body.dark-mode .tone-card { --market-tone:#C5C1B5; --market-tone-bg:rgba(190,186,174,.22); --market-card-bg:#35342F; --market-card-border:#716E62; }
   @media (max-width:600px) {
     .bulk-results { padding:12px; }
     .bulk-results .recommendation-head { align-items:flex-start; flex-direction:column; }
@@ -3081,7 +3081,7 @@ async function eslestir() {
       kademeliPanel.append(title,subtitle);
       const meta=document.createElement("div");meta.className="recommendation-meta";meta.textContent="Analiz havuzu: "+arsivSatirlari.length.toLocaleString("tr-TR")+" tekil tarihsel maç · Kayıt: "+new Date(now).toLocaleString("tr-TR");kademeliPanel.appendChild(meta);
       for(const market of kademeliSonuclar){
-        const card=document.createElement("div");card.className="market-analysis-card";
+        const card=document.createElement("div");card.className="market-analysis-card "+firoMarketTone(market.title);
         const head=document.createElement("div");head.className="market-analysis-head";
         const name=document.createElement("div");name.className="market-analysis-title";name.textContent=market.title+" · "+market.labels.join(" + ");
         const count=document.createElement("span");count.className="market-analysis-count";count.textContent=market.subset.length+"/"+aktifGruplar.find(g=>g.id===market.marketId).aktifKeys.length;
