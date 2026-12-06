@@ -3146,7 +3146,8 @@ async function eslestir(matchContext = null) {
         altKombinasyonlariTara(i+1,nextSubset,nextExact,nextNear);
       }
     };
-    altKombinasyonlariTara(0,[],null,null);
+    const kademeliLimitAsildi=aktifKeys.length>10;
+    if(!kademeliLimitAsildi)altKombinasyonlariTara(0,[],null,null);
     kademeliSonuclar.sort((a,b)=>b.subset.length-a.subset.length||b.matchCount-a.matchCount);
     if(kademeliSonuclar.length){
       const storageKey="firo_kademeli_oran_analizleri_v1";
@@ -3249,6 +3250,14 @@ async function eslestir(matchContext = null) {
       if(insertionPoint&&insertionPoint.parentNode)insertionPoint.parentNode.insertBefore(kademeliPanel,insertionPoint.nextSibling);
     }else{
       const oldPanel=document.getElementById("steppedOddsAnalysis");if(oldPanel)oldPanel.remove();
+      if(kademeliLimitAsildi){
+        const limitPanel=document.createElement("section");limitPanel.id="steppedOddsAnalysis";limitPanel.className="recommendation-panel";
+        const title=document.createElement("div");title.className="recommendation-title";title.textContent="Kademeli Çapraz Oran Eşleşme Analizi";
+        const note=document.createElement("div");note.className="recommendation-subtitle";note.textContent="Hızlı ve eksiksiz kombinasyon taraması için aynı anda en fazla 10 oran seçilebilir. Şu anda "+aktifKeys.length+" oran girilmiş. Diğer marketler desteklenir; daha fazla oranı gruplar halinde analiz edin.";
+        limitPanel.append(title,note);
+        const insertionPoint=document.getElementById("commonMarketMatches");
+        if(insertionPoint&&insertionPoint.parentNode)insertionPoint.parentNode.insertBefore(limitPanel,insertionPoint.nextSibling);
+      }
     }
 
     const tercihPanel=document.getElementById("matchRecommendations");
