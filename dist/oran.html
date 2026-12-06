@@ -3190,22 +3190,18 @@ async function eslestir(matchContext = null) {
       for(let size=aktifKeys.length;size>=1;size--){
         const levelItems=kademeliSonuclar.filter(item=>item.subset.length===size);
         if(!levelItems.length)continue;
-        const level=document.createElement("details");
+        const level=document.createElement("section");
         level.className="recommendation-meta";
-        level.style.marginTop="10px";
-        level.style.border="1px solid var(--border)";
-        level.style.borderRadius="10px";
-        level.style.padding="10px";
-        if(!ilkSeviyeAcildi){level.open=true;ilkSeviyeAcildi=true;}
-        const levelSummary=document.createElement("summary");
-        levelSummary.textContent=size+"/"+aktifKeys.length+" oran kombinasyonları · "+levelItems.length.toLocaleString("tr-TR")+" sonuç";
-        levelSummary.style.cursor="pointer";
-        levelSummary.style.fontWeight="700";
-        level.appendChild(levelSummary);
+        level.style.marginTop="12px";
+        level.style.padding="10px 0";
+        const levelHeading=document.createElement("div");
+        levelHeading.textContent=size+"/"+aktifKeys.length+" oran kombinasyonları · "+levelItems.length.toLocaleString("tr-TR")+" kart";
+        levelHeading.style.fontWeight="800";
+        levelHeading.style.marginBottom="9px";
+        level.appendChild(levelHeading);
         const levelBody=document.createElement("div");
         levelBody.style.display="grid";
         levelBody.style.gap="10px";
-        levelBody.style.marginTop="10px";
         level.appendChild(levelBody);
         for(const market of levelItems){
           const card=document.createElement("div");
