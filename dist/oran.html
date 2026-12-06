@@ -776,13 +776,13 @@
   .recommendation-choice { font-size:15px; line-height:1.35; }
   .recommendation-percent { font-size:29px; letter-spacing:-.03em; }
   .recommendation-meta { font-size:11px; line-height:1.5; }
-  /* Doğal pastel market renkleri: yalnızca market vurguları */
-  .tone-ms { --market-tone:#91A98B; --market-tone-bg:rgba(170,190,162,.34); --market-card-bg:#E1EBDD; --market-card-border:#A8BEA2; }
-  .tone-goals { --market-tone:#829EAF; --market-tone-bg:rgba(157,184,202,.34); --market-card-bg:#DFEAF1; --market-card-border:#A3BDCD; }
-  .tone-kg { --market-tone:#B58E91; --market-tone-bg:rgba(207,164,167,.34); --market-card-bg:#F0E0E0; --market-card-border:#D0AAAC; }
-  .tone-half { --market-tone:#9B8EAE; --market-tone-bg:rgba(184,169,203,.34); --market-card-bg:#EAE3F0; --market-card-border:#B9A9CA; }
-  .tone-corner { --market-tone:#AE9876; --market-tone-bg:rgba(204,184,151,.36); --market-card-bg:#F0E7D8; --market-card-border:#CFB994; }
-  .tone-card { --market-tone:#99958A; --market-tone-bg:rgba(190,186,174,.36); --market-card-bg:#E9E7E1; --market-card-border:#C3BFB3; }
+  /* Market kartları: net kırmızı, turuncu, sarı, yeşil ve mavi palet */
+  .tone-ms { --market-tone:#D94A4A; --market-tone-bg:#F4BDBD; --market-card-bg:#F8DADA; --market-card-border:#E58B8B; }
+  .tone-goals { --market-tone:#E87922; --market-tone-bg:#F8D0A8; --market-card-bg:#FBE3CC; --market-card-border:#EBA66A; }
+  .tone-kg { --market-tone:#C49A00; --market-tone-bg:#F5E59A; --market-card-bg:#FBF1C7; --market-card-border:#D9BD4E; }
+  .tone-half { --market-tone:#319653; --market-tone-bg:#BCE4C7; --market-card-bg:#D9EFDF; --market-card-border:#78BE8D; }
+  .tone-corner { --market-tone:#347FC2; --market-tone-bg:#BEDAF5; --market-card-bg:#DCEBFA; --market-card-border:#82B2E0; }
+  .tone-card { --market-tone:#347FC2; --market-tone-bg:#BEDAF5; --market-card-bg:#DCEBFA; --market-card-border:#82B2E0; }
   /* Örneklem güven rengi korunur; pastel ton yalnızca market etiketindedir. */
   .recommendation-item[class*="tone-"]::before { background:var(--rec-color); }
   .recommendation-item[class*="tone-"] .recommendation-market { color:var(--market-tone); }
@@ -790,12 +790,12 @@
   .bulk-pick-row[class*="tone-"] { background:var(--market-tone-bg); border-color:color-mix(in srgb,var(--market-tone) 48%,var(--border)); }
   .bulk-pick-row[class*="tone-"] .bulk-pick-market { color:var(--market-tone); }
   .bulk-pick-row[class*="tone-"] .bulk-pick-percent { color:var(--success); }
-  body.dark-mode .tone-ms { --market-tone:#B4CBAE; --market-tone-bg:rgba(170,190,162,.22); --market-card-bg:#29362A; --market-card-border:#60765D; }
-  body.dark-mode .tone-goals { --market-tone:#B0C8D8; --market-tone-bg:rgba(157,184,202,.22); --market-card-bg:#293641; --market-card-border:#607C8D; }
-  body.dark-mode .tone-kg { --market-tone:#D6B0B2; --market-tone-bg:rgba(207,164,167,.22); --market-card-bg:#3B2D30; --market-card-border:#805D62; }
-  body.dark-mode .tone-half { --market-tone:#C6B7D8; --market-tone-bg:rgba(184,169,203,.22); --market-card-bg:#352E3E; --market-card-border:#716181; }
-  body.dark-mode .tone-corner { --market-tone:#D2BE9D; --market-tone-bg:rgba(204,184,151,.22); --market-card-bg:#3A3429; --market-card-border:#796A4E; }
-  body.dark-mode .tone-card { --market-tone:#C5C1B5; --market-tone-bg:rgba(190,186,174,.22); --market-card-bg:#35342F; --market-card-border:#716E62; }
+  body.dark-mode .tone-ms { --market-tone:#FF8585; --market-tone-bg:#623535; --market-card-bg:#402B2B; --market-card-border:#985454; }
+  body.dark-mode .tone-goals { --market-tone:#FFAD68; --market-tone-bg:#694326; --market-card-bg:#453222; --market-card-border:#A66B38; }
+  body.dark-mode .tone-kg { --market-tone:#F2D45D; --market-tone-bg:#625522; --market-card-bg:#40391F; --market-card-border:#98833B; }
+  body.dark-mode .tone-half { --market-tone:#79D995; --market-tone-bg:#28543A; --market-card-bg:#203D2D; --market-card-border:#47865B; }
+  body.dark-mode .tone-corner { --market-tone:#83BFFF; --market-tone-bg:#294D70; --market-card-bg:#20374D; --market-card-border:#4D7DA9; }
+  body.dark-mode .tone-card { --market-tone:#83BFFF; --market-tone-bg:#294D70; --market-card-bg:#20374D; --market-card-border:#4D7DA9; }
   @media (max-width:600px) {
     .bulk-results { padding:12px; }
     .bulk-results .recommendation-head { align-items:flex-start; flex-direction:column; }
