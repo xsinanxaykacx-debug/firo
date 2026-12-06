@@ -2274,7 +2274,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
   heading.textContent = "Toplu Analiz – Her Maçın En Yüksek 5 Tercihi";
   const subtitle = document.createElement("div");
   subtitle.className = "recommendation-subtitle";
-  subtitle.textContent = "Her maçta yalnızca bültenden güncel oranı okunabilen marketler arasından tarihsel gerçekleşme yüzdesi en yüksek 5 tercih gösterilir. Oranı bulunmayan marketler öneri listesine alınmaz. Seçilen maçların tamamı listelenir; maçlar arasında ilk 5 ile sınırlama yapılmaz.";
+  subtitle.textContent = "Her maçta her marketin seçili oranları önce birlikte aranır; eşleşme yoksa oranlar tek tek aranır (önce birebir, sonra ±0,05). Her market kendi tarihsel eşleşme havuzundan hesaplanır. Güncel oranı bulunan marketlerden en yüksek 5 tercih gösterilir; seçilen maçların tamamı listelenir.";
   head.append(heading, subtitle);
   output.appendChild(head);
 
@@ -3180,7 +3180,7 @@ async function eslestir() {
       const head=document.createElement("div");head.className="recommendation-head";
       const intro=document.createElement("div");
       const title=document.createElement("div");title.className="recommendation-title";title.textContent="Maçın Öne Çıkan Tercihleri";
-      const subtitle=document.createElement("div");subtitle.className="recommendation-subtitle";subtitle.textContent="İşaretlenen oranlarla eşleşen tarihsel maçlar baz alınır; bu maçların MS, İY, KG, Alt/Üst ve diğer desteklenen market sonuçları birlikte taranır. En yüksek 5 gerçekleşme yüzdesi gösterilir.";
+      const subtitle=document.createElement("div");subtitle.className="recommendation-subtitle";subtitle.textContent="Her markette seçili oranların tamamı önce birlikte eşleştirilir; eşleşme yoksa oranlar tek tek (birebir, ardından ±0,05) aranır. Yüzdeler ilgili marketin kendi tarihsel eşleşme havuzundan hesaplanır; en yüksek 5 tercih gösterilir.";
       intro.append(title,subtitle);head.appendChild(intro);tercihPanel.appendChild(head);
       if(!oneriler.length){
         const empty=document.createElement("div");empty.className="recommendation-empty";empty.textContent=window.FIRO_TOPLU_ANALIZ_AKTIF?"Eşleşen maç havuzunda geçerli tarihsel sonucu olan tercih bulunamadı.":"Eşleşen maç havuzunda en az "+MIN_ORNEKLEM+" geçerli sonuç içeren tercih bulunamadı.";tercihPanel.appendChild(empty);
