@@ -3107,7 +3107,7 @@ async function eslestir(matchContext = null) {
           valid++;
           if(actual===expected)hits++;
         }
-        return {key,label:(group?.title||"Market")+" · "+expected,expected,valid,hits,percent:valid?hits/valid*100:0};
+        return {key,label:(group?.title||"Market")+" · "+expected,outcome:expected,expected,valid,hits,percent:valid?hits/valid*100:0};
       });
       let jointValid=0,jointHits=0;
       for(const row of found){
@@ -3187,7 +3187,7 @@ async function eslestir(matchContext = null) {
         for(const stat of market.keyStats){
           const line=document.createElement("div");line.className="market-analysis-outcome";
           const label=document.createElement("strong");label.className="market-analysis-outcome-label";label.textContent=stat.outcome+":";
-          const hits=document.createElement("span");hits.className="market-analysis-outcome-count";hits.textContent=stat.hits.toLocaleString("tr-TR")+" maç";
+          const hits=document.createElement("span");hits.className="market-analysis-outcome-count";hits.textContent=stat.hits.toLocaleString("tr-TR")+" / "+stat.valid.toLocaleString("tr-TR")+" geçerli maç";
           const percent=document.createElement("span");percent.className="market-analysis-outcome-percent "+(stat.percent>=60?"is-high":stat.percent>=30?"is-mid":"is-low");percent.textContent="%"+stat.percent.toFixed(1).replace(".",",");
           line.append(label,hits,percent);outcomes.appendChild(line);
         }
@@ -3198,7 +3198,7 @@ async function eslestir(matchContext = null) {
         body.appendChild(foot);
         if(market.matchedMatches&&market.matchedMatches.length){
           const details=document.createElement("details");details.className="recommendation-meta";details.style.marginTop="8px";
-          const summary=document.createElement("summary");summary.textContent="Eşleşen maçları göster ("+market.matchedMatches.length.toLocaleString("tr-TR")+")";summary.style.cursor="pointer";summary.style.fontWeight="600";details.appendChild(summary);
+          const summary=document.createElement("summary");summary.textContent="Eşleşen maçları göster ("+market.matchedTotal.toLocaleString("tr-TR")+")";summary.style.cursor="pointer";summary.style.fontWeight="600";details.appendChild(summary);
           const list=document.createElement("div");list.style.display="grid";list.style.gap="7px";list.style.marginTop="9px";
           const visible=market.matchedMatches.slice(0,25);
           for(const match of visible){
