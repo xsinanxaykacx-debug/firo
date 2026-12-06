@@ -2585,15 +2585,21 @@ async function mackolikBultenMaciniSec(match, button, options = {}) {
 
     if (!available) throw new Error("Maçkolik maç sayfasında bu maç için okunabilir oran bulunamadı.");
 
-    durum.className = "status-msg status-ok";
-    durum.textContent = "Maçkolik bülteninden " + available + " oran aktarıldı. Tarihsel analiz başlatılıyor...";
+    if (durum) {
+      durum.className = "status-msg status-ok";
+      durum.textContent = "Maçkolik bülteninden " + available + " oran aktarıldı. Tarihsel analiz başlatılıyor...";
+    }
     status.textContent = "Oranlar aktarıldı · " + available + " oran · " + match.league;
     if (!options.silent) document.getElementById("refEvSahibi").scrollIntoView({ behavior: "smooth", block: "center" });
     await eslestir(match);
   } catch (error) {
     status.textContent = "Maç seçimi tamamlanamadı";
-    durum.className = "status-msg status-err";
-    durum.textContent = "Maçkolik maç oranları alınamadı: " + error.message;
+    if (durum) {
+      durum.className = "status-msg status-err";
+      durum.textContent = "Maçkolik maç oranları alınamadı: " + error.message;
+    } else {
+      console.error("Maçkolik maç oranları alınamadı:", error);
+    }
   } finally {
     button.disabled = false;
   }
@@ -2601,8 +2607,10 @@ async function mackolikBultenMaciniSec(match, button, options = {}) {
 
 async function referansCek() {
   const durum = document.getElementById("durum");
-  durum.className = "status-msg";
-  durum.textContent = "Çekiliyor...";
+  if (durum) {
+    durum.className = "status-msg";
+    durum.textContent = "Çekiliyor...";
+  }
   
   const checkedBoxes = Array.from(document.querySelectorAll('.ref-check:checked')).map(cb => cb.id.replace('chk_', ''));
   const checkAll = checkedBoxes.length === 0;
@@ -2731,11 +2739,17 @@ async function referansCek() {
       fill("MS15_" + keySuffix, markets["Maç Sonucu ve (1,5) Alt/Üst"][sec]);
     }
 
-    durum.className = cekilenOranlar > 0 ? "status-msg status-ok" : "status-msg status-warn";
-    durum.textContent = cekilenOranlar > 0 ? `${cekilenPazarlar} pazar / ${cekilenOranlar} oran bulundu.` : "Sayfa açıldı ancak okunabilir oran bulunamadı; Mackolik sayfa yapısı değişmiş olabilir.";
+    if (durum) {
+      durum.className = cekilenOranlar > 0 ? "status-msg status-ok" : "status-msg status-warn";
+      durum.textContent = cekilenOranlar > 0 ? `${cekilenPazarlar} pazar / ${cekilenOranlar} oran bulundu.` : "Sayfa açıldı ancak okunabilir oran bulunamadı; Mackolik sayfa yapısı değişmiş olabilir.";
+    }
   } catch (e) {
-    durum.className = "status-msg status-err";
-    durum.textContent = "Hata: " + e.message;
+    if (durum) {
+      durum.className = "status-msg status-err";
+      durum.textContent = "Hata: " + e.message;
+    } else {
+      console.error("Maçkolik oranları alınamadı:", e);
+    }
   }
 }
 
