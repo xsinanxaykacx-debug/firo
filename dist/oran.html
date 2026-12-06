@@ -709,9 +709,8 @@
   th,td { padding:9px 11px; }
 
 
-  .kademeli-analysis-heading { display:flex; align-items:baseline; gap:8px; min-width:0; white-space:nowrap; overflow:hidden; }
-  .kademeli-analysis-heading .recommendation-title { flex:0 0 auto; margin:0; }
-  .kademeli-analysis-selected { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:650; color:var(--muted); }
+  .kademeli-analysis-heading { display:block; min-width:0; overflow:hidden; }
+  .kademeli-analysis-heading .recommendation-title { margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
   .market-analysis-card { display:block; }
   .market-analysis-card > .market-analysis-head { display:flex; list-style:none; cursor:pointer; align-items:center; justify-content:space-between; gap:8px; margin:0; padding:0; }
   .market-analysis-card > .market-analysis-head::-webkit-details-marker { display:none; }
@@ -720,7 +719,7 @@
   .market-analysis-card[open] > .market-analysis-head::before { transform:rotate(90deg); }
   .market-analysis-card > .market-analysis-head .market-analysis-count { order:1; margin-left:auto; }
   .market-analysis-body { padding-top:0; }
-  @media(max-width:600px) { .kademeli-analysis-heading .recommendation-title { font-size:13px; } .kademeli-analysis-selected { font-size:11px; } }
+  @media(max-width:600px) { .kademeli-analysis-heading .recommendation-title { font-size:12px; } }
   .market-analysis-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin:12px 0 14px; }
   .market-analysis-card { border:1px solid var(--border); border-radius:12px; padding:15px; background:var(--surface); min-width:0; }
   .market-analysis-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
@@ -3105,9 +3104,9 @@ async function eslestir(matchContext = null) {
         localStorage.setItem(storageKey,JSON.stringify(history.slice(0,100)));
       }catch(storageError){console.warn("Kademeli analiz tarayıcıya kaydedilemedi:",storageError);}
       const heading=document.createElement("div");heading.className="kademeli-analysis-heading";
-      const title=document.createElement("div");title.className="recommendation-title";title.textContent="Kademeli Oran Eşleşme Analizi";
-      const selected=document.createElement("div");selected.className="kademeli-analysis-selected";selected.textContent=matchLabel?"- Seçilen maç: "+matchLabel+" "+(selectedMatch.date||"")+(selectedMatch.league?" · "+selectedMatch.league:""):"";
-      heading.append(title,selected);kademeliPanel.appendChild(heading);
+      const title=document.createElement("div");title.className="recommendation-title";
+      title.textContent="Kademeli Oran Eşleşme Analizi"+(matchLabel?" - Seçilen maç: "+matchLabel:"")+(selectedMatch.date?" · "+selectedMatch.date:"")+(selectedMatch.league?" · "+selectedMatch.league:"");
+      heading.appendChild(title);kademeliPanel.appendChild(heading);
       const subtitle=document.createElement("div");subtitle.className="recommendation-subtitle";
       subtitle.textContent="Her markette önce tüm girilen oranlar, ardından ikili ve tekli oran kombinasyonları ayrı ayrı aranır. Tam eşleşme varsa birebir sonuç, yoksa ±0,05 tolerans kullanılır. Sonuçlar bu tarayıcıya otomatik kaydedilir.";
       kademeliPanel.appendChild(subtitle);
