@@ -3064,7 +3064,7 @@ async function eslestir() {
         for(const row of found){const outcome=group.getOutcome(row);if(counts.has(outcome)){counts.set(outcome,counts.get(outcome)+1);valid++;}}
         const labels=subset.map(key=>group.outcomes[group.keys.indexOf(key)]||cols[key]);
         const outcomeStats=group.outcomes.map(outcome=>({outcome,hits:counts.get(outcome)||0,percent:valid?(counts.get(outcome)||0)/valid*100:0}));
-        kademeliSonuclar.push({marketId:group.id,title:group.title,subset:subset.slice(),labels,matchCount:found.length,validCount:valid,matchRate:arsivSatirlari.length?found.length/arsivSatirlari.length*100:0,method:exact.length?"Birebir":"±0,05 tolerans",outcomes:outcomeStats});
+        kademeliSonuclar.push({marketId:group.id,title:group.title,subset:subset.slice(),labels,matchCount:found.length,validCount:valid,matchRate:arsivSatirlari.length?found.length/arsivSatirlari.length*100:0,method:exact.length?"Birebir":"±0,05 tolerans",outcomes:outcomeStats,matchedMatches:found.map(row=>({date:String(row["Tarih"]||""),time:String(row["Saat"]||""),league:String(row["Lig/Sezon"]||""),home:String(row["Ev Sahibi"]||""),away:String(row["Deplasman"]||""),ht:String(row["İY Skor"]||""),score:String(row["Skor"]||""),id:String(row["Maç ID"]||row["Maç Id"]||"")}))});
       }
     }
     if(kademeliSonuclar.length){
@@ -3103,7 +3103,24 @@ async function eslestir() {
         card.appendChild(outcomes);
         const foot=document.createElement("div");foot.className="recommendation-meta";
         foot.textContent="Eşleşme oranı: %"+market.matchRate.toFixed(2).replace(".",",")+" · Yüzdeler yalnızca geçerli skoru bulunan eşleşmeler üzerinden hesaplanır.";
-        card.appendChild(foot);kademeliPanel.appendChild(card);
+        card.appendChild(foot);
+        if(market.matchedMatches&&market.matchedMatches.length){
+          const details=document.createElement("details");details.className="recommendation-meta";details.style.marginTop="8px";
+          const summary=document.createElement("summary");summary.textContent="Eşleşen maçları göster ("+market.matchedMatches.length.toLocaleString("tr-TR")+")";summary.style.cursor="pointer";summary.style.fontWeight="600";details.appendChild(summary);
+          const list=document.createElement("div");list.style.display="grid";list.style.gap="7px";list.style.marginTop="9px";
+          const visible=market.matchedMatches.slice(0,25);
+          for(const match of visible){
+            const item=document.createElement("div");item.style.padding="8px 10px";item.style.border="1px solid var(--border)";item.style.borderRadius="8px";item.style.background="var(--surface-2)";
+            const teams=document.createElement("div");teams.style.fontWeight="600";teams.textContent=(match.home||"Ev sahibi bilinmiyor")+" – "+(match.away||"Deplasman bilinmiyor");
+            const metaLine=document.createElement("div");metaLine.style.marginTop="3px";metaLine.textContent=[match.date,match.time,match.league].filter(Boolean).join(" · ");
+            const score=document.createElement("div");score.style.marginTop="3px";score.textContent="Skor: "+(match.score||"Yok")+(match.ht?" · İY: "+match.ht:"")+(match.id?" · ID: "+match.id:"");
+            item.append(teams,metaLine,score);list.appendChild(item);
+          }
+          details.appendChild(list);
+          if(market.matchedMatches.length>visible.length){const more=document.createElement("div");more.style.marginTop="7px";more.textContent="İlk 25 maç gösteriliyor. Toplam eşleşme: "+market.matchedMatches.length.toLocaleString("tr-TR")+".";details.appendChild(more);}
+          card.appendChild(details);
+        }
+        kademeliPanel.appendChild(card);
       }
       const historyInfo=document.createElement("div");historyInfo.className="recommendation-meta";
       try{const history=JSON.parse(localStorage.getItem(storageKey)||"[]");historyInfo.textContent="Bu tarayıcıda saklanan kademeli analiz kaydı: "+(Array.isArray(history)?history.length:0)+" · Aynı oranlarla yeniden analiz edildiğinde son kayıt güncellenir.";}catch(_){historyInfo.textContent="Analiz sonuçları bu tarayıcıda saklanır.";}
