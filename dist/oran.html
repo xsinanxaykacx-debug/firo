@@ -3147,7 +3147,17 @@ async function eslestir(matchContext = null) {
       }
     };
     const kademeliLimitAsildi=aktifKeys.length>10;
-    if(!kademeliLimitAsildi)altKombinasyonlariTara(0,[],null,null);
+    if(!kademeliLimitAsildi){
+      altKombinasyonlariTara(0,[],null,null);
+    }else{
+      // Çok sayıda oran girildiğinde tüm 2^n kombinasyonları tarayıcıyı kilitlemesin;
+      // yine de kademeli kart alanı boş kalmasın: her seçili oran için 1/n kartı üret.
+      for(const key of aktifKeys){
+        const index=oranIndeksleri.get(key);
+        const result=kayitSonucuOlustur([key],index.exact,index.near);
+        if(result)kademeliSonuclar.push(result);
+      }
+    }
     kademeliSonuclar.sort((a,b)=>b.subset.length-a.subset.length||b.matchCount-a.matchCount);
     if(kademeliSonuclar.length){
       const storageKey="firo_kademeli_oran_analizleri_v1";
@@ -3171,7 +3181,9 @@ async function eslestir(matchContext = null) {
       heading.appendChild(title);record.appendChild(heading);kademeliPanel.appendChild(record);
       const recordBody=document.createElement("div");recordBody.className="kademeli-record-body";record.appendChild(recordBody);
       const subtitle=document.createElement("div");subtitle.className="recommendation-subtitle";
-      subtitle.textContent="Seçilen bütün marketlerdeki oranların tüm çapraz kombinasyonları aranır. Her kombinasyonda önce birebir, eşleşme yoksa ±0,05 tolerans kullanılır. Aynı tarihsel maç farklı kombinasyonlarda bağımsız eşleşebilir.";
+      subtitle.textContent=kademeliLimitAsildi
+        ?"Çok sayıda oran seçildiği için performans sınırı nedeniyle bu çalıştırmada her oran için ayrı 1/"+aktifKeys.length+" eşleşme kartı gösteriliyor. Daha az oranla yeniden analiz edildiğinde 2'li ve üzeri çapraz kombinasyon kartları da üretilir. Her kartta önce birebir, eşleşme yoksa ±0,05 tolerans kullanılır."
+        :"Seçilen bütün marketlerdeki oranların tüm çapraz kombinasyonları aranır. Her kombinasyonda önce birebir, eşleşme yoksa ±0,05 tolerans kullanılır. Aynı tarihsel maç farklı kombinasyonlarda bağımsız eşleşebilir.";
       recordBody.appendChild(subtitle);
       const meta=document.createElement("div");meta.className="recommendation-meta";meta.textContent="Analiz havuzu: "+arsivSatirlari.length.toLocaleString("tr-TR")+" tekil tarihsel maç · Kayıt: "+new Date(now).toLocaleString("tr-TR");recordBody.appendChild(meta);
       let ilkSeviyeAcildi=false;
