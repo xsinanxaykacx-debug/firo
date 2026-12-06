@@ -3379,6 +3379,7 @@ async function eslestir(matchContext = null) {
               card.setAttribute("aria-pressed","true");
               TUM_ESLESENLER=rows;
               GORUNEN_ESLESENLER=[...rows];
+              SON_ARAMA_ORAN_ESLESTIRMESI=true;
               AKTIF_KART_FILTRE="";
               SIRALAMA_SUTUN="";
               SIRALAMA_YON=1;
@@ -3642,6 +3643,7 @@ function eslesenMaclariTemizle() {
   // Yalnızca Eşleşen Maçlar kartının sonuçlarını temizle; oran girişlerine dokunma.
   TUM_ESLESENLER = [];
   GORUNEN_ESLESENLER = [];
+  SON_ARAMA_ORAN_ESLESTIRMESI = false;
   AKTIF_KART_FILTRE = "";
   SIRALAMA_SUTUN = "";
   SIRALAMA_YON = 1;
