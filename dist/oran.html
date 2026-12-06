@@ -777,10 +777,15 @@
     .bulk-result-percent { padding:6px 7px; font-size:17px; }
     .bulk-result-meta { font-size:10px; }
   }
-  .bulk-match-list { display:grid; gap:16px; }
-  .bulk-match-group { padding:13px; border:1px solid var(--border); border-radius:12px; background:var(--surface); }
-  .bulk-match-heading { margin-bottom:10px; color:var(--text); font-size:13px; font-weight:850; }
-  .bulk-match-group .recommendation-list { grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:10px; }
+  .bulk-match-list { display:grid; gap:7px; }
+  .bulk-match-group { display:flex; align-items:center; flex-wrap:wrap; gap:7px 14px; min-width:0; padding:8px 11px; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
+  .bulk-match-heading { flex:0 0 auto; margin:0; color:var(--text); font-size:12px; font-weight:850; white-space:nowrap; }
+  .bulk-picks-list { display:flex; align-items:center; flex:1 1 420px; flex-wrap:wrap; gap:5px 14px; min-width:0; }
+  .bulk-pick-row { display:inline-flex; align-items:baseline; gap:5px; min-width:0; white-space:nowrap; font-size:12px; line-height:1.5; }
+  .bulk-pick-market { color:var(--muted); }
+  .bulk-pick-choice { color:var(--text); font-weight:700; }
+  .bulk-pick-percent { color:var(--success); font-weight:850; font-variant-numeric:tabular-nums; }
+  .bulk-match-failed { color:var(--muted); font-size:11px; }
   .bulletin-toolbar .btn-primary { white-space:nowrap; }
   .bulletin-status { color:var(--muted); font-size:11px; }
   .bulletin-list { display:block; margin:10px 0 18px; overflow-x:auto; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
@@ -2152,37 +2157,30 @@ async function mackolikSecilenleriTopluAnalizEt() {
 
       if (group.failed) {
         const failed = document.createElement("div");
-        failed.className = "bulk-result-item failed";
+        failed.className = "bulk-match-failed";
         failed.textContent = group.reason;
         section.appendChild(failed);
       } else {
-        const cards = document.createElement("div");
-        cards.className = "recommendation-list";
+        const picks = document.createElement("div");
+        picks.className = "bulk-picks-list";
         group.recommendations.forEach((item, index) => {
           totalPicks++;
-          const card = document.createElement("article");
-          card.className = "bulk-result-item";
-          const rankEl = document.createElement("div");
-          rankEl.className = "bulk-result-rank";
-          rankEl.textContent = (index + 1) + ".";
-          const info = document.createElement("div");
-          const marketEl = document.createElement("div");
-          marketEl.className = "bulk-result-market";
+          const pick = document.createElement("div");
+          pick.className = "bulk-pick-row";
+          pick.title = [item.currentOdds ? "Güncel oran: " + item.currentOdds : "Güncel oran yok", item.meta, ...item.extra].filter(Boolean).join(" · ");
+          const marketEl = document.createElement("span");
+          marketEl.className = "bulk-pick-market";
           marketEl.textContent = item.market;
-          const choiceEl = document.createElement("div");
-          choiceEl.className = "bulk-result-choice";
+          const choiceEl = document.createElement("span");
+          choiceEl.className = "bulk-pick-choice";
           choiceEl.textContent = item.choice;
-          info.append(marketEl, choiceEl);
-          const percentEl = document.createElement("div");
-          percentEl.className = "bulk-result-percent";
+          const percentEl = document.createElement("span");
+          percentEl.className = "bulk-pick-percent";
           percentEl.textContent = "%" + item.percent.toFixed(1).replace(".", ",");
-          const metaEl = document.createElement("div");
-          metaEl.className = "bulk-result-meta";
-          metaEl.textContent = [item.currentOdds ? "Güncel oran: " + item.currentOdds : "Güncel oran yok", item.meta, ...item.extra].filter(Boolean).join(" · ");
-          card.append(rankEl, info, percentEl, metaEl);
-          cards.appendChild(card);
+          pick.append(marketEl, choiceEl, percentEl);
+          picks.appendChild(pick);
         });
-        section.appendChild(cards);
+        section.appendChild(picks);
       }
       list.appendChild(section);
     }
