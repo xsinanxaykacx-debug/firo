@@ -3127,25 +3127,51 @@ async function eslestir() {
         const pay=z*Math.sqrt((p*(1-p)/toplam)+(z2/(4*toplam*toplam)))/den;
         return [Math.max(0,merkez-pay)*100,Math.min(1,merkez+pay)*100];
       };
-      // Oran seçimi yalnızca tarihsel maç havuzunu belirler.
-      // Tercihler, bu ortak eşleşme havuzundaki TÜM desteklenen market sonuçlarından hesaplanır.
+      // Her market bağımsız değerlendirilir: önce seçili oranların tamamı birlikte,
+      // eşleşme yoksa her seçili oran ayrı ayrı (birebir, ardından ±0,05) aranır.
       const oneriler=[];
-      for(const market of gruplar){
+      const tekilMarketEslestirmeleri=(market,key)=>{
+        const hedef=targets[key];
+        const exact=adaylar.filter(row=>oranUygunMu(sayiAl(row[cols[key]]),hedef));
+        if(exact.length)return {rows:exact,type:"Tam",method:"Tekli birebir eşleşme · "+cols[key]};
+        const min=altSinir(hedef),max=ustSinir(hedef);
+        const near=adaylar.filter(row=>{
+          const value=sayiAl(row[cols[key]]);
+          return value!==null&&value>=min-1e-9&&value<=max+1e-9;
+        });
+        return {rows:near,type:near.length?"Yakın eşleşme":"Yok",method:"Tekli ±0,05 eşleşme · "+cols[key]};
+      };
+      const onerileriHavuzaEkle=(market,rows,method)=>{
         const sayac=new Map(market.outcomes.map(outcome=>[outcome,0]));
         let gecerli=0;
-        for(const row of eslesenler){
+        for(const row of rows){
           const outcome=market.getOutcome(row);
           if(!sayac.has(outcome))continue;
           sayac.set(outcome,sayac.get(outcome)+1);
           gecerli++;
         }
-        if(gecerli<MIN_ORNEKLEM)continue;
+        if(gecerli<MIN_ORNEKLEM)return;
         for(const hedefSonuc of market.outcomes){
           const isabet=sayac.get(hedefSonuc)||0;
-          if(isabet>0) oneriler.push({
-            market:market.title,choice:hedefSonuc,percent:isabet/gecerli*100,count:gecerli,
-            hits:isabet,method:"Seçilen oranlarla eşleşen ortak tarihsel maç havuzu"
+          if(isabet>0)oneriler.push({
+            market:market.title,choice:hedefSonuc,percent:isabet/gecerli*100,
+            count:gecerli,hits:isabet,method
           });
+        }
+      };
+      for(const market of aktifGruplar){
+        const combined=marketSonuclari.find(item=>item.id===market.id);
+        if(combined&&combined.rows.length){
+          onerileriHavuzaEkle(market,combined.rows,
+            combined.type==="Tam"?"Birlikte birebir eşleşme":"Birlikte ±0,05 eşleşme");
+          continue;
+        }
+        // Birlikte eşleşme yoksa marketteki her seçili oran kendi tarihsel havuzunu kullanır.
+        for(const key of market.aktifKeys){
+          const individual=tekilMarketEslestirmeleri(market,key);
+          if(individual.rows.length){
+            onerileriHavuzaEkle(market,individual.rows,individual.method);
+          }
         }
       }
 
