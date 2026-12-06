@@ -2969,11 +2969,11 @@ async function eslestir(matchContext = null) {
       if(!marketSonuclari.length){marketCardsEl.style.display="none";return;}
       marketCardsEl.style.display="grid";
       const fmt=n=>Number(n).toLocaleString("tr-TR");
-      const selectedIds=sourceRows?new Set(sourceRows.map(kademeliMacKimligi)):null;
+      // Seçilen KDO'nun eşleşme havuzundaki TÜM maçları her market için sonuç kaynağıdır.
+      // Başka marketin oranının da ayrıca eşleşmesini şart koşma; yalnızca skor/sonuçları oku.
       const visibleMarkets=marketSonuclari.map(market=>{
-        if(!selectedIds)return market;
-        const rows=market.rows.filter(row=>selectedIds.has(kademeliMacKimligi(row)));
-        return {...market,rows,matched:rows.length};
+        if(!sourceRows)return market;
+        return {...market,rows:sourceRows,matched:sourceRows.length};
       });
       if(selectedKdoLabel){
         const context=document.createElement("div");
