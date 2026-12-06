@@ -3247,6 +3247,7 @@ async function eslestir(matchContext = null) {
       try{const history=JSON.parse(localStorage.getItem(storageKey)||"[]");historyInfo.textContent="Bu tarayıcıda saklanan kademeli analiz kaydı: "+(Array.isArray(history)?history.length:0)+" · Aynı oranlarla yeniden analiz edildiğinde son kayıt güncellenir.";}catch(_){historyInfo.textContent="Analiz sonuçları bu tarayıcıda saklanır.";}
       recordBody.appendChild(historyInfo);
       const insertionPoint=document.getElementById("commonMarketMatches");
+      kademeliPanel.style.display="block";
       if(insertionPoint&&insertionPoint.parentNode)insertionPoint.parentNode.insertBefore(kademeliPanel,insertionPoint.nextSibling);
     }else{
       const oldPanel=document.getElementById("steppedOddsAnalysis");if(oldPanel)oldPanel.remove();
@@ -3255,6 +3256,7 @@ async function eslestir(matchContext = null) {
         const title=document.createElement("div");title.className="recommendation-title";title.textContent="Kademeli Çapraz Oran Eşleşme Analizi";
         const note=document.createElement("div");note.className="recommendation-subtitle";note.textContent="Hızlı ve eksiksiz kombinasyon taraması için aynı anda en fazla 10 oran seçilebilir. Şu anda "+aktifKeys.length+" oran girilmiş. Diğer marketler desteklenir; daha fazla oranı gruplar halinde analiz edin.";
         limitPanel.append(title,note);
+        limitPanel.style.display="block";
         const insertionPoint=document.getElementById("commonMarketMatches");
         if(insertionPoint&&insertionPoint.parentNode)insertionPoint.parentNode.insertBefore(limitPanel,insertionPoint.nextSibling);
       }
