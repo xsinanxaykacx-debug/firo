@@ -771,12 +771,13 @@
   .tone-half { --market-tone:#B6B0BD; --market-tone-bg:rgba(182,176,189,.14); }
   .tone-corner { --market-tone:#C2B6A2; --market-tone-bg:rgba(194,182,162,.15); }
   .tone-card { --market-tone:#B5B2AA; --market-tone-bg:rgba(181,178,170,.15); }
-  .recommendation-item[class*="tone-"]::before { background:var(--market-tone); }
-  .recommendation-item[class*="tone-"] .recommendation-market,
-  .recommendation-item[class*="tone-"] .recommendation-percent { color:var(--market-tone); }
+  /* Örneklem güven rengi korunur; pastel ton yalnızca market etiketindedir. */
+  .recommendation-item[class*="tone-"]::before { background:var(--rec-color); }
+  .recommendation-item[class*="tone-"] .recommendation-market { color:var(--market-tone); }
+  .recommendation-item[class*="tone-"] .recommendation-percent { color:var(--rec-color); }
   .bulk-pick-row[class*="tone-"] { background:var(--market-tone-bg); border-color:color-mix(in srgb,var(--market-tone) 48%,var(--border)); }
-  .bulk-pick-row[class*="tone-"] .bulk-pick-market,
-  .bulk-pick-row[class*="tone-"] .bulk-pick-percent { color:var(--market-tone); }
+  .bulk-pick-row[class*="tone-"] .bulk-pick-market { color:var(--market-tone); }
+  .bulk-pick-row[class*="tone-"] .bulk-pick-percent { color:var(--success); }
   body.dark-mode .tone-ms { --market-tone:#AAB8A5; --market-tone-bg:rgba(170,184,165,.10); }
   body.dark-mode .tone-goals { --market-tone:#A8B4BD; --market-tone-bg:rgba(168,180,189,.10); }
   body.dark-mode .tone-kg { --market-tone:#C2AAAA; --market-tone-bg:rgba(194,170,170,.10); }
@@ -813,7 +814,7 @@
   .bulk-pick-row .bulk-pick-choice,
   .bulk-pick-row .bulk-pick-metric-label,
   .bulk-pick-row .bulk-pick-odds { color:var(--text); }
-  .bulk-pick-row .bulk-pick-percent { color:var(--market-tone,var(--muted)); }
+  .bulk-pick-row .bulk-pick-percent { color:var(--success); }
   .bulk-match-failed { align-self:center; color:var(--muted); font-size:11px; }
   @media (max-width:1050px) {
     .bulk-match-group { grid-template-columns:minmax(135px,155px) minmax(0,1fr); gap:7px; }
