@@ -764,6 +764,25 @@
   .recommendation-choice { font-size:15px; line-height:1.35; }
   .recommendation-percent { font-size:29px; letter-spacing:-.03em; }
   .recommendation-meta { font-size:11px; line-height:1.5; }
+  /* Doğal pastel market renkleri: yalnızca market vurguları */
+  .tone-ms { --market-tone:#AAB8A5; --market-tone-bg:rgba(170,184,165,.13); }
+  .tone-goals { --market-tone:#A8B4BD; --market-tone-bg:rgba(168,180,189,.14); }
+  .tone-kg { --market-tone:#C2AAAA; --market-tone-bg:rgba(194,170,170,.14); }
+  .tone-half { --market-tone:#B6B0BD; --market-tone-bg:rgba(182,176,189,.14); }
+  .tone-corner { --market-tone:#C2B6A2; --market-tone-bg:rgba(194,182,162,.15); }
+  .tone-card { --market-tone:#B5B2AA; --market-tone-bg:rgba(181,178,170,.15); }
+  .recommendation-item[class*="tone-"]::before { background:var(--market-tone); }
+  .recommendation-item[class*="tone-"] .recommendation-market,
+  .recommendation-item[class*="tone-"] .recommendation-percent { color:var(--market-tone); }
+  .bulk-pick-row[class*="tone-"] { background:var(--market-tone-bg); border-color:color-mix(in srgb,var(--market-tone) 48%,var(--border)); }
+  .bulk-pick-row[class*="tone-"] .bulk-pick-market,
+  .bulk-pick-row[class*="tone-"] .bulk-pick-percent { color:var(--market-tone); }
+  body.dark-mode .tone-ms { --market-tone:#AAB8A5; --market-tone-bg:rgba(170,184,165,.10); }
+  body.dark-mode .tone-goals { --market-tone:#A8B4BD; --market-tone-bg:rgba(168,180,189,.10); }
+  body.dark-mode .tone-kg { --market-tone:#C2AAAA; --market-tone-bg:rgba(194,170,170,.10); }
+  body.dark-mode .tone-half { --market-tone:#B6B0BD; --market-tone-bg:rgba(182,176,189,.10); }
+  body.dark-mode .tone-corner { --market-tone:#C2B6A2; --market-tone-bg:rgba(194,182,162,.10); }
+  body.dark-mode .tone-card { --market-tone:#B5B2AA; --market-tone-bg:rgba(181,178,170,.10); }
   @media (max-width:600px) {
     .bulk-results { padding:12px; }
     .bulk-results .recommendation-head { align-items:flex-start; flex-direction:column; }
@@ -789,33 +808,12 @@
   .bulk-pick-metric-label { color:var(--muted); font-size:7px; font-weight:800; letter-spacing:0; }
   .bulk-pick-odds { color:var(--text); font-size:9px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .bulk-pick-percent { color:var(--success); font-size:10px; font-weight:900; font-variant-numeric:tabular-nums; text-align:left; white-space:nowrap; }
-  .bulk-pick-row:nth-child(5n+1) { background:#d94a4a; border-color:#d94a4a; color:#fff; }
-  .bulk-pick-row:nth-child(5n+2) { background:#e58a2b; border-color:#e58a2b; color:#fff; }
-  .bulk-pick-row:nth-child(5n+3) { background:#d6ad24; border-color:#d6ad24; color:#252525; }
-  .bulk-pick-row:nth-child(5n+4) { background:#269b62; border-color:#269b62; color:#fff; }
-  .bulk-pick-row:nth-child(5n) { background:#2878c8; border-color:#2878c8; color:#fff; }
-  .bulk-pick-row:nth-child(5n+1) .bulk-pick-market,  .bulk-pick-row:nth-child(5n+1) .bulk-pick-choice,
-  .bulk-pick-row:nth-child(5n+1) .bulk-pick-metric-label,  .bulk-pick-row:nth-child(5n+1) .bulk-pick-odds,
-  .bulk-pick-row:nth-child(5n+1) .bulk-pick-percent,  .bulk-pick-row:nth-child(5n+2) .bulk-pick-market,
-  .bulk-pick-row:nth-child(5n+2) .bulk-pick-choice,
-  .bulk-pick-row:nth-child(5n+2) .bulk-pick-metric-label,
-  .bulk-pick-row:nth-child(5n+2) .bulk-pick-odds,
-  .bulk-pick-row:nth-child(5n+2) .bulk-pick-percent,
-  .bulk-pick-row:nth-child(5n+4) .bulk-pick-market,
-  .bulk-pick-row:nth-child(5n+4) .bulk-pick-choice,
-  .bulk-pick-row:nth-child(5n+4) .bulk-pick-metric-label,
-  .bulk-pick-row:nth-child(5n+4) .bulk-pick-odds,
-  .bulk-pick-row:nth-child(5n+4) .bulk-pick-percent,
-  .bulk-pick-row:nth-child(5n) .bulk-pick-market,
-  .bulk-pick-row:nth-child(5n) .bulk-pick-choice,
-  .bulk-pick-row:nth-child(5n) .bulk-pick-metric-label,
-  .bulk-pick-row:nth-child(5n) .bulk-pick-odds,
-  .bulk-pick-row:nth-child(5n) .bulk-pick-percent { color:#fff; }
-  .bulk-pick-row:nth-child(5n+3) .bulk-pick-market,
-  .bulk-pick-row:nth-child(5n+3) .bulk-pick-choice,
-  .bulk-pick-row:nth-child(5n+3) .bulk-pick-metric-label,
-  .bulk-pick-row:nth-child(5n+3) .bulk-pick-odds,
-  .bulk-pick-row:nth-child(5n+3) .bulk-pick-percent { color:#252525; }
+  .bulk-pick-row { background:var(--surface-2); border-color:var(--border); color:var(--text); }
+  .bulk-pick-row .bulk-pick-market,
+  .bulk-pick-row .bulk-pick-choice,
+  .bulk-pick-row .bulk-pick-metric-label,
+  .bulk-pick-row .bulk-pick-odds { color:var(--text); }
+  .bulk-pick-row .bulk-pick-percent { color:var(--market-tone,var(--muted)); }
   .bulk-match-failed { align-self:center; color:var(--muted); font-size:11px; }
   @media (max-width:1050px) {
     .bulk-match-group { grid-template-columns:minmax(135px,155px) minmax(0,1fr); gap:7px; }
@@ -1229,6 +1227,16 @@
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
+function firoMarketTone(market) {
+  const name = String(market || "").toLocaleLowerCase("tr-TR");
+  if (/korner|corner/.test(name)) return "tone-corner";
+  if (/kart|card/.test(name)) return "tone-card";
+  if (/kg|karşılıklı gol|karsilikli gol/.test(name)) return "tone-kg";
+  if (/ilk yarı|ilk yari|iy\/ms|\biy\b/.test(name)) return "tone-half";
+  if (/alt|üst|ust|toplam gol|gol sayısı|gol sayisi/.test(name)) return "tone-goals";
+  return "tone-ms";
+}
+
 const FUTBOL_CSV_BASLIKLARI = [
   "Maç Sonucu | 1","Maç Sonucu | X","Maç Sonucu | 2",
   "Çifte Şans | 1-X","Çifte Şans | 1-2","Çifte Şans | X-2",
@@ -2352,7 +2360,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
         group.recommendations.forEach((item, index) => {
           totalPicks++;
           const pick = document.createElement("div");
-          pick.className = "bulk-pick-row";
+          pick.className = "bulk-pick-row " + firoMarketTone(item.market);
           pick.title = [item.currentOdds ? "Güncel oran: " + item.currentOdds : "Güncel oran yok", item.meta, ...item.extra].filter(Boolean).join(" · ");
           const marketEl = document.createElement("span");
           marketEl.className = "bulk-pick-market";
@@ -3137,7 +3145,7 @@ async function eslestir() {
         for(const item of oneriler.slice(0,5)){
           const card=document.createElement("article");
           const orneklemDuzeyi=item.count>=300?"Geniş":item.count>=100?"Orta":"Sınırlı";
-          card.className="recommendation-item "+(item.count>=300?"high":item.count>=100?"mid":"low");
+          card.className="recommendation-item "+(item.count>=300?"high":item.count>=100?"mid":"low")+" "+firoMarketTone(item.market);
           const marketName=document.createElement("div");marketName.className="recommendation-market";marketName.textContent=item.market;
           const choice=document.createElement("div");choice.className="recommendation-choice";choice.textContent=item.choice;
           const percent=document.createElement("div");percent.className="recommendation-percent";percent.textContent="%"+item.percent.toFixed(1).replace(".",",");
