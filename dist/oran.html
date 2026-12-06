@@ -717,6 +717,18 @@
   .market-analysis-fill { height:100%; background:var(--primary); border-radius:99px; }
   .market-analysis-value { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
   .market-analysis-note { margin-top:10px; color:var(--muted); font-size:11px; line-height:1.45; }
+  /* Kademeli analizdeki market sonuç kartları: pastel renk yalnızca market kartında ve çubukta kullanılır. */
+  .market-analysis-card[class*="tone-"] {
+    border-color:color-mix(in srgb,var(--market-tone) 52%,var(--border));
+    border-left:3px solid var(--market-tone);
+    background:linear-gradient(145deg,var(--surface),var(--market-tone-bg));
+  }
+  .market-analysis-card[class*="tone-"] .market-analysis-count {
+    background:var(--market-tone-bg);
+    border-color:color-mix(in srgb,var(--market-tone) 42%,var(--border));
+  }
+  .market-analysis-card[class*="tone-"] .market-analysis-fill { background:var(--market-tone); }
+
 
   .recommendation-panel { margin:12px 0 16px; padding:16px; border:1px solid var(--border); border-radius:14px; background:var(--surface); }
   .recommendation-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:13px; }
@@ -2930,7 +2942,7 @@ async function eslestir() {
       marketCardsEl.style.display="grid";
       const fmt=n=>Number(n).toLocaleString("tr-TR");
       for(const market of marketSonuclari){
-        const card=document.createElement("div");card.className="market-analysis-card";
+        const card=document.createElement("div");card.className="market-analysis-card "+firoMarketTone(market.title);
         const head=document.createElement("div");head.className="market-analysis-head";
         const title=document.createElement("div");title.className="market-analysis-title";title.textContent=market.title;
         const count=document.createElement("span");count.className="market-analysis-count";count.textContent=fmt(market.matched)+" eşleşme";
