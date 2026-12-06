@@ -397,8 +397,7 @@
   .odds-group-label {
     font-size: 11px;
     font-weight: 700;
-    color: var(--muted);
-    margin: 10px 0 6px;
+    color: var(--muted);    margin: 10px 0 6px;
     text-transform: uppercase;
     letter-spacing: 0.03em;
   }
@@ -797,8 +796,7 @@
   .bulk-pick-row:nth-child(5n+3) { background:#d6ad24; border-color:#d6ad24; color:#252525; }
   .bulk-pick-row:nth-child(5n+4) { background:#269b62; border-color:#269b62; color:#fff; }
   .bulk-pick-row:nth-child(5n) { background:#2878c8; border-color:#2878c8; color:#fff; }
-  .bulk-pick-row:nth-child(5n+1) .bulk-pick-market,
-  .bulk-pick-row:nth-child(5n+1) .bulk-pick-choice,
+  .bulk-pick-row:nth-child(5n+1) .bulk-pick-market,  .bulk-pick-row:nth-child(5n+1) .bulk-pick-choice,
   .bulk-pick-row:nth-child(5n+1) .bulk-pick-metric-label,
   .bulk-pick-row:nth-child(5n+1) .bulk-pick-odds,
   .bulk-pick-row:nth-child(5n+1) .bulk-pick-percent,
@@ -833,6 +831,20 @@
     .bulk-picks-list { grid-template-columns:repeat(5,minmax(112px,1fr)); overflow-x:auto; gap:4px; }
     .bulk-pick-row { min-height:28px; padding:4px 5px; }
   }
+
+  .bulletin-status-line { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; min-width:0; }
+  .bulletin-status { font-weight:650; }
+  .bulletin-filters { display:none; align-items:center; flex-wrap:wrap; gap:6px; }
+  .bulletin-filters select { width:auto; min-width:190px; max-width:280px; }
+  .bulletin-filters input[type="time"] { width:112px; }
+  .bulletin-filter-label { color:var(--muted); font-size:10px; font-weight:700; }
+  .bulletin-filter-reset { height:30px; padding:0 9px; font-size:11px; }
+  @media(max-width:700px) {
+    .bulletin-status-line { align-items:flex-start; flex-direction:column; }
+    .bulletin-filters { width:100%; }
+    .bulletin-filters select { flex:1 1 100%; max-width:none; }
+  }
+
   .bulletin-toolbar .btn-primary { white-space:nowrap; }
   .bulletin-status { color:var(--muted); font-size:11px; }
   .bulletin-list { display:block; margin:10px 0 18px; overflow-x:auto; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
@@ -921,7 +933,19 @@
     <div class="bulletin-toolbar">
       <input type="date" id="bulletinDate" aria-label="Bülten tarihi">
       <button type="button" class="btn-primary" id="bulletinLoadBtn" onclick="mackolikBulteniniCek()">Maçkolik Bültenini Çek</button>
-      <span class="bulletin-status" id="bulletinStatus">Maçkolik günlük futbol bülteni</span>
+      <div class="bulletin-status-line">
+        <span class="bulletin-status" id="bulletinStatus">Maçkolik günlük futbol bülteni</span>
+        <div class="bulletin-filters" id="bulletinFilters">
+          <select id="bulletinLeagueFilter" aria-label="Lig filtresi">
+            <option value="">Tüm ligler</option>
+          </select>
+          <label class="bulletin-filter-label" for="bulletinTimeFrom">Saat</label>
+          <input type="time" id="bulletinTimeFrom" aria-label="Başlangıç saati">
+          <span class="bulletin-filter-label">-</span>
+          <input type="time" id="bulletinTimeTo" aria-label="Bitiş saati">
+          <button type="button" class="btn-secondary bulletin-filter-reset" id="bulletinFilterReset">Filtreleri Sıfırla</button>
+        </div>
+      </div>
     </div>
     <div id="bulletinList" class="bulletin-list" style="display:none"></div>
     <div id="bulkToolbar" class="bulk-toolbar" style="display:none">
@@ -1197,8 +1221,7 @@
     <div class="analysis-detail-card" style="margin-top:14px">
       <h3>Oran Aralığı Performansı · MS 1 / X / 2</h3>
       <div class="analysis-detail-note">Geçmiş maçların CSV oranları 0,25'lik bantlarda gruplanır. İsabet ve sabit 1 birim bahis için teorik net getiri hesaplanır.</div>
-      <div id="ovOranAralik"><div class="analysis-empty">Analiz için eşleşen maç bekleniyor.</div></div>
-      <div class="analysis-detail-note" id="ovOranAralikNot">Getiri, geçmişteki oranlarla yapılan geriye dönük simülasyondur; geleceğe yönelik tahmin değildir. Komisyon ve limitler dahil değildir.</div>
+      <div id="ovOranAralik"><div class="analysis-empty">Analiz için eşleşen maç bekleniyor.</div></div>      <div class="analysis-detail-note" id="ovOranAralikNot">Getiri, geçmişteki oranlarla yapılan geriye dönük simülasyondur; geleceğe yönelik tahmin değildir. Komisyon ve limitler dahil değildir.</div>
     </div>
     <div class="analysis-detail-card" style="margin-top:14px">
       <h3>Aylık Performans Trendi</h3>
@@ -1597,8 +1620,7 @@ function parseCSVAsync(source) {
     } catch (e) {
       if (workerUrl) URL.revokeObjectURL(workerUrl);
       fallback();
-      return;
-    }
+      return;    }
     const cleanup = () => { worker.terminate(); URL.revokeObjectURL(workerUrl); };
     worker.onmessage = event => { cleanup(); resolve(event.data); };
     worker.onerror = () => { cleanup(); fallback(); };
@@ -1965,53 +1987,92 @@ function mackolikSatirMaciniHazirla(row) {
   };
 }
 
-async function mackolikBulteniniCek() {
-  const button = document.getElementById("bulletinLoadBtn");
-  const status = document.getElementById("bulletinStatus");
-  const list = document.getElementById("bulletinList");
-  const dateInput = document.getElementById("bulletinDate");
-  button.disabled = true;
-  status.textContent = "Maçkolik bülteni alınıyor...";
-  list.style.display = "grid";
-  list.replaceChildren();
-  MACKOLIK_SECILI_MACLAR.clear();
-  const bulkToolbar = document.getElementById("bulkToolbar");
-  const bulkPanel = document.getElementById("bulkRecommendations");
-  if (bulkToolbar) bulkToolbar.style.display = "none";
-  if (bulkPanel) { bulkPanel.style.display = "none"; bulkPanel.replaceChildren(); }
 
-  try {
-    if (!dateInput.value) {
-      const now = new Date();
-      dateInput.value = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
-    }
-    const dateText = mackolikTarihFormatla(dateInput.value);
-    const url = "https://vd.mackolik.com/livedata?date=" + encodeURIComponent(dateText);
-    const payload = await mackolikProxyJson(url);
-    const unique = new Map();
+function mackolikSaatNormalize(value) {
+  const match = String(value || "").match(/(\d{1,2}):(\d{2})/);
+  return match ? String(Number(match[1])).padStart(2,"0") + ":" + match[2] : "";
+}
 
-    for (const row of payload.m) {
-      const match = mackolikSatirMaciniHazirla(row);
-      if (!match || match.finished) continue;
-      unique.set(match.id, match);
-    }
+function mackolikBultenFiltreleriniKur() {
+  const wrap = document.getElementById("bulletinFilters");
+  const leagueSelect = document.getElementById("bulletinLeagueFilter");
+  const fromInput = document.getElementById("bulletinTimeFrom");
+  const toInput = document.getElementById("bulletinTimeTo");
+  const resetButton = document.getElementById("bulletinFilterReset");
+  if (!wrap || !leagueSelect || !fromInput || !toInput || !resetButton) return;
 
-    MACKOLIK_BULTEN_MACLARI = [...unique.values()].sort((a, b) => {
-      const leagueOrder = a.league.localeCompare(b.league, "tr");
-      if (leagueOrder) return leagueOrder;
-      return (a.time || "99:99").localeCompare(b.time || "99:99", "tr");
+  const leagues = [...new Set(MACKOLIK_BULTEN_MACLARI.map(match => match.league).filter(Boolean))]
+    .sort((a,b) => a.localeCompare(b,"tr"));
+  leagueSelect.replaceChildren();
+  const allOption = document.createElement("option");
+  allOption.value = "";
+  allOption.textContent = "Tüm ligler (" + leagues.length + ")";
+  leagueSelect.appendChild(allOption);
+  for (const leagueName of leagues) {
+    const option = document.createElement("option");
+    option.value = leagueName;
+    option.textContent = leagueName;
+    leagueSelect.appendChild(option);
+  }
+
+  leagueSelect.value = "";
+  fromInput.value = "";
+  toInput.value = "";
+  wrap.style.display = "flex";
+  if (!wrap.dataset.bound) {
+    leagueSelect.addEventListener("change", mackolikBulteniniGoster);
+    fromInput.addEventListener("change", mackolikBulteniniGoster);
+    toInput.addEventListener("change", mackolikBulteniniGoster);
+    resetButton.addEventListener("click", () => {
+      leagueSelect.value = "";
+      fromInput.value = "";
+      toInput.value = "";
+      mackolikBulteniniGoster();
     });
+    wrap.dataset.bound = "1";
+  }
+}
 
-    if (!MACKOLIK_BULTEN_MACLARI.length) {
-      list.innerHTML = '<div class="bulletin-empty">Seçilen tarihte listelenecek futbol maçı bulunamadı.</div>';
-      status.textContent = "Maçkolik bülteni alındı · 0 maç";
-      return;
+function mackolikBulteniniGoster() {
+  const list = document.getElementById("bulletinList");
+  const status = document.getElementById("bulletinStatus");
+  const leagueSelect = document.getElementById("bulletinLeagueFilter");
+  const fromInput = document.getElementById("bulletinTimeFrom");
+  const toInput = document.getElementById("bulletinTimeTo");
+  if (!list || !status) return;
+
+  const selectedLeague = leagueSelect?.value || "";
+  const fromTime = fromInput?.value || "";
+  const toTime = toInput?.value || "";
+  const hasTimeFilter = Boolean(fromTime || toTime);
+  const visible = MACKOLIK_BULTEN_MACLARI.filter(match => {
+    if (selectedLeague && match.league !== selectedLeague) return false;
+    if (hasTimeFilter) {
+      const time = mackolikSaatNormalize(match.time);
+      if (!time) return false;
+      if (fromTime && time < fromTime) return false;
+      if (toTime && time > toTime) return false;
     }
+    return true;
+  }).slice().sort((a,b) => {
+    const leagueOrder = String(a.league || "").localeCompare(String(b.league || ""), "tr");
+    if (leagueOrder) return leagueOrder;
+    return (mackolikSaatNormalize(a.time) || "99:99").localeCompare(mackolikSaatNormalize(b.time) || "99:99");
+  });
 
+  list.replaceChildren();
+  if (!visible.length) {
+    const empty = document.createElement("div");
+    empty.className = "bulletin-empty";
+    empty.textContent = MACKOLIK_BULTEN_MACLARI.length
+      ? "Seçilen lig ve saat aralığında maç bulunamadı."
+      : "Seçilen tarihte listelenecek futbol maçı bulunamadı.";
+    list.appendChild(empty);
+  } else {
     const fragment = document.createDocumentFragment();
     let currentLeague = "";
     let currentGroup = null;
-    for (const match of MACKOLIK_BULTEN_MACLARI) {
+    for (const match of visible) {
       if (match.league !== currentLeague) {
         currentLeague = match.league;
         currentGroup = document.createElement("section");
@@ -2025,7 +2086,6 @@ async function mackolikBulteniniCek() {
 
       const row = document.createElement("article");
       row.className = "bulletin-match";
-
       const meta = document.createElement("div");
       meta.className = "bulletin-meta";
       meta.textContent = match.time || "—";
@@ -2072,12 +2132,58 @@ async function mackolikBulteniniCek() {
       const selectWrap = document.createElement("div");
       selectWrap.className = "bulletin-select-wrap";
       selectWrap.append(select, pick);
-
       row.append(meta, teams, odds, selectWrap);
       currentGroup.appendChild(row);
     }
     list.appendChild(fragment);
-    status.textContent = "Maçkolik bülteni alındı · " + MACKOLIK_BULTEN_MACLARI.length.toLocaleString("tr-TR") + " futbol maçı";
+  }
+
+  const total = MACKOLIK_BULTEN_MACLARI.length.toLocaleString("tr-TR");
+  const shown = visible.length.toLocaleString("tr-TR");
+  status.textContent = "Maçkolik bülteni alındı · " + total + " futbol maçı · Gösterilen " + shown;
+}
+
+async function mackolikBulteniniCek() {
+  const button = document.getElementById("bulletinLoadBtn");
+  const status = document.getElementById("bulletinStatus");
+  const list = document.getElementById("bulletinList");
+  const dateInput = document.getElementById("bulletinDate");
+  button.disabled = true;
+  status.textContent = "Maçkolik bülteni alınıyor...";
+  list.style.display = "grid";
+  list.replaceChildren();
+  MACKOLIK_SECILI_MACLAR.clear();
+  const bulkToolbar = document.getElementById("bulkToolbar");
+  const bulkPanel = document.getElementById("bulkRecommendations");
+  if (bulkToolbar) bulkToolbar.style.display = "none";
+  if (bulkPanel) { bulkPanel.style.display = "none"; bulkPanel.replaceChildren(); }
+
+  try {
+    if (!dateInput.value) {
+      const now = new Date();
+      dateInput.value = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
+    }
+    const dateText = mackolikTarihFormatla(dateInput.value);
+    const url = "https://vd.mackolik.com/livedata?date=" + encodeURIComponent(dateText);
+    const payload = await mackolikProxyJson(url);
+    const unique = new Map();
+
+    for (const row of payload.m) {
+      const match = mackolikSatirMaciniHazirla(row);
+      if (!match || match.finished) continue;
+      unique.set(match.id, match);
+    }
+
+    MACKOLIK_BULTEN_MACLARI = [...unique.values()].sort((a, b) => {
+      const leagueOrder = a.league.localeCompare(b.league, "tr");      if (leagueOrder) return leagueOrder;
+      return (a.time || "99:99").localeCompare(b.time || "99:99", "tr");
+    });
+
+    mackolikBultenFiltreleriniKur();
+    mackolikBulteniniGoster();
+    if (!MACKOLIK_BULTEN_MACLARI.length) return;
+
+
   } catch (error) {
     const empty = document.createElement("div");
     empty.className = "bulletin-empty";
@@ -2397,8 +2503,7 @@ async function referansCek() {
             if (/^\d+[.,]\d+$/.test(t)) { oran = t; break; }
           }
           if(oran) markets[market][sec] = oran;
-        });
-      }
+        });      }
       blok.querySelectorAll(".sgoutcome-name").forEach(isimEl => {
         const sec = isimEl.textContent.trim();
         const wrap = isimEl.parentElement;
@@ -2797,8 +2902,7 @@ async function eslestir() {
               diag.appendChild(line);
             }
             diag.appendChild(document.createElement("div")).textContent="Seçilen "+market.aktifKeys.length+" oranın tamamı birlikte eşleşme: "+fmt(market.matched);
-            card.appendChild(diag);
-          }
+            card.appendChild(diag);          }
         }else{
           for(const outcome of market.outcomes){
             const n=counts.get(outcome)||0,percent=n/valid*100;
@@ -3197,8 +3301,7 @@ function hesaplaIstatistik(rows) {
 
   for (const kod of Object.keys(ms15Sayilar)) {
     document.getElementById("sayiMS15_" + kod).textContent = ms15Sayilar[kod];
-    document.getElementById("yuzdeMS15_" + kod).textContent = yuzde(ms15Sayilar[kod], gecerliMac);
-  }
+    document.getElementById("yuzdeMS15_" + kod).textContent = yuzde(ms15Sayilar[kod], gecerliMac);  }
 
   istatistikKutulariniRenklendir();
   document.getElementById("istatistikler").style.display = "flex";
