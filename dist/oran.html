@@ -2245,10 +2245,10 @@ async function mackolikSecilenleriTopluAnalizEt() {
   head.className = "recommendation-head";
   const heading = document.createElement("div");
   heading.className = "recommendation-title";
-  heading.textContent = "Toplu Analiz – En Yüksek 5 Maç";
+  heading.textContent = "Toplu Analiz – Her Maçın En Yüksek 5 Tercihi";
   const subtitle = document.createElement("div");
   subtitle.className = "recommendation-subtitle";
-  subtitle.textContent = "Tüm marketlerin tüm sonuçları tarihsel gerçekleşme yüzdesiyle hesaplanır. Her tercih yalnızca kendi market oranıyla analiz edilir. Her maçta en yüksek 5 tercih yüzdeye göre büyükten küçüğe listelenir; maç kartları da en yüksek tercih yüzdesine göre sıralanır.";
+  subtitle.textContent = "Seçilen her maçın tüm desteklenen marketleri analiz edilir. Her maç için kendi analiz sonuçları arasından gerçekleşme yüzdesi en yüksek 5 tercih gösterilir. Seçilen maçların tamamı listelenir; maçlar arasında ilk 5 ile sınırlama yapılmaz.";
   head.append(heading, subtitle);
   output.appendChild(head);
 
@@ -2294,7 +2294,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
       }
     }
 
-    results.sort((a,b)=>{ const ap=a.recommendations?.[0]?.percent ?? -1; const bp=b.recommendations?.[0]?.percent ?? -1; return bp-ap || (b.recommendations?.[0]?.count ?? 0)-(a.recommendations?.[0]?.count ?? 0); });
+    // Her maç kendi en yüksek 5 tercihiyle gösterilir; maçların tamamı seçilme sırasını korur.
 
     MACKOLIK_TOPLU_ANALIZ_SONUCLARI = results.map(group => ({
       ...group,
@@ -2318,7 +2318,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
     const list = document.createElement("div");
     list.className = "bulk-match-list";
     let totalPicks = 0;
-    const displayedResults = results.slice(0, 5);
+    const displayedResults = results;
     for (const group of displayedResults) {
       const section = document.createElement("section");
       section.className = "bulk-match-group";
@@ -2389,7 +2389,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
     summary.className = "recommendation-subtitle";
     summary.style.marginTop = "12px";
     const completed = results.filter(group => !group.failed).length;
-    summary.textContent = secilenler.length + " maç analiz edildi · " + completed + " maçta tercih bulundu · " + (secilenler.length - completed) + " maçta uygun market bulunamadı · En yüksek tercih yüzdesine göre sıralanan ilk 5 maç gösterildi. Her gösterilen maçta en yüksek 5 tercih listelendi. Excel aktarımı tüm analiz edilen maçları içerir.";
+    summary.textContent = secilenler.length + " maç analiz edildi · " + completed + " maçta tercih bulundu · " + (secilenler.length - completed) + " maçta uygun market bulunamadı · Tercih bulunan tüm maçlar gösterildi; her maçta gerçekleşme yüzdesi en yüksek 5 tercih listelendi. Excel aktarımı tüm analiz edilen maçları içerir.";
     output.appendChild(summary);
     if (status) status.textContent = "Toplu analiz tamamlandı · " + completed + "/" + secilenler.length + " maçta tercih bulundu · " + totalPicks + " tercih.";
   } catch (error) {
