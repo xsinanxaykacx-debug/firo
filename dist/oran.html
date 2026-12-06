@@ -717,7 +717,10 @@
   .market-analysis-row { display:grid; grid-template-columns:62px minmax(40px,1fr) 76px; gap:8px; align-items:center; margin:9px 0; font-size:12px; }
   .market-analysis-label { font-weight:650; }
   .market-analysis-track { height:9px; background:var(--surface-2); border:1px solid var(--border); border-radius:99px; overflow:hidden; }
-  .market-analysis-fill { height:100%; background:var(--primary); border-radius:99px; }
+  .market-analysis-fill { height:100%; background:var(--primary); border-radius:99px; transition:width .25s ease,background-color .2s ease; }
+  .market-analysis-fill.is-high,.bar-fill.is-high { background:#16A34A; }
+  .market-analysis-fill.is-mid,.bar-fill.is-mid { background:#2563EB; }
+  .market-analysis-fill.is-low,.bar-fill.is-low { background:#DC2626; }
   .market-analysis-value { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
   .market-analysis-note { margin-top:10px; color:var(--muted); font-size:11px; line-height:1.45; }
   /* Kademeli analizdeki market sonuç kartları: pastel renk yalnızca market kartında ve çubukta kullanılır. */
@@ -730,7 +733,7 @@
     background:var(--market-tone-bg);
     border-color:var(--market-card-border);
   }
-  .market-analysis-card[class*="tone-"] .market-analysis-fill { background:var(--market-tone); }
+  .market-analysis-card[class*="tone-"] .market-analysis-fill:not(.is-high):not(.is-mid):not(.is-low) { background:var(--market-tone); }
 
 
   .recommendation-panel { margin:12px 0 16px; padding:16px; border:1px solid var(--border); border-radius:14px; background:var(--surface); }
@@ -2966,7 +2969,7 @@ async function eslestir() {
             const line=document.createElement("div");line.className="market-analysis-row";
             const label=document.createElement("strong");label.className="market-analysis-label";label.textContent=outcome;
             const track=document.createElement("div");track.className="market-analysis-track";
-            const fill=document.createElement("div");fill.className="market-analysis-fill";fill.style.width=percent.toFixed(2)+"%";track.appendChild(fill);
+            const fill=document.createElement("div");fill.className="market-analysis-fill "+(percent>=60?"is-high":percent>=30?"is-mid":"is-low");fill.style.width=percent.toFixed(2)+"%";track.appendChild(fill);
             const value=document.createElement("span");value.className="market-analysis-value";value.textContent=fmt(n)+" · %"+percent.toFixed(1).replace(".",",")+(noVig&&noVig.has(outcome)?" · Marjsız %"+noVig.get(outcome).toFixed(1).replace(".",","):"");
             line.append(label,track,value);card.appendChild(line);
           }
@@ -3535,7 +3538,7 @@ function analizPaneliniGuncelle(rows) {
       const row=document.createElement("div");row.className="bar-row";
       const name=document.createElement("strong");name.textContent=label;
       const track=document.createElement("div");track.className="bar-track";
-      const fill=document.createElement("div");fill.className="bar-fill";fill.style.width=percent.toFixed(1)+"%";track.appendChild(fill);
+      const fill=document.createElement("div");fill.className="bar-fill "+(percent>=60?"is-high":percent>=30?"is-mid":"is-low");fill.style.width=percent.toFixed(1)+"%";track.appendChild(fill);
       const value=document.createElement("span");value.className="bar-value";value.textContent=fmt(count)+" · %"+Math.round(percent);
       row.append(name,track,value);target.appendChild(row);
     }
