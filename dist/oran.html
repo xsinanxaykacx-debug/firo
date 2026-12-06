@@ -3251,15 +3251,42 @@ async function eslestir(matchContext = null) {
       if(insertionPoint&&insertionPoint.parentNode)insertionPoint.parentNode.insertBefore(kademeliPanel,insertionPoint.nextSibling);
     }else{
       const oldPanel=document.getElementById("steppedOddsAnalysis");if(oldPanel)oldPanel.remove();
+      const emptyPanel=document.createElement("section");
+      emptyPanel.id="steppedOddsAnalysis";
+      emptyPanel.className="recommendation-panel";
+      const emptyTitle=document.createElement("div");
+      emptyTitle.className="recommendation-title";
+      emptyTitle.textContent="Kademeli Oran Eşleşmeleri";
+      emptyPanel.appendChild(emptyTitle);
+      const emptyNote=document.createElement("div");
+      emptyNote.className="recommendation-subtitle";
       if(kademeliLimitAsildi){
-        const limitPanel=document.createElement("section");limitPanel.id="steppedOddsAnalysis";limitPanel.className="recommendation-panel";
-        const title=document.createElement("div");title.className="recommendation-title";title.textContent="Kademeli Çapraz Oran Eşleşme Analizi";
-        const note=document.createElement("div");note.className="recommendation-subtitle";note.textContent="Hızlı ve eksiksiz kombinasyon taraması için aynı anda en fazla 10 oran seçilebilir. Şu anda "+aktifKeys.length+" oran girilmiş. Diğer marketler desteklenir; daha fazla oranı gruplar halinde analiz edin.";
-        limitPanel.append(title,note);
-        limitPanel.style.display="block";
-        const insertionPoint=document.getElementById("commonMarketMatches");
-        if(insertionPoint&&insertionPoint.parentNode)insertionPoint.parentNode.insertBefore(limitPanel,insertionPoint.nextSibling);
+        emptyNote.textContent="Kademeli tarama başlatılmadı: "+aktifKeys.length+" oran seçilmiş. Mevcut sürümde tüm alt kombinasyonlar eksiksiz taranabildiği için üst sınır 10 oran. 10 veya daha az oran seçerek yeniden analiz edin.";
+      }else if(!aktifKeys.length){
+        emptyNote.textContent="Kademeli eşleşme için en az bir market oranı girilmelidir.";
+      }else{
+        emptyNote.textContent="Seçilen oranların birlikte veya alt kombinasyonlarında tarihsel eşleşme bulunamadı. Aşağıda her oranın tek başına eşleşme sayısı gösteriliyor; böylece eşleşmeyi hangi oranın daralttığı görülebilir.";
       }
+      emptyPanel.appendChild(emptyNote);
+      if(!kademeliLimitAsildi&&aktifKeys.length){
+        const diagnostic=document.createElement("div");
+        diagnostic.className="recommendation-meta";
+        diagnostic.style.display="grid";
+        diagnostic.style.gap="6px";
+        diagnostic.style.marginTop="12px";
+        for(const key of aktifKeys){
+          const index=oranIndeksleri.get(key);
+          const exactCount=index?.exact.size||0;
+          const nearCount=index?.near.size||0;
+          const line=document.createElement("div");
+          line.textContent=(grupByKey.get(key)?.title||"Market")+" · "+beklenenSonuc(key)+" · "+targets[key]+" oranı: birebir "+exactCount.toLocaleString("tr-TR")+" maç / ±0,05 "+nearCount.toLocaleString("tr-TR")+" maç";
+          diagnostic.appendChild(line);
+        }
+        emptyPanel.appendChild(diagnostic);
+      }
+      emptyPanel.style.display="block";
+      const insertionPoint=document.getElementById("commonMarketMatches");
+      if(insertionPoint&&insertionPoint.parentNode)insertionPoint.parentNode.insertBefore(emptyPanel,insertionPoint.nextSibling);
     }
 
     const tercihPanel=document.getElementById("matchRecommendations");
