@@ -2814,8 +2814,7 @@ async function eslestir(matchContext = null) {
 
   const anyFilled = Object.values(raw).some(v=>v!=="") || Boolean(dateStart||dateEnd||filterLig||filterEvSahibi||filterDeplasman||filterIYSKor||filterMSSkor||filterIYSonuc||filterMSSonuc||filter25AU||filterKG||filterToplamGol||filterIYKorner||filterMSKorner||filterSariKart||filterKirmiziKart||aktifCsvKutular.length);
   if(!anyFilled) {
-    durum.className="status-msg status-err";
-    durum.textContent="En az bir oran veya filtre kriteri girin.";
+    durumMesajiGoster("En az bir oran veya filtre kriteri girin.", "status-msg status-err");
     return;
   }
 
@@ -3583,8 +3582,7 @@ async function eslestir(matchContext = null) {
     document.getElementById("sayac").textContent="— "+TUM_ESLESENLER.length+" tekil maç"+(aktifGruplar.length?" · tam market eşleşmelerinin birleşimi":"");
     if(aktifGruplar.length){
       const detay=marketSonuclari.map(m=>m.title+" "+m.matched+" maç ("+(m.type==="Tam"?"birebir":m.type)+")").join(" · ");
-      durum.className=toplamYuvarlanmis?"status-msg status-warn":"status-msg status-ok";
-      durum.textContent="Market bazlı eşleştirme tamamlandı. "+detay+". "+toplamTam+" tam / "+toplamYuvarlanmis+" yuvarlanmış market eşleşmesi; tabloda tekil maçlar gösteriliyor.";
+      durumMesajiGoster("Market bazlı eşleştirme tamamlandı. " + detay + ". " + toplamTam + " tam / " + toplamYuvarlanmis + " yuvarlanmış market eşleşmesi; tabloda tekil maçlar gösteriliyor.", toplamYuvarlanmis ? "status-msg status-warn" : "status-msg status-ok");
     }else{
       durumMesajiGoster("Filtre eşleşmesi tamamlandı. " + TUM_ESLESENLER.length + " maç bulundu.", "status-msg status-ok");
     }
@@ -3671,7 +3669,7 @@ function eslesenMaclariTemizle() {
   const pagination = document.getElementById("sayfalama");
   if (pagination) pagination.style.display = "none";
   const durum = document.getElementById("durum");
-  if (durum) durum.textContent = "";
+  durumMesajiGoster("");
 }
 
 function kartFiltreSifirla() {
