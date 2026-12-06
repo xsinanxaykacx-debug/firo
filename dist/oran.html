@@ -4059,51 +4059,27 @@ function indirCSV() {
 }
 
 function temizle() {
-  // Yalnızca oran girişleri, seçimler ve analiz sonuçları temizlenir.
-  // Maçkolik bülten tarihi, çekilmiş maç listesi ve bülten bağlantısı korunur.
   document.querySelectorAll('input[type="text"]:not(#url)').forEach(el => el.value = "");
   document.querySelectorAll('input[type="number"]').forEach(el => el.value = "");
-  document.querySelectorAll('input[type="date"]:not(#bulletinDate)').forEach(el => el.value = "");
-  document.querySelectorAll('select:not(#bulletinLeagueFilter)').forEach(el => el.selectedIndex = 0);
-  document.querySelectorAll('input[type="checkbox"]').forEach(el => { el.checked = false; });
+  document.querySelectorAll('input[type="date"]').forEach(el => el.value = "");
+  document.querySelectorAll('select').forEach(el => el.value = "");
+  document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
   document.querySelectorAll(".stat-chip.clickable").forEach(k => k.classList.remove("active", "chip-kirmizi", "chip-turuncu", "chip-yesil"));
-
   const btnKartTemizle = document.getElementById("btnKartTemizle");
   if (btnKartTemizle) btnKartTemizle.style.display = "none";
   const ozetBar = document.getElementById("refOzetBar");
-  if (ozetBar) { ozetBar.style.display = "none"; ozetBar.replaceChildren(); }
-  const durum = document.getElementById("durum");
-  if (durum) durum.textContent = "";
-  const tbody = document.querySelector("#sonucTablosu tbody");
-  if (tbody) tbody.replaceChildren();
-  const thead = document.getElementById("theadRow");
-  if (thead) thead.replaceChildren();
-  const sayac = document.getElementById("sayac");
-  if (sayac) sayac.textContent = "";
-
-  ["istatistikler", "sayfalama"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = "none";
-  });
-  const genelBakis = document.getElementById("genelBakis");
-  if (genelBakis) genelBakis.style.display = "";
-  ["veriKapsami", "oranFrekans", "marketAnalysisCards", "matchRecommendations", "commonMarketMatches"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) { el.replaceChildren(); el.style.display = "none"; }
-  });
-
-  // Toplu analiz seçimlerini ve çıktısını temizle; bültenin kendisini silme.
-  if (typeof MACKOLIK_SECILI_MACLAR !== "undefined") MACKOLIK_SECILI_MACLAR.clear();
-  if (typeof MACKOLIK_TOPLU_ANALIZ_SONUCLARI !== "undefined") MACKOLIK_TOPLU_ANALIZ_SONUCLARI = [];
-  const bulkPanel = document.getElementById("bulkRecommendations");
-  if (bulkPanel) { bulkPanel.replaceChildren(); bulkPanel.style.display = "none"; }
-  const bulkToolbar = document.getElementById("bulkToolbar");
-  if (bulkToolbar) bulkToolbar.style.display = "none";
-  const bulkStatus = document.getElementById("bulkStatus");
-  if (bulkStatus) bulkStatus.textContent = "0 maç seçildi · En fazla 25 maç";
-  const bulkButton = document.getElementById("bulkAnalyzeBtn");
-  if (bulkButton) { bulkButton.disabled = true; bulkButton.textContent = "Seçilenleri Toplu Analiz Et (0)"; }
-
+  if (ozetBar) { ozetBar.style.display = "none"; ozetBar.innerHTML = ""; }
+  document.getElementById("durum").textContent = "";
+  document.querySelector("#sonucTablosu tbody").innerHTML = "";
+  document.getElementById("theadRow").innerHTML = "";
+  document.getElementById("sayac").textContent = "";
+  document.getElementById("istatistikler").style.display = "none";
+  document.getElementById("genelBakis").style.display = "";
+  const marketCards = document.getElementById("marketAnalysisCards");
+  if (marketCards) { marketCards.replaceChildren(); marketCards.style.display = "none"; }
+  const recommendationPanel = document.getElementById("matchRecommendations");
+  if (recommendationPanel) { recommendationPanel.replaceChildren(); recommendationPanel.style.display = "none"; }
+  document.getElementById("sayfalama").style.display = "none";
   TUM_ESLESENLER = [];
   GORUNEN_ESLESENLER = [];
   AKTIF_KART_FILTRE = "";
