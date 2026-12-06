@@ -1096,6 +1096,7 @@
           <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span></span>
           <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span></span>
         </div>
+        <button type="button" id="btnEslesenMaclariTemizle" class="btn-secondary btn-sm" onclick="eslesenMaclariTemizle()">Eşleşen Maçları Temizle</button>
         <button type="button" id="btnKartTemizle" class="btn-secondary btn-sm" style="display:none;" onclick="kartFiltreSifirla()">Kart Süzgecini Kaldır</button>
       </div>
     </div>
@@ -3629,6 +3630,42 @@ function kartFiltrele(filtre, el) {
   GUNCEL_SAYFA = 1;
   cizSayfa();
   document.getElementById("sayac").textContent = `— ${GORUNEN_ESLESENLER.length} / ${TUM_ESLESENLER.length} maç`;
+}
+
+function eslesenMaclariTemizle() {
+  // Yalnızca Eşleşen Maçlar kartının sonuçlarını temizle; oran girişlerine dokunma.
+  TUM_ESLESENLER = [];
+  GORUNEN_ESLESENLER = [];
+  AKTIF_KART_FILTRE = "";
+  SIRALAMA_SUTUN = "";
+  SIRALAMA_YON = 1;
+  GUNCEL_SAYFA = 1;
+
+  const tbody = document.querySelector("#sonucTablosu tbody");
+  if (tbody) tbody.replaceChildren();
+  const thead = document.getElementById("theadRow");
+  if (thead) thead.replaceChildren();
+  const sayac = document.getElementById("sayac");
+  if (sayac) sayac.textContent = "";
+
+  document.querySelectorAll(".stat-chip.clickable").forEach(k => k.classList.remove("active"));
+  const filtreBtn = document.getElementById("btnKartTemizle");
+  if (filtreBtn) filtreBtn.style.display = "none";
+
+  ["istatistikler", "veriKapsami", "oranFrekans", "matchRecommendations", "commonMarketMatches", "marketAnalysisCards"].forEach(id => {
+    const panel = document.getElementById(id);
+    if (panel) {
+      panel.replaceChildren();
+      panel.style.display = "none";
+    }
+  });
+  const steppedPanel = document.getElementById("steppedOddsAnalysis");
+  if (steppedPanel) steppedPanel.remove();
+
+  const pagination = document.getElementById("sayfalama");
+  if (pagination) pagination.style.display = "none";
+  const durum = document.getElementById("durum");
+  if (durum) durum.textContent = "";
 }
 
 function kartFiltreSifirla() {
