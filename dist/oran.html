@@ -2995,7 +2995,7 @@ async function eslestir() {
     const onerileriOlustur=()=>{
       tercihPanel.replaceChildren();
       tercihPanel.style.display="none";
-      if(!marketSonuclari.length)return;
+      if(!aktifGruplar.length||!eslesenler.length)return;
       const MIN_ORNEKLEM=30;
       const wilsonAraligi=(isabet,toplam)=>{
         if(!toplam)return null;
@@ -3004,14 +3004,13 @@ async function eslestir() {
         const pay=z*Math.sqrt((p*(1-p)/toplam)+(z2/(4*toplam*toplam)))/den;
         return [Math.max(0,merkez-pay)*100,Math.min(1,merkez+pay)*100];
       };
+      // Oran seçimi yalnızca tarihsel maç havuzunu belirler.
+      // Tercihler, bu ortak eşleşme havuzundaki TÜM desteklenen market sonuçlarından hesaplanır.
       const oneriler=[];
-      for(const market of marketSonuclari){
-        const noVig=marjdanArindirilmisOlasiliklar(market);
-        // Aynı marketteki tüm seçenekler aynı ortak eşleşme kümesinden hesaplanır.
-        // Böylece Alt/Üst veya Var/Yok yüzdeleri farklı paydalardan gelmez.
+      for(const market of gruplar){
         const sayac=new Map(market.outcomes.map(outcome=>[outcome,0]));
         let gecerli=0;
-        for(const row of market.rows){
+        for(const row of eslesenler){
           const outcome=market.getOutcome(row);
           if(!sayac.has(outcome))continue;
           sayac.set(outcome,sayac.get(outcome)+1);
@@ -3022,21 +3021,20 @@ async function eslestir() {
           const isabet=sayac.get(hedefSonuc)||0;
           if(isabet>0) oneriler.push({
             market:market.title,choice:hedefSonuc,percent:isabet/gecerli*100,count:gecerli,
-            type:market.type,method:"Aynı marketteki tüm girilmiş oranların ortak eşleşmesi",
-            noVigPercent:noVig?.get(hedefSonuc)??null
+            hits:isabet,method:"Seçilen oranlarla eşleşen ortak tarihsel maç havuzu"
           });
         }
       }
-      
-      oneriler.sort((a,b)=>b.percent-a.percent||b.count-a.count);
+
+      oneriler.sort((a,b)=>b.percent-a.percent||b.count-a.count||b.hits-a.hits);
       tercihPanel._bulkOneriler = oneriler.slice();
       const head=document.createElement("div");head.className="recommendation-head";
       const intro=document.createElement("div");
       const title=document.createElement("div");title.className="recommendation-title";title.textContent="Maçın Öne Çıkan Tercihleri";
-      const subtitle=document.createElement("div");subtitle.className="recommendation-subtitle";subtitle.textContent="Geçmiş eşleşmelerde en sık gerçekleşen sonuçlar. Yüzdeler tahmin veya garanti değil, tarihsel gerçekleşme oranıdır.";
+      const subtitle=document.createElement("div");subtitle.className="recommendation-subtitle";subtitle.textContent="İşaretlenen oranlarla eşleşen tarihsel maçlar baz alınır; bu maçların MS, İY, KG, Alt/Üst ve diğer desteklenen market sonuçları birlikte taranır. En yüksek 5 gerçekleşme yüzdesi gösterilir.";
       intro.append(title,subtitle);head.appendChild(intro);tercihPanel.appendChild(head);
       if(!oneriler.length){
-        const empty=document.createElement("div");empty.className="recommendation-empty";empty.textContent="En az "+MIN_ORNEKLEM+" geçerli tarihsel maç şartını karşılayan tercih bulunamadı.";tercihPanel.appendChild(empty);
+        const empty=document.createElement("div");empty.className="recommendation-empty";empty.textContent="Eşleşen maç havuzunda en az "+MIN_ORNEKLEM+" geçerli sonuç içeren tercih bulunamadı.";tercihPanel.appendChild(empty);
       }else{
         const list=document.createElement("div");list.className="recommendation-list";
         for(const item of oneriler.slice(0,5)){
@@ -3046,17 +3044,15 @@ async function eslestir() {
           const marketName=document.createElement("div");marketName.className="recommendation-market";marketName.textContent=item.market;
           const choice=document.createElement("div");choice.className="recommendation-choice";choice.textContent=item.choice;
           const percent=document.createElement("div");percent.className="recommendation-percent";percent.textContent="%"+item.percent.toFixed(1).replace(".",",");
-          const meta=document.createElement("div");meta.className="recommendation-meta";meta.textContent=item.count.toLocaleString("tr-TR")+" geçerli maç · "+(item.type==="Tam"?"birebir":item.type==="Yakın eşleşme"?"yakın eşleşme":"birlikte eşleşme")+" · "+item.method;
-          const noVig=document.createElement("div");noVig.className="recommendation-meta";if(item.noVigPercent!==null&&item.noVigPercent!==undefined)noVig.textContent="Marjdan arındırılmış piyasa olasılığı: %"+item.noVigPercent.toFixed(1).replace(".",",");
-          const isabet=Math.round(item.percent*item.count/100);
-          const aralik=wilsonAraligi(isabet,item.count);
+          const meta=document.createElement("div");meta.className="recommendation-meta";meta.textContent=item.hits.toLocaleString("tr-TR")+" isabet / "+item.count.toLocaleString("tr-TR")+" geçerli maç · "+item.method;
+          const aralik=wilsonAraligi(item.hits,item.count);
           const guven=document.createElement("div");guven.className="recommendation-meta";
           guven.textContent="Örneklem düzeyi: "+orneklemDuzeyi+" · %95 güven aralığı: %"+aralik[0].toFixed(1).replace(".",",")+"–%"+aralik[1].toFixed(1).replace(".",",");
-          card.append(marketName,choice,percent,meta);if(item.noVigPercent!==null&&item.noVigPercent!==undefined)card.appendChild(noVig);card.appendChild(guven);list.appendChild(card);
+          card.append(marketName,choice,percent,meta,guven);list.appendChild(card);
         }
         tercihPanel.appendChild(list);
       }
-      const foot=document.createElement("div");foot.className="recommendation-subtitle";foot.style.marginTop="12px";foot.textContent="Yalnızca en az "+MIN_ORNEKLEM+" geçerli sonuç içeren örneklemler gösterilir. Örneklem düzeyi: 30–99 sınırlı, 100–299 orta, 300+ geniş. %95 güven aralığı Wilson yöntemiyle hesaplanır; aralık geçmiş örneklem oranının belirsizliğini gösterir, maç sonucunun olasılık garantisi değildir.";
+      const foot=document.createElement("div");foot.className="recommendation-subtitle";foot.style.marginTop="12px";foot.textContent="Sıralama tüm marketlerin gerçekleşme yüzdelerine göre yapılır; oranı işaretlenmemiş marketler de değerlendirilir. Her market kendi geçerli sonuç sayısını payda alır. Yalnızca en az "+MIN_ORNEKLEM+" geçerli sonuç gösterilir. Yüzdeler tarihsel frekanstır, tahmin veya garanti değildir.";
       tercihPanel.appendChild(foot);
       tercihPanel.style.display="block";
     };
