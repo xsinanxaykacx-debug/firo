@@ -3015,7 +3015,7 @@ async function eslestir() {
       return id?"id:"+normMacKey(id):"match:"+[row["Tarih"],row["Saat"],row["Lig/Sezon"],row["Ev Sahibi"],row["Deplasman"],row["İY Skor"],row["Skor"]].map(normMacKey).join("|");
     };
     const arsivTekil=new Map();
-    for(const row of adaylar){const id=kademeliMacKimligi(row);if(!arsivTekil.has(id))arsivTekil.set(id,row);}
+    for(const row of CSV_ROWS){const id=kademeliMacKimligi(row);if(!arsivTekil.has(id))arsivTekil.set(id,row);}
     const arsivSatirlari=Array.from(arsivTekil.values());
     const altKombinasyonlar=(items,size,start=0,prefix=[],out=[])=>{
       if(prefix.length===size){out.push(prefix.slice());return out;}
