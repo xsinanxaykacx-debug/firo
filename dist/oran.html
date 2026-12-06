@@ -2313,10 +2313,13 @@ async function mackolikSecilenleriTopluAnalizEt() {
       const panelAfter = document.getElementById("matchRecommendations");
       const candidates = panelAfter && Array.isArray(panelAfter._bulkOneriler) ? panelAfter._bulkOneriler : [];
       const recommendations = candidates.map(item => {
-        const currentOdds = mackolikTopluOranOku(item.market || "", item.choice || "");
+        // Oranı aynı maçın eslestir() çalıştırmasında kullanılan targets havuzundan al.
+        // DOM'daki inputları yeniden okumak, sonraki maçın oranlarıyla karışmaya ve
+        // bazı market adlarının eşleme tablosunda bulunmaması nedeniyle tercih kaybına yol açıyordu.
+        const currentOdds = Number(item.currentOdds);
         const count = Number(item.count) || 0;
         const percent = Number(item.percent);
-        if (currentOdds === null || !Number.isFinite(Number(currentOdds)) || Number(currentOdds) <= 1 || !Number.isFinite(percent) || count < 1) return null;
+        if (!Number.isFinite(currentOdds) || currentOdds <= 1 || !Number.isFinite(percent) || count < 1) return null;
         const hits = Math.max(0, Math.min(count, Math.round(percent * count / 100)));
         const z = 1.96, p = hits / count, z2 = z * z;
         const den = 1 + z2 / count;
@@ -3363,10 +3366,15 @@ async function eslestir(matchContext = null) {
         if(gecerli<MIN_ORNEKLEM)return;
         for(const hedefSonuc of market.outcomes){
           const isabet=sayac.get(hedefSonuc)||0;
-          if(isabet>0)oneriler.push({
-            market:market.title,choice:hedefSonuc,percent:isabet/gecerli*100,
-            count:gecerli,hits:isabet,method
-          });
+          if(isabet>0){
+            const outcomeIndex=market.outcomes.indexOf(hedefSonuc);
+            const oddsKey=outcomeIndex>=0?market.keys[outcomeIndex]:null;
+            const currentOdds=oddsKey?targets[oddsKey]:null;
+            oneriler.push({
+              market:market.title,choice:hedefSonuc,percent:isabet/gecerli*100,
+              count:gecerli,hits:isabet,method,currentOdds,oddsKey
+            });
+          }
         }
       };
       for(const market of aktifGruplar){
