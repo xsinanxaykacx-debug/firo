@@ -3664,12 +3664,13 @@ function eslesenMaclariTemizle() {
   const filtreBtn = document.getElementById("btnKartTemizle");
   if (filtreBtn) filtreBtn.style.display = "none";
 
+  // İstatistikler paneli sabit DOM alanları içerir; çocuklarını silmek
+  // sonraki analizde hesaplaIstatistik() erişimlerini null bırakır.
   ["istatistikler", "veriKapsami", "oranFrekans", "matchRecommendations", "commonMarketMatches", "marketAnalysisCards"].forEach(id => {
     const panel = document.getElementById(id);
-    if (panel) {
-      panel.replaceChildren();
-      panel.style.display = "none";
-    }
+    if (!panel) return;
+    if (id !== "istatistikler") panel.replaceChildren();
+    panel.style.display = "none";
   });
   const steppedPanel = document.getElementById("steppedOddsAnalysis");
   if (steppedPanel) steppedPanel.remove();
