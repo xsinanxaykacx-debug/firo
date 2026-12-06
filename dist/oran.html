@@ -1547,6 +1547,7 @@ let CSV_ROWS = null;
 let CSV_COLS = null;
 let TUM_ESLESENLER = [];
 let GORUNEN_ESLESENLER = [];
+let SON_ARAMA_ORAN_ESLESTIRMESI = false;
 let AKTIF_KART_FILTRE = "";
 let SIRALAMA_SUTUN = "";
 let SIRALAMA_YON = 1;
@@ -2192,10 +2193,10 @@ async function mackolikBulteniniCek() {
   const status = document.getElementById("bulletinStatus");
   const list = document.getElementById("bulletinList");
   const dateInput = document.getElementById("bulletinDate");
-  button.disabled = true;
-  status.textContent = "Maçkolik bülteni alınıyor...";
-  list.style.display = "grid";
-  list.replaceChildren();
+  if (button) button.disabled = true;
+  if (status) status.textContent = "Maçkolik bülteni alınıyor...";
+  if (list) { list.style.display = "grid"; list.replaceChildren(); }
+  if (!dateInput || !list) { if (status) status.textContent = "Bülten alanları bulunamadı."; if (button) button.disabled = false; return; }
   MACKOLIK_SECILI_MACLAR.clear();
   const bulkToolbar = document.getElementById("bulkToolbar");
   const bulkPanel = document.getElementById("bulkRecommendations");
@@ -2233,7 +2234,7 @@ async function mackolikBulteniniCek() {
     empty.className = "bulletin-empty";
     empty.textContent = "Bülten alınamadı: " + error.message;
     list.replaceChildren(empty);
-    status.textContent = "Bağlantı hatası";
+    if (status) status.textContent = "Bağlantı hatası";
   } finally {
     button.disabled = false;
   }
@@ -2556,8 +2557,8 @@ function durumMesajiGoster(metin, sinif = "status-msg") {
 async function mackolikBultenMaciniSec(match, button, options = {}) {
   const status = document.getElementById("bulletinStatus");
   const durum = document.getElementById("durum");
-  button.disabled = true;
-  status.textContent = match.home + " - " + match.away + " Maçkolik detayları alınıyor...";
+  if (button) button.disabled = true;
+  if (status) status.textContent = match.home + " - " + match.away + " Maçkolik detayları alınıyor...";
 
   try {
     // Önce önceki maçtan kalabilecek tüm oranları temizle.
@@ -2597,14 +2598,14 @@ async function mackolikBultenMaciniSec(match, button, options = {}) {
     if (!available) throw new Error("Maçkolik maç sayfasında bu maç için okunabilir oran bulunamadı.");
 
     durumMesajiGoster("Maçkolik bülteninden " + available + " oran aktarıldı. Tarihsel analiz başlatılıyor...", "status-msg status-ok");
-    status.textContent = "Oranlar aktarıldı · " + available + " oran · " + match.league;
+    if (status) status.textContent = "Oranlar aktarıldı · " + available + " oran · " + match.league;
     if (!options.silent) document.getElementById("refEvSahibi").scrollIntoView({ behavior: "smooth", block: "center" });
     await eslestir(match);
   } catch (error) {
-    status.textContent = "Maç seçimi tamamlanamadı";
+    if (status) status.textContent = "Maç seçimi tamamlanamadı";
     durumMesajiGoster("Maçkolik maç oranları alınamadı: " + error.message, "status-msg status-err");
   } finally {
-    button.disabled = false;
+    if (button) button.disabled = false;
   }
 }
 
@@ -2914,6 +2915,7 @@ async function eslestir(matchContext = null) {
       {id:"ms15",title:"MS + 1,5 Alt / Üst",keys:["MS15_1Alt","MS15_XAlt","MS15_2Alt","MS15_1Ust","MS15_XUst","MS15_2Ust"],outcomes:["1 ve Alt","X ve Alt","2 ve Alt","1 ve Üst","X ve Üst","2 ve Üst"],getOutcome:row=>{const s=skorAl(row["Skor"]);return s?sonucKodu(s)+" ve "+(s[0]+s[1]<=1?"Alt":"Üst"):"";}}
     ];
     const aktifGruplar=gruplar.map(g=>({...g,aktifKeys:g.keys.filter(k=>targets[k]!==null)})).filter(g=>g.aktifKeys.length);
+    SON_ARAMA_ORAN_ESLESTIRMESI = aktifGruplar.length > 0;
     const ortakOranAnalizi=()=>{
       if(aktifKeys.length<2)return null;
       const araliklar={};
@@ -3552,7 +3554,7 @@ async function eslestir(matchContext = null) {
 
     const aktifBaslikAdlari=aktifCsvKutular.map(k=>k.baslik);
     const temelGoster=CSV_COLS.filter(c=>["Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","İY Skor","Skor"].includes(c)||Object.values(cols).includes(c)||aktifBaslikAdlari.includes(c));
-    const goster=eslesenler.some(r=>r.__oranEslesmesi===true)?["Eşleşme","Ortalama Oran Farkı",...temelGoster]:temelGoster;
+    const goster=SON_ARAMA_ORAN_ESLESTIRMESI?["Eşleşme","Ortalama Oran Farkı",...temelGoster]:temelGoster;
     theadRow.innerHTML=goster.map(c=>"<th onclick=\"sutunSirala('"+c.replace(/'/g,"\\'")+"')\">"+c+"</th>").join("");
 
     if(!eslesenler.length){
@@ -4121,7 +4123,7 @@ function cizSayfa() {
     ORAN_SUTUNLARI.includes(c) ||
     aktifBaslikAdlari.includes(c)
   );
-  const goster = GORUNEN_ESLESENLER.some(r => r.__oranEslesmesi === true) ? ["Eşleşme", "Ortalama Oran Farkı", ...temelGoster] : temelGoster;
+  const goster = SON_ARAMA_ORAN_ESLESTIRMESI ? ["Eşleşme", "Ortalama Oran Farkı", ...temelGoster] : temelGoster;
 
   const cacheBasliklari = [...ORAN_SUTUNLARI, ...aktifBaslikAdlari].join("|");
   if (SINIR_CACHE_LISTE !== GORUNEN_ESLESENLER || SINIR_CACHE_BASLIKLAR !== cacheBasliklari) {
@@ -4179,7 +4181,7 @@ function indirCSV() {
     ORAN_SUTUNLARI.includes(c) ||
     aktifBaslikAdlari.includes(c)
   );
-  const goster = liste.some(r => r.__oranEslesmesi === true) ? ["Eşleşme", "Ortalama Oran Farkı", ...temelGoster] : temelGoster;
+  const goster = SON_ARAMA_ORAN_ESLESTIRMESI ? ["Eşleşme", "Ortalama Oran Farkı", ...temelGoster] : temelGoster;
 
   let csvIcerik = goster.join(";") + "\n";
   for (const row of liste) {
