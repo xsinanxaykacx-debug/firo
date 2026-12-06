@@ -1156,7 +1156,7 @@
     </div>
   </section>
 
-  <section class="card" id="genelBakis">
+  <section class="card" id="genelBakis" hidden>
     <div class="card-head">
       <h2 class="card-title">Analiz Özeti</h2>
       <span class="overview-note" id="analizDurumu">Henüz analiz çalıştırılmadı</span>
@@ -3461,6 +3461,7 @@ function oranFrekansiniGoster(rows, aktifKeys, cols) {
 
 
 function analizPaneliniGuncelle(rows) {
+  document.getElementById("genelBakis").hidden = false;
   const liste = Array.isArray(rows) ? rows : [];
   const sonuc = { "1": 0, "X": 0, "2": 0 };
   const iySonuc = { "1": 0, "X": 0, "2": 0 };
