@@ -2248,7 +2248,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
   heading.textContent = "Toplu Analiz – Her Maçın En Yüksek 5 Tercihi";
   const subtitle = document.createElement("div");
   subtitle.className = "recommendation-subtitle";
-  subtitle.textContent = "Seçilen her maçın tüm desteklenen marketleri analiz edilir. Her maç için kendi analiz sonuçları arasından gerçekleşme yüzdesi en yüksek 5 tercih gösterilir. Seçilen maçların tamamı listelenir; maçlar arasında ilk 5 ile sınırlama yapılmaz.";
+  subtitle.textContent = "Her maçta yalnızca bültenden güncel oranı okunabilen marketler arasından tarihsel gerçekleşme yüzdesi en yüksek 5 tercih gösterilir. Oranı bulunmayan marketler öneri listesine alınmaz. Seçilen maçların tamamı listelenir; maçlar arasında ilk 5 ile sınırlama yapılmaz.";
   head.append(heading, subtitle);
   output.appendChild(head);
 
@@ -2263,7 +2263,11 @@ async function mackolikSecilenleriTopluAnalizEt() {
 
       const panelAfter = document.getElementById("matchRecommendations");
       const candidates = panelAfter && Array.isArray(panelAfter._bulkOneriler) ? panelAfter._bulkOneriler : [];
-      const topFive = candidates.slice().sort((a,b)=>Number(b.percent)-Number(a.percent)||Number(b.count)-Number(a.count)).slice(0, 5).map(item => {
+      const topFive = candidates.slice().map(item => ({
+        ...item,
+        currentOdds: mackolikTopluOranOku(item.market || "", item.choice || "")
+      })).filter(item => item.currentOdds !== null && Number.isFinite(Number(item.currentOdds)) && Number(item.currentOdds) > 1)
+        .sort((a,b)=>Number(b.percent)-Number(a.percent)||Number(b.count)-Number(a.count)).slice(0, 5).map(item => {
         const count = Number(item.count) || 0;
         const isabet = Math.round(Number(item.percent) * count / 100);
         const z = 1.96, p = count ? isabet / count : 0, z2 = z * z;
@@ -2275,7 +2279,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
         const matchType = item.type === "Yakın eşleşme" ? "Yakın eşleşme" : item.type === "Tam" ? "Tam" : "Birlikte eşleşme";
         return {
           market: item.market || "", choice: item.choice || "",
-          percent: Number(item.percent), count, currentOdds: mackolikTopluOranOku(item.market || "", item.choice || ""),
+          percent: Number(item.percent), count, currentOdds: item.currentOdds,
           meta: count.toLocaleString("tr-TR") + " geçerli maç · " + (item.type === "Tam" ? "birebir" : item.type === "Yakın eşleşme" ? "yakın eşleşme" : "birlikte eşleşme") + " · " + (item.method || ""),
           extra: [
             item.noVigPercent !== null && item.noVigPercent !== undefined ? "Marjdan arındırılmış piyasa olasılığı: %" + Number(item.noVigPercent).toFixed(1).replace(".", ",") : "",
@@ -2289,7 +2293,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
       }).filter(item => Number.isFinite(item.percent));
 
       if (!topFive.length) {
-        results.push({ match, failed: true, reason: "Geçerli tarihsel sonucu bulunan uygun market bulunamadı.", recommendations: [] });
+        results.push({ match, failed: true, reason: "Güncel oranı bulunan ve geçerli tarihsel sonucu olan uygun market bulunamadı.", recommendations: [] });
       } else {
         results.push({ match, failed: false, recommendations: topFive });
       }
