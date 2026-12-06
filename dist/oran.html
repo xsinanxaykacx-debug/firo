@@ -709,17 +709,19 @@
   th,td { padding:9px 11px; }
 
 
-  .kademeli-analysis-heading { display:block; min-width:0; overflow:hidden; }
-  .kademeli-analysis-heading .recommendation-title { margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
+  .kademeli-record { border:1px solid var(--border); border-radius:10px; background:var(--surface); margin:8px 0; overflow:hidden; }
+  .kademeli-analysis-heading { display:flex; align-items:center; gap:8px; min-width:0; padding:11px 13px; cursor:pointer; list-style:none; white-space:nowrap; }
+  .kademeli-analysis-heading::-webkit-details-marker { display:none; }
+  .kademeli-analysis-heading::before { content:"›"; flex:0 0 auto; font-size:20px; line-height:1; color:var(--muted); transition:transform .15s ease; }
+  .kademeli-record[open] > .kademeli-analysis-heading::before { transform:rotate(90deg); }
+  .kademeli-analysis-heading .recommendation-title { display:block; min-width:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:750; }
+  .kademeli-record-body { padding:0 12px 12px; }
+  .kademeli-record-body > .recommendation-subtitle,.kademeli-record-body > .recommendation-meta { margin-top:6px; }
   .market-analysis-card { display:block; }
-  .market-analysis-card > .market-analysis-head { display:flex; list-style:none; cursor:pointer; align-items:center; justify-content:space-between; gap:8px; margin:0; padding:0; }
-  .market-analysis-card > .market-analysis-head::-webkit-details-marker { display:none; }
-  .market-analysis-card > .market-analysis-head::before { content:"›"; order:2; flex:0 0 auto; font-size:19px; line-height:1; color:var(--muted); transform:rotate(0); transition:transform .15s ease; }
-  .market-analysis-card[open] > .market-analysis-head { margin-bottom:12px; }
-  .market-analysis-card[open] > .market-analysis-head::before { transform:rotate(90deg); }
-  .market-analysis-card > .market-analysis-head .market-analysis-count { order:1; margin-left:auto; }
+  .market-analysis-card > .market-analysis-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+  .market-analysis-card > .market-analysis-head .market-analysis-count { margin-left:auto; }
   .market-analysis-body { padding-top:0; }
-  @media(max-width:600px) { .kademeli-analysis-heading .recommendation-title { font-size:12px; } }
+  @media(max-width:600px) { .kademeli-analysis-heading .recommendation-title { font-size:11px; } .kademeli-analysis-heading { padding:10px; gap:6px; } }
   .market-analysis-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin:12px 0 14px; }
   .market-analysis-card { border:1px solid var(--border); border-radius:12px; padding:15px; background:var(--surface); min-width:0; }
   .market-analysis-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
@@ -3103,17 +3105,19 @@ async function eslestir(matchContext = null) {
         history.unshift(savedRecord);
         localStorage.setItem(storageKey,JSON.stringify(history.slice(0,100)));
       }catch(storageError){console.warn("Kademeli analiz tarayıcıya kaydedilemedi:",storageError);}
-      const heading=document.createElement("div");heading.className="kademeli-analysis-heading";
-      const title=document.createElement("div");title.className="recommendation-title";
+      const record=document.createElement("details");record.className="kademeli-record";
+      const heading=document.createElement("summary");heading.className="kademeli-analysis-heading";
+      const title=document.createElement("span");title.className="recommendation-title";
       title.textContent="Kademeli Oran Eşleşme Analizi"+(matchLabel?" - Seçilen maç: "+matchLabel:"")+(selectedMatch.date?" · "+selectedMatch.date:"")+(selectedMatch.league?" · "+selectedMatch.league:"");
-      heading.appendChild(title);kademeliPanel.appendChild(heading);
+      heading.appendChild(title);record.appendChild(heading);kademeliPanel.appendChild(record);
+      const recordBody=document.createElement("div");recordBody.className="kademeli-record-body";record.appendChild(recordBody);
       const subtitle=document.createElement("div");subtitle.className="recommendation-subtitle";
       subtitle.textContent="Her markette önce tüm girilen oranlar, ardından ikili ve tekli oran kombinasyonları ayrı ayrı aranır. Tam eşleşme varsa birebir sonuç, yoksa ±0,05 tolerans kullanılır. Sonuçlar bu tarayıcıya otomatik kaydedilir.";
-      kademeliPanel.appendChild(subtitle);
-      const meta=document.createElement("div");meta.className="recommendation-meta";meta.textContent="Analiz havuzu: "+arsivSatirlari.length.toLocaleString("tr-TR")+" tekil tarihsel maç · Kayıt: "+new Date(now).toLocaleString("tr-TR");kademeliPanel.appendChild(meta);
+      recordBody.appendChild(subtitle);
+      const meta=document.createElement("div");meta.className="recommendation-meta";meta.textContent="Analiz havuzu: "+arsivSatirlari.length.toLocaleString("tr-TR")+" tekil tarihsel maç · Kayıt: "+new Date(now).toLocaleString("tr-TR");recordBody.appendChild(meta);
       for(const market of kademeliSonuclar){
-        const card=document.createElement("details");card.className="market-analysis-card "+firoMarketTone(market.title);
-        const head=document.createElement("summary");head.className="market-analysis-head";
+        const card=document.createElement("div");card.className="market-analysis-card "+firoMarketTone(market.title);
+        const head=document.createElement("div");head.className="market-analysis-head";
         const name=document.createElement("div");name.className="market-analysis-title";name.textContent=market.title+" · "+market.labels.join(" + ");
         const count=document.createElement("span");count.className="market-analysis-count";count.textContent=market.subset.length+"/"+aktifGruplar.find(g=>g.id===market.marketId).aktifKeys.length;
         head.append(name,count);card.appendChild(head);
@@ -3149,11 +3153,11 @@ async function eslestir(matchContext = null) {
           if(market.matchedMatches.length>visible.length){const more=document.createElement("div");more.style.marginTop="7px";more.textContent="İlk 25 maç gösteriliyor. Toplam eşleşme: "+market.matchedMatches.length.toLocaleString("tr-TR")+".";details.appendChild(more);}
           body.appendChild(details);
         }
-        kademeliPanel.appendChild(card);
+        recordBody.appendChild(card);
       }
       const historyInfo=document.createElement("div");historyInfo.className="recommendation-meta";
       try{const history=JSON.parse(localStorage.getItem(storageKey)||"[]");historyInfo.textContent="Bu tarayıcıda saklanan kademeli analiz kaydı: "+(Array.isArray(history)?history.length:0)+" · Aynı oranlarla yeniden analiz edildiğinde son kayıt güncellenir.";}catch(_){historyInfo.textContent="Analiz sonuçları bu tarayıcıda saklanır.";}
-      kademeliPanel.appendChild(historyInfo);
+      recordBody.appendChild(historyInfo);
       const insertionPoint=document.getElementById("commonMarketMatches");
       if(insertionPoint&&insertionPoint.parentNode)insertionPoint.parentNode.insertBefore(kademeliPanel,insertionPoint.nextSibling);
     }else{
