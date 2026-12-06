@@ -3476,7 +3476,7 @@ async function eslestir(matchContext = null) {
         });
         return {rows:near,type:near.length?"Yakın eşleşme":"Yok",method:"Tekli ±0,05 eşleşme · "+cols[key]};
       };
-      const onerileriHavuzaEkle=(market,rows,method)=>{
+      const onerileriHavuzaEkle=(market,rows,method,onlyOutcome=null)=>{
         const sayac=new Map(market.outcomes.map(outcome=>[outcome,0]));
         let gecerli=0;
         for(const row of rows){
@@ -3486,7 +3486,8 @@ async function eslestir(matchContext = null) {
           gecerli++;
         }
         if(gecerli<MIN_ORNEKLEM)return;
-        for(const hedefSonuc of market.outcomes){
+        const hedefler=onlyOutcome!==null?[onlyOutcome]:market.outcomes;
+        for(const hedefSonuc of hedefler){
           const isabet=sayac.get(hedefSonuc)||0;
           if(isabet>0)oneriler.push({
             market:market.title,choice:hedefSonuc,percent:isabet/gecerli*100,
@@ -3505,7 +3506,10 @@ async function eslestir(matchContext = null) {
         for(const key of market.aktifKeys){
           const individual=tekilMarketEslestirmeleri(market,key);
           if(individual.rows.length){
-            onerileriHavuzaEkle(market,individual.rows,individual.method);
+            const selectedOutcome=market.outcomes[market.keys.indexOf(key)];
+            if(selectedOutcome!==undefined){
+              onerileriHavuzaEkle(market,individual.rows,individual.method,selectedOutcome);
+            }
           }
         }
       }
