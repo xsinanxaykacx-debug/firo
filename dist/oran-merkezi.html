@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F4F6F9;--surface:#fff;--surface2:#fff;--border:#E2E8F0;--text:#0F172A;--muted:#64748B;--primary:#007FFF;--primary-soft:#E5F2FF;--danger:#E11D48;--shadow:0 2px 8px rgba(15,23,42,.055)}
+:root{--bg:#F4F6F9;--surface:#fff;--surface2:#fff;--surface-2:#fff;--border:#E2E8F0;--border-strong:#CBD5E1;--text:#0F172A;--muted:#64748B;--primary:#007FFF;--primary-hover:#006FE0;--primary-soft:#E5F2FF;--danger:#E11D48;--warn:#D97706;--success:#059669;--shadow:0 2px 8px rgba(15,23,42,.055);--fs-xs:11px;--fs-sm:12px;--fs-base:13.5px;--fs-md:15px;--fs-lg:18px;--fs-xl:26px;--lh-tight:1.25;--lh-base:1.5;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--r-sm:6px;--r-md:9px;--r-lg:14px;--r-pill:999px;--odd-high:#DC2626;--odd-mid:#F97316;--odd-low:#EAB308;--odd-good:#059669;--odd-best:#007FFF}
 body.dark-mode{--bg:#0B0E14;--surface:#151A23;--surface2:#151A23;--border:#232A38;--text:#F8FAFC;--muted:#8A94A6;--primary:#007FFF;--primary-soft:#102B45;--danger:#F43F5E;--shadow:0 8px 24px rgba(0,0,0,.24);color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;padding:14px 18px 34px;background:var(--bg);color:var(--text);font:12.5px/1.45 Poppins,Arial,sans-serif}
 button,input,select{font:inherit}button{cursor:pointer}
@@ -63,6 +63,44 @@ body.dark-mode .drawer-inner{background:#0F131A;box-shadow:inset 0 5px 12px rgba
 .mobile-slip{display:none}
 @media(max-width:1050px){.layout{grid-template-columns:180px minmax(0,1fr)}.slip{grid-column:1/-1;position:static}.slip-items{max-height:none}}
 @media(max-width:680px){body{padding:8px 8px 82px}.layout{display:block}.layout>.panel:first-child{display:none}.center{margin-bottom:10px}.match-row,.market-labels{grid-template-columns:46px minmax(95px,1fr) repeat(3,minmax(48px,1fr));gap:4px;padding-left:6px;padding-right:6px}.match-row .odd:nth-last-child(-n+2),.market-labels span:nth-last-child(-n+2){display:none}.match-row{min-height:59px}.odd{height:35px}.slip{display:none}.mobile-slip{display:flex;position:fixed;z-index:20;bottom:0;left:0;right:0;height:58px;background:var(--surface);border-top:1px solid var(--border);padding:8px 12px;align-items:center;justify-content:space-between;box-shadow:0 -5px 18px rgba(0,0,0,.12)}.mobile-slip button{height:39px;border:0;border-radius:6px;padding:0 17px;background:var(--primary);color:#FFFFFF;font-weight:800}.mobile-sheet{display:none;position:fixed;z-index:30;inset:0;background:rgba(0,0,0,.55);align-items:flex-end}.mobile-sheet.open{display:flex}.mobile-sheet-inner{width:100%;height:75%;overflow:auto;background:var(--bg);border-radius:14px 14px 0 0;padding:14px}.mobile-sheet .slip{display:block;position:static;box-shadow:none}.mobile-sheet .slip-items{max-height:32vh}.status{margin-left:0;width:100%}}
+
+/* EXOR ortak görünüm iyileştirmeleri */
+body{padding:16px 20px 36px;font-size:var(--fs-base);line-height:var(--lh-base)}
+.shell{gap:14px}
+.topbar,.panel,.match-group,.slip{border-radius:var(--r-lg)}
+.topbar{padding:14px 18px}
+.mark{width:40px;height:40px;border-radius:var(--r-md)}
+.nav{gap:8px}
+.nav a{padding:8px 12px;border-radius:var(--r-md)}
+.panel{padding:14px}
+.country-list{max-height:calc(100vh - 150px);scrollbar-width:thin}
+.country{border-radius:var(--r-sm);padding:9px 10px}
+.match-group{margin-bottom:10px}
+.league-head{padding:10px 13px}
+.match-row{min-height:64px;padding:9px 12px}
+.odd{height:40px;border-radius:8px;background:var(--surface2);transition:border-color .15s,background .15s,color .15s}
+.odd.selected{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 2px 7px rgba(0,127,255,.18)}
+.odd.selected small{color:rgba(255,255,255,.78)}
+.odd strong{font-weight:750}
+.toolbar{position:sticky;top:8px;z-index:12;border-radius:var(--r-lg)}
+.btn,.filters select,.toolbar input,.toolbar select,.stake{border-radius:var(--r-sm)}
+.btn:hover{border-color:var(--primary)}
+.slip{border-radius:var(--r-lg);padding:15px}
+.slip-item{border-radius:var(--r-md);padding:10px}
+.total{border-radius:var(--r-md)}
+.submit{border-radius:var(--r-md)}
+@media(max-width:680px){
+ body{padding:8px 8px 82px}
+ .layout>.panel:first-child{display:block;margin-bottom:10px;padding:10px}
+ .layout>.panel:first-child .panel-title{margin-bottom:7px}
+ .country-list{display:flex;flex-direction:row;gap:6px;max-height:none;overflow-x:auto;overflow-y:hidden;padding-bottom:3px;white-space:nowrap}
+ .country{flex:0 0 auto;white-space:nowrap;padding:7px 10px}
+ .match-row,.market-labels{grid-template-columns:46px minmax(95px,1fr) repeat(3,minmax(48px,1fr));gap:4px}
+ .match-row{min-height:62px}
+ .odd{height:38px}
+ .mobile-slip button{flex:1;margin-left:12px}
+}
+
 </style>
 </head>
 <body>
@@ -142,7 +180,7 @@ function renderLeagues(){
  [...groups].sort((a,b)=>a[0].localeCompare(b[0],"tr")).forEach(([name,count])=>{const b=document.createElement("button");b.className="country"+(selectedLeague===name?" active":"");const a=document.createElement("span");a.textContent=name;const c=document.createElement("span");c.className="count";c.textContent=count;b.append(a,c);b.onclick=()=>{selectedLeague=name;renderAll()};root.append(b)});
 }
 function oddButton(m,key,label,value){
- const b=document.createElement("button");b.className="odd"+(!value?" empty":"")+(slip.some(x=>x.key===m.id+":"+key)?" selected":"");b.disabled=!value;
+ const b=document.createElement("button");const isSelected=slip.some(x=>x.key===m.id+":"+key);b.className="odd"+(!value?" empty":"")+(isSelected?" selected":"");b.setAttribute("aria-pressed",String(isSelected));b.disabled=!value;
  const l=document.createElement("small");l.textContent=label;const v=document.createElement("strong");v.textContent=value||"—";b.append(l,v);
  b.onclick=()=>togglePick(m,key,label,value);return b;
 }
