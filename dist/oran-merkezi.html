@@ -205,10 +205,6 @@ function parseMatchOddsHtml(html,m){
     chunk.forEach((value,i)=>{if(isOdd(value))markets.push({name,selection:labels[i],odd:Number(String(value).replace(",","." )).toFixed(2)})});
     continue;
    }
-   if(/ma[cç] skoru/i.test(normalized)){
-    const chunk=values.slice(cursor).filter(isOdd);cursor=values.length;
-    chunk.slice(0,24).forEach((value,i)=>markets.push({name,selection:"Skor seçeneği "+(i+1),odd:Number(String(value).replace(",","." )).toFixed(2)}));
-   }
   }
  }
  return {markets,source:"https://arsiv.mackolik.com/Match/Default.aspx?id="+encodeURIComponent(m.id)};
