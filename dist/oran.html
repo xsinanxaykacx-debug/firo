@@ -5187,12 +5187,21 @@ let ARSIV_SAYFA = 1;
 const ARSIV_SAYFA_BOYUTU = 500;
 let ARSIV_GORUNEN = [];
 let ARSIV_FILTER_TIMER = null;
+const EXOR_ARCHIVE_STATE_KEY="exor_archive_view_v1";
+function arsivDurumunuKaydet(){
+  try{localStorage.setItem(EXOR_ARCHIVE_STATE_KEY,JSON.stringify({open:true,filters:ARSIV_FILTRI,sort:ARSIV_SIRALAMA,sortDir:ARSIV_SIRALAMA_YON,page:ARSIV_SAYFA}));}catch(_){}
+}
+function arsivDurumunuGeriYukle(){
+  try{const v=JSON.parse(localStorage.getItem(EXOR_ARCHIVE_STATE_KEY)||"null");if(v&&v.open){ARSIV_FILTRI=v.filters&&typeof v.filters==="object"?v.filters:{};ARSIV_SIRALAMA=String(v.sort||"");ARSIV_SIRALAMA_YON=Number(v.sortDir)||1;ARSIV_SAYFA=Math.max(1,Number(v.page)||1);return true;}}catch(_){}
+  return false;
+}
 
 async function arsivTablosunuYukle(){
   const btn=document.getElementById("arsivYukleBtn");
   const info=document.getElementById("arsivBilgi");
   if(btn){btn.disabled=true;btn.textContent="Arşiv yükleniyor…";}
   try{
+    arsivDurumunuGeriYukle();
     await csvYukle();
     arsivFiltreSatiriniKur();
     arsivFiltreleVeCiz();
@@ -5229,6 +5238,7 @@ function arsivFiltreSatiriniKur(){
     input.addEventListener("input",()=>{
       ARSIV_FILTRI[col]=input.value;
       ARSIV_SAYFA=1;
+      arsivDurumunuKaydet();
       clearTimeout(ARSIV_FILTER_TIMER);
       ARSIV_FILTER_TIMER=setTimeout(arsivFiltreleVeCiz,160);
     });
@@ -5291,11 +5301,12 @@ function arsivFiltreleVeCiz(){
 function arsivSirala(col){
   if(ARSIV_SIRALAMA===col)ARSIV_SIRALAMA_YON*=-1;
   else{ARSIV_SIRALAMA=col;ARSIV_SIRALAMA_YON=1;}
+  arsivDurumunuKaydet();
   arsivFiltreleVeCiz();
 }
-function arsivSayfaDegistir(dir){ARSIV_SAYFA+=dir;arsivFiltreleVeCiz();}
+function arsivSayfaDegistir(dir){ARSIV_SAYFA+=dir;arsivDurumunuKaydet();arsivFiltreleVeCiz();}
 function arsivFiltreleriniTemizle(){
-  ARSIV_FILTRI={};ARSIV_SAYFA=1;
+  ARSIV_FILTRI={};ARSIV_SAYFA=1;arsivDurumunuKaydet();
   document.querySelectorAll("#arsivTablosu .archive-filter").forEach(input=>input.value="");
   if(CSV_ROWS)arsivFiltreleVeCiz();
 }
@@ -5310,6 +5321,8 @@ function arsivCSVIndir(){
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
+
+try{const savedArchive=JSON.parse(localStorage.getItem(EXOR_ARCHIVE_STATE_KEY)||"null");if(savedArchive&&savedArchive.open){setTimeout(()=>arsivTablosunuYukle(),0);}}catch(_){}
 
 </script>
 </body>
