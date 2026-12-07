@@ -3032,9 +3032,26 @@ async function mackolikSecilenleriTopluAnalizEt() {
       cohorts:(group.cohorts||[]).map(cohort=>({...cohort,recommendations:cohort.recommendations.map(item=>({...item})),allRecommendations:cohort.allRecommendations.map(item=>({...item}))}))
     }));
 
-    const globalTopFive=results.flatMap(group=>(group.allRecommendations||[]).map(item=>({
-      ...item,matchName:[group.match.home,group.match.away].filter(Boolean).join(" - "),match:group.match
-    }))).sort((a,b)=>wilsonAltSiniri(b)-wilsonAltSiniri(a)||b.percent-a.percent||b.count-a.count||b.hits-a.hits).slice(0,5);
+    // Genel ilk 5: Her maç yalnızca bir kez yer alır; o maçın en yüksek gerçekleşme yüzdeli tercihi temsil edilir.
+    const enGucluMacTercihleri=new Map();
+    for(const group of results) {
+      if(group.failed) continue;
+      const matchName=[group.match.home,group.match.away].filter(Boolean).join(" - ");
+      const matchKey=String(group.match.id||group.match.matchId||matchName).trim().toLocaleLowerCase("tr-TR");
+      for(const item of (group.allRecommendations||[])) {
+        if(!Number.isFinite(Number(item.percent))||!Number(item.count)||Number(item.count)<=0) continue;
+        const candidate={...item,matchName,match:group.match};
+        const current=enGucluMacTercihleri.get(matchKey);
+        if(!current||candidate.percent>current.percent||
+          (candidate.percent===current.percent&&candidate.count>current.count)||
+          (candidate.percent===current.percent&&candidate.count===current.count&&candidate.hits>current.hits)) {
+          enGucluMacTercihleri.set(matchKey,candidate);
+        }
+      }
+    }
+    const globalTopFive=Array.from(enGucluMacTercihleri.values())
+      .sort((a,b)=>b.percent-a.percent||b.count-a.count||b.hits-a.hits)
+      .slice(0,5);
 
     const exportButton=document.createElement("button");
     exportButton.type="button";exportButton.className="btn-success btn-sm bulk-export-btn";
