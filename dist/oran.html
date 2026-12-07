@@ -122,6 +122,22 @@
     gap: 8px;
     flex-wrap: wrap;
   }
+  .theme-icon-btn {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, transform .15s ease;
+  }
+  .theme-icon-btn:hover { background: var(--surface-2); border-color: var(--primary); }
+  .theme-icon-btn:active { transform: scale(.96); }
+  .theme-icon-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
   .card {
     background: var(--surface);
@@ -681,6 +697,8 @@
   .card-title { font-size: 12px; letter-spacing: .08em; }
   .main-nav,.nav { display:flex; align-items:center; gap:8px; padding:7px; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); flex-wrap:wrap; }
   .main-nav { position:sticky; top:8px; z-index:30; }
+  .main-nav { justify-content:center; }
+  .main-nav a { flex:1 1 auto; text-align:center; text-transform:uppercase; letter-spacing:.045em; }
   .main-nav a,.nav a { color:var(--muted); text-decoration:none; padding:8px 12px; border-radius:var(--r-md); font-size:13px; font-weight:650; transition:background .15s,color .15s; }
   .main-nav a:hover,.main-nav a:focus,.nav a:hover,.nav a:focus,.main-nav a.active,.nav a.active { color:var(--primary); background:var(--primary-soft); outline:none; }
   .overview-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
@@ -1368,9 +1386,7 @@
       </div>
     </div>
     <div class="topbar-actions">
-      <button type="button" class="btn-secondary btn-sm" onclick="tumKategorileriAcKapat(false)">Tümünü Kapat</button>
-      <button type="button" class="btn-secondary btn-sm" onclick="ustFiltreleriTemizle()">Filtreleri Sıfırla</button>
-      <button type="button" id="themeToggle" class="btn-secondary btn-sm" onclick="temaDegistir()">Dark Mode</button>
+      <button type="button" id="themeToggle" class="theme-icon-btn" onclick="temaDegistir()" aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
     </div>
   </header>
 
@@ -2117,7 +2133,13 @@ function aktifCsvKutulariniAl() {
 function temaUygula(karanlik) {
   document.body.classList.toggle("dark-mode", karanlik);
   const buton = document.getElementById("themeToggle");
-  if (buton) buton.textContent = karanlik ? "Light Mode" : "Dark Mode";
+  if (buton) {
+    buton.innerHTML = karanlik
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"></path></svg>';
+    buton.setAttribute("aria-label", karanlik ? "Açık temaya geç" : "Koyu temaya geç");
+    buton.title = karanlik ? "Açık temaya geç" : "Koyu temaya geç";
+  }
   try { localStorage.setItem("exor-theme", karanlik ? "dark" : "light"); } catch (e) {}
 }
 
