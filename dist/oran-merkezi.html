@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0B0E14">
-<title>EXOR | Oran Merkezi</title>
+<title>EXOR | Maç Merkezi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -242,7 +242,7 @@ body.drawer-open{overflow:hidden;overscroll-behavior:none}
  <div class="brand"><div class="mark">EX</div><div><div class="brand-title">EXOR</div><div class="brand-sub">ORAN MERKEZİ · MAÇKOLİK</div></div></div>
  <div class="actions"><button class="btn" id="openCouponDesktop">Kupon <span id="desktopCount">0</span></button><button class="btn" id="themeBtn">Dark Mode</button><button class="btn" id="refreshBtn" aria-label="Bülteni yenile" title="Yenile">↻</button></div>
 </header>
-<nav class="nav"><a href="oran.html">Maç Analizi</a><a class="active" href="oran-merkezi.html">Oran Merkezi</a><a href="oran.html#arsivTablosu">Tarihsel Arşiv</a><a href="kullanim-kilavuzu.html">Kullanım Kılavuzu</a></nav>
+<nav class="nav" aria-label="Ana gezinme"><a href="oran.html#arsivTablosu">Tüm Arşiv</a><a href="oran.html#bulten">Bülten</a><a href="oran.html#filtrePaneli">Filtreler</a><a href="oran.html#macSonuclari">Analiz</a><a class="active" href="oran-merkezi.html">Maç Merkezi</a><a href="kullanim-kilavuzu.html#sss">SSS</a></nav>
 <section class="panel toolbar">
  <input type="date" id="matchDate" aria-label="Maç tarihi"><div class="quick-dates" aria-label="Hızlı tarih seçimi"><button type="button" data-day="0" class="date-chip active">Bugün</button><button type="button" data-day="1" class="date-chip">Yarın</button><button type="button" data-day="-1" class="date-chip">Dün</button></div><select id="stateFilter" aria-label="Maç durumuna göre filtrele"><option value="all">Tüm maçlar</option><option value="live">Canlı</option><option value="upcoming">Başlamamış</option><option value="finished">Biten</option></select>
  <input id="searchInput" type="search" aria-label="Takım veya lig ara" placeholder="Takım veya lig ara" style="height:31px;min-width:170px;padding:0 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text)">
@@ -251,7 +251,7 @@ body.drawer-open{overflow:hidden;overscroll-behavior:none}
 <div class="layout">
  <aside class="panel"><h2 class="panel-title">Ülkeler ve Ligler</h2><div class="country-list" id="leagueList"><div class="empty">Bülten yükleniyor…</div></div></aside>
  <main class="center">
-  <div class="center-head"><h1>Maçlar ve Oranlar</h1><div class="filters"><select id="marketFilter" aria-label="Oran marketine göre filtrele"><option value="all">Tüm marketler</option><option value="1x2">Maç Sonucu 1-X-2</option><option value="ou25">2,5 Alt / Üst</option></select></div></div>
+  <div class="center-head"><h1>Maç Merkezi</h1><div class="filters"><select id="marketFilter" aria-label="Oran marketine göre filtrele"><option value="all">Tüm marketler</option><option value="1x2">Maç Sonucu 1-X-2</option><option value="ou25">2,5 Alt / Üst</option></select></div></div>
   <div class="market-labels"><span></span><span>Karşılaşma</span><span>1</span><span>X</span><span>2</span><span>2,5 Alt</span><span>2,5 Üst</span></div>
   <div id="matchList"><div class="panel empty">Maçkolik bülteni yükleniyor…</div></div>
  </main>
