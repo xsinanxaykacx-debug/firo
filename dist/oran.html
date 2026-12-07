@@ -4306,7 +4306,7 @@ async function eslestir(matchContext = null) {
           sayac.set(outcome,sayac.get(outcome)+1);
           gecerli++;
         }
-        if(gecerli<MIN_ORNEKLEM)return;
+        // Tek maç analizinde örneklem alt sınırıyla eşleşmeleri gizleme; bulunan tüm geçerli örneklemleri göster.
         const hedefler=onlyOutcome!==null?[onlyOutcome]:market.outcomes;
         for(const hedefSonuc of hedefler){
           const isabet=sayac.get(hedefSonuc)||0;
@@ -4355,13 +4355,13 @@ async function eslestir(matchContext = null) {
       const head=document.createElement("div");head.className="recommendation-head";
       const intro=document.createElement("div");
       const title=document.createElement("div");title.className="recommendation-title";title.textContent="Maçın Öne Çıkan Tercihleri";
-      const subtitle=document.createElement("div");subtitle.className="recommendation-subtitle";subtitle.textContent="Her markette seçili oranların tamamı önce birlikte eşleştirilir; eşleşme yoksa oranlar tek tek (birebir, ardından ±0,05) aranır. Yüzdeler ilgili marketin kendi tarihsel eşleşme havuzundan hesaplanır; en yüksek 5 tercih gösterilir.";
+      const subtitle=document.createElement("div");subtitle.className="recommendation-subtitle";subtitle.textContent="Her markette seçili oranların tamamı önce birlikte eşleştirilir; eşleşme yoksa oranlar tek tek (birebir, ardından ±0,05) aranır. Eşleşme bulunan tüm marketler gösterilir; her markette en yüksek gerçekleşme yüzdesine sahip tercih listelenir. Yüzdeler ilgili marketin kendi tarihsel eşleşme havuzundan hesaplanır.";
       intro.append(title,subtitle);head.appendChild(intro);tercihPanel.appendChild(head);
       if(!oneriler.length){
         const empty=document.createElement("div");empty.className="recommendation-empty";empty.textContent=window.FIRO_TOPLU_ANALIZ_AKTIF?"Eşleşen maç havuzunda geçerli tarihsel sonucu olan tercih bulunamadı.":"Eşleşen maç havuzunda en az "+MIN_ORNEKLEM+" geçerli sonuç içeren tercih bulunamadı.";tercihPanel.appendChild(empty);
       }else{
         const list=document.createElement("div");list.className="recommendation-list";
-        for(const [rank,item] of oneriler.slice(0,5).entries()){
+        for(const [rank,item] of oneriler.entries()){
           const card=document.createElement("article");
           const orneklemDuzeyi=item.count>=300?"Geniş":item.count>=100?"Orta":"Sınırlı";
           card.className="recommendation-item rank-"+(rank+1)+" "+firoMarketTone(item.market);
@@ -4376,7 +4376,7 @@ async function eslestir(matchContext = null) {
         }
         tercihPanel.appendChild(list);
       }
-      const foot=document.createElement("div");foot.className="recommendation-subtitle";foot.style.marginTop="12px";foot.textContent="Sıralama tüm marketlerin gerçekleşme yüzdelerine göre yapılır; oranı işaretlenmemiş marketler de değerlendirilir. Her market kendi geçerli sonuç sayısını payda alır. "+(window.FIRO_TOPLU_ANALIZ_AKTIF?"En az 1 geçerli sonucu olan marketler gösterilir; düşük örneklem sayıları ayrıca belirtilir.":"Yalnızca en az "+MIN_ORNEKLEM+" geçerli sonuç gösterilir.")+" Yüzdeler tarihsel frekanstır, tahmin veya garanti değildir.";
+      const foot=document.createElement("div");foot.className="recommendation-subtitle";foot.style.marginTop="12px";foot.textContent="Sıralama tüm marketlerin gerçekleşme yüzdelerine göre yapılır; oranı işaretlenmemiş marketler de değerlendirilir. Her market kendi geçerli sonuç sayısını payda alır. Eşleşme bulunan tüm marketler, örneklem büyüklüğüne bakılmaksızın gösterilir; düşük örneklem sayıları ayrıca belirtilir. Yüzdeler tarihsel frekanstır, tahmin veya garanti değildir.";
       tercihPanel.appendChild(foot);
       tercihPanel.style.display="block";
     };
