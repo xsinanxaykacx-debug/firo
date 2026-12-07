@@ -4046,7 +4046,7 @@ async function eslestir(matchContext = null) {
     const onerileriOlustur=()=>{
       tercihPanel.replaceChildren();
       tercihPanel.style.display="none";
-      if(!aktifGruplar.length||!eslesenler.length)return;
+      if(!window.FIRO_TOPLU_ANALIZ_AKTIF&&(!aktifGruplar.length||!eslesenler.length))return;
       const MIN_ORNEKLEM = window.FIRO_TOPLU_ANALIZ_AKTIF ? 1 : 30;
       const wilsonAraligi=(isabet,toplam)=>{
         if(!toplam)return null;
