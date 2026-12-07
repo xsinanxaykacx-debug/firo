@@ -3200,7 +3200,8 @@ async function mackolikSecilenleriTopluAnalizEt() {
         recommendationPanel.appendChild(recList);
       }
     }
-    exorAnalizTopluGecmisineEkle(secilenler,{completed,cohorts:totalCohorts,picks:totalPicks});\n    if(status)status.textContent="Toplu analiz tamamlandı · "+completed+"/"+secilenler.length+" maçta eşleşme grubu bulundu · "+totalCohorts+" eşleşme kartı · "+totalPicks+" tercih gösterildi.";
+    exorAnalizTopluGecmisineEkle(secilenler,{completed,cohorts:totalCohorts,picks:totalPicks});
+    if(status)status.textContent="Toplu analiz tamamlandı · "+completed+"/"+secilenler.length+" maçta eşleşme grubu bulundu · "+totalCohorts+" eşleşme kartı · "+totalPicks+" tercih gösterildi.";
   } catch(error) {
     if(status)status.textContent="Toplu analiz durdu: "+error.message;
   } finally {
