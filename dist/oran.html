@@ -3166,6 +3166,8 @@ async function mackolikBultenMaciniSec(match, button, options = {}) {
     } else {
       document.querySelectorAll(".ref-check").forEach(box => { box.checked = manuallyChecked.has(box.id); });
     }
+    const selectedMarketKeys = new Set(Array.from(document.querySelectorAll(".market-fetch-check:checked")).map(box => box.dataset.marketId));
+    const allowAllMarkets = selectedMarketKeys.size === 0;
     document.querySelectorAll('[id^="ref"]').forEach(input => {
       if (input && "value" in input && input.id !== "refEvSahibi" && input.id !== "refDeplasman") input.value = "";
     });
@@ -3193,8 +3195,9 @@ async function mackolikBultenMaciniSec(match, button, options = {}) {
       const check = document.getElementById("chk_" + inputId);
       const allowedByPreset = !activePreset || !activePreset.refChecks || !activePreset.refChecks.length || activeRefChecks.has("chk_" + inputId);
       const input = document.getElementById("ref" + inputId);
-      // Bülten oranları, referans filtresinde seçili olmasa da tüm-market önerilerinde kullanılabilir.
-      if (input && !input.value && match.odds[key]) input.value = match.odds[key];
+      const allowedBySelection = allowAllMarkets || selectedMarketKeys.has(inputId);
+      // Yedek oranlar da yalnızca seçili marketlere yazılır; seçim yoksa tüm marketler açıktır.
+      if (input && allowedBySelection && !input.value && match.odds[key]) input.value = match.odds[key];
       // Toplu analizde mevcut seçimleri değiştirme; bu oranlar sadece öneri havuzuna eklenir.
       
     }
