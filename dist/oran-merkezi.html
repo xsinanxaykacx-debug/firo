@@ -132,9 +132,55 @@ function togglePick(m,key,label,odds){
  renderAll();
 }
 function multiplier(){if(!slip.length)return 0;if(slipMode==="single")return slip.reduce((s,x)=>s+x.odds,0);return slip.reduce((p,x)=>p*x.odds,1)}
+function saveCouponImage(){
+ if(!slip.length){alert("Görsel oluşturmak için önce kupona oran ekleyin.");return}
+ const stake=Number(document.querySelector("#stakeInput")?.value||100);
+ const total=slipMode==="single"?slip.reduce((s,x)=>s+x.odds,0):slip.reduce((p,x)=>p*x.odds,1);
+ const possible=slipMode==="system"?null:stake*total;
+ const width=1100,rowH=112,pad=54,top=250,bottom=250,height=top+slip.length*rowH+bottom;
+ const canvas=document.createElement("canvas");canvas.width=width*2;canvas.height=height*2;
+ const ctx=canvas.getContext("2d");ctx.scale(2,2);
+ const round=(x,y,w,h,r,color)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fillStyle=color;ctx.fill()};
+ ctx.fillStyle="#0B0E14";ctx.fillRect(0,0,width,height);
+ round(24,24,width-48,height-48,22,"#151A23");
+ ctx.fillStyle="#00E676";ctx.fillRect(54,55,8,54);
+ ctx.fillStyle="#F8FAFC";ctx.font="800 34px Inter,Arial";ctx.fillText("EXOR",82,82);
+ ctx.fillStyle="#8A94A6";ctx.font="600 17px Inter,Arial";ctx.fillText("KUPON ÖZETİ",82,111);
+ ctx.textAlign="right";ctx.fillStyle="#8A94A6";ctx.font="500 16px Inter,Arial";ctx.fillText(new Date().toLocaleString("tr-TR"),width-58,83);ctx.textAlign="left";
+ ctx.strokeStyle="#293242";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(54,145);ctx.lineTo(width-54,145);ctx.stroke();
+ ctx.fillStyle="#8A94A6";ctx.font="700 14px Inter,Arial";ctx.fillText("SEÇİMLER · "+slip.length,58,184);
+ let y=top;
+ slip.forEach((item,i)=>{
+  round(54,y,width-108,88,12,"#202735");
+  ctx.fillStyle="#F8FAFC";ctx.font="700 19px Inter,Arial";
+  let match=item.match;if(ctx.measureText(match).width>650){while(match.length>5&&ctx.measureText(match+"…").width>650)match=match.slice(0,-1);match+="…"}
+  ctx.fillText(match,78,y+31);
+  ctx.fillStyle="#8A94A6";ctx.font="500 14px Inter,Arial";ctx.fillText(item.league+"  ·  "+item.market+"  ·  "+item.selection,78,y+59);
+  round(width-190,y+23,106,42,9,"#123A2A");
+  ctx.fillStyle="#00E676";ctx.font="800 20px Inter,Arial";ctx.textAlign="center";ctx.fillText(item.odds.toFixed(2),width-137,y+51);ctx.textAlign="left";
+  y+=rowH;
+ });
+ const summaryY=top+slip.length*rowH+8;
+ ctx.strokeStyle="#293242";ctx.beginPath();ctx.moveTo(54,summaryY);ctx.lineTo(width-54,summaryY);ctx.stroke();
+ const boxY=summaryY+28,boxW=(width-132)/3;
+ [["MOD",slipMode==="single"?"Tekli":slipMode==="combo"?"Kombine":"Sistem"],["TOPLAM ORAN",slipMode==="system"?"—":total.toFixed(2)],["TUTAR",stake.toLocaleString("tr-TR",{maximumFractionDigits:2})+" ₺"]].forEach((v,i)=>{
+  const x=54+i*(boxW+12);round(x,boxY,boxW,88,11,"#202735");
+  ctx.fillStyle="#8A94A6";ctx.font="700 13px Inter,Arial";ctx.fillText(v[0],x+18,boxY+27);
+  ctx.fillStyle="#F8FAFC";ctx.font="800 22px Inter,Arial";ctx.fillText(v[1],x+18,boxY+61);
+ });
+ ctx.fillStyle="#8A94A6";ctx.font="600 15px Inter,Arial";
+ ctx.fillText("Potansiyel dönüş: "+(possible===null?"Sistem hesabı yapılmadı":possible.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₺"),58,boxY+132);
+ ctx.font="500 12px Inter,Arial";ctx.fillText("EXOR · Bu görsel bilgilendirme amaçlı kupon özetidir; bahis işlemi gerçekleştirmez.",58,height-63);
+ canvas.toBlob(blob=>{
+  if(!blob){alert("PNG oluşturulamadı.");return}
+  const url=URL.createObjectURL(blob),a=document.createElement("a"),d=new Date();
+  const stamp=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0"),"-",String(d.getHours()).padStart(2,"0"),String(d.getMinutes()).padStart(2,"0")].join("");
+  a.href=url;a.download="exor-kupon-"+stamp+".png";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ },"image/png");
+}
 function slipMarkup(){
  const wrap=document.createElement("div");wrap.className="slip";
- const head=document.createElement("div");head.className="slip-head";const title=document.createElement("h2");title.textContent="Kupon";const clear=document.createElement("button");clear.className="btn";clear.textContent="Temizle";clear.onclick=()=>{slip=[];renderAll()};head.append(title,clear);wrap.append(head);
+ const head=document.createElement("div");head.className="slip-head";const title=document.createElement("h2");title.textContent="Kupon";const headActions=document.createElement("div");headActions.style.cssText="display:flex;gap:5px";const save=document.createElement("button");save.className="btn primary";save.textContent="PNG Kaydet";save.onclick=saveCouponImage;const clear=document.createElement("button");clear.className="btn";clear.textContent="Temizle";clear.onclick=()=>{slip=[];renderAll()};headActions.append(save,clear);head.append(title,headActions);wrap.append(head);
  const tabs=document.createElement("div");tabs.className="tabs";[["single","Tekli"],["combo","Kombine"],["system","Sistem"]].forEach(([v,t])=>{const b=document.createElement("button");b.className="tab"+(slipMode===v?" active":"");b.textContent=t;b.onclick=()=>{slipMode=v;renderAll()};tabs.append(b)});wrap.append(tabs);
  const items=document.createElement("div");items.className="slip-items";
  if(!slip.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Oran kutularından seçim yaparak kupon oluştur.";items.append(empty)}
