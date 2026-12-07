@@ -1430,7 +1430,7 @@
       </div>
     </div>
     <div class="topbar-actions">
-      <button type="button" id="themeToggle" class="theme-icon-btn" aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
+      <button type="button" id="themeToggle" class="theme-icon-btn" onclick="temaDegistir()" aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
     </div>
   </header>
 
@@ -2252,16 +2252,9 @@ function temaDegistir() {
 
 (function temaBaslat() {
   let tercih = "light";
-  try {
-    const yeniTercih = localStorage.getItem("exor-theme");
-    const eskiTercih = localStorage.getItem("oranEsleştiriciTema");
-    tercih = yeniTercih === "dark" || yeniTercih === "light" ? yeniTercih : (eskiTercih || "light");
-  } catch (e) {}
-  // Düğme ve body bu betik çalışırken zaten DOM'da; temayı hemen uygula.
-  temaUygula(tercih === "dark");
-  const temaButonu = document.getElementById("themeToggle");
-  if (temaButonu) temaButonu.addEventListener("click", temaDegistir);
+  try { tercih = localStorage.getItem("exor-theme") || localStorage.getItem("oranEsleştiriciTema") || "light"; } catch (e) {}
   document.addEventListener("DOMContentLoaded", function () {
+    temaUygula(tercih === "dark");
     filtreMatrisiniKur();
     kayitliFiltreListesiniGuncelle();
     try {
