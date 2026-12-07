@@ -1378,6 +1378,9 @@
 
 /* EXOR: Bülten içindeki oran giriş kutularını arayüzden kaldır; analiz için DOM alanlarını koru. */
 #bulten .odds-section{display:none!important}
+#filtreKategorileri .market-select-cell{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px}
+#filtreKategorileri .market-select-cell label{cursor:pointer;flex:1}
+#filtreKategorileri .market-select-cell input[type="checkbox"]{width:17px;height:17px;min-width:17px;accent-color:var(--primary);cursor:pointer}
 </style>
 </head>
 <body>
@@ -1860,7 +1863,7 @@ function futbolBaslikMi(baslik) {
 }
 
 const CSV_KUTU_MAP = new Map();
-let KATEGORI_ACIK_DURUM = {};
+let KATEGORI_ACIK_DURUM = { market_secim: true };
 const KAYITLI_FILTR_KEY = "exor_kayitli_analiz_filtreleri_v1";
 let AKTIF_KAYITLI_FILTR = "";
 
@@ -3233,7 +3236,7 @@ async function referansCek() {
     const cekilenOranlar = Object.values(markets).reduce((n, market) => n + Object.keys(market).length, 0);
     const cekilenPazarlar = Object.values(markets).filter(market => Object.keys(market).length > 0).length;
     const fill = (id, val) => {
-      if (window.FIRO_TOPLU_ANALIZ_AKTIF || checkAll || checkedBoxes.includes(id)) {
+      if (checkAll || checkedBoxes.includes(id)) {
         const alan = document.getElementById("ref" + id);
         if (alan) alan.value = val || "";
       }
