@@ -5159,9 +5159,22 @@ function exportHistory(delim=","){
 function compareTeams(){
  const a=document.getElementById("exorTeamA").value.trim(),b=document.getElementById("exorTeamB").value.trim(),out=document.getElementById("exorTeamCompareOut");
  if(!a||!b){out.textContent="İki takım adını da gir.";return;}
- const rows=archive().filter(r=>score(r["Skor"]));const stats=name=>{const list=rows.filter(r=>norm(r["Ev Sahibi"])===norm(name)||norm(r["Deplasman"])===norm(name));let home=0,away=0,w=0,d=0,l=0,gf=0,ga=0;for(const r of list){const sc=score(r["Skor"]),ish=norm(r["Ev Sahibi"])===norm(name),f=sc[ish?0:1],ag=sc[ish?1:0];if(ish)home++;else away++;gf+=f;ga+=ag;if(f>ag)w++;else if(f===ag)d++;else l++;}return {n:list.length,home,away,w,d,l,gf,ga,avg:list.length?(gf+ga)/list.length:0};};
- const x=stats(a),y=stats(b);const fmtStats=(n,s)=>n+": "+fmt(s.n)+" maç · İS "+s.home+" / Dep "+s.away+" · G-B-M "+s.w+"-"+s.d+"-"+s.l+" · Attığı/yediği gol "+s.gf+"/"+s.ga+" · maç başı toplam gol "+s.avg.toFixed(2);
- out.textContent=fmtStats(a,x)+" || "+fmtStats(b,y)+". Not: Bu özet yüklenmiş arşiv örneklemidir; takımın güncel formu değildir.";
+ const rows=archive(),scored=rows.filter(r=>score(r["Skor"]));
+ const stats=name=>{const list=scored.filter(r=>norm(r["Ev Sahibi"])===norm(name)||norm(r["Deplasman"])===norm(name));const z={n:list.length,home:0,away:0,w:0,d:0,l:0,gf:0,ga:0,iy:{w:0,d:0,l:0,n:0},homeWDL:[0,0,0],awayWDL:[0,0,0]};for(const r of list){const ft=score(r["Skor"]),ish=norm(r["Ev Sahibi"])===norm(name),f=ft[ish?0:1],ag=ft[ish?1:0],venue=ish?z.homeWDL:z.awayWDL;ish?z.home++:z.away++;z.gf+=f;z.ga+=ag;const ix=f>ag?0:f===ag?1:2;z[ix===0?"w":ix===1?"d":"l"]++;venue[ix]++;const ht=score(r["İY Skor"]);if(ht){const h=ish?ht[0]:ht[1],ha=ish?ht[1]:ht[0];z.iy.n++;z.iy[h>ha?"w":h===ha?"d":"l"]++;}}return z;};
+ const x=stats(a),y=stats(b);
+ const fmtStats=(n,s)=>n+": "+fmt(s.n)+" maç · İç saha "+s.home+" (G-B-M "+s.homeWDL.join("-")+") · Deplasman "+s.away+" (G-B-M "+s.awayWDL.join("-")+") · Genel "+s.w+"-"+s.d+"-"+s.l+" · Gol "+s.gf+"/"+s.ga+" · İY "+s.iy.w+"-"+s.iy.d+"-"+s.iy.l+" ("+s.iy.n+" skorlu)";
+ const h2h=scored.filter(r=>(norm(r["Ev Sahibi"])===norm(a)&&norm(r["Deplasman"])===norm(b))||(norm(r["Ev Sahibi"])===norm(b)&&norm(r["Deplasman"])===norm(a)));
+ let h2hText="Karşılıklı geçmiş: "+h2h.length+" maç";
+ if(h2h.length){let aw=0,draw=0,bw=0;for(const r of h2h){const ft=score(r["Skor"]),aHome=norm(r["Ev Sahibi"])===norm(a),ag=ft[aHome?0:1],bg=ft[aHome?1:0];if(ag>bg)aw++;else if(ag===bg)draw++;else bw++;}h2hText+=" · "+a+" "+aw+" galibiyet / "+draw+" beraberlik / "+b+" "+bw+" galibiyet";}
+ const ref=[["refMS1","Maç Sonucu | 1"],["refMSX","Maç Sonucu | X"],["refMS2","Maç Sonucu | 2"]].map(([id,col])=>({col,value:Number(document.getElementById(id)?.value)}));
+ let oddsText="Benzer oranlı maç: MS 1-X-2 referans oranları girilmediği için hesaplanmadı.";
+ if(ref.every(x=>Number.isFinite(x.value)&&x.value>1)){
+  const exact=scored.filter(r=>ref.every(x=>{const v=Number(String(r[x.col]??"").replace(",","."));return Number.isFinite(v)&&Math.abs(v-x.value)<0.000001;}));
+  const near=exact.length?exact:scored.filter(r=>ref.every(x=>{const v=Number(String(r[x.col]??"").replace(",","."));return Number.isFinite(v)&&Math.abs(v-x.value)<=0.05;}));
+  let one=0,draw=0,two=0;near.forEach(r=>{const ft=score(r["Skor"]);if(ft[0]>ft[1])one++;else if(ft[0]===ft[1])draw++;else two++;});
+  oddsText="Benzer oranlı arşiv maçları: "+near.length+" · "+(exact.length?"Birebir":"±0,05 yuvarlanan")+" · MS dağılımı 1/X/2: "+one+"/"+draw+"/"+two;
+ }
+ out.textContent=fmtStats(a,x)+" || "+fmtStats(b,y)+". "+h2hText+". "+oddsText+". Not: Tüm sonuçlar yüklenmiş tarihsel arşiv örneklemidir; güncel takım formu veya gelecek maç tahmini değildir.";
 }
 function searchArchive(){
  const q=norm(document.getElementById("exorSearchText").value),field=document.getElementById("exorSearchField").value,out=document.getElementById("exorSearchOut");
@@ -5222,6 +5235,8 @@ function bind(){
  document.getElementById("exorQualityRun").onclick=qualityRun;document.getElementById("exorQualityCsv").onclick=qualityCsv;
  document.querySelector("#sonucTablosu tbody")?.addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr)return;const tbody=tr.parentElement,index=Array.from(tbody.children).indexOf(tr),page=typeof GUNCEL_SAYFA==="number"?GUNCEL_SAYFA:1,per=typeof SAYFA_BASI==="number"?SAYFA_BASI:50,row=(Array.isArray(GORUNEN_ESLESENLER)?GORUNEN_ESLESENLER:[])[(page-1)*per+index];if(row){tbody.querySelectorAll("tr").forEach(x=>x.classList.remove("exor-row-active"));tr.classList.add("exor-row-active");selectMatch(row);}});
  venueReport();refreshHistory();renderFilterManager();
+ const oldPerformance=window.exorPerformansRaporunuGuncelle;
+ if(typeof oldPerformance==="function")window.exorPerformansRaporunuGuncelle=function(rows){oldPerformance(rows);venueReport();};
  const oldHistory=window.exorAnalizGecmisineEkle;
  if(typeof oldHistory==="function")window.exorAnalizGecmisineEkle=function(){oldHistory();refreshHistory();};
 }
