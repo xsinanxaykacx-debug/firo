@@ -235,6 +235,22 @@ body.drawer-open{overflow:hidden;overscroll-behavior:none}
 }
 
 
+/* Kupon: seçim yapıldığında ekranın altından açılır; analiz panelinin üstünde kalır */
+.coupon-overlay{z-index:100;align-items:flex-end;justify-content:center}
+.coupon-drawer{width:min(760px,100vw);height:auto;max-height:min(78vh,760px);overflow:auto;border:1px solid var(--border);border-bottom:0;border-radius:16px 16px 0 0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .24s ease}
+.coupon-overlay.open .coupon-drawer{transform:translateY(0)}
+.coupon-drawer .slip-items{max-height:32vh}
+.coupon-drawer .slip-bottom{display:grid;grid-template-columns:minmax(130px,1fr) auto;column-gap:12px;align-items:start}
+.coupon-drawer .stake-row,.coupon-drawer .quick{grid-column:1}
+.coupon-drawer .totals{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:flex-start;border:0;padding:0;margin:0}
+.coupon-drawer .submit,.coupon-drawer .hint{grid-column:1 / -1}
+@media(max-width:680px){
+ .coupon-drawer{width:100vw;max-height:82dvh;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+ .coupon-drawer .slip-items{max-height:30dvh}
+ .coupon-drawer .slip-bottom{display:block}
+ .coupon-drawer .totals{display:flex;flex-direction:row;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;margin-top:10px}
+}
+
 /* EXOR ortak logo: oran.html ile birebir aynı yuvarlak X */
 .mark{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;border-radius:50%!important;background:var(--primary)!important;color:#FFFFFF!important;font-weight:900!important;font-size:21px!important;border:2px solid rgba(255,255,255,.9)!important;box-shadow:0 0 0 2px var(--primary-soft)!important;line-height:1!important;letter-spacing:0!important}
 .mark span{display:block!important}
@@ -492,8 +508,18 @@ function updateOddButtonState(id){
 }
 function togglePick(m,key,label,odds,marketLabel){
  const id=m.id+":"+key,idx=slip.findIndex(x=>x.key===id);
- if(idx>=0)slip.splice(idx,1);else slip.push({key,id:m.id,match:m.home+" - "+m.away,league:m.country+" · "+m.league,market:marketLabel||(key==="one"||key==="draw"||key==="two"?"Maç Sonucu":"2,5 Alt/Üst"),selection:label,odds:Number(odds),live:m.live&&!m.finished});
- updateOddButtonState(id);renderSlip();
+ if(idx>=0){
+  slip.splice(idx,1);
+  updateOddButtonState(id);renderSlip();
+  return;
+ }
+ const existing=slip.find(x=>x.id===m.id);
+ if(existing){
+  alert("Bu maça birden fazla market seçilemez.");
+  return;
+ }
+ slip.push({key,id:m.id,match:m.home+" - "+m.away,league:m.country+" · "+m.league,market:marketLabel||(key==="one"||key==="draw"||key==="two"?"Maç Sonucu":"2,5 Alt/Üst"),selection:label,odds:Number(odds),live:m.live&&!m.finished});
+ updateOddButtonState(id);renderSlip();openCouponDrawer();
 }
 function multiplier(){if(!slip.length)return 0;if(slipMode==="single")return slip.reduce((s,x)=>s+x.odds,0);return slip.reduce((p,x)=>p*x.odds,1)}
 function saveCouponImage(){
