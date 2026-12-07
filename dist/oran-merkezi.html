@@ -302,7 +302,11 @@ body.drawer-open{overflow:hidden;overscroll-behavior:none}
 <script>
 const PROXY="/proxy?url=";
 const $=id=>document.getElementById(id);
-let matches=[],selectedLeague="",slip=[],slipMode="single",lastUpdated=null,openAnalysisId="",analysisMobileTab=0;
+const EXOR_COUPON_CACHE_KEY="exor_coupon_cache_v1";
+function exorLocalCouponRead(){try{const v=JSON.parse(localStorage.getItem(EXOR_COUPON_CACHE_KEY)||"null");return v&&Array.isArray(v.selections)?v:null}catch(_){return null}}
+const EXOR_INITIAL_COUPON=exorLocalCouponRead();
+let matches=[],selectedLeague="",slip=EXOR_INITIAL_COUPON?EXOR_INITIAL_COUPON.selections:[],slipMode=EXOR_INITIAL_COUPON?.mode==="combo"?"combo":"single",lastUpdated=null,openAnalysisId="",analysisMobileTab=0;
+if(EXOR_INITIAL_COUPON)window.EXOR_SAVED_STAKE=Number(EXOR_INITIAL_COUPON.stake)||100;
 const matchDetailCache=new Map();let loadingMatches=false;
 function todayLocal(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
 function dateOffset(value){const d=new Date();d.setDate(d.getDate()+value);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
@@ -599,9 +603,22 @@ function slipMarkup(){
 }
 function updateTotals(root){const stake=Number(root.querySelector("#stakeInput")?.value||0),total=slipMode==="single"?slip.reduce((s,x)=>s+x.odds,0):slip.reduce((p,x)=>p*x.odds,1);const ret=slipMode==="system"?0:stake*total;const a=root.querySelector("#totalOdds"),b=root.querySelector("#returnValue");if(a)a.textContent=slip.length?total.toFixed(2):"0.00";if(b)b.textContent=ret.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₺"}
 function renderSlip(){const current=$("slipPanel");const next=slipMarkup();next.id="slipPanel";current.replaceWith(next);$("mobileCount").textContent=slip.length+" seçim";$("desktopCount").textContent=String(slip.length);$("mobileTotal").textContent=slip.length?(slipMode==="single"?"Tekli · "+slip.length+" seçim":"Toplam oran "+multiplier().toFixed(2)):"Kupon boş"}
-function persistCoupon(){if(!window.EXORStorage?.ready){EXORStorage?.status("Kuponu diske kaydetmek için önce KAYITLAR klasörünü bağla.",true);return false;}const payload={updatedAt:new Date().toISOString(),mode:slipMode,stake:Number(document.querySelector("#stakeInput")?.value||window.EXOR_SAVED_STAKE||100),selections:slip};EXORStorage.writeJSON("KAYITLAR/KUPONLAR/aktif-kupon.json",payload).catch(e=>EXORStorage.status("Kupon kaydedilemedi: "+e.message,true));return true;}
-window.addEventListener("exor-storage-ready",async()=>{try{const saved=await EXORStorage.readJSON("KAYITLAR/KUPONLAR/aktif-kupon.json",null);if(saved&&Array.isArray(saved.selections)){slip=saved.selections;slipMode=saved.mode==="combo"?"combo":"single";window.EXOR_SAVED_STAKE=saved.stake||100;renderAll();}else persistCoupon();}catch(e){EXORStorage.status("Kupon okunamadı: "+e.message,true);}});
-
+function persistCoupon(){
+ const payload={updatedAt:new Date().toISOString(),mode:slipMode,stake:Number(document.querySelector("#stakeInput")?.value||window.EXOR_SAVED_STAKE||100),selections:slip};
+ try{localStorage.setItem(EXOR_COUPON_CACHE_KEY,JSON.stringify(payload));}catch(e){}
+ if(!window.EXORStorage?.ready){EXORStorage?.status("Kupon geçici olarak tarayıcıya kaydedildi; KAYITLAR diski bağlı değil.",true);return false;}
+ EXORStorage.writeJSON("KAYITLAR/KUPONLAR/aktif-kupon.json",payload).catch(e=>EXORStorage.status("Kupon kaydedilemedi: "+e.message,true));return true;
+}
+window.addEventListener("exor-storage-ready",async()=>{
+ try{
+  const local=exorLocalCouponRead();
+  const disk=await EXORStorage.readJSON("KAYITLAR/KUPONLAR/aktif-kupon.json",null);
+  const saved=local||(disk&&Array.isArray(disk.selections)?disk:null);
+  if(saved){slip=saved.selections;slipMode=saved.mode==="combo"?"combo":"single";window.EXOR_SAVED_STAKE=Number(saved.stake)||100;try{localStorage.setItem(EXOR_COUPON_CACHE_KEY,JSON.stringify(saved));}catch(_){}renderAll();persistCoupon();}
+  else persistCoupon();
+ }catch(e){EXORStorage.status("Kupon okunamadı: "+e.message,true);}
+});
+window.addEventListener("pagehide",()=>{try{localStorage.setItem(EXOR_COUPON_CACHE_KEY,JSON.stringify({updatedAt:new Date().toISOString(),mode:slipMode,stake:Number(document.querySelector("#stakeInput")?.value||window.EXOR_SAVED_STAKE||100),selections:slip}));}catch(_){}});
 function renderAll(){renderLeagues();renderMatches();renderSlip()}
 $("refreshBtn").addEventListener("click",loadMatches);$("matchDate").addEventListener("change",()=>{selectedLeague="";syncDateChips();loadMatches()});document.querySelectorAll(".date-chip").forEach(b=>b.addEventListener("click",()=>{$("matchDate").value=dateOffset(Number(b.dataset.day));syncDateChips();selectedLeague="";loadMatches()}));let searchDebounce=null;$("searchInput").addEventListener("input",()=>{clearTimeout(searchDebounce);searchDebounce=setTimeout(renderAll,150)});["stateFilter","marketFilter"].forEach(id=>$(id).addEventListener("change",renderAll));
 function updateThemeButton(dark){
