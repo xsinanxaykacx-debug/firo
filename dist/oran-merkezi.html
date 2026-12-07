@@ -9,16 +9,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F4F6F9;--surface:#fff;--surface2:#fff;--surface-2:#fff;--border:#E2E8F0;--border-strong:#CBD5E1;--text:#0F172A;--muted:#64748B;--primary:#007FFF;--primary-hover:#006FE0;--primary-soft:#E5F2FF;--success:#007FFF;--success-hover:#0066CC;--danger:#E11D48;--warn:#D97706;--radius:8px;--shadow:0 2px 8px rgba(15,23,42,.055),0 1px 2px rgba(15,23,42,.04);--fs-xs:11px;--fs-sm:12px;--fs-base:13.5px;--fs-md:15px;--fs-lg:18px;--fs-xl:26px;--lh-tight:1.25;--lh-base:1.5;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--r-sm:6px;--r-md:9px;--r-lg:14px;--r-pill:999px;--odd-high:#DC2626;--odd-mid:#F97316;--odd-low:#EAB308;--odd-good:#059669;--odd-best:#007FFF}
+:root{--bg:#F4F6F9;--surface:#fff;--surface2:#fff;--surface-2:#fff;--border:#E2E8F0;--border-strong:#CBD5E1;--text:#0F172A;--muted:#64748B;--primary:#007FFF;--primary-hover:#006FE0;--primary-soft:#E5F2FF;--success:#007FFF;--success-hover:#0066CC;--danger:#E11D48;--warn:#D97706;--r-sm:6px;--r-md:9px;--r-lg:14px;--r-pill:999px;--shadow:0 2px 8px rgba(15,23,42,.055),0 1px 2px rgba(15,23,42,.04);--fs-xs:11px;--fs-sm:12px;--fs-base:13.5px;--fs-md:15px;--fs-lg:18px;--fs-xl:26px;--lh-tight:1.25;--lh-base:1.5;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--r-sm:6px;--r-md:9px;--r-lg:14px;--r-pill:999px;--odd-high:#DC2626;--odd-mid:#F97316;--odd-low:#EAB308;--odd-good:#059669;--odd-best:#007FFF}
 body.dark-mode{--bg:#0B0E14;--surface:#151A23;--surface2:#151A23;--surface-2:#151A23;--border:#232A38;--border-strong:#354052;--text:#F8FAFC;--muted:#8A94A6;--primary:#007FFF;--primary-hover:#168BFF;--primary-soft:#102B45;--success:#2996FF;--success-hover:#66BFFF;--danger:#F43F5E;--warn:#FBBF24;--shadow:0 8px 24px rgba(0,0,0,.24);color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;padding:14px 18px 34px;background:var(--bg);color:var(--text);font:12.5px/1.45 Poppins,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;padding:14px 18px 34px;background:var(--bg);color:var(--text);font:var(--fs-base)/var(--lh-base) Poppins,Arial,sans-serif}
 button,input,select{font:inherit}button{cursor:pointer}
 .shell{max-width:1780px;margin:auto;display:flex;flex-direction:column;gap:12px}
 .topbar,.panel,.match-group,.slip{background:var(--surface);border:1px solid var(--border);border-radius:9px;box-shadow:var(--shadow)}
 .topbar{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px}.mark{width:31px;height:31px;display:grid;place-items:center;border-radius:7px;background:var(--primary);color:#FFFFFF;font-weight:800}.brand-title{font-weight:800;font-size:15px}.brand-sub{font-size:11px;color:var(--muted)}
 .actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.btn{height:31px;padding:0 11px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text);font-weight:600}.btn.primary{background:var(--primary);color:#FFFFFF;border-color:var(--primary)}.btn:disabled{opacity:.45;cursor:not-allowed}
-.nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.nav a{color:var(--muted);text-decoration:none;padding:7px 10px;border-radius:6px;font-weight:600}.nav a.active,.nav a:hover{color:var(--primary);background:var(--primary-soft)}
+.nav,.main-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}.nav a,.main-nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:var(--r-md);font-size:13px;font-weight:650;transition:background .15s,color .15s}.nav a.active,.nav a:hover,.main-nav a.active,.main-nav a:hover,.nav a:focus,.main-nav a:focus{color:var(--primary);background:var(--primary-soft);outline:none}
 .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px}.toolbar input,.toolbar select,.stake{height:31px;padding:0 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text)}.status{color:var(--muted);margin-left:auto}.status.error{color:var(--danger)}
 .layout{display:grid;grid-template-columns:minmax(190px,18%) minmax(0,1fr);gap:12px;align-items:start}.layout>.slip{display:none}
 .panel{padding:12px;min-width:0}.panel-title{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:800;margin:0 0 11px}
@@ -62,7 +62,7 @@ body.dark-mode .drawer-inner{background:#0F131A;box-shadow:inset 0 5px 12px rgba
 .slip-items{display:flex;flex-direction:column;gap:7px;max-height:42vh;overflow:auto}.slip-item{border:1px solid var(--border);border-radius:7px;padding:9px;display:grid;grid-template-columns:1fr auto;gap:5px}.slip-match{font-weight:700}.slip-desc,.slip-meta{color:var(--muted);font-size:10px}.remove{border:0;background:transparent;color:var(--danger);font-size:16px}.slip-bottom{border-top:1px solid var(--border);margin-top:12px;padding-top:11px}.stake-row{display:flex;gap:7px;align-items:center}.stake{width:100%;min-width:0}.quick{display:flex;gap:5px;margin-top:7px}.quick button{flex:1;height:26px;border:1px solid var(--border);border-radius:5px;background:var(--surface2);color:var(--muted);font-size:11px}.totals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.total{background:var(--bg);border-radius:6px;padding:9px}.total small{display:block;color:var(--muted)}.total strong{display:block;font-size:16px;margin-top:3px;font-variant-numeric:tabular-nums}.submit{width:100%;height:39px;border:0;border-radius:6px;background:var(--primary);color:#FFFFFF;font-weight:800}.hint{font-size:10px;color:var(--muted);margin-top:9px}
 .mobile-slip{display:none}
 @media(max-width:1050px){.layout{grid-template-columns:180px minmax(0,1fr)}.slip{grid-column:1/-1;position:static}.slip-items{max-height:none}}
-@media(max-width:680px){body{padding:8px 8px 82px}.layout{display:block}.layout>.panel:first-child{display:none}.center{margin-bottom:10px}.match-row,.market-labels{grid-template-columns:46px minmax(95px,1fr) repeat(3,minmax(48px,1fr));gap:4px;padding-left:6px;padding-right:6px}.match-row .odd:nth-last-child(-n+2),.market-labels span:nth-last-child(-n+2){display:none}.match-row{min-height:59px}.odd{height:35px}.slip{display:none}.mobile-slip{display:flex;position:fixed;z-index:20;bottom:0;left:0;right:0;height:58px;background:var(--surface);border-top:1px solid var(--border);padding:8px 12px;align-items:center;justify-content:space-between;box-shadow:0 -5px 18px rgba(0,0,0,.12)}.mobile-slip button{height:39px;border:0;border-radius:6px;padding:0 17px;background:var(--primary);color:#FFFFFF;font-weight:800}.mobile-sheet{display:none;position:fixed;z-index:30;inset:0;background:rgba(0,0,0,.55);align-items:flex-end}.mobile-sheet.open{display:flex}.mobile-sheet-inner{width:100%;height:75%;overflow:auto;background:var(--bg);border-radius:14px 14px 0 0;padding:14px}.mobile-sheet .slip{display:block;position:static;box-shadow:none}.mobile-sheet .slip-items{max-height:32vh}.status{margin-left:0;width:100%}}
+@media(max-width:680px){body{padding:8px 8px 82px}.layout{display:block}.layout>.panel:first-child{display:none}.center{margin-bottom:10px}.match-row,.market-labels{grid-template-columns:38px minmax(72px,1fr) repeat(5,minmax(34px,.55fr));gap:4px;padding-left:6px;padding-right:6px}/* All five markets remain visible on mobile. */.match-row{min-height:59px}.odd{height:35px}.slip{display:none}.mobile-slip{display:flex;position:fixed;z-index:20;bottom:0;left:0;right:0;height:58px;background:var(--surface);border-top:1px solid var(--border);padding:8px 12px;align-items:center;justify-content:space-between;box-shadow:0 -5px 18px rgba(0,0,0,.12)}.mobile-slip button{height:39px;border:0;border-radius:6px;padding:0 17px;background:var(--primary);color:#FFFFFF;font-weight:800}.mobile-sheet{display:none;position:fixed;z-index:30;inset:0;background:rgba(0,0,0,.55);align-items:flex-end}.mobile-sheet.open{display:flex}.mobile-sheet-inner{width:100%;height:75%;overflow:auto;background:var(--bg);border-radius:14px 14px 0 0;padding:14px}.mobile-sheet .slip{display:block;position:static;box-shadow:none}.mobile-sheet .slip-items{max-height:32vh}.status{margin-left:0;width:100%}}
 
 /* EXOR ortak görünüm iyileştirmeleri */
 body{padding:16px 20px 36px;font-size:var(--fs-base);line-height:var(--lh-base)}
@@ -95,7 +95,7 @@ body{padding:16px 20px 36px;font-size:var(--fs-base);line-height:var(--lh-base)}
  .layout>.panel:first-child .panel-title{margin-bottom:7px}
  .country-list{display:flex;flex-direction:row;gap:6px;max-height:none;overflow-x:auto;overflow-y:hidden;padding-bottom:3px;white-space:nowrap}
  .country{flex:0 0 auto;white-space:nowrap;padding:7px 10px}
- .match-row,.market-labels{grid-template-columns:46px minmax(95px,1fr) repeat(3,minmax(48px,1fr));gap:4px}
+ .match-row,.market-labels{grid-template-columns:38px minmax(72px,1fr) repeat(5,minmax(34px,.55fr));gap:4px}
  .match-row{min-height:62px}
  .odd{height:38px}
  .mobile-slip button{flex:1;margin-left:12px}
@@ -103,7 +103,7 @@ body{padding:16px 20px 36px;font-size:var(--fs-base);line-height:var(--lh-base)}
 
 
 /* Ortak sağ panel davranışı: masaüstü ve mobil */
-body.drawer-open{overflow:hidden}
+body.drawer-open{overflow:hidden;overscroll-behavior:none}
 .drawer-overlay{position:fixed;inset:0;z-index:80;display:flex;justify-content:flex-end;background:rgba(5,10,18,.52);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility .22s ease}
 .drawer-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
 .analysis-panel,.coupon-drawer{height:100%;width:min(480px,100vw);overflow:auto;background:var(--bg);border-left:1px solid var(--border);box-shadow:-14px 0 42px rgba(0,0,0,.2);transform:translateX(102%);transition:transform .24s ease;padding:16px}
@@ -122,7 +122,6 @@ body.drawer-open{overflow:hidden}
 .coupon-drawer .slip-head{padding:4px 0 12px;border-bottom:1px solid var(--border)}
 .coupon-drawer .slip-head h2{font-size:18px}
 .coupon-drawer .slip-head .btn{height:30px;padding:0 8px}
-.coupon-drawer .slip-items{max-height:calc(100vh - 330px)}
 .coupon-drawer .totals{display:flex;align-items:center;justify-content:space-between;gap:12px;background:transparent;border-top:1px solid var(--border);padding-top:12px}
 .coupon-drawer .total{display:flex;align-items:baseline;gap:6px;background:transparent;padding:0;min-width:0}
 .coupon-drawer .total small{display:inline;color:var(--muted);white-space:nowrap}
@@ -158,7 +157,7 @@ body.drawer-open{overflow:hidden}
  .status{order:5;width:auto;flex:1;font-size:10px}
  .match-row,.market-labels{grid-template-columns:38px minmax(72px,1fr) repeat(5,minmax(34px,.55fr));gap:3px;padding-left:5px;padding-right:5px}
  .match-row{min-height:65px}
- .match-row .odd:nth-last-child(-n+2),.market-labels span:nth-last-child(-n+2){display:flex}
+ /* All five markets remain visible on mobile. */
  .odd{height:36px;min-width:0}
  .odd small{font-size:8px}
  .odd strong{font-size:11px}
@@ -319,7 +318,7 @@ function renderLeagues(){
  [...groups].sort((a,b)=>a[0].localeCompare(b[0],"tr")).forEach(([name,count])=>{const b=document.createElement("button");b.className="country"+(selectedLeague===name?" active":"");b.setAttribute("aria-pressed",String(selectedLeague===name));const a=document.createElement("span");a.textContent=name;const c=document.createElement("span");c.className="count";c.textContent=count;b.append(a,c);b.onclick=()=>{selectedLeague=name;renderAll()};root.append(b)});
 }
 function oddButton(m,key,label,value){
- const b=document.createElement("button");const isSelected=slip.some(x=>x.key===m.id+":"+key);b.className="odd"+(!value?" empty":"")+(isSelected?" selected":"");b.setAttribute("aria-pressed",String(isSelected));b.setAttribute("aria-label",m.home+" - "+m.away+" · "+label+" · "+(value||"Oran yok"));b.title=label+" · "+(value||"Oran yok");b.disabled=!value;
+ const b=document.createElement("button");const isSelected=slip.some(x=>x.key===m.id+":"+key);b.className="odd"+(!value?" empty":"")+(isSelected?" selected":"");b.dataset.pickId=m.id+":"+key;b.setAttribute("aria-pressed",String(isSelected));b.setAttribute("aria-label",m.home+" - "+m.away+" · "+label+" · "+(value||"Oran yok"));b.title=label+" · "+(value||"Oran yok");b.disabled=!value;
  const l=document.createElement("small");l.textContent=label;const v=document.createElement("strong");v.textContent=value||"—";b.append(l,v);
  b.onclick=()=>togglePick(m,key,label,value);return b;
 }
@@ -483,10 +482,13 @@ function createAnalysisDrawer(m){
  const actionLabel=document.createElement("div");actionLabel.className="drawer-muted";actionLabel.style.cssText="font-size:10px;margin-top:10px";actionLabel.textContent="Oranı doğrudan kupona ekle:";col3.append(actionLabel,actions);
  grid.append(col1,col2,col3);inner.append(grid);loadMatchOdds(m,{col1,col2,col3,drawer}).then(()=>{if(loadingDetail.isConnected)loadingDetail.remove()});return drawer;
 }
+function updateOddButtonState(id){
+ document.querySelectorAll(".odd[data-pick-id]").forEach(button=>{if(button.dataset.pickId!==id)return;const selected=slip.some(item=>item.key===id);button.classList.toggle("selected",selected);button.setAttribute("aria-pressed",String(selected));});
+}
 function togglePick(m,key,label,odds,marketLabel){
  const id=m.id+":"+key,idx=slip.findIndex(x=>x.key===id);
  if(idx>=0)slip.splice(idx,1);else slip.push({key,id:m.id,match:m.home+" - "+m.away,league:m.country+" · "+m.league,market:marketLabel||(key==="one"||key==="draw"||key==="two"?"Maç Sonucu":"2,5 Alt/Üst"),selection:label,odds:Number(odds),live:m.live&&!m.finished});
- renderAll();
+ updateOddButtonState(id);renderSlip();
 }
 function multiplier(){if(!slip.length)return 0;if(slipMode==="single")return slip.reduce((s,x)=>s+x.odds,0);return slip.reduce((p,x)=>p*x.odds,1)}
 function saveCouponImage(){
@@ -494,7 +496,7 @@ function saveCouponImage(){
  const stake=Number(document.querySelector("#stakeInput")?.value||100);
  const total=slipMode==="single"?slip.reduce((s,x)=>s+x.odds,0):slip.reduce((p,x)=>p*x.odds,1);
  const possible=slipMode==="system"?null:stake*total;
- const width=1100,rowH=112,pad=54,top=250,bottom=250,height=top+slip.length*rowH+bottom;
+ const width=Math.min(1100,Math.max(360,Math.floor(window.innerWidth*.9))),rowH=112,pad=54,top=250,bottom=250,height=top+slip.length*rowH+bottom;
  const canvas=document.createElement("canvas");canvas.width=width*2;canvas.height=height*2;
  const ctx=canvas.getContext("2d");ctx.scale(2,2);
  const round=(x,y,w,h,r,color)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fillStyle=color;ctx.fill()};
@@ -510,7 +512,7 @@ function saveCouponImage(){
  slip.forEach((item,i)=>{
   round(54,y,width-108,88,12,"#202735");
   ctx.fillStyle="#F8FAFC";ctx.font="700 19px Inter,Arial";
-  let match=item.match;if(ctx.measureText(match).width>650){while(match.length>5&&ctx.measureText(match+"…").width>650)match=match.slice(0,-1);match+="…"}
+  let match=item.match;const matchMaxWidth=Math.max(120,width-430);if(ctx.measureText(match).width>matchMaxWidth){while(match.length>5&&ctx.measureText(match+"…").width>matchMaxWidth)match=match.slice(0,-1);match+="…"}
   ctx.fillText(match,78,y+31);
   ctx.fillStyle="#8A94A6";ctx.font="500 14px Inter,Arial";ctx.fillText(item.league+"  ·  "+item.market+"  ·  "+item.selection,78,y+59);
   round(width-190,y+23,106,42,9,"#102B45");
@@ -551,7 +553,7 @@ function slipMarkup(){
 function updateTotals(root){const stake=Number(root.querySelector("#stakeInput")?.value||0),total=slipMode==="single"?slip.reduce((s,x)=>s+x.odds,0):slip.reduce((p,x)=>p*x.odds,1);const ret=slipMode==="system"?0:stake*total;const a=root.querySelector("#totalOdds"),b=root.querySelector("#returnValue");if(a)a.textContent=slip.length?total.toFixed(2):"0.00";if(b)b.textContent=ret.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₺"}
 function renderSlip(){const current=$("slipPanel");const next=slipMarkup();next.id="slipPanel";current.replaceWith(next);$("mobileCount").textContent=slip.length+" seçim";$("desktopCount").textContent=String(slip.length);$("mobileTotal").textContent=slip.length?(slipMode==="single"?"Tekli · "+slip.length+" seçim":"Toplam oran "+multiplier().toFixed(2)):"Kupon boş"}
 function renderAll(){renderLeagues();renderMatches();renderSlip()}
-$("refreshBtn").addEventListener("click",loadMatches);$("matchDate").addEventListener("change",()=>{selectedLeague="";syncDateChips();loadMatches()});document.querySelectorAll(".date-chip").forEach(b=>b.addEventListener("click",()=>{$("matchDate").value=dateOffset(Number(b.dataset.day));syncDateChips();selectedLeague="";loadMatches()}));["stateFilter","searchInput","marketFilter"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",renderAll));
+$("refreshBtn").addEventListener("click",loadMatches);$("matchDate").addEventListener("change",()=>{selectedLeague="";syncDateChips();loadMatches()});document.querySelectorAll(".date-chip").forEach(b=>b.addEventListener("click",()=>{$("matchDate").value=dateOffset(Number(b.dataset.day));syncDateChips();selectedLeague="";loadMatches()}));let searchDebounce=null;$("searchInput").addEventListener("input",()=>{clearTimeout(searchDebounce);searchDebounce=setTimeout(renderAll,150)});["stateFilter","marketFilter"].forEach(id=>$(id).addEventListener("change",renderAll));
 $("themeBtn").onclick=()=>{const dark=!document.body.classList.contains("dark-mode");document.body.classList.toggle("dark-mode",dark);try{localStorage.setItem("exor-theme",dark?"dark":"light")}catch(e){}$("themeBtn").textContent=dark?"Light Mode":"Dark Mode"};
 try{const dark=(localStorage.getItem("exor-theme")||localStorage.getItem("oranEsleştiriciTema"))==="dark";document.body.classList.toggle("dark-mode",dark);$("themeBtn").textContent=dark?"Light Mode":"Dark Mode"}catch(e){}
 function openCouponDrawer(){$("couponOverlay").classList.add("open");$("couponOverlay").setAttribute("aria-hidden","false");document.body.classList.add("drawer-open");$("couponOverlay").querySelector(".coupon-drawer button:not([disabled])")?.focus()}
