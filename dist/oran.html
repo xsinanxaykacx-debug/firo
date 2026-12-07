@@ -4705,7 +4705,7 @@ function analizPaneliniGuncelle(rows) {
 function exorPerformansRaporunuGuncelle(rows){
   const leagueHost=document.getElementById("exorLeagueReport"),teamHost=document.getElementById("exorTeamReport"),note=document.getElementById("exorPerformanceReportNote");
   if(!leagueHost||!teamHost)return;
-  const parse=value=>{const m=String(value??"").trim().match(/^(\\d+)\\s*[-–—:]\\s*(\\d+)$/);return m?[Number(m[1]),Number(m[2])]:null;};
+  const parse=value=>{const m=String(value??"").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);return m?[Number(m[1]),Number(m[2])]:null;};
   const leagues=new Map(),teams=new Map();let valid=0,missing=0;
   const ensure=(map,key)=>{if(!map.has(key))map.set(key,{name:key,matches:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0});return map.get(key);};
   for(const row of (Array.isArray(rows)?rows:[])){
