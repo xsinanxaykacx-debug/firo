@@ -200,6 +200,15 @@ body.drawer-open{overflow:hidden}
  .date-chip{font-size:10px}
 }
 
+
+/* Drawer klavye erişilebilirliği */
+.drawer-overlay [role="dialog"]:focus{outline:none}
+.drawer-overlay.open{overscroll-behavior:contain}
+.analysis-panel,.coupon-drawer{overscroll-behavior:contain}
+@media(prefers-reduced-motion:reduce){
+ .drawer-overlay,.analysis-panel,.coupon-drawer{transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -225,8 +234,8 @@ body.drawer-open{overflow:hidden}
 </div>
 </div>
 <div class="mobile-slip"><span><strong id="mobileCount">0 seçim</strong><br><small id="mobileTotal">Kupon boş</small></span><button id="openSlip">Kuponu Aç</button></div>
-<div class="drawer-overlay" id="analysisOverlay" aria-hidden="true"><aside class="analysis-panel" id="analysisDrawerContent"></aside></div>
-<div class="drawer-overlay coupon-overlay" id="couponOverlay" aria-hidden="true"><aside class="coupon-drawer"><div id="slipPanel" class="slip"></div></aside></div>
+<div class="drawer-overlay" id="analysisOverlay" aria-hidden="true"><aside class="analysis-panel" id="analysisDrawerContent" role="dialog" aria-modal="true" aria-label="Maç analizi" tabindex="-1"></aside></div>
+<div class="drawer-overlay coupon-overlay" id="couponOverlay" aria-hidden="true"><aside class="coupon-drawer" role="dialog" aria-modal="true" aria-label="Kupon" tabindex="-1"><div id="slipPanel" class="slip"></div></aside></div>
 <script>
 const PROXY="/proxy?url=";
 const $=id=>document.getElementById(id);
@@ -311,7 +320,7 @@ function renderMatches(){
  if(activeAnalysisMatch){host.append(createAnalysisDrawer(activeAnalysisMatch));overlay.classList.add("open");overlay.setAttribute("aria-hidden","false");document.body.classList.add("drawer-open")}
  else{overlay.classList.remove("open");overlay.setAttribute("aria-hidden","true");if(!$("couponOverlay").classList.contains("open"))document.body.classList.remove("drawer-open")}
 }
-function toggleAnalysis(id){openAnalysisId=openAnalysisId===id?"":id;analysisMobileTab=0;renderMatches()}
+function toggleAnalysis(id){const closing=openAnalysisId===id;openAnalysisId=closing?"":id;analysisMobileTab=0;renderMatches();if(closing){const trigger=[...document.querySelectorAll(".team-analysis")].find(b=>b.getAttribute("aria-label")===matches.find(m=>m.id===id)?.home+" - "+matches.find(m=>m.id===id)?.away+" detaylı analiz");trigger?.focus()}else $("analysisDrawerContent").querySelector(".drawer-close")?.focus()}
 function probabilityRows(odds,labels){
  const valid=odds.map(v=>v?1/Number(v):0),sum=valid.reduce((a,b)=>a+b,0);
  return odds.map((v,i)=>({label:labels[i],value:v&&sum?(valid[i]/sum*100):null}));
@@ -519,12 +528,12 @@ function renderAll(){renderLeagues();renderMatches();renderSlip()}
 $("refreshBtn").addEventListener("click",loadMatches);$("matchDate").addEventListener("change",()=>{selectedLeague="";syncDateChips();loadMatches()});document.querySelectorAll(".date-chip").forEach(b=>b.addEventListener("click",()=>{$("matchDate").value=dateOffset(Number(b.dataset.day));syncDateChips();selectedLeague="";loadMatches()}));["stateFilter","searchInput","marketFilter"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",renderAll));
 $("themeBtn").onclick=()=>{const dark=!document.body.classList.contains("dark-mode");document.body.classList.toggle("dark-mode",dark);try{localStorage.setItem("exor-theme",dark?"dark":"light")}catch(e){}$("themeBtn").textContent=dark?"Light Mode":"Dark Mode"};
 try{const dark=(localStorage.getItem("exor-theme")||localStorage.getItem("oranEsleştiriciTema"))==="dark";document.body.classList.toggle("dark-mode",dark);$("themeBtn").textContent=dark?"Light Mode":"Dark Mode"}catch(e){}
-function openCouponDrawer(){$("couponOverlay").classList.add("open");$("couponOverlay").setAttribute("aria-hidden","false");document.body.classList.add("drawer-open")}
-function closeCouponDrawer(){$("couponOverlay").classList.remove("open");$("couponOverlay").setAttribute("aria-hidden","true");if(!$("analysisOverlay").classList.contains("open"))document.body.classList.remove("drawer-open")}
+function openCouponDrawer(){$("couponOverlay").classList.add("open");$("couponOverlay").setAttribute("aria-hidden","false");document.body.classList.add("drawer-open");$("couponOverlay").querySelector(".coupon-drawer")?.focus()}
+function closeCouponDrawer(){$("couponOverlay").classList.remove("open");$("couponOverlay").setAttribute("aria-hidden","true");if(!$("analysisOverlay").classList.contains("open"))document.body.classList.remove("drawer-open");$("openCouponDesktop").focus()}
 $("openSlip").onclick=openCouponDrawer;$("openCouponDesktop").onclick=openCouponDrawer;
 $("couponOverlay").addEventListener("click",e=>{if(e.target===$("couponOverlay"))closeCouponDrawer()});
 $("analysisOverlay").addEventListener("click",e=>{if(e.target===$("analysisOverlay")){openAnalysisId="";renderMatches()}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("couponOverlay").classList.contains("open"))closeCouponDrawer();if($("analysisOverlay").classList.contains("open")){openAnalysisId="";renderMatches()}}});
+document.addEventListener("keydown",e=>{const coupon=$("couponOverlay"),analysis=$("analysisOverlay"),active=coupon.classList.contains("open")?coupon:analysis.classList.contains("open")?analysis:null;if(e.key==="Escape"){if(coupon.classList.contains("open"))closeCouponDrawer();if(analysis.classList.contains("open")){const id=openAnalysisId;openAnalysisId="";renderMatches();const m=matches.find(x=>x.id===id);[...document.querySelectorAll(".team-analysis")].find(b=>m&&b.getAttribute("aria-label")===m.home+" - "+m.away+" detaylı analiz")?.focus()}return}if(e.key==="Tab"&&active){const items=[...active.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetParent!==null);if(!items.length){e.preventDefault();return}const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 $("matchDate").value=todayLocal();syncDateChips();loadMatches();setInterval(loadMatches,60000);
 </script>
 </body>
