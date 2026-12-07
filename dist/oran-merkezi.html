@@ -180,9 +180,10 @@ function parseMatchDetailHtml(html,m){
   if(h||a){result.standings={home:h,away:a};break}
  }
  const formFor=(needle)=>{
-  const candidates=[...doc.querySelectorAll("p,div,section,li")].filter(el=>normalizeTeamName(el.innerText||el.textContent).includes("son 5 mac")&&normalizeTeamName(el.innerText||el.textContent).includes(needle));
+  const candidates=[...doc.querySelectorAll("p,div,section,li")].filter(el=>{const t=normalizeTeamName(el.innerText||el.textContent);return t.includes("son 5 mac")&&t.includes(needle)}).sort((a,b)=>(a.innerText||a.textContent||"").length-(b.innerText||b.textContent||"").length);
   for(const el of candidates){
-   const scope=el.parentElement||el;
+   const scope=el.parentElement||el,scopeText=normalizeTeamName(scope.innerText||scope.textContent);
+   const other=needle===homeName?awayName:homeName;if(other&&scopeText.includes(other))continue;
    const tokens=[...scope.querySelectorAll("[title],[aria-label],img[alt],svg[aria-label]")].map(node=>(node.getAttribute("title")||node.getAttribute("aria-label")||node.getAttribute("alt")||"").trim()).filter(Boolean);
    const mapped=tokens.map(t=>{const n=normalizeTeamName(t);if(/win|won|galib|kaz/.test(n))return "G";if(/draw|berab/.test(n))return "B";if(/loss|lost|maglub|kayb/.test(n))return "M";return "";}).filter(Boolean).slice(0,5);
    if(mapped.length)return mapped;
