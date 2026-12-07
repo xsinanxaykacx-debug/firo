@@ -2155,9 +2155,7 @@ function filtreMatrisiniKur(ekBasliklar = []) {
       const inputId = `csv_kutu_${kutuSayac++}`;
       CSV_KUTU_MAP.set(inputId, cfg.label);
       const marketId = csvBasligindanMarketId(cfg.label);
-      const marketCheck = marketId
-        ? `<label class="fcell-market-check" title="${cfg.label} oranını Maçkolik'ten çek ve analizde kullan"><input type="checkbox" class="ref-check market-fetch-check" id="chk_${marketId}" data-market-id="${marketId}" aria-label="${cfg.label} oranını analize dahil et"><span>Oranı çek</span></label>`
-        : "";
+      const marketCheck = `<label class="fcell-market-check" title="${cfg.label} oranını Maçkolik'ten çek ve analizde kullan"><input type="checkbox" class="ref-check market-fetch-check" id="chk_csv_${kutuSayac - 1}" data-market-id="${marketId || "CSV_" + (kutuSayac - 1)}" data-market-label="${cfg.label.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" aria-label="${cfg.label.replace(/"/g, "&quot;")} oranını analize dahil et"><span>Oranı çek</span></label>`;
       return `<div class="fcell">
         <div class="fcell-label-row"><label title="${cfg.label}">${cfg.label}</label>${marketCheck}</div>
         <input type="text" id="${inputId}" placeholder="Değer" title="${cfg.label}">
@@ -3226,8 +3224,11 @@ async function referansCek() {
   const durum = document.getElementById("durum");
   durumMesajiGoster("Çekiliyor...");
   
-  const selectedMarkets = Array.from(document.querySelectorAll('.market-fetch-check:checked')).map(cb => cb.dataset.marketId);
-  const checkAll = selectedMarkets.length === 0;
+  const selectedChecks = Array.from(document.querySelectorAll('.market-fetch-check:checked'));
+  const selectedMarkets = selectedChecks.map(cb => cb.dataset.marketId);
+  const selectedMarketLabels = selectedChecks.map(cb => cb.dataset.marketLabel).filter(Boolean);
+  const checkAll = selectedChecks.length === 0;
+  window.EXOR_MACKOLIK_DYNAMIC_ODDS = {};
   // Önceki maçtan kalan, seçilmeyen kategori oranları analize karışmasın.
   ORAN_CEKIM_MARKETLERI.forEach(market => {
     const alan = document.getElementById("ref" + market.id.replace("chk_", ""));
@@ -3303,8 +3304,45 @@ async function referansCek() {
       });
     });
 
-    const cekilenOranlar = Object.values(markets).reduce((n, market) => n + Object.keys(market).length, 0);
-    const cekilenPazarlar = Object.values(markets).filter(market => Object.keys(market).length > 0).length;
+    // CSV arşivindeki bütün futbol market başlıklarını Maçkolik pazar adı + seçenek adıyla eşleştir.
+    const normMarketText = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/[^a-z0-9]+/g, " ").trim();
+    const dynamicOdds = {};
+    doc.querySelectorAll("div.md").forEach(blok => {
+      const titleEl = blok.querySelector(".detail-title");
+      if (!titleEl) return;
+      let marketTitle = "";
+      for (const node of titleEl.childNodes) if (node.nodeType === 3) marketTitle += node.textContent;
+      marketTitle = marketTitle.replace(/\\s+/g, " ").trim();
+      if (!marketTitle) return;
+      const outcomes = [];
+      const table = blok.querySelector("table#tblOdds");
+      if (table) table.querySelectorAll("td").forEach(td => {
+        const name = td.querySelector(".market")?.textContent.trim();
+        let odd = "";
+        for (const node of td.querySelectorAll("div")) {
+          if (node.classList.contains("market")) continue;
+          const value = node.textContent.trim();
+          if (/^\\d+[.,]\\d+$/.test(value)) { odd = value; break; }
+        }
+        if (name && odd) outcomes.push([name, odd]);
+      });
+      blok.querySelectorAll(".sgoutcome-name").forEach(nameEl => {
+        const name = nameEl.textContent.trim();
+        const valueEl = nameEl.parentElement?.querySelector(".sgoutcome-value a") || nameEl.parentElement?.querySelector(".sgoutcome-value");
+        const odd = valueEl?.textContent.trim() || "";
+        if (name && /^\\d+[.,]\\d+$/.test(odd)) outcomes.push([name, odd]);
+      });
+      outcomes.forEach(([outcome, odd]) => {
+        const normalized = normMarketText(marketTitle + " | " + outcome);
+        const csvHeader = FUTBOL_CSV_BASLIKLARI.find(header => normMarketText(header) === normalized);
+        if (!csvHeader || (!checkAll && !selectedMarketLabels.includes(csvHeader))) return;
+        dynamicOdds[csvHeader] = odd;
+      });
+    });
+    window.EXOR_MACKOLIK_DYNAMIC_ODDS = dynamicOdds;
+    const dynamicMarketCount = Object.keys(dynamicOdds).length;
+    const cekilenOranlar = Object.values(markets).reduce((n, market) => n + Object.keys(market).length, 0) + dynamicMarketCount;
+    const cekilenPazarlar = Object.values(markets).filter(market => Object.keys(market).length > 0).length + dynamicMarketCount;
     const fill = (id, val) => {
       if (checkAll || selectedMarkets.includes(id)) {
         const alan = document.getElementById("ref" + id);
@@ -3503,7 +3541,16 @@ async function eslestir(matchContext = null) {
       for(const s of adaySutunlar){const v=skorNormalize(satirSutunDegeriAl(row,s));if(v&&v===aranan)return true;}
       return false;
     };
+    const dynamicOdds = window.EXOR_MACKOLIK_DYNAMIC_ODDS || {};
+    const dynamicOddsEntries = Object.entries(dynamicOdds).filter(([header, odd]) =>
+      Number.isFinite(Number(String(odd).replace(",", "."))) && odd !== ""
+    );
     const temelUygun=row=>{
+      for (const [header, odd] of dynamicOddsEntries) {
+        const historical = sayiAl(row[header]);
+        const current = sayiAl(odd);
+        if (historical === null || current === null || Math.abs(historical - current) > 1e-9) return false;
+      }
       const rTarih=row["Tarih"]||"";
       if(dateStart&&rTarih<dateStart)return false;
       if(dateEnd&&rTarih>dateEnd)return false;
