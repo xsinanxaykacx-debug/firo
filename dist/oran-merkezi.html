@@ -518,7 +518,7 @@ function togglePick(m,key,label,odds,marketLabel){
   alert("Bu maça birden fazla market seçilemez.");
   return;
  }
- slip.push({key,id:m.id,match:m.home+" - "+m.away,league:m.country+" · "+m.league,market:marketLabel||(key==="one"||key==="draw"||key==="two"?"Maç Sonucu":"2,5 Alt/Üst"),selection:label,odds:Number(odds),live:m.live&&!m.finished});
+ slip.push({key:id,id:m.id,match:m.home+" - "+m.away,league:m.country+" · "+m.league,market:marketLabel||(key==="one"||key==="draw"||key==="two"?"Maç Sonucu":"2,5 Alt/Üst"),selection:label,odds:Number(odds),live:m.live&&!m.finished});
  updateOddButtonState(id);renderSlip();openCouponDrawer();
 }
 function multiplier(){if(!slip.length)return 0;if(slipMode==="single")return slip.reduce((s,x)=>s+x.odds,0);return slip.reduce((p,x)=>p*x.odds,1)}
