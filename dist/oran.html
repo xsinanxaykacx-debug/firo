@@ -5200,6 +5200,7 @@ async function arsivTablosunuYukle(){
   const btn=document.getElementById("arsivYukleBtn");
   const info=document.getElementById("arsivBilgi");
   if(btn){btn.disabled=true;btn.textContent="Arşiv yükleniyor…";}
+  arsivDurumunuKaydet();
   try{
     arsivDurumunuGeriYukle();
     await csvYukle();
