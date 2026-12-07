@@ -1382,6 +1382,28 @@
     <a href="kullanim-kilavuzu.html#sss">SSS</a>
   </nav>
 
+  <section class="card" id="arsivTablosu">
+    <div class="card-head">
+      <h2 class="card-title">Tüm Tarihsel Maç Arşivi</h2>
+      <div class="archive-actions">
+        <button type="button" class="btn-primary btn-sm" id="arsivYukleBtn" onclick="arsivTablosunuYukle()">Arşivi Aç</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="arsivFiltreleriniTemizle()">Filtreleri Temizle</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="arsivCSVIndir()">Filtrelenenleri Excel'e Aktar</button>
+      </div>
+    </div>
+    <div class="archive-summary" id="arsivBilgi">Arşiv henüz yüklenmedi. “Arşivi Aç” düğmesine bas.</div>
+    <div class="archive-table-wrap" id="arsivTabloAlani">
+      <div class="analysis-empty">Tarihsel arşiv tablosunu görüntülemek için arşivi aç.</div>
+    </div>
+    <div class="archive-pagination" id="arsivSayfalama" hidden>
+      <button type="button" class="btn-secondary btn-sm" onclick="arsivSayfaDegistir(-1)">Önceki</button>
+      <span id="arsivSayfaBilgi">Sayfa 1 / 1</span>
+      <button type="button" class="btn-secondary btn-sm" onclick="arsivSayfaDegistir(1)">Sonraki</button>
+    </div>
+  </section>
+
+
+
 
 
   <section class="card" id="filtrePaneli">
@@ -1636,26 +1658,6 @@
       <button type="button" class="btn-secondary btn-sm" id="btnPrev" onclick="sayfaDegistir(-1)">Önceki</button>
       <span class="page-info" id="sayfaBilgi">Sayfa 1 / 1</span>
       <button type="button" class="btn-secondary btn-sm" id="btnNext" onclick="sayfaDegistir(1)">Sonraki</button>
-    </div>
-  </section>
-
-  <section class="card" id="arsivTablosu">
-    <div class="card-head">
-      <h2 class="card-title">Tüm Tarihsel Maç Arşivi</h2>
-      <div class="archive-actions">
-        <button type="button" class="btn-primary btn-sm" id="arsivYukleBtn" onclick="arsivTablosunuYukle()">Arşivi Aç</button>
-        <button type="button" class="btn-secondary btn-sm" onclick="arsivFiltreleriniTemizle()">Filtreleri Temizle</button>
-        <button type="button" class="btn-secondary btn-sm" onclick="arsivCSVIndir()">Filtrelenenleri Excel'e Aktar</button>
-      </div>
-    </div>
-    <div class="archive-summary" id="arsivBilgi">Arşiv henüz yüklenmedi. “Arşivi Aç” düğmesine bas.</div>
-    <div class="archive-table-wrap" id="arsivTabloAlani">
-      <div class="analysis-empty">Tarihsel arşiv tablosunu görüntülemek için arşivi aç.</div>
-    </div>
-    <div class="archive-pagination" id="arsivSayfalama" hidden>
-      <button type="button" class="btn-secondary btn-sm" onclick="arsivSayfaDegistir(-1)">Önceki</button>
-      <span id="arsivSayfaBilgi">Sayfa 1 / 1</span>
-      <button type="button" class="btn-secondary btn-sm" onclick="arsivSayfaDegistir(1)">Sonraki</button>
     </div>
   </section>
 
