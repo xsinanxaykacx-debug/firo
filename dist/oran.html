@@ -2874,6 +2874,15 @@ async function mackolikSecilenleriTopluAnalizEt() {
   head.append(heading, subtitle);
   output.appendChild(head);
 
+  // Küçük örneklemlerdeki uç yüzdelerin ilk sıralara çıkmasını önlemek için
+  // önce Wilson %95 güven aralığının alt sınırı, sonra yüzde ve örneklem kullanılır.
+  const wilsonAltSiniri = item => {
+    const n=Number(item.count)||0,k=Number(item.hits)||0;
+    if(!n)return 0;
+    const z=1.96,p=Math.max(0,Math.min(1,k/n)),z2=z*z,den=1+z2/n;
+    return ((p+z2/(2*n)-z*Math.sqrt((p*(1-p)/n)+(z2/(4*n*n))))/den)*100;
+  };
+
   window.FIRO_TOPLU_ANALIZ_AKTIF = true;
   try {
     for (let i = 0; i < secilenler.length; i++) {
@@ -2914,17 +2923,6 @@ async function mackolikSecilenleriTopluAnalizEt() {
         };
       }).filter(item => item.currentOdds !== null && Number.isFinite(Number(item.currentOdds)) && Number(item.currentOdds) > 1 && Number.isFinite(item.percent));
 
-      const wilsonAltSiniri = item => {
-        const n=Number(item.count)||0,k=Number(item.hits)||0;
-        if(!n)return 0;
-        const z=1.96,p=Math.max(0,Math.min(1,k/n)),z2=z*z,den=1+z2/n;
-        return ((p+z2/(2*n)-z*Math.sqrt((p*(1-p)/n)+(z2/(4*n*n))))/den)*100;
-      };
-      const guvenSiralamasi = (a,b) =>
-        wilsonAltSiniri(b)-wilsonAltSiniri(a) ||
-        Number(b.percent)-Number(a.percent) ||
-        Number(b.count)-Number(a.count) ||
-        Number(b.hits)-Number(a.hits);
       const topFive = recommendations.slice().sort(guvenSiralamasi).slice(0,5);
       if (!recommendations.length) {
         results.push({ match, failed: true, reason: "Güncel oranı bulunan ve geçerli tarihsel sonucu olan uygun market bulunamadı.", recommendations: [], allRecommendations: [] });
