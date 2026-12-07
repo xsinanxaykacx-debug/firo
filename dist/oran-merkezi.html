@@ -232,7 +232,8 @@ const PROXY="/proxy?url=";
 const $=id=>document.getElementById(id);
 let matches=[],selectedLeague="",slip=[],slipMode="single",lastUpdated=null,openAnalysisId="",analysisMobileTab=0;
 const matchDetailCache=new Map();let loadingMatches=false;
-function todayLocal(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}\nfunction dateOffset(value){const d=new Date();d.setDate(d.getDate()+value);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}\nfunction syncDateChips(){document.querySelectorAll(".date-chip").forEach(b=>{const active=$("matchDate").value===dateOffset(Number(b.dataset.day));b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))})}
+function todayLocal(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+function dateOffset(value){const d=new Date();d.setDate(d.getDate()+value);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}\nfunction syncDateChips(){document.querySelectorAll(".date-chip").forEach(b=>{const active=$("matchDate").value===dateOffset(Number(b.dataset.day));b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))})}
 function mackolikDate(v){const p=v.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
 function num(v){const n=Number(String(v??"").replace(",","."));return Number.isFinite(n)&&n>1?n.toFixed(2):""}
 function parseRow(r){
