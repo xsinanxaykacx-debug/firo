@@ -20,7 +20,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 .actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.btn{height:31px;padding:0 11px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text);font-weight:600}.btn.primary{background:var(--primary);color:#FFFFFF;border-color:var(--primary)}.btn:disabled{opacity:.45;cursor:not-allowed}
 .nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.nav a{color:var(--muted);text-decoration:none;padding:7px 10px;border-radius:6px;font-weight:600}.nav a.active,.nav a:hover{color:var(--primary);background:var(--primary-soft)}
 .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px}.toolbar input,.toolbar select,.stake{height:31px;padding:0 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text)}.status{color:var(--muted);margin-left:auto}.status.error{color:var(--danger)}
-.layout{display:grid;grid-template-columns:minmax(190px,18%) minmax(0,1fr) minmax(320px,28%);gap:12px;align-items:start}
+.layout{display:grid;grid-template-columns:minmax(190px,18%) minmax(0,1fr);gap:12px;align-items:start}.layout>.slip{display:none}
 .panel{padding:12px;min-width:0}.panel-title{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:800;margin:0 0 11px}
 .country-list{display:flex;flex-direction:column;gap:5px;max-height:70vh;overflow:auto}.country{border:1px solid transparent;background:transparent;color:var(--text);text-align:left;padding:8px;border-radius:6px;display:flex;justify-content:space-between;gap:8px}.country:hover,.country.active{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}.count{color:var(--muted);font-variant-numeric:tabular-nums}
 .center{display:flex;flex-direction:column;gap:10px;min-width:0}.center-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.center-head h1{font-size:15px;margin:0}.filters{display:flex;gap:6px;flex-wrap:wrap}.filters select{height:29px;max-width:210px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);padding:0 7px}
@@ -140,6 +140,34 @@ body.drawer-open{overflow:hidden}
  .coupon-drawer .total strong{font-size:13px}
 }
 
+
+/* Filtre ve maç görünümü */
+.toolbar{top:8px;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--surface) 94%,transparent)}
+.quick-dates{display:flex;align-items:center;gap:4px}
+.date-chip{height:29px;padding:0 9px;border:1px solid var(--border);border-radius:var(--r-pill);background:var(--surface);color:var(--muted);font-size:11px;font-weight:650}
+.date-chip:hover,.date-chip.active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.live-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid color-mix(in srgb,var(--danger) 28%,var(--border));border-radius:var(--r-pill);background:color-mix(in srgb,var(--danger) 8%,var(--surface));color:var(--danger);font-size:11px;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+#refreshBtn{min-width:34px;font-size:18px;line-height:1}
+#refreshBtn:disabled{opacity:.5}
+@media(max-width:680px){
+ .toolbar{top:0;padding:9px;gap:6px}
+ .toolbar input[type=date]{flex:1;min-width:130px}
+ .quick-dates{flex:1}
+ .date-chip{flex:1;padding:0 6px}
+ .live-pill{order:4}
+ .status{order:5;width:auto;flex:1;font-size:10px}
+ .match-row,.market-labels{grid-template-columns:38px minmax(72px,1fr) repeat(5,minmax(34px,.55fr));gap:3px;padding-left:5px;padding-right:5px}
+ .match-row{min-height:65px}
+ .match-row .odd:nth-last-child(-n+2),.market-labels span:nth-last-child(-n+2){display:flex}
+ .odd{height:36px;min-width:0}
+ .odd small{font-size:8px}
+ .odd strong{font-size:11px}
+ .teams{font-size:10px;line-height:1.4}
+ .match-time{font-size:9px}
+ .match-state{font-size:8px;white-space:nowrap}
+ .team-analysis{width:19px;height:19px;font-size:11px}
+}
+
 </style>
 </head>
 <body>
@@ -150,9 +178,9 @@ body.drawer-open{overflow:hidden}
 </header>
 <nav class="nav"><a href="oran.html">Maç Analizi</a><a class="active" href="oran-merkezi.html">Oran Merkezi</a><a href="oran.html#arsivTablosu">Tarihsel Arşiv</a><a href="kullanim-kilavuzu.html">Kullanım Kılavuzu</a></nav>
 <section class="panel toolbar">
- <input type="date" id="matchDate" aria-label="Maç tarihi"><select id="stateFilter"><option value="all">Tüm maçlar</option><option value="live">Canlı</option><option value="upcoming">Başlamamış</option><option value="finished">Biten</option></select>
+ <input type="date" id="matchDate" aria-label="Maç tarihi"><div class="quick-dates" aria-label="Hızlı tarih seçimi"><button type="button" data-day="0" class="date-chip active">Bugün</button><button type="button" data-day="1" class="date-chip">Yarın</button><button type="button" data-day="-1" class="date-chip">Dün</button></div><select id="stateFilter"><option value="all">Tüm maçlar</option><option value="live">Canlı</option><option value="upcoming">Başlamamış</option><option value="finished">Biten</option></select>
  <input id="searchInput" type="search" placeholder="Takım veya lig ara" style="height:31px;min-width:170px;padding:0 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text)">
- <span class="status" id="feedStatus">Maçkolik verisi bekleniyor</span>
+ <span class="live-pill" id="liveCount" role="status" aria-live="polite">● 0 canlı</span><span class="status" id="feedStatus">Maçkolik verisi bekleniyor</span>
 </section>
 <div class="layout">
  <aside class="panel"><h2 class="panel-title">Ülkeler ve Ligler</h2><div class="country-list" id="leagueList"><div class="empty">Bülten yükleniyor…</div></div></aside>
@@ -161,7 +189,7 @@ body.drawer-open{overflow:hidden}
   <div class="market-labels"><span></span><span>Karşılaşma</span><span>1</span><span>X</span><span>2</span><span>2,5 Alt</span><span>2,5 Üst</span></div>
   <div id="matchList"><div class="panel empty">Maçkolik bülteni yükleniyor…</div></div>
  </main>
- <aside class="slip" id="slipPanel"></aside>
+ <aside class="slip" id="slipPanelDesktop" aria-hidden="true"></aside>
 </div>
 </div>
 <div class="mobile-slip"><span><strong id="mobileCount">0 seçim</strong><br><small id="mobileTotal">Kupon boş</small></span><button id="openSlip">Kuponu Aç</button></div>
@@ -171,7 +199,7 @@ body.drawer-open{overflow:hidden}
 const PROXY="/proxy?url=";
 const $=id=>document.getElementById(id);
 let matches=[],selectedLeague="",slip=[],slipMode="single",lastUpdated=null,openAnalysisId="",analysisMobileTab=0;
-const matchDetailCache=new Map();
+const matchDetailCache=new Map();let loadingMatches=false;
 function todayLocal(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
 function mackolikDate(v){const p=v.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
 function num(v){const n=Number(String(v??"").replace(",","."));return Number.isFinite(n)&&n>1?n.toFixed(2):""}
@@ -185,7 +213,8 @@ function parseRow(r){
  return {id:String(r[0]),home:String(r[2]),away:String(r[4]),country,league,date:String(r[35]||""),time:String(r[16]||""),code,label,live,finished,score,odds:{one:num(r[18]),draw:num(r[19]),two:num(r[20]),under:num(r[21]),over:num(r[22])}};
 }
 async function loadMatches(){
- const btn=$("refreshBtn");btn.disabled=true;$("feedStatus").textContent="Maçkolik canlı bülteni alınıyor…";
+ if(loadingMatches)return;loadingMatches=true;
+ const btn=$("refreshBtn");btn.disabled=true;$("feedStatus").classList.remove("error");$("feedStatus").textContent="Maçkolik canlı bülteni alınıyor…";
  try{
   const date=$("matchDate").value||todayLocal();$("matchDate").value=date;
   const url="https://vd.mackolik.com/livedata?date="+encodeURIComponent(mackolikDate(date));
@@ -195,11 +224,12 @@ async function loadMatches(){
   const unique=new Map();for(const r of data.m){const m=parseRow(r);if(m)unique.set(m.id,m)}
   matches=[...unique.values()];lastUpdated=new Date();renderAll();
   const live=matches.filter(m=>m.live&&!m.finished).length;
-  $("feedStatus").textContent=matches.length.toLocaleString("tr-TR")+" futbol maçı · "+live+" canlı · Güncelleme "+lastUpdated.toLocaleTimeString("tr-TR");
- }catch(e){$("feedStatus").textContent="Maçkolik verisi alınamadı: "+e.message;$("feedStatus").classList.add("error");$("matchList").innerHTML='<div class="panel empty">Canlı veri alınamadı. Biraz sonra yeniden deneyin.</div>'}
- finally{btn.disabled=false}
+  $("liveCount").textContent="● "+live.toLocaleString("tr-TR")+" canlı";
+  $("feedStatus").textContent=matches.length.toLocaleString("tr-TR")+" futbol maçı · Güncelleme "+lastUpdated.toLocaleTimeString("tr-TR");
+ }catch(e){$("feedStatus").textContent="Maçkolik verisi alınamadı: "+e.message;$("feedStatus").classList.add("error");$("matchList").innerHTML='<div class="panel empty" role="alert">Canlı veri alınamadı. Biraz sonra yeniden deneyin.</div>'}
+ finally{btn.disabled=false;loadingMatches=false}
 }
-function stateText(m){if(m.finished)return "MS";if(m.live)return m.label&&m.label!=="-"?m.label+"’":"CANLI";return m.time||"—"}
+function stateText(m){if(m.finished)return "MS";if(m.live)return m.label&&m.label!=="-"?"Canlı · "+m.label:"Canlı";return m.time||"—"}
 function filtered(){
  const state=$("stateFilter").value,q=$("searchInput").value.trim().toLocaleLowerCase("tr-TR"),market=$("marketFilter").value;
  return matches.filter(m=>{
@@ -233,7 +263,7 @@ function renderMatches(){
   const section=document.createElement("section");section.className="match-group";const head=document.createElement("div");head.className="league-head";head.textContent=name;const n=document.createElement("span");n.className="count";n.textContent=items.length+" maç";head.append(n);section.append(head);
   items.forEach(m=>{
    const row=document.createElement("div");row.className="match-row";
-   const time=document.createElement("div");time.className="match-time";const tm=document.createElement("span");tm.textContent=m.time||"—";const st=document.createElement("span");st.className="match-state"+(m.live&&!m.finished?" live":"");st.textContent=stateText(m);time.append(tm,st);
+   const time=document.createElement("div");time.className="match-time";const tm=document.createElement("span");tm.textContent=m.time||"—";const st=document.createElement("span");st.className="match-state"+(m.live&&!m.finished?" live":"");st.textContent=stateText(m);st.setAttribute("aria-label",m.live&&!m.finished?"Canlı maç durumu":m.finished?"Maç tamamlandı":"Maç başlangıç saati");time.append(tm,st);
    const teams=document.createElement("div");teams.className="teams";const h=document.createElement("div");h.className="team-line";h.textContent=m.home;const a=document.createElement("div");a.className="team-line";a.textContent=m.away;if(m.score){const score=document.createElement("span");score.className="score";score.textContent=m.score;h.append(score)}teams.append(h,a);
    const analyze=document.createElement("button");analyze.className="team-analysis";analyze.type="button";analyze.title="Detaylı analiz";analyze.setAttribute("aria-label","Detaylı analiz");analyze.textContent="⌄";analyze.onclick=e=>{e.stopPropagation();toggleAnalysis(m.id)};teams.append(analyze);teams.style.cursor="pointer";teams.title="Detaylı analiz panelini aç";
    row.classList.toggle("analysis-active",openAnalysisId===m.id);
@@ -359,7 +389,6 @@ function renderMatchMarkets(detail,cols,m){
 }
 function createAnalysisDrawer(m){
  const drawer=document.createElement("div");drawer.className="drawer-inner";
- const clip=document.createElement("div");clip.className="drawer-clip";
  const inner=drawer;
  const top=document.createElement("div");top.className="drawer-top";
  const title=document.createElement("div");title.className="drawer-title";title.textContent=m.home+" – "+m.away+(m.score?" · "+m.score:"")+" · "+m.league;
@@ -383,7 +412,7 @@ function createAnalysisDrawer(m){
  const actions=document.createElement("div");actions.className="drawer-actions";
  [["one","MS 1",m.odds.one],["draw","MS X",m.odds.draw],["two","MS 2",m.odds.two],["under","2,5 Alt",m.odds.under],["over","2,5 Üst",m.odds.over]].forEach(([key,label,value])=>{if(!value)return;const b=document.createElement("button");b.className="drawer-pick";b.textContent="+ "+label+" · "+value;b.onclick=()=>togglePick(m,key,label,value);actions.append(b)});
  const actionLabel=document.createElement("div");actionLabel.className="drawer-muted";actionLabel.style.cssText="font-size:10px;margin-top:10px";actionLabel.textContent="Oranı doğrudan kupona ekle:";col3.append(actionLabel,actions);
- grid.append(col1,col2,col3);inner.append(grid);drawer.append(clip);loadMatchOdds(m,{col1,col2,col3,drawer}).then(()=>{if(loadingDetail.isConnected)loadingDetail.remove()});return drawer;
+ grid.append(col1,col2,col3);inner.append(grid);loadMatchOdds(m,{col1,col2,col3,drawer}).then(()=>{if(loadingDetail.isConnected)loadingDetail.remove()});return drawer;
 }
 function togglePick(m,key,label,odds,marketLabel){
  const id=m.id+":"+key,idx=slip.findIndex(x=>x.key===id);
@@ -453,7 +482,7 @@ function slipMarkup(){
 function updateTotals(root){const stake=Number(root.querySelector("#stakeInput")?.value||0),total=slipMode==="single"?slip.reduce((s,x)=>s+x.odds,0):slip.reduce((p,x)=>p*x.odds,1);const ret=slipMode==="system"?0:stake*total;const a=root.querySelector("#totalOdds"),b=root.querySelector("#returnValue");if(a)a.textContent=slip.length?total.toFixed(2):"0.00";if(b)b.textContent=ret.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₺"}
 function renderSlip(){const current=$("slipPanel");const next=slipMarkup();next.id="slipPanel";current.replaceWith(next);$("mobileCount").textContent=slip.length+" seçim";$("desktopCount").textContent=String(slip.length);$("mobileTotal").textContent=slip.length?(slipMode==="single"?"Tekli · "+slip.length+" seçim":"Toplam oran "+multiplier().toFixed(2)):"Kupon boş"}
 function renderAll(){renderLeagues();renderMatches();renderSlip()}
-$("refreshBtn").addEventListener("click",loadMatches);$("matchDate").addEventListener("change",()=>{selectedLeague="";loadMatches()});["stateFilter","searchInput","marketFilter"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",renderAll));
+$("refreshBtn").addEventListener("click",loadMatches);$("matchDate").addEventListener("change",()=>{selectedLeague="";document.querySelectorAll(".date-chip").forEach(b=>b.classList.toggle("active",b.dataset.day==="0"&&$("matchDate").value===todayLocal()));loadMatches()});document.querySelectorAll(".date-chip").forEach(b=>b.addEventListener("click",()=>{const d=new Date();d.setDate(d.getDate()+Number(b.dataset.day));$("matchDate").value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");document.querySelectorAll(".date-chip").forEach(x=>x.classList.toggle("active",x===b));selectedLeague="";loadMatches()}));["stateFilter","searchInput","marketFilter"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",renderAll));
 $("themeBtn").onclick=()=>{const dark=!document.body.classList.contains("dark-mode");document.body.classList.toggle("dark-mode",dark);try{localStorage.setItem("exor-theme",dark?"dark":"light")}catch(e){}$("themeBtn").textContent=dark?"Light Mode":"Dark Mode"};
 try{const dark=(localStorage.getItem("exor-theme")||localStorage.getItem("oranEsleştiriciTema"))==="dark";document.body.classList.toggle("dark-mode",dark);$("themeBtn").textContent=dark?"Light Mode":"Dark Mode"}catch(e){}
 function openCouponDrawer(){$("couponOverlay").classList.add("open");$("couponOverlay").setAttribute("aria-hidden","false");document.body.classList.add("drawer-open")}
