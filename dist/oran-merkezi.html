@@ -101,13 +101,51 @@ body{padding:16px 20px 36px;font-size:var(--fs-base);line-height:var(--lh-base)}
  .mobile-slip button{flex:1;margin-left:12px}
 }
 
+
+/* Ortak sağ panel davranışı: masaüstü ve mobil */
+body.drawer-open{overflow:hidden}
+.drawer-overlay{position:fixed;inset:0;z-index:80;display:flex;justify-content:flex-end;background:rgba(5,10,18,.52);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility .22s ease}
+.drawer-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
+.analysis-panel,.coupon-drawer{height:100%;width:min(480px,100vw);overflow:auto;background:var(--bg);border-left:1px solid var(--border);box-shadow:-14px 0 42px rgba(0,0,0,.2);transform:translateX(102%);transition:transform .24s ease;padding:16px}
+.drawer-overlay.open .analysis-panel,.drawer-overlay.open .coupon-drawer{transform:translateX(0)}
+.analysis-panel .drawer-inner{min-height:100%;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);box-shadow:none;padding:16px}
+.analysis-panel .drawer-grid{grid-template-columns:1fr;gap:10px}
+.analysis-panel .drawer-col{display:block}
+.analysis-panel .drawer-tabs{display:none}
+.analysis-panel .drawer-title{font-size:var(--fs-md);font-weight:650}
+.analysis-panel .market-group:first-of-type{margin-top:4px}
+.analysis-panel .market-group[open] summary:after{transform:rotate(90deg)}
+.analysis-panel .market-group summary:after{content:"›";font-size:20px;line-height:12px;transition:transform .15s}
+.coupon-drawer{width:min(420px,100vw);padding:14px}
+.coupon-drawer>.slip{display:block;position:static;max-height:none;overflow:visible;border:0;box-shadow:none;background:transparent;padding:0}
+.coupon-drawer .slip-items{max-height:calc(100vh - 330px)}
+.coupon-drawer .slip-head{padding:4px 0 12px;border-bottom:1px solid var(--border)}
+.coupon-drawer .slip-head h2{font-size:18px}
+.coupon-drawer .slip-head .btn{height:30px;padding:0 8px}
+.coupon-drawer .slip-items{max-height:calc(100vh - 330px)}
+.coupon-drawer .totals{display:flex;align-items:center;justify-content:space-between;gap:12px;background:transparent;border-top:1px solid var(--border);padding-top:12px}
+.coupon-drawer .total{display:flex;align-items:baseline;gap:6px;background:transparent;padding:0;min-width:0}
+.coupon-drawer .total small{display:inline;color:var(--muted);white-space:nowrap}
+.coupon-drawer .total strong{display:inline;font-size:14px;margin:0;white-space:nowrap}
+.coupon-drawer .tab{border-radius:var(--r-pill)}
+.coupon-drawer .submit{margin-top:4px}
+.coupon-drawer .slip-bottom{padding-bottom:12px}
+@media(max-width:680px){
+ .analysis-panel,.coupon-drawer{width:100vw;padding:12px}
+ .coupon-drawer .slip-items{max-height:calc(100dvh - 340px)}
+ .coupon-drawer .totals{gap:8px}
+ .coupon-drawer .total{gap:4px}
+ .coupon-drawer .total small{font-size:10px}
+ .coupon-drawer .total strong{font-size:13px}
+}
+
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
  <div class="brand"><div class="mark">EX</div><div><div class="brand-title">EXOR</div><div class="brand-sub">ORAN MERKEZİ · MAÇKOLİK</div></div></div>
- <div class="actions"><button class="btn" id="themeBtn">Dark Mode</button><button class="btn" id="refreshBtn">↻ Yenile</button></div>
+ <div class="actions"><button class="btn" id="openCouponDesktop">Kupon <span id="desktopCount">0</span></button><button class="btn" id="themeBtn">Dark Mode</button><button class="btn" id="refreshBtn" aria-label="Bülteni yenile" title="Yenile">↻</button></div>
 </header>
 <nav class="nav"><a href="oran.html">Maç Analizi</a><a class="active" href="oran-merkezi.html">Oran Merkezi</a><a href="oran.html#arsivTablosu">Tarihsel Arşiv</a><a href="kullanim-kilavuzu.html">Kullanım Kılavuzu</a></nav>
 <section class="panel toolbar">
@@ -126,7 +164,8 @@ body{padding:16px 20px 36px;font-size:var(--fs-base);line-height:var(--lh-base)}
 </div>
 </div>
 <div class="mobile-slip"><span><strong id="mobileCount">0 seçim</strong><br><small id="mobileTotal">Kupon boş</small></span><button id="openSlip">Kuponu Aç</button></div>
-<div class="mobile-sheet" id="mobileSheet"><div class="mobile-sheet-inner"><div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn" id="closeSlip">Kapat ✕</button></div><div class="slip" id="mobileSlipPanel"></div></div></div>
+<div class="drawer-overlay" id="analysisOverlay" aria-hidden="true"><aside class="analysis-panel" id="analysisDrawerContent"></aside></div>
+<div class="drawer-overlay coupon-overlay" id="couponOverlay" aria-hidden="true"><aside class="coupon-drawer"><div id="slipPanel" class="slip"></div></aside></div>
 <script>
 const PROXY="/proxy?url=";
 const $=id=>document.getElementById(id);
@@ -187,6 +226,7 @@ function oddButton(m,key,label,value){
 function renderMatches(){
  const root=$("matchList"),list=filtered();root.replaceChildren();
  if(!list.length){root.innerHTML='<div class="panel empty">Bu filtrelerde maç bulunamadı.</div>';return}
+ let activeAnalysisMatch=null;
  const groups=new Map();list.forEach(m=>{const key=m.country+" · "+m.league; if(!groups.has(key))groups.set(key,[]);groups.get(key).push(m)});
  groups.forEach((items,name)=>{
   const section=document.createElement("section");section.className="match-group";const head=document.createElement("div");head.className="league-head";head.textContent=name;const n=document.createElement("span");n.className="count";n.textContent=items.length+" maç";head.append(n);section.append(head);
@@ -199,9 +239,12 @@ function renderMatches(){
    row.append(time,teams,oddButton(m,"one","1",m.odds.one),oddButton(m,"draw","X",m.odds.draw),oddButton(m,"two","2",m.odds.two),oddButton(m,"under","Alt",m.odds.under),oddButton(m,"over","Üst",m.odds.over));
    row.onclick=e=>{if(e.target.closest("button"))return;toggleAnalysis(m.id)};
    section.append(row);
-   if(openAnalysisId===m.id)section.append(createAnalysisDrawer(m));
+   if(openAnalysisId===m.id)activeAnalysisMatch=m;
   });root.append(section);
  });
+ const overlay=$("analysisOverlay"),host=$("analysisDrawerContent");host.replaceChildren();
+ if(activeAnalysisMatch){host.append(createAnalysisDrawer(activeAnalysisMatch));overlay.classList.add("open");overlay.setAttribute("aria-hidden","false");document.body.classList.add("drawer-open")}
+ else{overlay.classList.remove("open");overlay.setAttribute("aria-hidden","true");if(!$("couponOverlay").classList.contains("open"))document.body.classList.remove("drawer-open")}
 }
 function toggleAnalysis(id){openAnalysisId=openAnalysisId===id?"":id;analysisMobileTab=0;renderMatches()}
 function probabilityRows(odds,labels){
@@ -294,7 +337,7 @@ function renderMatchMarkets(detail,cols,m){
   let marketIndex=0;
   grouped.forEach((items,name)=>{
    const group=document.createElement("details");group.className="market-group";
-   if(marketIndex++===0)group.open=true;
+   marketIndex++;
    const head=document.createElement("summary");
    const label=document.createElement("span");label.textContent=name;
    const count=document.createElement("small");count.textContent=items.length+" seçenek";
@@ -304,7 +347,7 @@ function renderMatchMarkets(detail,cols,m){
     const pick=document.createElement("button");pick.className="market-option";
     const selection=document.createElement("span");selection.textContent=item.selection;
     const odd=document.createElement("strong");odd.textContent=item.odd;
-    pick.append(selection,odd);pick.title="Kupona ekle";
+    pick.append(odd);pick.title=selection.textContent+" · Kupona ekle";pick.setAttribute("aria-label",name+" · "+selection.textContent+" · "+item.odd);
     pick.onclick=()=>togglePick(m,"mackolik:"+name+":"+item.selection,name+" · "+item.selection,item.odd,name);
     options.append(pick);
    });
@@ -314,18 +357,17 @@ function renderMatchMarkets(detail,cols,m){
  const link=document.createElement("a");link.href=detail.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Maçkolik oran sayfasını aç ↗";link.style.cssText="display:inline-block;margin-top:10px;color:var(--primary);font-size:10px;font-weight:700;text-decoration:none";col2.append(link);
 }
 function createAnalysisDrawer(m){
- const drawer=document.createElement("div");drawer.className="inline-drawer open";
+ const drawer=document.createElement("div");drawer.className="drawer-inner";
  const clip=document.createElement("div");clip.className="drawer-clip";
- const inner=document.createElement("div");inner.className="drawer-inner";
+ const inner=drawer;
  const top=document.createElement("div");top.className="drawer-top";
- const title=document.createElement("div");title.className="drawer-title";title.textContent=m.home+" – "+m.away+" · Detaylı analiz";
- const close=document.createElement("button");close.className="drawer-close";close.textContent="Kapat ×";close.onclick=()=>toggleAnalysis(m.id);top.append(title,close);inner.append(top);
+ const title=document.createElement("div");title.className="drawer-title";title.textContent=m.home+" – "+m.away+(m.score?" · "+m.score:"")+" · "+m.league;
+ const close=document.createElement("button");close.className="drawer-close";close.textContent="Kapat ×";close.setAttribute("aria-label","Analiz panelini kapat");close.onclick=()=>toggleAnalysis(m.id);top.append(title,close);inner.append(top);
  const tabs=document.createElement("div");tabs.className="drawer-tabs";
- ["Temel Oranlar","Açık Marketler","Piyasa"].forEach((label,i)=>{const b=document.createElement("button");b.textContent=label;b.className=analysisMobileTab===i?"active":"";b.onclick=()=>{analysisMobileTab=i;renderMatches()};tabs.append(b)});inner.append(tabs);
  const grid=document.createElement("div");grid.className="drawer-grid";
- const col1=document.createElement("section");col1.className="drawer-col"+(analysisMobileTab===0?" active":"");
- const col2=document.createElement("section");col2.className="drawer-col"+(analysisMobileTab===1?" active":"");
- const col3=document.createElement("section");col3.className="drawer-col"+(analysisMobileTab===2?" active":"");
+ const col1=document.createElement("section");col1.className="drawer-col";
+ const col2=document.createElement("section");col2.className="drawer-col";
+ const col3=document.createElement("section");col3.className="drawer-col";
  const heading=(col,text)=>{const h=document.createElement("h4");h.textContent=text;col.append(h)};
  const line=(col,label,value,muted=false)=>{const r=document.createElement("div");r.className="drawer-line";const l=document.createElement("span");l.className=muted?"drawer-muted":"";l.textContent=label;const v=document.createElement("strong");v.className="drawer-value";v.textContent=value;r.append(l,v);col.append(r)};
  heading(col1,"Bültendeki temel oranlar");
@@ -333,14 +375,14 @@ function createAnalysisDrawer(m){
  
  heading(col2,"Maçın açılmış diğer marketleri");
  const loadingDetail=document.createElement("div");loadingDetail.className="drawer-muted";loadingDetail.style.cssText="font-size:10px;margin:5px 0 10px";loadingDetail.textContent="Maçkolik oran marketleri yükleniyor…";col2.append(loadingDetail);
- heading(col3,"Piyasa olasılığı · EV+");
+ heading(col3,"Marj arındırılmış piyasa dağılımı");
  const probs=probabilityRows([m.odds.one,m.odds.draw,m.odds.two],["MS 1","MS X","MS 2"]);
  probs.forEach(p=>{line(col3,p.label,p.value===null?"Veri yok":"%"+p.value.toFixed(1));if(p.value!==null){const bar=document.createElement("div");bar.className="drawer-bar";const fill=document.createElement("span");fill.style.width=p.value+"%";bar.append(fill);col3.append(bar)}});
  const evNote=document.createElement("div");evNote.className="drawer-muted";evNote.style.cssText="font-size:10px;margin-top:8px";evNote.textContent="Olasılıklar mevcut 1X2 oranlarından marj arındırılarak hesaplanan piyasa dağılımıdır; bağımsız model tahmini değildir. Model olasılığı ve EV+ için doğrulanmış istatistiksel model verisi gerekir.";col3.append(evNote);
  const actions=document.createElement("div");actions.className="drawer-actions";
  [["one","MS 1",m.odds.one],["draw","MS X",m.odds.draw],["two","MS 2",m.odds.two],["under","2,5 Alt",m.odds.under],["over","2,5 Üst",m.odds.over]].forEach(([key,label,value])=>{if(!value)return;const b=document.createElement("button");b.className="drawer-pick";b.textContent="+ "+label+" · "+value;b.onclick=()=>togglePick(m,key,label,value);actions.append(b)});
  const actionLabel=document.createElement("div");actionLabel.className="drawer-muted";actionLabel.style.cssText="font-size:10px;margin-top:10px";actionLabel.textContent="Oranı doğrudan kupona ekle:";col3.append(actionLabel,actions);
- grid.append(col1,col2,col3);inner.append(grid);clip.append(inner);drawer.append(clip);loadMatchOdds(m,{col1,col2,col3,drawer}).then(()=>{if(loadingDetail.isConnected)loadingDetail.remove()});return drawer;
+ grid.append(col1,col2,col3);inner.append(grid);drawer.append(clip);loadMatchOdds(m,{col1,col2,col3,drawer}).then(()=>{if(loadingDetail.isConnected)loadingDetail.remove()});return drawer;
 }
 function togglePick(m,key,label,odds,marketLabel){
  const id=m.id+":"+key,idx=slip.findIndex(x=>x.key===id);
@@ -396,8 +438,8 @@ function saveCouponImage(){
 }
 function slipMarkup(){
  const wrap=document.createElement("div");wrap.className="slip";
- const head=document.createElement("div");head.className="slip-head";const title=document.createElement("h2");title.textContent="Kupon";const headActions=document.createElement("div");headActions.style.cssText="display:flex;gap:5px";const save=document.createElement("button");save.className="btn primary";save.textContent="PNG Kaydet";save.onclick=saveCouponImage;const clear=document.createElement("button");clear.className="btn";clear.textContent="Temizle";clear.onclick=()=>{slip=[];renderAll()};headActions.append(save,clear);head.append(title,headActions);wrap.append(head);
- const tabs=document.createElement("div");tabs.className="tabs";[["single","Tekli"],["combo","Kombine"],["system","Sistem"]].forEach(([v,t])=>{const b=document.createElement("button");b.className="tab"+(slipMode===v?" active":"");b.textContent=t;b.onclick=()=>{slipMode=v;renderAll()};tabs.append(b)});wrap.append(tabs);
+ const head=document.createElement("div");head.className="slip-head";const title=document.createElement("h2");title.textContent="Kupon ("+slip.length+")";const headActions=document.createElement("div");headActions.style.cssText="display:flex;gap:5px";const save=document.createElement("button");save.className="btn";save.textContent="PNG";save.title="Kuponu PNG olarak kaydet";save.setAttribute("aria-label","Kuponu PNG olarak kaydet");save.onclick=saveCouponImage;const clear=document.createElement("button");clear.className="btn";clear.textContent="Temizle";clear.onclick=()=>{slip=[];renderAll()};const close=document.createElement("button");close.className="btn";close.textContent="×";close.title="Kuponu kapat";close.setAttribute("aria-label","Kupon panelini kapat");close.onclick=closeCouponDrawer;headActions.append(save,clear,close);head.append(title,headActions);wrap.append(head);
+ const tabs=document.createElement("div");tabs.className="tabs";[["single","Tekli"],["combo","Kombine"]].forEach(([v,t])=>{const b=document.createElement("button");b.className="tab"+(slipMode===v?" active":"");b.textContent=t;b.onclick=()=>{slipMode=v;renderAll()};tabs.append(b)});const system=document.createElement("button");system.className="tab";system.textContent="Sistem · Yakında";system.disabled=true;system.title="Sistem kuponu hesaplaması henüz desteklenmiyor";tabs.append(system);wrap.append(tabs);
  const items=document.createElement("div");items.className="slip-items";
  if(!slip.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Oran kutularından seçim yaparak kupon oluştur.";items.append(empty)}
  slip.forEach((x,i)=>{const item=document.createElement("div");item.className="slip-item";const left=document.createElement("div");const match=document.createElement("div");match.className="slip-match";match.textContent=x.match;const desc=document.createElement("div");desc.className="slip-desc";desc.textContent=x.market+" · "+x.selection;const meta=document.createElement("div");meta.className="slip-meta";meta.textContent=x.league+(x.live?" · Canlı":"");left.append(match,desc,meta);const right=document.createElement("div");right.style.textAlign="right";const odds=document.createElement("strong");odds.textContent=x.odds.toFixed(2);const del=document.createElement("button");del.className="remove";del.textContent="×";del.setAttribute("aria-label","Seçimi kaldır");del.onclick=()=>{slip.splice(i,1);renderAll()};right.append(odds,del);item.append(left,right);items.append(item)});wrap.append(items);
@@ -408,12 +450,17 @@ function slipMarkup(){
  const hint=document.createElement("div");hint.className="hint";hint.textContent=slipMode==="system"?"Sistem modu arayüzü hazır; sistem kombinasyonları ayrıca tanımlanmadan dönüş tutarı hesaplanmaz.":"Bu araç kupon hesaplayıcısıdır; bahis gönderimi yapmaz.";bottom.append(hint);wrap.append(bottom);updateTotals(wrap);return wrap;
 }
 function updateTotals(root){const stake=Number(root.querySelector("#stakeInput")?.value||0),total=slipMode==="single"?slip.reduce((s,x)=>s+x.odds,0):slip.reduce((p,x)=>p*x.odds,1);const ret=slipMode==="system"?0:stake*total;const a=root.querySelector("#totalOdds"),b=root.querySelector("#returnValue");if(a)a.textContent=slip.length?total.toFixed(2):"0.00";if(b)b.textContent=ret.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₺"}
-function renderSlip(){const desktop=$("slipPanel"),mobile=$("mobileSlipPanel");const nextDesktop=slipMarkup();nextDesktop.id="slipPanel";desktop.replaceWith(nextDesktop);const nextMobile=slipMarkup();nextMobile.id="mobileSlipPanel";mobile.replaceWith(nextMobile);$("mobileCount").textContent=slip.length+" seçim";$("mobileTotal").textContent=slip.length?(slipMode==="single"?"Tekli · "+slip.length+" seçim":"Toplam oran "+multiplier().toFixed(2)):"Kupon boş"}
+function renderSlip(){const current=$("slipPanel");const next=slipMarkup();next.id="slipPanel";current.replaceWith(next);$("mobileCount").textContent=slip.length+" seçim";$("desktopCount").textContent=String(slip.length);$("mobileTotal").textContent=slip.length?(slipMode==="single"?"Tekli · "+slip.length+" seçim":"Toplam oran "+multiplier().toFixed(2)):"Kupon boş"}
 function renderAll(){renderLeagues();renderMatches();renderSlip()}
 $("refreshBtn").addEventListener("click",loadMatches);$("matchDate").addEventListener("change",()=>{selectedLeague="";loadMatches()});["stateFilter","searchInput","marketFilter"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",renderAll));
 $("themeBtn").onclick=()=>{const dark=!document.body.classList.contains("dark-mode");document.body.classList.toggle("dark-mode",dark);try{localStorage.setItem("oranEsleştiriciTema",dark?"dark":"light")}catch(e){}$("themeBtn").textContent=dark?"Light Mode":"Dark Mode"};
 try{const dark=localStorage.getItem("oranEsleştiriciTema")==="dark";document.body.classList.toggle("dark-mode",dark);$("themeBtn").textContent=dark?"Light Mode":"Dark Mode"}catch(e){}
-$("openSlip").onclick=()=>$("mobileSheet").classList.add("open");$("closeSlip").onclick=()=>$("mobileSheet").classList.remove("open");$("mobileSheet").onclick=e=>{if(e.target===$("mobileSheet"))$("mobileSheet").classList.remove("open")};
+function openCouponDrawer(){$("couponOverlay").classList.add("open");$("couponOverlay").setAttribute("aria-hidden","false");document.body.classList.add("drawer-open")}
+function closeCouponDrawer(){$("couponOverlay").classList.remove("open");$("couponOverlay").setAttribute("aria-hidden","true");if(!$("analysisOverlay").classList.contains("open"))document.body.classList.remove("drawer-open")}
+$("openSlip").onclick=openCouponDrawer;$("openCouponDesktop").onclick=openCouponDrawer;
+$("couponOverlay").addEventListener("click",e=>{if(e.target===$("couponOverlay"))closeCouponDrawer()});
+$("analysisOverlay").addEventListener("click",e=>{if(e.target===$("analysisOverlay")){openAnalysisId="";renderMatches()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("couponOverlay").classList.contains("open"))closeCouponDrawer();if($("analysisOverlay").classList.contains("open")){openAnalysisId="";renderMatches()}}});
 $("matchDate").value=todayLocal();loadMatches();setInterval(loadMatches,60000);
 </script>
 </body>
