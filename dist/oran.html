@@ -3111,7 +3111,11 @@ async function mackolikBultenMaciniSec(match, button, options = {}) {
   try {
     // Kayıtlı filtre aktif değilse önceki maçtan kalan market seçimlerini temizle.
     // Aktif kayıtlı filtre varsa seçilmiş marketler tekli ve çoklu analiz boyunca korunur.
-    if (!AKTIF_KAYITLI_FILTR) {
+    const matchPreset = AKTIF_KAYITLI_FILTR ? kayitliFiltreyiBul(AKTIF_KAYITLI_FILTR) : null;
+    if (matchPreset) {
+      const wantedChecks = new Set(Array.isArray(matchPreset.refChecks) ? matchPreset.refChecks : []);
+      document.querySelectorAll(".ref-check").forEach(box => { box.checked = wantedChecks.has(box.id); });
+    } else {
       document.querySelectorAll(".ref-check").forEach(box => { box.checked = false; });
     }
     document.querySelectorAll('[id^="ref"]').forEach(input => {
