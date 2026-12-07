@@ -80,6 +80,7 @@ body.dark-mode .drawer-inner{background:#0F131A;box-shadow:inset 0 5px 12px rgba
 const PROXY="/proxy?url=";
 const $=id=>document.getElementById(id);
 let matches=[],selectedLeague="",slip=[],slipMode="single",lastUpdated=null,openAnalysisId="",analysisMobileTab=0;
+const matchDetailCache=new Map();
 function todayLocal(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
 function mackolikDate(v){const p=v.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
 function num(v){const n=Number(String(v??"").replace(",","."));return Number.isFinite(n)&&n>1?n.toFixed(2):""}
@@ -156,6 +157,81 @@ function probabilityRows(odds,labels){
  const valid=odds.map(v=>v?1/Number(v):0),sum=valid.reduce((a,b)=>a+b,0);
  return odds.map((v,i)=>({label:labels[i],value:v&&sum?(valid[i]/sum*100):null}));
 }
+function normalizeTeamName(value){
+ return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("tr-TR").replace(/ı/g,"i").replace(/[^a-z0-9]+/g," ").trim();
+}
+function parseMatchDetailHtml(html,m){
+ const doc=new DOMParser().parseFromString(html,"text/html");
+ const result={standings:{home:null,away:null},form:{home:[],away:[]},metrics:[],source:"https://arsiv.mackolik.com/Mac/"+encodeURIComponent(m.id)+"/"+slugifyMatch(m.home+"-"+m.away)};
+ const homeName=normalizeTeamName(m.home),awayName=normalizeTeamName(m.away);
+ const tables=[...doc.querySelectorAll("table")];
+ for(const table of tables){
+  const rows=[...table.querySelectorAll("tr")].map(tr=>[...tr.querySelectorAll("th,td")].map(td=>(td.innerText||td.textContent||"").replace(/\s+/g," ").trim())).filter(r=>r.length>=5);
+  if(rows.length<2)continue;
+  const pick=(needle)=>{
+   const row=rows.find(r=>r.some(c=>normalizeTeamName(c).includes(needle))&&/^\d+$/.test(r[0]));
+   if(!row)return null;
+   const teamCell=row.find(c=>normalizeTeamName(c).includes(needle))||"";
+   const nums=row.filter(c=>/^\d+$/.test(c)).map(Number);
+   if(nums.length<5)return null;
+   return {rank:nums[0],played:nums[1],won:nums[2],drawn:nums[3],lost:nums[4],points:nums.length>=6?nums[5]:null,team:teamCell};
+  };
+  const h=pick(homeName),a=pick(awayName);
+  if(h||a){result.standings={home:h,away:a};break}
+ }
+ const formFor=(needle)=>{
+  const candidates=[...doc.querySelectorAll("p,div,section,li")].filter(el=>normalizeTeamName(el.innerText||el.textContent).includes("son 5 mac")&&normalizeTeamName(el.innerText||el.textContent).includes(needle));
+  for(const el of candidates){
+   const scope=el.parentElement||el;
+   const tokens=[...scope.querySelectorAll("[title],[aria-label],img[alt],svg[aria-label]")].map(node=>(node.getAttribute("title")||node.getAttribute("aria-label")||node.getAttribute("alt")||"").trim()).filter(Boolean);
+   const mapped=tokens.map(t=>{const n=normalizeTeamName(t);if(/win|won|galib|kaz/.test(n))return "G";if(/draw|berab/.test(n))return "B";if(/loss|lost|maglub|kayb/.test(n))return "M";return "";}).filter(Boolean).slice(0,5);
+   if(mapped.length)return mapped;
+  }
+  return [];
+ };
+ result.form.home=formFor(homeName);result.form.away=formFor(awayName);
+ const allText=(doc.body?.innerText||doc.body?.textContent||"").replace(/\s+/g," ");
+ const metricDefs=[["xG",/(?:xG|Beklenen Gol)\s*[:：]?\s*([0-9]+(?:[.,][0-9]+)?)/i],["Şut",/(?:Toplam Şut|Şut)\s*[:：]?\s*(\d+)/i],["İsabetli şut",/(?:İsabetli Şut|Şut İsabeti)\s*[:：]?\s*(\d+)/i],["Topa sahip olma",/(?:Topa Sahip Olma|Topla Oynama)\s*[:：]?\s*(\d{1,3}%)/i]];
+ metricDefs.forEach(([label,re])=>{const hit=allText.match(re);if(hit)result.metrics.push({label,value:hit[1]})});
+ return result;
+}
+function slugifyMatch(value){
+ return normalizeTeamName(value).replace(/\s+/g,"-");
+}
+async function loadMatchDetail(m,cols){
+ const key=String(m.id);
+ if(matchDetailCache.has(key)){renderMatchDetail(matchDetailCache.get(key),cols);return}
+ try{
+  const url="https://arsiv.mackolik.com/Mac/"+encodeURIComponent(key)+"/"+slugifyMatch(m.home+"-"+m.away);
+  const response=await fetch(PROXY+encodeURIComponent(url),{headers:{"Accept":"text/html,application/xhtml+xml,*/*"},cache:"force-cache"});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  let html=await response.text();
+  if(html.trim().startsWith("{")){try{const payload=JSON.parse(html);html=payload.html||payload.content||payload.body||html}catch(e){}}
+  if(!/<html|<body|<table/i.test(html))throw new Error("Maç detay HTML'i alınamadı");
+  const detail=parseMatchDetailHtml(html,m);matchDetailCache.set(key,detail);renderMatchDetail(detail,cols);
+ }catch(error){
+  const note=document.createElement("div");note.className="drawer-muted";note.style.cssText="font-size:10px;margin-top:9px";
+  note.textContent="Maçkolik karşılaştırma verisi şu anda alınamadı. Kaynak sayfayı açarak kontrol edebilirsin.";
+  cols.col2.append(note);
+ }
+}
+function renderMatchDetail(detail,cols){
+ const {col2}=cols;
+ const addLine=(label,value)=>{const r=document.createElement("div");r.className="drawer-line";const l=document.createElement("span");l.className="drawer-muted";l.textContent=label;const v=document.createElement("strong");v.className="drawer-value";v.textContent=value;r.append(l,v);col2.append(r)};
+ if(detail.standings.home||detail.standings.away){
+  const h=document.createElement("h4");h.textContent="Lig sıralaması · Maçkolik";col2.append(h);
+  [["Ev sahibi",detail.standings.home],["Deplasman",detail.standings.away]].forEach(([label,row])=>{if(row)addLine(label, row.rank+". sıra · "+row.points+" puan · "+row.played+" maç · "+row.won+"G "+row.drawn+"B "+row.lost+"M")});
+ }else{
+  const h=document.createElement("h4");h.textContent="Takım karşılaştırma";col2.append(h);
+  const n=document.createElement("div");n.className="drawer-muted";n.style.cssText="font-size:10px;margin:5px 0 10px";n.textContent="Bu maç sayfasında doğrulanabilir lig sıralaması bulunamadı.";col2.append(n);
+ }
+ if(detail.form.home.length||detail.form.away.length){
+  const h=document.createElement("h4");h.textContent="Son 5 maç formu";col2.append(h);
+  [["Ev sahibi",detail.form.home],["Deplasman",detail.form.away]].forEach(([label,form])=>{if(form.length)addLine(label,form.join(" · "))});
+ }
+ detail.metrics.forEach(metric=>addLine(metric.label,metric.value));
+ const link=document.createElement("a");link.href=detail.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Maçkolik detayını aç ↗";link.style.cssText="display:inline-block;margin-top:10px;color:var(--primary);font-size:10px;font-weight:700;text-decoration:none";col2.append(link);
+}
 function createAnalysisDrawer(m){
  const drawer=document.createElement("div");drawer.className="inline-drawer open";
  const clip=document.createElement("div");clip.className="drawer-clip";
@@ -174,9 +250,8 @@ function createAnalysisDrawer(m){
  heading(col1,"Oran hareketi · Açılış → Güncel");
  [["MS 1",m.odds.one],["MS X",m.odds.draw],["MS 2",m.odds.two],["2,5 Alt",m.odds.under],["2,5 Üst",m.odds.over]].forEach(([label,value])=>line(col1,label,value||"Oran yok"));
  const note1=document.createElement("div");note1.className="drawer-muted";note1.style.cssText="font-size:10px;margin-top:9px";note1.textContent="Açılış oranı ve geçmiş oran serisi Maçkolik akışında bulunmadığından değişim yüzdesi / sparkline üretilemiyor.";col1.append(note1);
- heading(col2,"xG · Son 5 maç formu");
- [["Ev sahibi xG","Veri yok"],["Deplasman xG","Veri yok"],["Şut / isabet","Veri yok"],["Topa sahip olma","Veri yok"],["Ev sahibi formu","Veri yok"],["Deplasman formu","Veri yok"]].forEach(([a,b])=>line(col2,a,b,true));
- const note2=document.createElement("div");note2.className="drawer-muted";note2.style.cssText="font-size:10px;margin-top:9px";note2.textContent="İstatistik sağlayıcısından doğrulanmış maç verisi bağlandığında bu alanlar otomatik doldurulacak.";col2.append(note2);
+ heading(col2,"Maçkolik takım karşılaştırması");
+ const loadingDetail=document.createElement("div");loadingDetail.className="drawer-muted";loadingDetail.style.cssText="font-size:10px;margin:5px 0 10px";loadingDetail.textContent="Maçın karşılaştırma ve lig verileri yükleniyor…";col2.append(loadingDetail);
  heading(col3,"Piyasa olasılığı · EV+");
  const probs=probabilityRows([m.odds.one,m.odds.draw,m.odds.two],["MS 1","MS X","MS 2"]);
  probs.forEach(p=>{line(col3,p.label,p.value===null?"Veri yok":"%"+p.value.toFixed(1));if(p.value!==null){const bar=document.createElement("div");bar.className="drawer-bar";const fill=document.createElement("span");fill.style.width=p.value+"%";bar.append(fill);col3.append(bar)}});
@@ -184,7 +259,7 @@ function createAnalysisDrawer(m){
  const actions=document.createElement("div");actions.className="drawer-actions";
  [["one","MS 1",m.odds.one],["draw","MS X",m.odds.draw],["two","MS 2",m.odds.two],["under","2,5 Alt",m.odds.under],["over","2,5 Üst",m.odds.over]].forEach(([key,label,value])=>{if(!value)return;const b=document.createElement("button");b.className="drawer-pick";b.textContent="+ "+label+" · "+value;b.onclick=()=>togglePick(m,key,label,value);actions.append(b)});
  const actionLabel=document.createElement("div");actionLabel.className="drawer-muted";actionLabel.style.cssText="font-size:10px;margin-top:10px";actionLabel.textContent="Oranı doğrudan kupona ekle:";col3.append(actionLabel,actions);
- grid.append(col1,col2,col3);inner.append(grid);clip.append(inner);drawer.append(clip);return drawer;
+ grid.append(col1,col2,col3);inner.append(grid);clip.append(inner);drawer.append(clip);loadMatchDetail(m,{col1,col2,col3,drawer}).then(()=>{if(loadingDetail.isConnected)loadingDetail.remove()});return drawer;
 }
 function togglePick(m,key,label,odds){
  const id=m.id+":"+key,idx=slip.findIndex(x=>x.key===id);
