@@ -253,9 +253,10 @@ function renderMatchMarkets(detail,cols,m){
   const grouped=new Map();
   detail.markets.forEach(item=>{if(!grouped.has(item.name))grouped.set(item.name,[]);grouped.get(item.name).push(item)});
   const summary=document.createElement("div");summary.className="market-count";summary.textContent=grouped.size+" market · "+detail.markets.length+" oran";col2.append(summary);
-  grouped.forEach((items,name,index)=>{
+  let marketIndex=0;
+  grouped.forEach((items,name)=>{
    const group=document.createElement("details");group.className="market-group";
-   if(index===0)group.open=true;
+   if(marketIndex++===0)group.open=true;
    const head=document.createElement("summary");
    const label=document.createElement("span");label.textContent=name;
    const count=document.createElement("small");count.textContent=items.length+" seçenek";
