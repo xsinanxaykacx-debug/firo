@@ -1382,9 +1382,9 @@
 #filtreKategorileri .market-select-cell label{cursor:pointer;flex:1}
 #filtreKategorileri .acc-header-row{display:flex;align-items:center;gap:12px;padding-right:12px}
 #filtreKategorileri .acc-header-row .acc-header{flex:1;min-width:0}
-#filtreKategorileri .category-fetch-toggle{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;color:var(--muted);font-size:11px;white-space:nowrap;cursor:pointer}
-#filtreKategorileri .category-fetch-toggle input{width:16px;height:16px;margin:0;accent-color:var(--primary);cursor:pointer}
-@media(max-width:600px){#filtreKategorileri .acc-header-row{gap:5px;padding-right:7px}#filtreKategorileri .category-fetch-toggle span{display:none}}
+#filtreKategorileri .market-fetch-grid{display:flex;flex-wrap:wrap;gap:7px 12px;padding:10px 12px;margin:0 0 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface)}
+#filtreKategorileri .market-fetch-item{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text);cursor:pointer;white-space:nowrap}
+#filtreKategorileri .market-fetch-item input{width:15px;height:15px;margin:0;accent-color:var(--primary);cursor:pointer}
 </style>
 </head>
 <body>
@@ -2003,6 +2003,15 @@ function tumKategorileriAcKapat(acik) {
 
 const ORAN_CEKIM_MARKETLERI = [{"label":"İY 1","id":"chk_IY1"},{"label":"İY X","id":"chk_IYX"},{"label":"İY 2","id":"chk_IY2"},{"label":"İY 0.5 Alt","id":"chk_IY05Alt"},{"label":"İY 0.5 Üst","id":"chk_IY05Ust"},{"label":"İY 1.5 Alt","id":"chk_IY15Alt"},{"label":"İY 1.5 Üst","id":"chk_IY15Ust"},{"label":"MS 1","id":"chk_MS1"},{"label":"MS X","id":"chk_MSX"},{"label":"MS 2","id":"chk_MS2"},{"label":"TGA 0-1","id":"chk_TGA01"},{"label":"TGA 2-3","id":"chk_TGA23"},{"label":"TGA 4-5","id":"chk_TGA45"},{"label":"TGA 6+","id":"chk_TGA6"},{"label":"0.5 Alt","id":"chk_A05Alt"},{"label":"0.5 Üst","id":"chk_A05Ust"},{"label":"4.5 Alt","id":"chk_A45Alt"},{"label":"4.5 Üst","id":"chk_A45Ust"},{"label":"5.5 Alt","id":"chk_A55Alt"},{"label":"5.5 Üst","id":"chk_A55Ust"},{"label":"1.5 Alt","id":"chk_A15Alt"},{"label":"1.5 Üst","id":"chk_A15Ust"},{"label":"2.5 Alt","id":"chk_A25Alt"},{"label":"2.5 Üst","id":"chk_A25Ust"},{"label":"3.5 Alt","id":"chk_A35Alt"},{"label":"3.5 Üst","id":"chk_A35Ust"},{"label":"KG Var","id":"chk_KGVar"},{"label":"KG Yok","id":"chk_KGYok"},{"label":"1/1","id":"chk_IYMS11"},{"label":"1/X","id":"chk_IYMS1X"},{"label":"1/2","id":"chk_IYMS12"},{"label":"X/1","id":"chk_IYMSX1"},{"label":"X/X","id":"chk_IYMSXX"},{"label":"X/2","id":"chk_IYMSX2"},{"label":"2/1","id":"chk_IYMS21"},{"label":"2/X","id":"chk_IYMS2X"},{"label":"2/2","id":"chk_IYMS22"},{"label":"1 & 2.5 Alt","id":"chk_MS25_1Alt"},{"label":"X & 2.5 Alt","id":"chk_MS25_XAlt"},{"label":"2 & 2.5 Alt","id":"chk_MS25_2Alt"},{"label":"1 & 2.5 Üst","id":"chk_MS25_1Ust"},{"label":"X & 2.5 Üst","id":"chk_MS25_XUst"},{"label":"2 & 2.5 Üst","id":"chk_MS25_2Ust"},{"label":"1 & 1.5 Alt","id":"chk_MS15_1Alt"},{"label":"X & 1.5 Alt","id":"chk_MS15_XAlt"},{"label":"2 & 1.5 Alt","id":"chk_MS15_2Alt"},{"label":"1 & 1.5 Üst","id":"chk_MS15_1Ust"},{"label":"X & 1.5 Üst","id":"chk_MS15_XUst"},{"label":"2 & 1.5 Üst","id":"chk_MS15_2Ust"}];
 
+function marketFilterKategori(id) {
+  if (/^IYMS/.test(id)) return "iyms";
+  if (/^IY/.test(id)) return "iy";
+  if (/^MS(?:1|X|2)$/.test(id)) return "ms";
+  if (/^MS(?:25|15)_/.test(id)) return "ms_au";
+  if (/^(?:TGA|A(?:05|15|25|35|45|55)|KG)/.test(id)) return "goller";
+  return "";
+}
+
 function filtreMatrisiniKur(ekBasliklar = []) {
   const container = document.getElementById("filtreKategorileri");
   if (!container) return;
@@ -2108,12 +2117,10 @@ function filtreMatrisiniKur(ekBasliklar = []) {
         <span class="acc-left"><span class="acc-arrow">&gt;</span><span>${kat.baslik}</span></span>
         <span class="acc-meta">${kat.kutular.length} kutu</span>
       </button>
-      <label class="category-fetch-toggle" title="${kat.baslik} kategorisini analize dahil et">
-        <input type="checkbox" class="ref-check category-fetch-check" id="chk_kat_${kat.key}" data-category="${kat.key}" aria-label="${kat.baslik} kategorisini kullan">
-        <span>Analize dahil et</span>
-      </label>
+
       </div>
       <div class="acc-body">
+        <div class="market-fetch-grid" aria-label="Maçkolik oran seçimleri">${ORAN_CEKIM_MARKETLERI.filter(m => marketFilterKategori(m.id) === kat.key).map(m => `<label class="market-fetch-item" title="${m.label}"><input type="checkbox" class="ref-check market-fetch-check" id="${m.id}" data-market-id="${m.id.replace("chk_","")}"><span>${m.label}</span></label>`).join("")}</div>
         <div class="filter-grid-10">${cellsHtml}</div>
       </div>
     </div>`;
@@ -3164,16 +3171,8 @@ async function referansCek() {
   const durum = document.getElementById("durum");
   durumMesajiGoster("Çekiliyor...");
   
-  const selectedCategories = Array.from(document.querySelectorAll('.category-fetch-check:checked')).map(cb => cb.dataset.category);
-  const checkAll = selectedCategories.length === 0;
-  const marketCategory = id => {
-    if (/^IYMS/.test(id)) return "iyms";
-    if (/^IY/.test(id)) return "iy";
-    if (/^MS(?:1|X|2)$/.test(id)) return "ms";
-    if (/^(?:TGA|A(?:05|15|25|35|45|55)|KG)/.test(id)) return "goller";
-    if (/^MS(?:25|15)_/.test(id)) return "ms_au";
-    return "";
-  };
+  const selectedMarkets = Array.from(document.querySelectorAll('.market-fetch-check:checked')).map(cb => cb.dataset.marketId);
+  const checkAll = selectedMarkets.length === 0;
   // Önceki maçtan kalan, seçilmeyen kategori oranları analize karışmasın.
   ORAN_CEKIM_MARKETLERI.forEach(market => {
     const alan = document.getElementById("ref" + market.id.replace("chk_", ""));
@@ -3252,8 +3251,7 @@ async function referansCek() {
     const cekilenOranlar = Object.values(markets).reduce((n, market) => n + Object.keys(market).length, 0);
     const cekilenPazarlar = Object.values(markets).filter(market => Object.keys(market).length > 0).length;
     const fill = (id, val) => {
-      const category = marketCategory(id);
-      if (checkAll || selectedCategories.includes(category)) {
+      if (checkAll || selectedMarkets.includes(id)) {
         const alan = document.getElementById("ref" + id);
         if (alan) alan.value = val || "";
       }
