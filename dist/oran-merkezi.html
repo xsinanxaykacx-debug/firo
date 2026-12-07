@@ -527,7 +527,7 @@ function togglePick(m,key,label,odds,marketLabel){
  const id=m.id+":"+key,idx=slip.findIndex(x=>x.key===id);
  if(idx>=0){
   slip.splice(idx,1);
-  updateOddButtonState(id);renderSlip();
+  persistCoupon();updateOddButtonState(id);renderSlip();
   return;
  }
  const existing=slip.find(x=>x.id===m.id);
@@ -540,6 +540,7 @@ function togglePick(m,key,label,odds,marketLabel){
 }
 function multiplier(){if(!slip.length)return 0;if(slipMode==="single")return slip.reduce((s,x)=>s+x.odds,0);return slip.reduce((p,x)=>p*x.odds,1)}
 function saveCouponImage(){
+ if(!window.EXORStorage?.ready){alert("Kuponu KAYITLAR\\KUPONLAR klasörüne kaydetmek için önce üstteki Kayıt klasörünü bağla.");return;}
  if(!slip.length){alert("Görsel oluşturmak için önce kupona oran ekleyin.");return}
  const stake=Number(document.querySelector("#stakeInput")?.value||100);
  const total=slipMode==="single"?slip.reduce((s,x)=>s+x.odds,0):slip.reduce((p,x)=>p*x.odds,1);
@@ -591,7 +592,7 @@ function slipMarkup(){
  const tabs=document.createElement("div");tabs.className="tabs";[["single","Tekli"],["combo","Kombine"]].forEach(([v,t])=>{const b=document.createElement("button");b.className="tab"+(slipMode===v?" active":"");b.textContent=t;b.onclick=()=>{slipMode=v;persistCoupon();renderAll()};tabs.append(b)});const system=document.createElement("button");system.className="tab";system.textContent="Sistem · Yakında";system.disabled=true;system.title="Sistem kuponu hesaplaması henüz desteklenmiyor";tabs.append(system);wrap.append(tabs);
  const items=document.createElement("div");items.className="slip-items";
  if(!slip.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Oran kutularından seçim yaparak kupon oluştur.";items.append(empty)}
- slip.forEach((x,i)=>{const item=document.createElement("div");item.className="slip-item";const left=document.createElement("div");const match=document.createElement("div");match.className="slip-match";match.textContent=x.match;const desc=document.createElement("div");desc.className="slip-desc";desc.textContent=x.market+" · "+x.selection;const meta=document.createElement("div");meta.className="slip-meta";meta.textContent=x.league+(x.live?" · Canlı":"");left.append(match,desc,meta);const right=document.createElement("div");right.style.textAlign="right";const odds=document.createElement("strong");odds.textContent=x.odds.toFixed(2);const del=document.createElement("button");del.className="remove";del.textContent="×";del.setAttribute("aria-label","Seçimi kaldır");del.onclick=()=>{slip.splice(i,1);renderAll()};right.append(odds,del);item.append(left,right);items.append(item)});wrap.append(items);
+ slip.forEach((x,i)=>{const item=document.createElement("div");item.className="slip-item";const left=document.createElement("div");const match=document.createElement("div");match.className="slip-match";match.textContent=x.match;const desc=document.createElement("div");desc.className="slip-desc";desc.textContent=x.market+" · "+x.selection;const meta=document.createElement("div");meta.className="slip-meta";meta.textContent=x.league+(x.live?" · Canlı":"");left.append(match,desc,meta);const right=document.createElement("div");right.style.textAlign="right";const odds=document.createElement("strong");odds.textContent=x.odds.toFixed(2);const del=document.createElement("button");del.className="remove";del.textContent="×";del.setAttribute("aria-label","Seçimi kaldır");del.onclick=()=>{slip.splice(i,1);persistCoupon();renderAll()};right.append(odds,del);item.append(left,right);items.append(item)});wrap.append(items);
  const bottom=document.createElement("div");bottom.className="slip-bottom";const stakeRow=document.createElement("div");stakeRow.className="stake-row";const stake=document.createElement("input");stake.className="stake";stake.type="number";stake.min="0";stake.step="1";stake.id="stakeInput";stake.value=$("stakeInput")?.value||"100";stake.setAttribute("aria-label","Kupon tutarı");stake.oninput=()=>updateTotals(wrap);stakeRow.append(stake);bottom.append(stakeRow);
  const quick=document.createElement("div");quick.className="quick";[50,100,500].forEach(n=>{const b=document.createElement("button");b.textContent="+"+n;b.onclick=()=>{stake.value=String(Number(stake.value||0)+n);updateTotals(wrap)};quick.append(b)});const max=document.createElement("button");max.textContent="Max";max.onclick=()=>{stake.value="1000";updateTotals(wrap)};quick.append(max);bottom.append(quick);
  const totals=document.createElement("div");totals.className="totals";const t1=document.createElement("div");t1.className="total";t1.innerHTML="<small>Toplam oran</small><strong id='totalOdds'>0.00</strong>";const t2=document.createElement("div");t2.className="total";t2.innerHTML="<small>Potansiyel dönüş</small><strong id='returnValue'>0,00 ₺</strong>";totals.append(t1,t2);bottom.append(totals);
@@ -600,7 +601,7 @@ function slipMarkup(){
 }
 function updateTotals(root){const stake=Number(root.querySelector("#stakeInput")?.value||0),total=slipMode==="single"?slip.reduce((s,x)=>s+x.odds,0):slip.reduce((p,x)=>p*x.odds,1);const ret=slipMode==="system"?0:stake*total;const a=root.querySelector("#totalOdds"),b=root.querySelector("#returnValue");if(a)a.textContent=slip.length?total.toFixed(2):"0.00";if(b)b.textContent=ret.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₺"}
 function renderSlip(){const current=$("slipPanel");const next=slipMarkup();next.id="slipPanel";current.replaceWith(next);$("mobileCount").textContent=slip.length+" seçim";$("desktopCount").textContent=String(slip.length);$("mobileTotal").textContent=slip.length?(slipMode==="single"?"Tekli · "+slip.length+" seçim":"Toplam oran "+multiplier().toFixed(2)):"Kupon boş"}
-function persistCoupon(){if(!window.EXORStorage?.ready)return;const payload={updatedAt:new Date().toISOString(),mode:slipMode,selections:slip};EXORStorage.writeJSON("KAYITLAR/KUPONLAR/aktif-kupon.json",payload).catch(e=>EXORStorage.status("Kupon kaydedilemedi: "+e.message,true));}
+function persistCoupon(){if(!window.EXORStorage?.ready){EXORStorage?.status("Kuponu diske kaydetmek için önce KAYITLAR klasörünü bağla.",true);return false;}const payload={updatedAt:new Date().toISOString(),mode:slipMode,selections:slip};EXORStorage.writeJSON("KAYITLAR/KUPONLAR/aktif-kupon.json",payload).catch(e=>EXORStorage.status("Kupon kaydedilemedi: "+e.message,true));return true;}
 window.addEventListener("exor-storage-ready",async()=>{try{const saved=await EXORStorage.readJSON("KAYITLAR/KUPONLAR/aktif-kupon.json",null);if(saved&&Array.isArray(saved.selections)){slip=saved.selections;slipMode=saved.mode==="combo"?"combo":"single";renderAll();}}catch(e){EXORStorage.status("Kupon okunamadı: "+e.message,true);}});
 
 function renderAll(){renderLeagues();renderMatches();renderSlip()}
