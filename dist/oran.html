@@ -2478,7 +2478,7 @@ function mackolikTopluXlsxIndir() {
   }
 
   const data = [[
-    "Maç Sırası","Tercih Sırası","Tarih","Saat","Lig","Ev Sahibi","Deplasman","Market","Tercih",
+    "Maç Sırası","Tercih Sırası","Oran Eşleşmesi","Eşleşen Geçmiş Maç","Tarih","Saat","Lig","Ev Sahibi","Deplasman","Market","Tercih",
     "Güncel Oran","Tarihsel Gerçekleşme (%)","Geçerli Tarihsel Maç",
     "Eşleşme Türü","Eşleşme Yöntemi","Örneklem Düzeyi","%95 Güven Aralığı",
     "Marjdan Arındırılmış Piyasa Olasılığı (%)","Analiz Durumu"
@@ -2487,7 +2487,7 @@ function mackolikTopluXlsxIndir() {
     const match = group.match || {};
     if (group.failed) {
       data.push([
-        matchIndex + 1,"",match.date || "",match.time || "",match.league || "",
+        matchIndex + 1,"","","",match.date || "",match.time || "",match.league || "",
         match.home || "",match.away || "","","",null,null,null,
         "","","","",null,group.reason || "Analiz tamamlanamadı"
       ]);
@@ -2496,9 +2496,9 @@ function mackolikTopluXlsxIndir() {
     (group.recommendations || []).forEach((item, pickIndex) => {
       const sampleLevel = item.count >= 300 ? "Geniş" : item.count >= 100 ? "Orta" : "Sınırlı";
       data.push([
-        matchIndex + 1,pickIndex + 1,match.date || "",match.time || "",match.league || "",
-        match.home || "",match.away || "",item.market || "",item.choice || "",
-        item.currentOdds ?? null,item.percent / 100,item.count,
+        matchIndex + 1,pickIndex + 1,(item.matchLevel??"")+"/"+(item.selectedCount??""),item.cohortMatchCount??null,
+        match.date || "",match.time || "",match.league || "",match.home || "",match.away || "",
+        item.market || "",item.choice || "",item.currentOdds ?? null,item.percent / 100,item.count,
         item.matchType || "",item.method || "",sampleLevel,item.confidence || "",
         item.noVigPercent !== null && item.noVigPercent !== undefined ? item.noVigPercent / 100 : null,
         "Tercih bulundu"
@@ -2508,23 +2508,24 @@ function mackolikTopluXlsxIndir() {
 
   const sheet = XLSX.utils.aoa_to_sheet(data);
   sheet["!cols"] = [
-    {wch:12},{wch:13},{wch:13},{wch:9},{wch:28},{wch:24},{wch:24},{wch:25},{wch:16},
-    {wch:13},{wch:20},{wch:22},{wch:17},{wch:22},{wch:17},{wch:24},{wch:30},{wch:38}
+    {wch:12},{wch:13},{wch:16},{wch:22},{wch:13},{wch:9},{wch:28},{wch:24},{wch:24},{wch:25},
+    {wch:16},{wch:13},{wch:20},{wch:22},{wch:17},{wch:34},{wch:17},{wch:24},{wch:30},{wch:38}
   ];
   sheet["!autofilter"] = { ref: XLSX.utils.encode_range({s:{r:0,c:0},e:{r:data.length-1,c:data[0].length-1}}) };
   sheet["!freeze"] = { xSplit:0, ySplit:1, topLeftCell:"A2", activePane:"bottomLeft", state:"frozen" };
   for (let row = 1; row < data.length; row++) {
-    const percentCell = sheet[XLSX.utils.encode_cell({r:row,c:10})];
+    const percentCell = sheet[XLSX.utils.encode_cell({r:row,c:12})];
     if (percentCell && typeof percentCell.v === "number") percentCell.z = "0.0%";
-    const oddCell = sheet[XLSX.utils.encode_cell({r:row,c:9})];
+    const oddCell = sheet[XLSX.utils.encode_cell({r:row,c:11})];
     if (oddCell && typeof oddCell.v === "number") oddCell.z = "0.00";
-    const noVigCell = sheet[XLSX.utils.encode_cell({r:row,c:16})];
+    const noVigCell = sheet[XLSX.utils.encode_cell({r:row,c:18})];
     if (noVigCell && typeof noVigCell.v === "number") noVigCell.z = "0.0%";
   }
 
   const notes = [
     ["Açıklama",""],
-    ["Tercih sırası","Her maçın kendi girilmiş market oranları ayrı ayrı eşleştirilir; tarihsel gerçekleşme yüzdesi en yüksek 5 tercih gösterilir. Kartlar da en yüksek tercih yüzdesine göre sıralanır."],
+    ["Tercih sırası","Her maçta 5/5, 4/5, 3/5 gibi her eşleşme grubu ayrı analiz edilir; her grubun bütün marketlerinden en güçlü 5 tercih gösterilir."],
+    ["Oran eşleşmesi","Seçili referans oranlarından kaçının geçmiş maçta eşleştiğini gösterir. Her eşleşme grubunun örneklemi ayrıdır."],
     ["Tarihsel gerçekleşme","Geçmiş eşleşmelerde tercih edilen sonucun görülme yüzdesidir; gelecek maç için garanti veya kesin olasılık değildir."],
     ["Güncel oran","Maçkolik maç detay sayfasından okunabilen seçili market oranıdır. Sayfada bulunamazsa boş bırakılır."],
     ["Örneklem düzeyi","30–99: Sınırlı; 100–299: Orta; 300 ve üzeri: Geniş."],
