@@ -142,9 +142,11 @@ function renderMatches(){
    const row=document.createElement("div");row.className="match-row";
    const time=document.createElement("div");time.className="match-time";const tm=document.createElement("span");tm.textContent=m.time||"—";const st=document.createElement("span");st.className="match-state"+(m.live&&!m.finished?" live":"");st.textContent=stateText(m);time.append(tm,st);
    const teams=document.createElement("div");teams.className="teams";const h=document.createElement("div");h.className="team-line";h.textContent=m.home;const a=document.createElement("div");a.className="team-line";a.textContent=m.away;if(m.score){const score=document.createElement("span");score.className="score";score.textContent=m.score;h.append(score)}teams.append(h,a);
-   const analyze=document.createElement("button");analyze.className="team-analysis";analyze.type="button";analyze.title="Detaylı analiz";analyze.setAttribute("aria-label","Detaylı analiz");analyze.textContent="⌄";analyze.onclick=e=>{e.stopPropagation();toggleAnalysis(m.id)};teams.append(analyze);teams.style.cursor="pointer";teams.title="Detaylı analiz panelini aç";teams.onclick=()=>toggleAnalysis(m.id);
+   const analyze=document.createElement("button");analyze.className="team-analysis";analyze.type="button";analyze.title="Detaylı analiz";analyze.setAttribute("aria-label","Detaylı analiz");analyze.textContent="⌄";analyze.onclick=e=>{e.stopPropagation();toggleAnalysis(m.id)};teams.append(analyze);teams.style.cursor="pointer";teams.title="Detaylı analiz panelini aç";
    row.classList.toggle("analysis-active",openAnalysisId===m.id);
-   row.append(time,teams,oddButton(m,"one","1",m.odds.one),oddButton(m,"draw","X",m.odds.draw),oddButton(m,"two","2",m.odds.two),oddButton(m,"under","Alt",m.odds.under),oddButton(m,"over","Üst",m.odds.over));section.append(row);
+   row.append(time,teams,oddButton(m,"one","1",m.odds.one),oddButton(m,"draw","X",m.odds.draw),oddButton(m,"two","2",m.odds.two),oddButton(m,"under","Alt",m.odds.under),oddButton(m,"over","Üst",m.odds.over));
+   row.onclick=e=>{if(e.target.closest("button"))return;toggleAnalysis(m.id)};
+   section.append(row);
    if(openAnalysisId===m.id)section.append(createAnalysisDrawer(m));
   });root.append(section);
  });
