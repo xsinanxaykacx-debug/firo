@@ -3167,13 +3167,18 @@ async function referansCek() {
   const selectedCategories = Array.from(document.querySelectorAll('.category-fetch-check:checked')).map(cb => cb.dataset.category);
   const checkAll = selectedCategories.length === 0;
   const marketCategory = id => {
+    if (/^IYMS/.test(id)) return "iyms";
     if (/^IY/.test(id)) return "iy";
     if (/^MS(?:1|X|2)$/.test(id)) return "ms";
-    if (/^IYMS/.test(id)) return "iyms";
     if (/^(?:TGA|A(?:05|15|25|35|45|55)|KG)/.test(id)) return "goller";
     if (/^MS(?:25|15)_/.test(id)) return "ms_au";
     return "";
   };
+  // Önceki maçtan kalan, seçilmeyen kategori oranları analize karışmasın.
+  ORAN_CEKIM_MARKETLERI.forEach(market => {
+    const alan = document.getElementById("ref" + market.id.replace("chk_", ""));
+    if (alan) alan.value = "";
+  });
 
   try {
     const link = document.getElementById("url").value.trim();
