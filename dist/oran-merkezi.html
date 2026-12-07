@@ -128,6 +128,7 @@ body.drawer-open{overflow:hidden}
 .coupon-drawer .total small{display:inline;color:var(--muted);white-space:nowrap}
 .coupon-drawer .total strong{display:inline;font-size:14px;margin:0;white-space:nowrap}
 .coupon-drawer .tab{border-radius:var(--r-pill)}
+.coupon-drawer .tab:disabled{opacity:.5;cursor:not-allowed;background:var(--surface2)}
 .coupon-drawer .submit{margin-top:4px}
 .coupon-drawer .slip-bottom{padding-bottom:12px}
 @media(max-width:680px){
@@ -225,7 +226,7 @@ function oddButton(m,key,label,value){
 }
 function renderMatches(){
  const root=$("matchList"),list=filtered();root.replaceChildren();
- if(!list.length){root.innerHTML='<div class="panel empty">Bu filtrelerde maç bulunamadı.</div>';return}
+ if(!list.length){root.innerHTML='<div class="panel empty">Bu filtrelerde maç bulunamadı.</div>';openAnalysisId="";const overlay=$("analysisOverlay");overlay.classList.remove("open");overlay.setAttribute("aria-hidden","true");if(!$("couponOverlay").classList.contains("open"))document.body.classList.remove("drawer-open");return}
  let activeAnalysisMatch=null;
  const groups=new Map();list.forEach(m=>{const key=m.country+" · "+m.league; if(!groups.has(key))groups.set(key,[]);groups.get(key).push(m)});
  groups.forEach((items,name)=>{
@@ -453,8 +454,8 @@ function updateTotals(root){const stake=Number(root.querySelector("#stakeInput")
 function renderSlip(){const current=$("slipPanel");const next=slipMarkup();next.id="slipPanel";current.replaceWith(next);$("mobileCount").textContent=slip.length+" seçim";$("desktopCount").textContent=String(slip.length);$("mobileTotal").textContent=slip.length?(slipMode==="single"?"Tekli · "+slip.length+" seçim":"Toplam oran "+multiplier().toFixed(2)):"Kupon boş"}
 function renderAll(){renderLeagues();renderMatches();renderSlip()}
 $("refreshBtn").addEventListener("click",loadMatches);$("matchDate").addEventListener("change",()=>{selectedLeague="";loadMatches()});["stateFilter","searchInput","marketFilter"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",renderAll));
-$("themeBtn").onclick=()=>{const dark=!document.body.classList.contains("dark-mode");document.body.classList.toggle("dark-mode",dark);try{localStorage.setItem("oranEsleştiriciTema",dark?"dark":"light")}catch(e){}$("themeBtn").textContent=dark?"Light Mode":"Dark Mode"};
-try{const dark=localStorage.getItem("oranEsleştiriciTema")==="dark";document.body.classList.toggle("dark-mode",dark);$("themeBtn").textContent=dark?"Light Mode":"Dark Mode"}catch(e){}
+$("themeBtn").onclick=()=>{const dark=!document.body.classList.contains("dark-mode");document.body.classList.toggle("dark-mode",dark);try{localStorage.setItem("exor-theme",dark?"dark":"light")}catch(e){}$("themeBtn").textContent=dark?"Light Mode":"Dark Mode"};
+try{const dark=(localStorage.getItem("exor-theme")||localStorage.getItem("oranEsleştiriciTema"))==="dark";document.body.classList.toggle("dark-mode",dark);$("themeBtn").textContent=dark?"Light Mode":"Dark Mode"}catch(e){}
 function openCouponDrawer(){$("couponOverlay").classList.add("open");$("couponOverlay").setAttribute("aria-hidden","false");document.body.classList.add("drawer-open")}
 function closeCouponDrawer(){$("couponOverlay").classList.remove("open");$("couponOverlay").setAttribute("aria-hidden","true");if(!$("analysisOverlay").classList.contains("open"))document.body.classList.remove("drawer-open")}
 $("openSlip").onclick=openCouponDrawer;$("openCouponDesktop").onclick=openCouponDrawer;
