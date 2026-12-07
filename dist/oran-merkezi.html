@@ -13,7 +13,7 @@
 body.dark-mode{--bg:#0B0E14;--surface:#151A23;--surface2:#151A23;--surface-2:#151A23;--border:#232A38;--border-strong:#354052;--text:#F8FAFC;--muted:#8A94A6;--primary:#007FFF;--primary-hover:#168BFF;--primary-soft:#102B45;--success:#2996FF;--success-hover:#66BFFF;--danger:#F43F5E;--warn:#FBBF24;--shadow:0 8px 24px rgba(0,0,0,.24);color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;padding:14px 18px 34px;background:var(--bg);color:var(--text);font:var(--fs-base)/var(--lh-base) Poppins,Arial,sans-serif}
 button,input,select{font:inherit}button{cursor:pointer}
-.shell{max-width:1780px;margin:auto;display:flex;flex-direction:column;gap:12px}
+.shell{max-width:1680px;margin:auto;display:flex;flex-direction:column;gap:12px}
 .topbar,.panel,.match-group,.slip{background:var(--surface);border:1px solid var(--border);border-radius:9px;box-shadow:var(--shadow)}
 .topbar{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px}.mark{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--primary);color:#FFFFFF;font-weight:900;font-size:21px;border:2px solid rgba(255,255,255,.9);box-shadow:0 0 0 2px var(--primary-soft);line-height:1}.brand-title{font-weight:800;font-size:15px}.brand-sub{font-size:11px;color:var(--muted)}
@@ -65,13 +65,13 @@ body.dark-mode .drawer-inner{background:#0F131A;box-shadow:inset 0 5px 12px rgba
 @media(max-width:680px){body{padding:8px 8px 82px}.layout{display:block}.layout>.panel:first-child{display:none}.center{margin-bottom:10px}.match-row,.market-labels{grid-template-columns:38px minmax(72px,1fr) repeat(5,minmax(34px,.55fr));gap:4px;padding-left:6px;padding-right:6px}/* All five markets remain visible on mobile. */.match-row{min-height:59px}.odd{height:35px}.slip{display:none}.mobile-slip{display:flex;position:fixed;z-index:20;bottom:0;left:0;right:0;height:58px;background:var(--surface);border-top:1px solid var(--border);padding:8px 12px;align-items:center;justify-content:space-between;box-shadow:0 -5px 18px rgba(0,0,0,.12)}.mobile-slip button{height:39px;border:0;border-radius:6px;padding:0 17px;background:var(--primary);color:#FFFFFF;font-weight:800}.mobile-sheet{display:none;position:fixed;z-index:30;inset:0;background:rgba(0,0,0,.55);align-items:flex-end}.mobile-sheet.open{display:flex}.mobile-sheet-inner{width:100%;height:75%;overflow:auto;background:var(--bg);border-radius:14px 14px 0 0;padding:14px}.mobile-sheet .slip{display:block;position:static;box-shadow:none}.mobile-sheet .slip-items{max-height:32vh}.status{margin-left:0;width:100%}}
 
 /* EXOR ortak görünüm iyileştirmeleri */
-body{padding:16px 20px 36px;font-size:var(--fs-base);line-height:var(--lh-base)}
+body{padding:22px 28px 48px;font-size:var(--fs-base);line-height:var(--lh-base)}
 .shell{gap:14px}
 .topbar,.panel,.match-group,.slip{border-radius:var(--r-lg)}
 .topbar{padding:14px 18px}
 .mark{width:40px;height:40px;border-radius:var(--r-md)}
-.nav{gap:8px}
-.nav a{padding:8px 12px;border-radius:var(--r-md)}
+.nav{gap:8px;justify-content:center}
+.nav a{flex:1 1 auto;text-align:center;text-transform:uppercase;letter-spacing:.045em;padding:8px 12px;border-radius:var(--r-md)}
 .panel{padding:14px}
 .country-list{max-height:calc(100vh - 150px);scrollbar-width:thin}
 .country{border-radius:var(--r-sm);padding:9px 10px}
@@ -251,9 +251,25 @@ body.drawer-open{overflow:hidden;overscroll-behavior:none}
  .coupon-drawer .totals{display:flex;flex-direction:row;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;margin-top:10px}
 }
 
+
+.theme-icon-btn{width:40px;height:40px;min-width:40px;display:grid;place-items:center;padding:0;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.theme-icon-btn:hover{background:var(--surface-2);border-color:var(--primary)}
+.theme-icon-btn:active{transform:scale(.96)}
+.theme-icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
 /* EXOR ortak logo: oran.html ile birebir aynı yuvarlak X */
 .mark{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;border-radius:50%!important;background:var(--primary)!important;color:#FFFFFF!important;font-weight:900!important;font-size:21px!important;border:2px solid rgba(255,255,255,.9)!important;box-shadow:0 0 0 2px var(--primary-soft)!important;line-height:1!important;letter-spacing:0!important}
 .mark span{display:block!important}
+
+/* EXOR iki sayfa ortak yerleşim */
+.nav{justify-content:center}
+.nav a{flex:1 1 auto;text-align:center;text-transform:uppercase;letter-spacing:.045em}
+@media(max-width:680px){
+ body{padding:12px 12px 82px}
+ .nav{justify-content:center}
+ .nav a{padding:8px 7px;font-size:11px}
+}
+
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23007FFF%22 stroke=%22white%22 stroke-width=%223%22/%3E%3Cpath d=%22M20 19L44 45M44 19L20 45%22 stroke=%22white%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 </head>
@@ -261,7 +277,7 @@ body.drawer-open{overflow:hidden;overscroll-behavior:none}
 <div class="shell">
 <header class="topbar">
  <div class="brand"><div class="mark" aria-label="EXOR"><span>X</span></div><div><div class="brand-title">EXOR</div><div class="brand-sub">ORAN MERKEZİ · MAÇKOLİK</div></div></div>
- <div class="actions"><button class="btn" id="openCouponDesktop">Kupon <span id="desktopCount">0</span></button><button class="btn" id="themeBtn">Dark Mode</button><button class="btn" id="refreshBtn" aria-label="Bülteni yenile" title="Yenile">↻</button></div>
+ <div class="actions"><button class="btn" id="openCouponDesktop">Kupon <span id="desktopCount">0</span></button><button type="button" class="theme-icon-btn" id="themeBtn" aria-label="Koyu temaya geç" title="Koyu temaya geç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"></path></svg></button><button class="btn" id="refreshBtn" aria-label="Bülteni yenile" title="Yenile">↻</button></div>
 </header>
 <nav class="nav" aria-label="Ana gezinme"><a href="oran.html#arsivTablosu">Tüm Arşiv</a><a href="oran.html#bulten">Bülten</a><a href="oran.html#filtrePaneli">Filtreler</a><a href="oran.html#macSonuclari">Analiz</a><a class="active" href="oran-merkezi.html">Maç Merkezi</a><a href="kullanim-kilavuzu.html#sss">SSS</a></nav>
 <section class="panel toolbar">
@@ -585,8 +601,26 @@ function updateTotals(root){const stake=Number(root.querySelector("#stakeInput")
 function renderSlip(){const current=$("slipPanel");const next=slipMarkup();next.id="slipPanel";current.replaceWith(next);$("mobileCount").textContent=slip.length+" seçim";$("desktopCount").textContent=String(slip.length);$("mobileTotal").textContent=slip.length?(slipMode==="single"?"Tekli · "+slip.length+" seçim":"Toplam oran "+multiplier().toFixed(2)):"Kupon boş"}
 function renderAll(){renderLeagues();renderMatches();renderSlip()}
 $("refreshBtn").addEventListener("click",loadMatches);$("matchDate").addEventListener("change",()=>{selectedLeague="";syncDateChips();loadMatches()});document.querySelectorAll(".date-chip").forEach(b=>b.addEventListener("click",()=>{$("matchDate").value=dateOffset(Number(b.dataset.day));syncDateChips();selectedLeague="";loadMatches()}));let searchDebounce=null;$("searchInput").addEventListener("input",()=>{clearTimeout(searchDebounce);searchDebounce=setTimeout(renderAll,150)});["stateFilter","marketFilter"].forEach(id=>$(id).addEventListener("change",renderAll));
-$("themeBtn").onclick=()=>{const dark=!document.body.classList.contains("dark-mode");document.body.classList.toggle("dark-mode",dark);try{localStorage.setItem("exor-theme",dark?"dark":"light")}catch(e){}$("themeBtn").textContent=dark?"Light Mode":"Dark Mode"};
-try{const dark=(localStorage.getItem("exor-theme")||localStorage.getItem("oranEsleştiriciTema"))==="dark";document.body.classList.toggle("dark-mode",dark);$("themeBtn").textContent=dark?"Light Mode":"Dark Mode"}catch(e){}
+function updateThemeButton(dark){
+ const button=$("themeBtn");
+ if(!button)return;
+ button.innerHTML=dark
+  ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>'
+  : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"></path></svg>';
+ button.setAttribute("aria-label",dark?"Açık temaya geç":"Koyu temaya geç");
+ button.title=dark?"Açık temaya geç":"Koyu temaya geç";
+}
+$("themeBtn").onclick=()=>{
+ const dark=!document.body.classList.contains("dark-mode");
+ document.body.classList.toggle("dark-mode",dark);
+ updateThemeButton(dark);
+ try{localStorage.setItem("exor-theme",dark?"dark":"light")}catch(e){}
+};
+try{
+ const dark=(localStorage.getItem("exor-theme")||localStorage.getItem("oranEsleştiriciTema"))==="dark";
+ document.body.classList.toggle("dark-mode",dark);
+ updateThemeButton(dark);
+}catch(e){updateThemeButton(document.body.classList.contains("dark-mode"))}
 function openCouponDrawer(){$("couponOverlay").classList.add("open");$("couponOverlay").setAttribute("aria-hidden","false");document.body.classList.add("drawer-open");$("couponOverlay").querySelector(".coupon-drawer button:not([disabled])")?.focus()}
 function closeCouponDrawer(){$("couponOverlay").classList.remove("open");$("couponOverlay").setAttribute("aria-hidden","true");if(!$("analysisOverlay").classList.contains("open"))document.body.classList.remove("drawer-open");$("openCouponDesktop").focus()}
 $("openSlip").onclick=openCouponDrawer;$("openCouponDesktop").onclick=openCouponDrawer;
