@@ -168,6 +168,38 @@ body.drawer-open{overflow:hidden}
  .team-analysis{width:19px;height:19px;font-size:11px}
 }
 
+
+/* Mobil maç kartları: dar ekranlarda tüm marketler görünür */
+@media(max-width:680px){
+ .match-group{padding-bottom:2px}
+ .league-head{position:relative;padding:9px 10px;font-size:11px}
+ .market-labels{grid-template-columns:34px minmax(64px,1fr) repeat(5,minmax(30px,.52fr));gap:2px;padding:0 6px 5px;font-size:9px}
+ .market-labels span{white-space:nowrap;letter-spacing:-.25px}
+ .match-row,.match-row.analysis-active{grid-template-columns:34px minmax(64px,1fr) repeat(5,minmax(30px,.52fr));gap:2px;margin:5px 6px;padding:7px 5px;min-height:62px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);border-left-width:1px}
+ .match-row.analysis-active{border-left:3px solid var(--primary);padding-left:3px}
+ .match-row:last-child{border-bottom:1px solid var(--border)}
+ .match-time{font-size:8.5px;line-height:1.25;overflow-wrap:anywhere}
+ .match-state{font-size:8px;line-height:1.2;white-space:normal}
+ .teams{font-size:10px;line-height:1.35}
+ .team-line{max-width:100%}
+ .score{display:block;margin:1px 0 0;font-size:9px}
+ .team-analysis{width:18px;height:18px;margin-left:2px;font-size:10px}
+ .odd{height:35px;border-radius:6px;padding:0 1px}
+ .odd small{font-size:8px;line-height:1}
+ .odd strong{font-size:10.5px;line-height:1.1}
+ .odd.empty{opacity:.35}
+}
+@media(max-width:350px){
+ body{padding-left:5px;padding-right:5px}
+ .match-row,.match-row.analysis-active,.market-labels{grid-template-columns:30px minmax(58px,1fr) repeat(5,minmax(27px,.5fr));gap:2px}
+ .match-row,.match-row.analysis-active{margin-left:4px;margin-right:4px;padding-left:3px;padding-right:3px}
+ .odd{height:33px}
+ .odd small{font-size:7px}
+ .odd strong{font-size:9.5px}
+ .teams{font-size:9px}
+ .date-chip{font-size:10px}
+}
+
 </style>
 </head>
 <body>
@@ -180,7 +212,7 @@ body.drawer-open{overflow:hidden}
 <section class="panel toolbar">
  <input type="date" id="matchDate" aria-label="Maç tarihi"><div class="quick-dates" aria-label="Hızlı tarih seçimi"><button type="button" data-day="0" class="date-chip active">Bugün</button><button type="button" data-day="1" class="date-chip">Yarın</button><button type="button" data-day="-1" class="date-chip">Dün</button></div><select id="stateFilter"><option value="all">Tüm maçlar</option><option value="live">Canlı</option><option value="upcoming">Başlamamış</option><option value="finished">Biten</option></select>
  <input id="searchInput" type="search" placeholder="Takım veya lig ara" style="height:31px;min-width:170px;padding:0 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text)">
- <span class="live-pill" id="liveCount" role="status" aria-live="polite">● 0 canlı</span><span class="status" id="feedStatus">Maçkolik verisi bekleniyor</span>
+ <span class="live-pill" id="liveCount" role="status" aria-live="polite">● 0 canlı</span><span class="status" id="feedStatus" role="status" aria-live="polite">Maçkolik verisi bekleniyor</span>
 </section>
 <div class="layout">
  <aside class="panel"><h2 class="panel-title">Ülkeler ve Ligler</h2><div class="country-list" id="leagueList"><div class="empty">Bülten yükleniyor…</div></div></aside>
@@ -200,7 +232,7 @@ const PROXY="/proxy?url=";
 const $=id=>document.getElementById(id);
 let matches=[],selectedLeague="",slip=[],slipMode="single",lastUpdated=null,openAnalysisId="",analysisMobileTab=0;
 const matchDetailCache=new Map();let loadingMatches=false;
-function todayLocal(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+function todayLocal(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}\nfunction dateOffset(value){const d=new Date();d.setDate(d.getDate()+value);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}\nfunction syncDateChips(){document.querySelectorAll(".date-chip").forEach(b=>{const active=$("matchDate").value===dateOffset(Number(b.dataset.day));b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))})}
 function mackolikDate(v){const p=v.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
 function num(v){const n=Number(String(v??"").replace(",","."));return Number.isFinite(n)&&n>1?n.toFixed(2):""}
 function parseRow(r){
@@ -214,7 +246,7 @@ function parseRow(r){
 }
 async function loadMatches(){
  if(loadingMatches)return;loadingMatches=true;
- const btn=$("refreshBtn");btn.disabled=true;$("feedStatus").classList.remove("error");$("feedStatus").textContent="Maçkolik canlı bülteni alınıyor…";
+ const btn=$("refreshBtn");btn.disabled=true;btn.setAttribute("aria-busy","true");$("feedStatus").classList.remove("error");$("feedStatus").textContent="Maçkolik canlı bülteni alınıyor…";
  try{
   const date=$("matchDate").value||todayLocal();$("matchDate").value=date;
   const url="https://vd.mackolik.com/livedata?date="+encodeURIComponent(mackolikDate(date));
@@ -227,7 +259,7 @@ async function loadMatches(){
   $("liveCount").textContent="● "+live.toLocaleString("tr-TR")+" canlı";
   $("feedStatus").textContent=matches.length.toLocaleString("tr-TR")+" futbol maçı · Güncelleme "+lastUpdated.toLocaleTimeString("tr-TR");
  }catch(e){$("feedStatus").textContent="Maçkolik verisi alınamadı: "+e.message;$("feedStatus").classList.add("error");$("matchList").innerHTML='<div class="panel empty" role="alert">Canlı veri alınamadı. Biraz sonra yeniden deneyin.</div>'}
- finally{btn.disabled=false;loadingMatches=false}
+ finally{btn.disabled=false;btn.setAttribute("aria-busy","false");loadingMatches=false}
 }
 function stateText(m){if(m.finished)return "MS";if(m.live)return m.label&&m.label!=="-"?"Canlı · "+m.label:"Canlı";return m.time||"—"}
 function filtered(){
@@ -250,7 +282,7 @@ function renderLeagues(){
  [...groups].sort((a,b)=>a[0].localeCompare(b[0],"tr")).forEach(([name,count])=>{const b=document.createElement("button");b.className="country"+(selectedLeague===name?" active":"");const a=document.createElement("span");a.textContent=name;const c=document.createElement("span");c.className="count";c.textContent=count;b.append(a,c);b.onclick=()=>{selectedLeague=name;renderAll()};root.append(b)});
 }
 function oddButton(m,key,label,value){
- const b=document.createElement("button");const isSelected=slip.some(x=>x.key===m.id+":"+key);b.className="odd"+(!value?" empty":"")+(isSelected?" selected":"");b.setAttribute("aria-pressed",String(isSelected));b.disabled=!value;
+ const b=document.createElement("button");const isSelected=slip.some(x=>x.key===m.id+":"+key);b.className="odd"+(!value?" empty":"")+(isSelected?" selected":"");b.setAttribute("aria-pressed",String(isSelected));b.setAttribute("aria-label",m.home+" - "+m.away+" · "+label+" · "+(value||"Oran yok"));b.title=label+" · "+(value||"Oran yok");b.disabled=!value;
  const l=document.createElement("small");l.textContent=label;const v=document.createElement("strong");v.textContent=value||"—";b.append(l,v);
  b.onclick=()=>togglePick(m,key,label,value);return b;
 }
@@ -265,7 +297,7 @@ function renderMatches(){
    const row=document.createElement("div");row.className="match-row";
    const time=document.createElement("div");time.className="match-time";const tm=document.createElement("span");tm.textContent=m.time||"—";const st=document.createElement("span");st.className="match-state"+(m.live&&!m.finished?" live":"");st.textContent=stateText(m);st.setAttribute("aria-label",m.live&&!m.finished?"Canlı maç durumu":m.finished?"Maç tamamlandı":"Maç başlangıç saati");time.append(tm,st);
    const teams=document.createElement("div");teams.className="teams";const h=document.createElement("div");h.className="team-line";h.textContent=m.home;const a=document.createElement("div");a.className="team-line";a.textContent=m.away;if(m.score){const score=document.createElement("span");score.className="score";score.textContent=m.score;h.append(score)}teams.append(h,a);
-   const analyze=document.createElement("button");analyze.className="team-analysis";analyze.type="button";analyze.title="Detaylı analiz";analyze.setAttribute("aria-label","Detaylı analiz");analyze.textContent="⌄";analyze.onclick=e=>{e.stopPropagation();toggleAnalysis(m.id)};teams.append(analyze);teams.style.cursor="pointer";teams.title="Detaylı analiz panelini aç";
+   const analyze=document.createElement("button");analyze.className="team-analysis";analyze.type="button";analyze.title="Detaylı analiz";analyze.setAttribute("aria-label",m.home+" - "+m.away+" detaylı analiz");analyze.setAttribute("aria-expanded",String(openAnalysisId===m.id));analyze.textContent="⌄";analyze.onclick=e=>{e.stopPropagation();toggleAnalysis(m.id)};teams.append(analyze);teams.style.cursor="pointer";teams.title="Detaylı analiz panelini aç";
    row.classList.toggle("analysis-active",openAnalysisId===m.id);
    row.append(time,teams,oddButton(m,"one","1",m.odds.one),oddButton(m,"draw","X",m.odds.draw),oddButton(m,"two","2",m.odds.two),oddButton(m,"under","Alt",m.odds.under),oddButton(m,"over","Üst",m.odds.over));
    row.onclick=e=>{if(e.target.closest("button"))return;toggleAnalysis(m.id)};
@@ -482,7 +514,7 @@ function slipMarkup(){
 function updateTotals(root){const stake=Number(root.querySelector("#stakeInput")?.value||0),total=slipMode==="single"?slip.reduce((s,x)=>s+x.odds,0):slip.reduce((p,x)=>p*x.odds,1);const ret=slipMode==="system"?0:stake*total;const a=root.querySelector("#totalOdds"),b=root.querySelector("#returnValue");if(a)a.textContent=slip.length?total.toFixed(2):"0.00";if(b)b.textContent=ret.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₺"}
 function renderSlip(){const current=$("slipPanel");const next=slipMarkup();next.id="slipPanel";current.replaceWith(next);$("mobileCount").textContent=slip.length+" seçim";$("desktopCount").textContent=String(slip.length);$("mobileTotal").textContent=slip.length?(slipMode==="single"?"Tekli · "+slip.length+" seçim":"Toplam oran "+multiplier().toFixed(2)):"Kupon boş"}
 function renderAll(){renderLeagues();renderMatches();renderSlip()}
-$("refreshBtn").addEventListener("click",loadMatches);$("matchDate").addEventListener("change",()=>{selectedLeague="";document.querySelectorAll(".date-chip").forEach(b=>b.classList.toggle("active",b.dataset.day==="0"&&$("matchDate").value===todayLocal()));loadMatches()});document.querySelectorAll(".date-chip").forEach(b=>b.addEventListener("click",()=>{const d=new Date();d.setDate(d.getDate()+Number(b.dataset.day));$("matchDate").value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");document.querySelectorAll(".date-chip").forEach(x=>x.classList.toggle("active",x===b));selectedLeague="";loadMatches()}));["stateFilter","searchInput","marketFilter"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",renderAll));
+$("refreshBtn").addEventListener("click",loadMatches);$("matchDate").addEventListener("change",()=>{selectedLeague="";syncDateChips();loadMatches()});document.querySelectorAll(".date-chip").forEach(b=>b.addEventListener("click",()=>{$("matchDate").value=dateOffset(Number(b.dataset.day));syncDateChips();selectedLeague="";loadMatches()}));["stateFilter","searchInput","marketFilter"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",renderAll));
 $("themeBtn").onclick=()=>{const dark=!document.body.classList.contains("dark-mode");document.body.classList.toggle("dark-mode",dark);try{localStorage.setItem("exor-theme",dark?"dark":"light")}catch(e){}$("themeBtn").textContent=dark?"Light Mode":"Dark Mode"};
 try{const dark=(localStorage.getItem("exor-theme")||localStorage.getItem("oranEsleştiriciTema"))==="dark";document.body.classList.toggle("dark-mode",dark);$("themeBtn").textContent=dark?"Light Mode":"Dark Mode"}catch(e){}
 function openCouponDrawer(){$("couponOverlay").classList.add("open");$("couponOverlay").setAttribute("aria-hidden","false");document.body.classList.add("drawer-open")}
@@ -491,7 +523,7 @@ $("openSlip").onclick=openCouponDrawer;$("openCouponDesktop").onclick=openCoupon
 $("couponOverlay").addEventListener("click",e=>{if(e.target===$("couponOverlay"))closeCouponDrawer()});
 $("analysisOverlay").addEventListener("click",e=>{if(e.target===$("analysisOverlay")){openAnalysisId="";renderMatches()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("couponOverlay").classList.contains("open"))closeCouponDrawer();if($("analysisOverlay").classList.contains("open")){openAnalysisId="";renderMatches()}}});
-$("matchDate").value=todayLocal();loadMatches();setInterval(loadMatches,60000);
+$("matchDate").value=todayLocal();syncDateChips();loadMatches();setInterval(loadMatches,60000);
 </script>
 </body>
 </html>
