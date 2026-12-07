@@ -3867,6 +3867,12 @@ async function eslestir(matchContext = null) {
         if(result)kademeliSonuclar.push(result);
       }
     }
+    // Küçük örneklemli kartlar yanıltıcı yüzde üretmesin: KDO'da en az 30
+    // geçerli skor bulunmayan kombinasyonlar gösterilmez.
+    const KDO_MIN_GECERLI_ORNEKLEM=30;
+    for(let i=kademeliSonuclar.length-1;i>=0;i--){
+      if(kademeliSonuclar[i].validCount<KDO_MIN_GECERLI_ORNEKLEM)kademeliSonuclar.splice(i,1);
+    }
     kademeliSonuclar.sort((a,b)=>b.subset.length-a.subset.length||b.matchCount-a.matchCount);
     if(kademeliSonuclar.length){
       const storageKey="firo_kademeli_oran_analizleri_v1";
@@ -3892,7 +3898,7 @@ async function eslestir(matchContext = null) {
       const subtitle=document.createElement("div");subtitle.className="recommendation-subtitle";
       subtitle.textContent=kademeliLimitAsildi
         ?"Çok sayıda oran seçildiği için performans sınırı nedeniyle bu çalıştırmada her oran için ayrı eşleşme kartı gösteriliyor. Aynı marketten birden fazla zıt sonuç tek kombinasyona alınmaz. Daha az oranla yeniden analiz edildiğinde farklı marketlerin çapraz kombinasyonları da üretilir."
-        :"Farklı marketlerin çapraz kombinasyonları aranır. Aynı marketten birden fazla alternatif sonuç (MS 1/X/2 veya Alt/Üst gibi) tek kombinasyona alınmaz. Her kombinasyonda önce birebir, eşleşme yoksa ±0,05 tolerans kullanılır.";
+        :"Farklı marketlerin çapraz kombinasyonları aranır. Aynı marketten birden fazla alternatif sonuç (MS 1/X/2 veya Alt/Üst gibi) tek kombinasyona alınmaz. En az 30 geçerli skorlu tarihsel maç içeren kombinasyonlar gösterilir; küçük örneklemler gizlenir. Her kombinasyonda önce birebir, eşleşme yoksa ±0,05 tolerans kullanılır.";
       recordBody.appendChild(subtitle);
       const meta=document.createElement("div");meta.className="recommendation-meta";meta.textContent="Analiz havuzu: "+arsivSatirlari.length.toLocaleString("tr-TR")+" tekil tarihsel maç · Kayıt: "+new Date(now).toLocaleString("tr-TR");recordBody.appendChild(meta);
       let ilkSeviyeAcildi=false;
