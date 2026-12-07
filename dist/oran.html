@@ -4002,9 +4002,16 @@ async function eslestir(matchContext = null) {
       for(let i=start;i<aktifKeys.length;i++){
         const key=aktifKeys[i],index=oranIndeksleri.get(key);
         const group=grupByKey.get(key);
-        // Aynı marketin birden fazla sonucu aynı kombinasyonda yer alamaz
-        // (ör. MS 1 + MS X veya 2,5 Alt + 2,5 Üst).
-        const marketAlreadySelected=subset.some(existingKey=>grupByKey.get(existingKey)===group);
+        // TG01, TG23, TG45 ve TG6+ ayrı ayrı eşleşir; ancak aynı
+        // "Toplam Gol Aralığı" ana marketinin alternatif sonuçlarıdır.
+        // Bu nedenle birbirleriyle aynı kombinasyona giremezler.
+        const marketFamily=marketKey=>{
+          const market=grupByKey.get(marketKey);
+          return /^tga(?:01|23|45|6)$/.test(String(market?.id||""))?"tga":market;
+        };
+        // Aynı ana marketin alternatif sonuçları tek kombinasyona alınmaz.
+        const currentMarketFamily=marketFamily(key);
+        const marketAlreadySelected=subset.some(existingKey=>marketFamily(existingKey)===currentMarketFamily);
         if(marketAlreadySelected)continue;
         const nextExact=kesisim(exactSet,index.exact);
         const nextNear=kesisim(nearSet,index.near);
