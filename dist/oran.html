@@ -1380,7 +1380,11 @@
 #bulten .odds-section{display:none!important}
 #filtreKategorileri .market-select-cell{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px}
 #filtreKategorileri .market-select-cell label{cursor:pointer;flex:1}
-#filtreKategorileri .market-select-cell input[type="checkbox"]{width:17px;height:17px;min-width:17px;accent-color:var(--primary);cursor:pointer}
+#filtreKategorileri .acc-header-row{display:flex;align-items:center;gap:12px;padding-right:12px}
+#filtreKategorileri .acc-header-row .acc-header{flex:1;min-width:0}
+#filtreKategorileri .category-fetch-toggle{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;color:var(--muted);font-size:11px;white-space:nowrap;cursor:pointer}
+#filtreKategorileri .category-fetch-toggle input{width:16px;height:16px;margin:0;accent-color:var(--primary);cursor:pointer}
+@media(max-width:600px){#filtreKategorileri .acc-header-row{gap:5px;padding-right:7px}#filtreKategorileri .category-fetch-toggle span{display:none}}
 </style>
 </head>
 <body>
@@ -1863,7 +1867,7 @@ function futbolBaslikMi(baslik) {
 }
 
 const CSV_KUTU_MAP = new Map();
-let KATEGORI_ACIK_DURUM = { market_secim: true };
+let KATEGORI_ACIK_DURUM = {};
 const KAYITLI_FILTR_KEY = "exor_kayitli_analiz_filtreleri_v1";
 let AKTIF_KAYITLI_FILTR = "";
 
@@ -2055,7 +2059,6 @@ function filtreMatrisiniKur(ekBasliklar = []) {
   }
 
   const kategoriListesi = [
-    { key: "market_secim", baslik: "0. Maçkolik'ten Çekilecek Oranlar", kutular: ORAN_CEKIM_MARKETLERI.map(m => ({ type: "market-check", label: m.label, id: m.id })) },
     { key: "meta", baslik: "1. Maç Metası (Tarih, Sezon, Lig, Takımlar)", kutular: metaKutular },
     { key: "iy", baslik: "2. İlk Yarı (İY)", kutular: gruplar.iy },
     { key: "ms", baslik: "3. Maç Sonu (MS)", kutular: gruplar.ms },
@@ -2069,12 +2072,6 @@ function filtreMatrisiniKur(ekBasliklar = []) {
   container.innerHTML = kategoriListesi.map(kat => {
     const isOpen = Boolean(KATEGORI_ACIK_DURUM[kat.key]);
     const cellsHtml = kat.kutular.map(cfg => {
-      if (cfg.type === "market-check") {
-        return `<div class="fcell market-select-cell">
-          <label for="${cfg.id}" title="${cfg.label}">${cfg.label}</label>
-          <input type="checkbox" class="ref-check market-fetch-check" id="${cfg.id}" aria-label="${cfg.label} oranını çek">
-        </div>`;
-      }
       if (cfg.type === "date-range") {
         return `<div class="fcell fcell-date-range">
           <label title="${cfg.label}">${cfg.label}</label>
@@ -2106,10 +2103,16 @@ function filtreMatrisiniKur(ekBasliklar = []) {
     }).join("");
 
     return `<div class="acc-item ${isOpen ? "open" : ""}" data-kat="${kat.key}">
+      <div class="acc-header-row">
       <button type="button" class="acc-header" onclick="kategoriToggle('${kat.key}')">
         <span class="acc-left"><span class="acc-arrow">&gt;</span><span>${kat.baslik}</span></span>
         <span class="acc-meta">${kat.kutular.length} kutu</span>
       </button>
+      <label class="category-fetch-toggle" title="${kat.baslik} kategorisini analize dahil et">
+        <input type="checkbox" class="ref-check category-fetch-check" id="chk_kat_${kat.key}" data-category="${kat.key}" aria-label="${kat.baslik} kategorisini kullan">
+        <span>Analize dahil et</span>
+      </label>
+      </div>
       <div class="acc-body">
         <div class="filter-grid-10">${cellsHtml}</div>
       </div>
@@ -3161,8 +3164,16 @@ async function referansCek() {
   const durum = document.getElementById("durum");
   durumMesajiGoster("Çekiliyor...");
   
-  const checkedBoxes = Array.from(document.querySelectorAll('.ref-check:checked')).map(cb => cb.id.replace('chk_', ''));
-  const checkAll = checkedBoxes.length === 0;
+  const selectedCategories = Array.from(document.querySelectorAll('.category-fetch-check:checked')).map(cb => cb.dataset.category);
+  const checkAll = selectedCategories.length === 0;
+  const marketCategory = id => {
+    if (/^IY/.test(id)) return "iy";
+    if (/^MS(?:1|X|2)$/.test(id)) return "ms";
+    if (/^IYMS/.test(id)) return "iyms";
+    if (/^(?:TGA|A(?:05|15|25|35|45|55)|KG)/.test(id)) return "goller";
+    if (/^MS(?:25|15)_/.test(id)) return "ms_au";
+    return "";
+  };
 
   try {
     const link = document.getElementById("url").value.trim();
@@ -3236,7 +3247,8 @@ async function referansCek() {
     const cekilenOranlar = Object.values(markets).reduce((n, market) => n + Object.keys(market).length, 0);
     const cekilenPazarlar = Object.values(markets).filter(market => Object.keys(market).length > 0).length;
     const fill = (id, val) => {
-      if (checkAll || checkedBoxes.includes(id)) {
+      const category = marketCategory(id);
+      if (checkAll || selectedCategories.includes(category)) {
         const alan = document.getElementById("ref" + id);
         if (alan) alan.value = val || "";
       }
