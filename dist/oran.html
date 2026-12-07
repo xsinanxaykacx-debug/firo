@@ -4277,7 +4277,7 @@ async function eslestir(matchContext = null) {
             }
             if(strongest)candidates.push(strongest);
           }
-          candidates.sort((a,b)=>wilsonAlt(b.hits,b.count)-wilsonAlt(a.hits,a.count)||b.percent-a.percent||b.count-a.count||b.hits-a.hits);
+          candidates.sort((a,b)=>b.percent-a.percent||b.hits-a.hits);
           cohortGroups.push({matchedCount,selectedCount:selectedKeys.length,matchCount:rows.length,recommendations:candidates.slice(0,5),allRecommendations:candidates});
         }
         tercihPanel._bulkOneriGruplari=cohortGroups;
