@@ -7,11 +7,11 @@
 <title>EXOR | Maç Merkezi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F4F6F9;--surface:#fff;--surface2:#fff;--surface-2:#fff;--border:#E2E8F0;--border-strong:#CBD5E1;--text:#0F172A;--muted:#64748B;--primary:#007FFF;--primary-hover:#006FE0;--primary-soft:#E5F2FF;--success:#007FFF;--success-hover:#0066CC;--danger:#E11D48;--warn:#D97706;--r-sm:6px;--r-md:9px;--r-lg:14px;--r-pill:999px;--shadow:0 2px 8px rgba(15,23,42,.055),0 1px 2px rgba(15,23,42,.04);--fs-xs:11px;--fs-sm:12px;--fs-base:13.5px;--fs-md:15px;--fs-lg:18px;--fs-xl:26px;--lh-tight:1.25;--lh-base:1.5;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--r-sm:6px;--r-md:9px;--r-lg:14px;--r-pill:999px;--odd-high:#DC2626;--odd-mid:#F97316;--odd-low:#EAB308;--odd-good:#059669;--odd-best:#007FFF}
 body.dark-mode{--bg:#0B0E14;--surface:#151A23;--surface2:#151A23;--surface-2:#151A23;--border:#232A38;--border-strong:#354052;--text:#F8FAFC;--muted:#8A94A6;--primary:#007FFF;--primary-hover:#168BFF;--primary-soft:#102B45;--success:#2996FF;--success-hover:#66BFFF;--danger:#F43F5E;--warn:#FBBF24;--shadow:0 8px 24px rgba(0,0,0,.24);color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;padding:14px 18px 34px;background:var(--bg);color:var(--text);font:var(--fs-base)/var(--lh-base) Inter,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;padding:14px 18px 34px;background:var(--bg);color:var(--text);font:var(--fs-base)/var(--lh-base) Poppins,Arial,sans-serif}
 button,input,select{font:inherit}button{cursor:pointer}
 .shell{max-width:1680px;margin:auto;display:flex;flex-direction:column;gap:12px}
 .topbar,.panel,.match-group,.slip{background:var(--surface);border:1px solid var(--border);border-radius:9px;box-shadow:var(--shadow)}
@@ -550,20 +550,20 @@ function saveCouponImage(){
  ctx.fillStyle="#0B0E14";ctx.fillRect(0,0,width,height);
  round(24,24,width-48,height-48,22,"#151A23");
  ctx.fillStyle="#007FFF";ctx.fillRect(54,55,8,54);
- ctx.fillStyle="#F8FAFC";ctx.font="800 34px Inter,Arial";ctx.fillText("EXOR",82,82);
- ctx.fillStyle="#8A94A6";ctx.font="600 17px Inter,Arial";ctx.fillText("KUPON ÖZETİ",82,111);
- ctx.textAlign="right";ctx.fillStyle="#8A94A6";ctx.font="500 16px Inter,Arial";ctx.fillText(new Date().toLocaleString("tr-TR"),width-58,83);ctx.textAlign="left";
+ ctx.fillStyle="#F8FAFC";ctx.font="800 34px Poppins,Arial";ctx.fillText("EXOR",82,82);
+ ctx.fillStyle="#8A94A6";ctx.font="600 17px Poppins,Arial";ctx.fillText("KUPON ÖZETİ",82,111);
+ ctx.textAlign="right";ctx.fillStyle="#8A94A6";ctx.font="500 16px Poppins,Arial";ctx.fillText(new Date().toLocaleString("tr-TR"),width-58,83);ctx.textAlign="left";
  ctx.strokeStyle="#293242";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(54,145);ctx.lineTo(width-54,145);ctx.stroke();
- ctx.fillStyle="#8A94A6";ctx.font="700 14px Inter,Arial";ctx.fillText("SEÇİMLER · "+slip.length,58,184);
+ ctx.fillStyle="#8A94A6";ctx.font="700 14px Poppins,Arial";ctx.fillText("SEÇİMLER · "+slip.length,58,184);
  let y=top;
  slip.forEach((item,i)=>{
   round(54,y,width-108,88,12,"#202735");
-  ctx.fillStyle="#F8FAFC";ctx.font="700 19px Inter,Arial";
+  ctx.fillStyle="#F8FAFC";ctx.font="700 19px Poppins,Arial";
   let match=item.match;const matchMaxWidth=Math.max(120,width-430);if(ctx.measureText(match).width>matchMaxWidth){while(match.length>5&&ctx.measureText(match+"…").width>matchMaxWidth)match=match.slice(0,-1);match+="…"}
   ctx.fillText(match,78,y+31);
-  ctx.fillStyle="#8A94A6";ctx.font="500 14px Inter,Arial";ctx.fillText(item.league+"  ·  "+item.market+"  ·  "+item.selection,78,y+59);
+  ctx.fillStyle="#8A94A6";ctx.font="500 14px Poppins,Arial";ctx.fillText(item.league+"  ·  "+item.market+"  ·  "+item.selection,78,y+59);
   round(width-190,y+23,106,42,9,"#102B45");
-  ctx.fillStyle="#007FFF";ctx.font="800 20px Inter,Arial";ctx.textAlign="center";ctx.fillText(item.odds.toFixed(2),width-137,y+51);ctx.textAlign="left";
+  ctx.fillStyle="#007FFF";ctx.font="800 20px Poppins,Arial";ctx.textAlign="center";ctx.fillText(item.odds.toFixed(2),width-137,y+51);ctx.textAlign="left";
   y+=rowH;
  });
  const summaryY=top+slip.length*rowH+8;
@@ -571,12 +571,12 @@ function saveCouponImage(){
  const boxY=summaryY+28,boxW=(width-132)/3;
  [["MOD",slipMode==="single"?"Tekli":slipMode==="combo"?"Kombine":"Sistem"],["TOPLAM ORAN",slipMode==="system"?"—":total.toFixed(2)],["TUTAR",stake.toLocaleString("tr-TR",{maximumFractionDigits:2})+" ₺"]].forEach((v,i)=>{
   const x=54+i*(boxW+12);round(x,boxY,boxW,88,11,"#202735");
-  ctx.fillStyle="#8A94A6";ctx.font="700 13px Inter,Arial";ctx.fillText(v[0],x+18,boxY+27);
-  ctx.fillStyle="#F8FAFC";ctx.font="800 22px Inter,Arial";ctx.fillText(v[1],x+18,boxY+61);
+  ctx.fillStyle="#8A94A6";ctx.font="700 13px Poppins,Arial";ctx.fillText(v[0],x+18,boxY+27);
+  ctx.fillStyle="#F8FAFC";ctx.font="800 22px Poppins,Arial";ctx.fillText(v[1],x+18,boxY+61);
  });
- ctx.fillStyle="#8A94A6";ctx.font="600 15px Inter,Arial";
+ ctx.fillStyle="#8A94A6";ctx.font="600 15px Poppins,Arial";
  ctx.fillText("Potansiyel dönüş: "+(possible===null?"Sistem hesabı yapılmadı":possible.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₺"),58,boxY+132);
- ctx.font="500 12px Inter,Arial";ctx.fillText("EXOR · Bu görsel bilgilendirme amaçlı kupon özetidir; bahis işlemi gerçekleştirmez.",58,height-63);
+ ctx.font="500 12px Poppins,Arial";ctx.fillText("EXOR · Bu görsel bilgilendirme amaçlı kupon özetidir; bahis işlemi gerçekleştirmez.",58,height-63);
  canvas.toBlob(blob=>{
   if(!blob){alert("PNG oluşturulamadı.");return}
   const url=URL.createObjectURL(blob),a=document.createElement("a"),d=new Date();
