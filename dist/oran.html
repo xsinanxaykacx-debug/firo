@@ -1710,6 +1710,15 @@
       <div id="ovAylikTrend"><div class="analysis-empty">Aylık analiz için eşleşen maç bekleniyor.</div></div>
       <div class="analysis-detail-note" id="ovAylikTrendNot"></div>
     </div>
+    <div class="analysis-detail-card" style="margin-top:14px">
+      <h3>Lig ve Takım Performans Raporu</h3>
+      <div class="analysis-detail-note">Yalnızca mevcut analiz örneklemindeki maçlar kullanılır. Takım performansı ev sahibi ve deplasman sonuçları birlikte değerlendirilerek hesaplanır; skor verisi olmayan kayıtlar yüzdelere dahil edilmez.</div>
+      <div class="analysis-grid" style="margin-top:12px">
+        <div class="analysis-detail-card"><h3>Lig Performansı · İlk 10</h3><div id="exorLeagueReport"><div class="analysis-empty">Analiz bekleniyor.</div></div></div>
+        <div class="analysis-detail-card"><h3>Takım Performansı · İlk 15</h3><div id="exorTeamReport"><div class="analysis-empty">Analiz bekleniyor.</div></div></div>
+      </div>
+      <div class="analysis-detail-note" id="exorPerformanceReportNote"></div>
+    </div>
   </section>
 
 </div>
@@ -4691,7 +4700,34 @@ function analizPaneliniGuncelle(rows) {
   el("ovAylikTrendNot").textContent=aylikListe.length
     ? fmt(aylikListe.length)+" farklı ay · "+fmt(aylikSkorlu)+" geçerli skor. Aylar kronolojik sıralanır; skorsuz maçlar sonuç yüzdelerine dahil edilmez."
     : "Aylık trend oluşturulamadı.";
+  exorPerformansRaporunuGuncelle(liste);
 }
+function exorPerformansRaporunuGuncelle(rows){
+  const leagueHost=document.getElementById("exorLeagueReport"),teamHost=document.getElementById("exorTeamReport"),note=document.getElementById("exorPerformanceReportNote");
+  if(!leagueHost||!teamHost)return;
+  const parse=value=>{const m=String(value??"").trim().match(/^(\\d+)\\s*[-–—:]\\s*(\\d+)$/);return m?[Number(m[1]),Number(m[2])]:null;};
+  const leagues=new Map(),teams=new Map();let valid=0,missing=0;
+  const ensure=(map,key)=>{if(!map.has(key))map.set(key,{name:key,matches:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0});return map.get(key);};
+  for(const row of (Array.isArray(rows)?rows:[])){
+    const league=String(row["Lig/Sezon"]||"").trim(),home=String(row["Ev Sahibi"]||"").trim(),away=String(row["Deplasman"]||"").trim(),score=parse(row["Skor"]);
+    if(!score){missing++;continue;}valid++;
+    const [hg,ag]=score;
+    if(league){const g=ensure(leagues,league);g.matches++;g.goalsFor+=hg+ag;}
+    const updateTeam=(name,gf,ga)=>{if(!name)return;const t=ensure(teams,name);t.matches++;t.goalsFor+=gf;t.goalsAgainst+=ga;if(gf>ga)t.wins++;else if(gf===ga)t.draws++;else t.losses++;};
+    updateTeam(home,hg,ag);updateTeam(away,ag,hg);
+    if(league){const g=leagues.get(league);if(hg>ag)g.wins++;else if(hg===ag)g.draws++;else g.losses++;}
+  }
+  const render=(host,map,limit,kind)=>{
+    host.replaceChildren();const list=Array.from(map.values()).sort((a,b)=>b.matches-a.matches||((b.wins/(b.matches||1))-(a.wins/(a.matches||1)))).slice(0,limit);
+    if(!list.length){const empty=document.createElement("div");empty.className="analysis-empty";empty.textContent="Bu örneklemde raporlanabilir skor verisi yok.";host.appendChild(empty);return;}
+    const table=document.createElement("table");table.className="score-matrix odds-band-table";const thead=document.createElement("thead"),head=document.createElement("tr");
+    ["Lig / Takım","Maç","G-B-M","Galibiyet","Gol Ort."].forEach(label=>{const th=document.createElement("th");th.textContent=label;head.appendChild(th);});thead.appendChild(head);table.appendChild(thead);
+    const body=document.createElement("tbody");for(const item of list){const tr=document.createElement("tr");const rate=item.matches?item.wins/item.matches*100:0;const values=[item.name,item.matches.toLocaleString("tr-TR"),item.wins+"-"+item.draws+"-"+item.losses,"%"+rate.toFixed(1).replace(".",","),(item.goalsFor/item.matches).toFixed(2).replace(".",",")];values.forEach((value,index)=>{const td=document.createElement("td");td.textContent=value;if(index===0)td.style.textAlign="left";tr.appendChild(td);});body.appendChild(tr);}table.appendChild(body);host.appendChild(table);
+  };
+  render(leagueHost,leagues,10,"league");render(teamHost,teams,15,"team");
+  if(note)note.textContent=valid.toLocaleString("tr-TR")+" geçerli skorlu maç / "+missing.toLocaleString("tr-TR")+" skorsuz kayıt. Lig sıralaması maç sayısına, takım sıralaması maç sayısına göre yapılır. Galibiyet yüzdesi geçmiş sonuç oranıdır; gelecek maç olasılığı değildir.";
+}
+
 function cizSayfa() {
   const tbody = document.querySelector("#sonucTablosu tbody");
   tbody.innerHTML = "";
