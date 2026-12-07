@@ -4169,7 +4169,7 @@ async function eslestir(matchContext = null) {
     }else{
       durumMesajiGoster("Filtre eşleşmesi tamamlandı. " + TUM_ESLESENLER.length + " maç bulundu.", "status-msg status-ok");
     }
-    exorAnalizGecmisineEkle();
+    if (!window.FIRO_TOPLU_ANALIZ_AKTIF) exorAnalizGecmisineEkle();
   } catch(e){
     durumMesajiGoster("Hata: " + e.message, "status-msg status-err");
   }
