@@ -2115,7 +2115,7 @@ function temaUygula(karanlik) {
   document.body.classList.toggle("dark-mode", karanlik);
   const buton = document.getElementById("themeToggle");
   if (buton) buton.textContent = karanlik ? "Light Mode" : "Dark Mode";
-  try { localStorage.setItem("oranEsleştiriciTema", karanlik ? "dark" : "light"); } catch (e) {}
+  try { localStorage.setItem("exor-theme", karanlik ? "dark" : "light"); } catch (e) {}
 }
 
 function temaDegistir() {
@@ -2124,7 +2124,7 @@ function temaDegistir() {
 
 (function temaBaslat() {
   let tercih = "light";
-  try { tercih = localStorage.getItem("oranEsleştiriciTema") || "light"; } catch (e) {}
+  try { tercih = localStorage.getItem("exor-theme") || localStorage.getItem("oranEsleştiriciTema") || "light"; } catch (e) {}
   document.addEventListener("DOMContentLoaded", function () {
     temaUygula(tercih === "dark");
     filtreMatrisiniKur();
