@@ -1895,6 +1895,7 @@ function kayitliFiltreUygula(id = "") {
   const selected=new Set(Array.isArray(preset.refChecks)?preset.refChecks:[]);
   document.querySelectorAll(".ref-check").forEach(box=>{box.checked=selected.has(box.id);});
   AKTIF_KAYITLI_FILTR=String(preset.id);
+  try { localStorage.setItem("exor_aktif_analiz_filtre_v1",AKTIF_KAYITLI_FILTR); } catch(error) {}
   kayitliFiltreListesiniGuncelle(AKTIF_KAYITLI_FILTR);
   if(status) status.textContent="Aktif filtre: "+preset.name+" · Tekli ve çoklu analizde uygulanacak.";
 }
@@ -1907,7 +1908,10 @@ function kayitliFiltreSil() {
   const items=kayitliFiltreleriOku().filter(item=>String(item.id)!==String(id));
   try {
     localStorage.setItem(KAYITLI_FILTR_KEY,JSON.stringify(items));
-    if(String(AKTIF_KAYITLI_FILTR)===String(id)) AKTIF_KAYITLI_FILTR="";
+    if(String(AKTIF_KAYITLI_FILTR)===String(id)) {
+      AKTIF_KAYITLI_FILTR="";
+      try { localStorage.removeItem("exor_aktif_analiz_filtre_v1"); } catch(error) {}
+    }
     kayitliFiltreListesiniGuncelle();
     if(status) status.textContent="Kayıtlı filtre silindi. Formdaki mevcut değerler değiştirilmedi.";
   } catch(error) {
@@ -2038,6 +2042,8 @@ function filtreMatrisiniKur(ekBasliklar = []) {
       </div>
     </div>`;
   }).join("");
+  // CSV başlıkları sonradan yüklendiğinde aktif kayıtlı filtrenin dinamik alanlarını da geri yükle.
+  if (AKTIF_KAYITLI_FILTR) kayitliFiltreUygula(AKTIF_KAYITLI_FILTR);
 }
 
 function aktifCsvKutulariniAl() {
@@ -2075,6 +2081,10 @@ function temaDegistir() {
     temaUygula(tercih === "dark");
     filtreMatrisiniKur();
     kayitliFiltreListesiniGuncelle();
+    try {
+      const activeId=localStorage.getItem("exor_aktif_analiz_filtre_v1") || "";
+      if(activeId && kayitliFiltreyiBul(activeId)) kayitliFiltreUygula(activeId);
+    } catch(error) {}
   });
 })();
 
@@ -3125,7 +3135,7 @@ async function mackolikBultenMaciniSec(match, button, options = {}) {
     const activeRefChecks = new Set(activePreset && Array.isArray(activePreset.refChecks) ? activePreset.refChecks : []);
     for (const [key, inputId] of Object.entries(fallback)) {
       const check = document.getElementById("chk_" + inputId);
-      const allowedByPreset = !activePreset || activeRefChecks.has("chk_" + inputId);
+      const allowedByPreset = !activePreset || !activePreset.refChecks || !activePreset.refChecks.length || activeRefChecks.has("chk_" + inputId);
       if (!allowedByPreset) continue;
       const input = document.getElementById("ref" + inputId);
       if (input && !input.value && match.odds[key]) input.value = match.odds[key];
