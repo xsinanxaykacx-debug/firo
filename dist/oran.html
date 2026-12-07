@@ -4174,6 +4174,21 @@ async function eslestir(matchContext = null) {
         }
       }
 
+      // Aynı markette birden fazla zıt sonuç önerilmez (ör. MS 1 ve MS X).
+      // Tekli eşleşmelerin örneklem havuzları farklı olabileceğinden, market içindeki
+      // tercihleri gerçekleşme yüzdesi; eşitlikte örneklem ve isabet sayısıyla karşılaştır.
+      const marketinEnGucluTercihi = new Map();
+      for (const item of oneriler) {
+        const key = String(item.market || "").trim().toLocaleLowerCase("tr-TR");
+        const previous = marketinEnGucluTercihi.get(key);
+        if (!previous ||
+            item.percent > previous.percent ||
+            (item.percent === previous.percent && item.count > previous.count) ||
+            (item.percent === previous.percent && item.count === previous.count && item.hits > previous.hits)) {
+          marketinEnGucluTercihi.set(key, item);
+        }
+      }
+      oneriler.splice(0, oneriler.length, ...marketinEnGucluTercihi.values());
       oneriler.sort((a,b)=>b.percent-a.percent||b.count-a.count||b.hits-a.hits);
       tercihPanel._bulkOneriler = oneriler.slice();
       const head=document.createElement("div");head.className="recommendation-head";
