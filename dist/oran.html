@@ -1380,11 +1380,10 @@
 #bulten .odds-section{display:none!important}
 #filtreKategorileri .market-select-cell{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px}
 #filtreKategorileri .market-select-cell label{cursor:pointer;flex:1}
-#filtreKategorileri .acc-header-row{display:flex;align-items:center;gap:12px;padding-right:12px}
-#filtreKategorileri .acc-header-row .acc-header{flex:1;min-width:0}
-#filtreKategorileri .market-fetch-grid{display:flex;flex-wrap:wrap;gap:7px 12px;padding:10px 12px;margin:0 0 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface)}
-#filtreKategorileri .market-fetch-item{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text);cursor:pointer;white-space:nowrap}
-#filtreKategorileri .market-fetch-item input{width:15px;height:15px;margin:0;accent-color:var(--primary);cursor:pointer}
+#filtreKategorileri .fcell-label-row{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0}
+#filtreKategorileri .fcell-label-row>label{min-width:0}
+#filtreKategorileri .fcell-market-check{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:10px;font-weight:500;color:var(--muted);white-space:nowrap;cursor:pointer}
+#filtreKategorileri .fcell-market-check input{width:13px;height:13px;margin:0;accent-color:var(--primary);cursor:pointer}
 </style>
 </head>
 <body>
@@ -2003,13 +2002,63 @@ function tumKategorileriAcKapat(acik) {
 
 const ORAN_CEKIM_MARKETLERI = [{"label":"İY 1","id":"chk_IY1"},{"label":"İY X","id":"chk_IYX"},{"label":"İY 2","id":"chk_IY2"},{"label":"İY 0.5 Alt","id":"chk_IY05Alt"},{"label":"İY 0.5 Üst","id":"chk_IY05Ust"},{"label":"İY 1.5 Alt","id":"chk_IY15Alt"},{"label":"İY 1.5 Üst","id":"chk_IY15Ust"},{"label":"MS 1","id":"chk_MS1"},{"label":"MS X","id":"chk_MSX"},{"label":"MS 2","id":"chk_MS2"},{"label":"TGA 0-1","id":"chk_TGA01"},{"label":"TGA 2-3","id":"chk_TGA23"},{"label":"TGA 4-5","id":"chk_TGA45"},{"label":"TGA 6+","id":"chk_TGA6"},{"label":"0.5 Alt","id":"chk_A05Alt"},{"label":"0.5 Üst","id":"chk_A05Ust"},{"label":"4.5 Alt","id":"chk_A45Alt"},{"label":"4.5 Üst","id":"chk_A45Ust"},{"label":"5.5 Alt","id":"chk_A55Alt"},{"label":"5.5 Üst","id":"chk_A55Ust"},{"label":"1.5 Alt","id":"chk_A15Alt"},{"label":"1.5 Üst","id":"chk_A15Ust"},{"label":"2.5 Alt","id":"chk_A25Alt"},{"label":"2.5 Üst","id":"chk_A25Ust"},{"label":"3.5 Alt","id":"chk_A35Alt"},{"label":"3.5 Üst","id":"chk_A35Ust"},{"label":"KG Var","id":"chk_KGVar"},{"label":"KG Yok","id":"chk_KGYok"},{"label":"1/1","id":"chk_IYMS11"},{"label":"1/X","id":"chk_IYMS1X"},{"label":"1/2","id":"chk_IYMS12"},{"label":"X/1","id":"chk_IYMSX1"},{"label":"X/X","id":"chk_IYMSXX"},{"label":"X/2","id":"chk_IYMSX2"},{"label":"2/1","id":"chk_IYMS21"},{"label":"2/X","id":"chk_IYMS2X"},{"label":"2/2","id":"chk_IYMS22"},{"label":"1 & 2.5 Alt","id":"chk_MS25_1Alt"},{"label":"X & 2.5 Alt","id":"chk_MS25_XAlt"},{"label":"2 & 2.5 Alt","id":"chk_MS25_2Alt"},{"label":"1 & 2.5 Üst","id":"chk_MS25_1Ust"},{"label":"X & 2.5 Üst","id":"chk_MS25_XUst"},{"label":"2 & 2.5 Üst","id":"chk_MS25_2Ust"},{"label":"1 & 1.5 Alt","id":"chk_MS15_1Alt"},{"label":"X & 1.5 Alt","id":"chk_MS15_XAlt"},{"label":"2 & 1.5 Alt","id":"chk_MS15_2Alt"},{"label":"1 & 1.5 Üst","id":"chk_MS15_1Ust"},{"label":"X & 1.5 Üst","id":"chk_MS15_XUst"},{"label":"2 & 1.5 Üst","id":"chk_MS15_2Ust"}];
 
-function marketFilterKategori(id) {
-  if (/^IYMS/.test(id)) return "iyms";
-  if (/^IY/.test(id)) return "iy";
-  if (/^MS(?:1|X|2)$/.test(id)) return "ms";
-  if (/^MS(?:25|15)_/.test(id)) return "ms_au";
-  if (/^(?:TGA|A(?:05|15|25|35|45|55)|KG)/.test(id)) return "goller";
-  return "";
+const ORAN_CSV_BASLIK_MAP = {
+  "Maç Sonucu | 1": "MS1",
+  "Maç Sonucu | X": "MSX",
+  "Maç Sonucu | 2": "MS2",
+  "İlk Yarı Sonucu | 1": "IY1",
+  "İlk Yarı Sonucu | X": "IYX",
+  "İlk Yarı Sonucu | 2": "IY2",
+  "1. Yarı Sonucu | 1": "IY1",
+  "1. Yarı Sonucu | X": "IYX",
+  "1. Yarı Sonucu | 2": "IY2",
+  "Karşılıklı Gol | Var": "KGVar",
+  "Karşılıklı Gol | Yok": "KGYok",
+  "0,5 Alt/Üst | Alt": "A05Alt",
+  "0,5 Alt/Üst | Üst": "A05Ust",
+  "1,5 Alt/Üst | Alt": "A15Alt",
+  "1,5 Alt/Üst | Üst": "A15Ust",
+  "2,5 Alt/Üst | Alt": "A25Alt",
+  "2,5 Alt/Üst | Üst": "A25Ust",
+  "3,5 Alt/Üst | Alt": "A35Alt",
+  "3,5 Alt/Üst | Üst": "A35Ust",
+  "4,5 Alt/Üst | Alt": "A45Alt",
+  "4,5 Alt/Üst | Üst": "A45Ust",
+  "5,5 Alt/Üst | Alt": "A55Alt",
+  "5,5 Alt/Üst | Üst": "A55Ust",
+  "1. Yarı 0,5 Alt/Üst | Alt": "IY05Alt",
+  "1. Yarı 0,5 Alt/Üst | Üst": "IY05Ust",
+  "1. Yarı 1,5 Alt/Üst | Alt": "IY15Alt",
+  "1. Yarı 1,5 Alt/Üst | Üst": "IY15Ust",
+  "Toplam Gol Aralığı | 0-1 Gol": "TGA01",
+  "Toplam Gol Aralığı | 2-3 Gol": "TGA23",
+  "Toplam Gol Aralığı | 4-5 Gol": "TGA45",
+  "Toplam Gol Aralığı | 6+ Gol": "TGA6",
+  "İlk Yarı/Maç Sonucu | 1/1": "IYMS11",
+  "İlk Yarı/Maç Sonucu | 1/X": "IYMS1X",
+  "İlk Yarı/Maç Sonucu | 1/2": "IYMS12",
+  "İlk Yarı/Maç Sonucu | X/1": "IYMSX1",
+  "İlk Yarı/Maç Sonucu | X/X": "IYMSXX",
+  "İlk Yarı/Maç Sonucu | X/2": "IYMSX2",
+  "İlk Yarı/Maç Sonucu | 2/1": "IYMS21",
+  "İlk Yarı/Maç Sonucu | 2/X": "IYMS2X",
+  "İlk Yarı/Maç Sonucu | 2/2": "IYMS22",
+  "Maç Sonucu ve (2,5) Alt/Üst | 1 ve Alt": "MS25_1Alt",
+  "Maç Sonucu ve (2,5) Alt/Üst | X ve Alt": "MS25_XAlt",
+  "Maç Sonucu ve (2,5) Alt/Üst | 2 ve Alt": "MS25_2Alt",
+  "Maç Sonucu ve (2,5) Alt/Üst | 1 ve Üst": "MS25_1Ust",
+  "Maç Sonucu ve (2,5) Alt/Üst | X ve Üst": "MS25_XUst",
+  "Maç Sonucu ve (2,5) Alt/Üst | 2 ve Üst": "MS25_2Ust",
+  "Maç Sonucu ve (1,5) Alt/Üst | 1 ve Alt": "MS15_1Alt",
+  "Maç Sonucu ve (1,5) Alt/Üst | X ve Alt": "MS15_XAlt",
+  "Maç Sonucu ve (1,5) Alt/Üst | 2 ve Alt": "MS15_2Alt",
+  "Maç Sonucu ve (1,5) Alt/Üst | 1 ve Üst": "MS15_1Ust",
+  "Maç Sonucu ve (1,5) Alt/Üst | X ve Üst": "MS15_XUst",
+  "Maç Sonucu ve (1,5) Alt/Üst | 2 ve Üst": "MS15_2Ust"
+};
+function csvBasligindanMarketId(baslik) {
+  const key = ORAN_CSV_BASLIK_MAP[baslik];
+  return key && ORAN_CEKIM_MARKETLERI.some(m => m.id === "chk_" + key) ? key : "";
 }
 
 function filtreMatrisiniKur(ekBasliklar = []) {
@@ -2105,8 +2154,12 @@ function filtreMatrisiniKur(ekBasliklar = []) {
       }
       const inputId = `csv_kutu_${kutuSayac++}`;
       CSV_KUTU_MAP.set(inputId, cfg.label);
+      const marketId = csvBasligindanMarketId(cfg.label);
+      const marketCheck = marketId
+        ? `<label class="fcell-market-check" title="${cfg.label} oranını Maçkolik'ten çek ve analizde kullan"><input type="checkbox" class="ref-check market-fetch-check" id="chk_${marketId}" data-market-id="${marketId}" aria-label="${cfg.label} oranını analize dahil et"><span>Oranı çek</span></label>`
+        : "";
       return `<div class="fcell">
-        <label title="${cfg.label}">${cfg.label}</label>
+        <div class="fcell-label-row"><label title="${cfg.label}">${cfg.label}</label>${marketCheck}</div>
         <input type="text" id="${inputId}" placeholder="Değer" title="${cfg.label}">
       </div>`;
     }).join("");
@@ -2120,7 +2173,6 @@ function filtreMatrisiniKur(ekBasliklar = []) {
 
       </div>
       <div class="acc-body">
-        <div class="market-fetch-grid" aria-label="Maçkolik oran seçimleri">${ORAN_CEKIM_MARKETLERI.filter(m => marketFilterKategori(m.id) === kat.key).map(m => `<label class="market-fetch-item" title="${m.label}"><input type="checkbox" class="ref-check market-fetch-check" id="${m.id}" data-market-id="${m.id.replace("chk_","")}"><span>${m.label}</span></label>`).join("")}</div>
         <div class="filter-grid-10">${cellsHtml}</div>
       </div>
     </div>`;
@@ -3416,11 +3468,14 @@ async function eslestir(matchContext = null) {
     MS15_1Ust:"Maç Sonucu ve (1,5) Alt/Üst | 1 ve Üst", MS15_XUst:"Maç Sonucu ve (1,5) Alt/Üst | X ve Üst", MS15_2Ust:"Maç Sonucu ve (1,5) Alt/Üst | 2 ve Üst"
   };
 
+  const selectedMarketKeys = new Set(Array.from(document.querySelectorAll(".market-fetch-check:checked")).map(el => el.dataset.marketId));
+  const checkAllMarkets = selectedMarketKeys.size === 0;
   const targets={};
   const bulkFilterKeys=Array.isArray(window.FIRO_TOPLU_FILTR_KEYS)?new Set(window.FIRO_TOPLU_FILTR_KEYS):null;
   for(const key in raw) {
     const selectedForBulk=!window.FIRO_TOPLU_ANALIZ_AKTIF||!bulkFilterKeys||bulkFilterKeys.has(key);
-    targets[key]=raw[key]!==""&&selectedForBulk?parseFloat(raw[key]):null;
+    const selectedForMarket=checkAllMarkets||selectedMarketKeys.has(key);
+    targets[key]=raw[key]!==""&&selectedForBulk&&selectedForMarket?parseFloat(raw[key]):null;
   }
   const aktifKeys=Object.keys(targets).filter(k=>targets[k]!==null);
 
