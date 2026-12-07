@@ -1450,14 +1450,10 @@
       <div class="bulletin-status-line">
         <span class="bulletin-status" id="bulletinStatus">Maçkolik günlük futbol bülteni</span>
         <div class="bulletin-filters" id="bulletinFilters">
+          <label class="bulletin-filter-label" for="bulletinLeagueFilter">Lig</label>
           <select id="bulletinLeagueFilter" aria-label="Lig filtresi">
             <option value="">Tüm ligler</option>
           </select>
-          <label class="bulletin-filter-label" for="bulletinTimeFrom">Saat</label>
-          <input type="time" id="bulletinTimeFrom" aria-label="Başlangıç saati">
-          <span class="bulletin-filter-label">-</span>
-          <input type="time" id="bulletinTimeTo" aria-label="Bitiş saati">
-          <button type="button" class="btn-secondary bulletin-filter-reset" id="bulletinFilterReset">Filtreleri Sıfırla</button>
         </div>
       </div>
     </div>
@@ -2665,12 +2661,12 @@ function mackolikSaatNormalize(value) {
 function mackolikBultenFiltreleriniKur() {
   const wrap = document.getElementById("bulletinFilters");
   const leagueSelect = document.getElementById("bulletinLeagueFilter");
-  const fromInput = document.getElementById("bulletinTimeFrom");
-  const toInput = document.getElementById("bulletinTimeTo");  const resetButton = document.getElementById("bulletinFilterReset");
-  if (!wrap || !leagueSelect || !fromInput || !toInput || !resetButton) return;
+  if (!wrap || !leagueSelect) return;
 
   const leagues = [...new Set(MACKOLIK_BULTEN_MACLARI.map(match => match.league).filter(Boolean))]
-    .sort((a,b) => a.localeCompare(b,"tr"));  leagueSelect.replaceChildren();
+    .sort((a,b) => a.localeCompare(b,"tr"));
+  leagueSelect.replaceChildren();
+
   const allOption = document.createElement("option");
   allOption.value = "";
   allOption.textContent = "Tüm ligler (" + leagues.length + ")";
@@ -2683,19 +2679,9 @@ function mackolikBultenFiltreleriniKur() {
   }
 
   leagueSelect.value = "";
-  fromInput.value = "";
-  toInput.value = "";
   wrap.style.display = "flex";
   if (!wrap.dataset.bound) {
     leagueSelect.addEventListener("change", mackolikBulteniniGoster);
-    fromInput.addEventListener("change", mackolikBulteniniGoster);
-    toInput.addEventListener("change", mackolikBulteniniGoster);
-    resetButton.addEventListener("click", () => {
-      leagueSelect.value = "";
-      fromInput.value = "";
-      toInput.value = "";
-      mackolikBulteniniGoster();
-    });
     wrap.dataset.bound = "1";
   }
 }
@@ -2704,23 +2690,11 @@ function mackolikBulteniniGoster() {
   const list = document.getElementById("bulletinList");
   const status = document.getElementById("bulletinStatus");
   const leagueSelect = document.getElementById("bulletinLeagueFilter");
-  const fromInput = document.getElementById("bulletinTimeFrom");
-  const toInput = document.getElementById("bulletinTimeTo");
   if (!list || !status) return;
 
   const selectedLeague = leagueSelect?.value || "";
-  const fromTime = fromInput?.value || "";
-  const toTime = toInput?.value || "";
-  const hasTimeFilter = Boolean(fromTime || toTime);
   const visible = MACKOLIK_BULTEN_MACLARI.filter(match => {
-    if (selectedLeague && match.league !== selectedLeague) return false;
-    if (hasTimeFilter) {
-      const time = mackolikSaatNormalize(match.time);
-      if (!time) return false;
-      if (fromTime && time < fromTime) return false;
-      if (toTime && time > toTime) return false;
-    }
-    return true;
+    return !selectedLeague || match.league === selectedLeague;
   }).slice().sort((a,b) => {
     const leagueOrder = String(a.league || "").localeCompare(String(b.league || ""), "tr");
     if (leagueOrder) return leagueOrder;
