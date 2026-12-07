@@ -17,11 +17,11 @@
     --border-strong: #CBD5E1;
     --text: #0F172A;
     --muted: #64748B;
-    --primary: #00A854;
-    --primary-hover: #008F48;
-    --primary-soft: #DDF7E9;
-    --success: #059669;
-    --success-hover: #047857;
+    --primary: #007FFF;
+    --primary-hover: #006FE0;
+    --primary-soft: #E5F2FF;
+    --success: #007FFF;
+    --success-hover: #0066CC;
     --danger: #E11D48;
     --warn: #D97706;
     --radius: 8px;
@@ -36,11 +36,11 @@
     --border-strong: #354052;
     --text: #F8FAFC;
     --muted: #8A94A6;
-    --primary: #00E676;
-    --primary-hover: #00C965;
-    --primary-soft: #123A2A;
-    --success: #10B981;
-    --success-hover: #34D399;
+    --primary: #007FFF;
+    --primary-hover: #168BFF;
+    --primary-soft: #102B45;
+    --success: #2996FF;
+    --success-hover: #66BFFF;
     --danger: #F43F5E;
     --warn: #FBBF24;
     --shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
@@ -516,7 +516,7 @@
   .stat-chip.chip-yesil {
     background: rgba(5, 150, 105, 0.16);
     border-color: rgba(5, 150, 105, 0.55);
-    color: #047857;
+    color: #0066CC;
   }
   .stat-chip.chip-kirmizi .pct,
   .stat-chip.chip-turuncu .pct,
@@ -537,7 +537,7 @@
   body.dark-mode .stat-chip.chip-yesil {
     background: rgba(16, 185, 129, 0.22);
     border-color: rgba(16, 185, 129, 0.55);
-    color: #6ee7b7;
+    color: #9CCFFF;
   }
   .stat-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
   .stat-chip.active .pct { color: rgba(255, 255, 255, 0.85); }
@@ -614,7 +614,7 @@
 
   .oran-yesil {
     background: rgba(5, 150, 105, 0.16) !important;
-    color: #047857 !important;
+    color: #0066CC !important;
   }
 
   .oran-turuncu {
@@ -634,7 +634,7 @@
 
   body.dark-mode .oran-yesil {
     background: rgba(16, 185, 129, 0.24) !important;
-    color: #6ee7b7 !important;
+    color: #9CCFFF !important;
   }
 
   body.dark-mode .oran-turuncu {
@@ -731,7 +731,7 @@
   .market-analysis-label { font-weight:650; }
   .market-analysis-track { height:9px; background:var(--surface-2); border:1px solid var(--border); border-radius:99px; overflow:hidden; }
   .market-analysis-fill { height:100%; background:var(--primary); border-radius:99px; transition:width .25s ease,background-color .2s ease; }
-  .market-analysis-fill.is-high,.bar-fill.is-high { background:#16A34A; }
+  .market-analysis-fill.is-high,.bar-fill.is-high { background:#007FFF; }
   .market-analysis-fill.is-mid,.bar-fill.is-mid { background:#2563EB; }
   .market-analysis-fill.is-low,.bar-fill.is-low { background:#DC2626; }
   .market-analysis-value { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
@@ -741,7 +741,7 @@
   .market-analysis-outcome-label { font-weight:750; color:var(--text); }
   .market-analysis-outcome-count { color:var(--muted); font-variant-numeric:tabular-nums; }
   .market-analysis-outcome-percent { font-size:14px; font-weight:800; font-variant-numeric:tabular-nums; }
-  .market-analysis-outcome-percent.is-high { color:#16A34A; }
+  .market-analysis-outcome-percent.is-high { color:#007FFF; }
   .market-analysis-outcome-percent.is-mid { color:#2563EB; }
   .market-analysis-outcome-percent.is-low { color:#DC2626; }
   .market-analysis-note { font-size:12px; line-height:1.5; }
@@ -765,7 +765,7 @@
   .recommendation-subtitle { margin-top:4px; color:var(--muted); font-size:11px; line-height:1.45; }
   .recommendation-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
   .recommendation-item { --rec-color:#3986D7; padding:12px; border:1px solid var(--border); border-left:4px solid var(--rec-color); border-radius:10px; background:var(--surface-2); min-width:0; }
-  .recommendation-item.high { --rec-color:#269B68; }
+  .recommendation-item.high { --rec-color:#2996FF; }
   .recommendation-item.mid { --rec-color:#3986D7; }
   .recommendation-item.low { --rec-color:#D99A35; }
   .recommendation-match { margin-bottom:6px; color:var(--text); font-size:11px; font-weight:800; line-height:1.35; }
@@ -802,7 +802,7 @@
   .bulk-result-item.failed::before { background:var(--muted); }
   .bulk-result-item.failed .bulk-result-percent { border-color:var(--border); background:var(--surface-2); color:var(--muted); font-size:13px; }
   .recommendation-item { padding:15px; border:1px solid var(--border); border-left:0; border-radius:12px; background:linear-gradient(145deg,var(--surface),var(--surface-2)); box-shadow:0 2px 8px rgba(0,0,0,.04); }
-  .recommendation-item.rank-1 { --rec-color:#16A34A; }
+  .recommendation-item.rank-1 { --rec-color:#007FFF; }
   .recommendation-item.rank-2 { --rec-color:#2563EB; }
   .recommendation-item.rank-3 { --rec-color:#EAB308; }
   .recommendation-item.rank-4 { --rec-color:#F97316; }
@@ -965,7 +965,7 @@
     background:var(--overview-accent,#4389df);
   }
   #genelBakis .overview-card:nth-child(1) { --overview-accent:#4389df; }
-  #genelBakis .overview-card:nth-child(2) { --overview-accent:#25ad7a; }
+  #genelBakis .overview-card:nth-child(2) { --overview-accent:#4BA5FF; }
   #genelBakis .overview-card:nth-child(3) { --overview-accent:#e6a04d; }
   #genelBakis .overview-card:nth-child(4) { --overview-accent:#a17be0; }
   #genelBakis .overview-label { font-size:10px; letter-spacing:.1em; }
@@ -1031,7 +1031,7 @@
   #genelBakis #ovSonucDagilim .bar-row:nth-child(2) .bar-fill { background:linear-gradient(90deg,#69798c,#a4b1bf); }
   #genelBakis #ovSonucDagilim .bar-row:nth-child(3) .bar-fill { background:linear-gradient(90deg,#c77c3d,#f2aa68); }
   #genelBakis #ovGolDagilim .bar-fill,
-  #genelBakis #ovKGBilgi .bar-fill { background:linear-gradient(90deg,#23966b,#4bd394); }
+  #genelBakis #ovKGBilgi .bar-fill { background:linear-gradient(90deg,#2996FF,#66BFFF); }
   #genelBakis #ovIYDagilim .bar-fill { background:linear-gradient(90deg,#397fd4,#69b0f4); }
   #genelBakis .bar-value { font-weight:750; }
   #genelBakis .score-list { gap:8px; }
@@ -1158,7 +1158,7 @@
   #istatistikler .stat-chip.chip-turuncu { background:rgba(226,145,67,.13); border-color:rgba(226,145,67,.38); color:#dc984f; }
   #istatistikler .stat-chip.chip-sari { background:rgba(220,185,76,.13); border-color:rgba(220,185,76,.38); color:#c9a94b; }
   #istatistikler .stat-chip.chip-mavi { background:rgba(69,139,220,.13); border-color:rgba(69,139,220,.38); color:#6ba5e8; }
-  #istatistikler .stat-chip.chip-yesil { background:rgba(42,170,119,.13); border-color:rgba(42,170,119,.38); color:#45b98a; }
+  #istatistikler .stat-chip.chip-yesil { background:rgba(42,170,119,.13); border-color:rgba(42,170,119,.38); color:#66BFFF; }
 
   #marketAnalysisCards.market-analysis-grid {
     grid-template-columns:repeat(3,minmax(0,1fr));
@@ -1211,7 +1211,7 @@
     border-radius:99px;
     background:linear-gradient(90deg,#3984d8,#68aff1);
   }
-  #marketAnalysisCards .market-analysis-fill.is-high { background:linear-gradient(90deg,#23996b,#50d294); }
+  #marketAnalysisCards .market-analysis-fill.is-high { background:linear-gradient(90deg,#2996FF,#66BFFF); }
   #marketAnalysisCards .market-analysis-fill.is-mid { background:linear-gradient(90deg,#397fd4,#70b6f5); }
   #marketAnalysisCards .market-analysis-fill.is-low { background:linear-gradient(90deg,#c66a70,#e8959b); }
   #marketAnalysisCards .market-analysis-value {
@@ -1283,8 +1283,8 @@
   body, body * { font-variant-numeric: tabular-nums; }
   body { background:var(--bg); color:var(--text); }
   .topbar,.main-nav,.card,.overview-card,.analysis-card { background:var(--surface); border-color:var(--border); }
-  .brand-mark { background:linear-gradient(135deg,#00E676 0%,#00A854 100%); color:#062416; }
-  .btn-primary,.stat-chip.active { background:var(--primary); border-color:var(--primary); color:#062416; }
+  .brand-mark { background:linear-gradient(135deg,#007FFF 0%,#007FFF 100%); color:#FFFFFF; }
+  .btn-primary,.stat-chip.active { background:var(--primary); border-color:var(--primary); color:#FFFFFF; }
   .btn-primary:hover { background:var(--primary-hover); border-color:var(--primary-hover); color:#fff; }
   .btn-success { background:var(--success); border-color:var(--success); color:#fff; }
   .main-nav a:hover,.main-nav a:focus,.stat-chip.clickable:hover,
@@ -1305,9 +1305,9 @@
   .status-err { color:var(--danger); }
   .oran-kirmizi { color:#BE123C !important; }
   body.dark-mode .oran-kirmizi { color:#FDA4AF !important; }
-  body.dark-mode .brand-mark { color:#062416; }
-  body.dark-mode .btn-primary,body.dark-mode .stat-chip.active { color:#062416; }
-  body.dark-mode .btn-primary:hover { color:#062416; }
+  body.dark-mode .brand-mark { color:#FFFFFF; }
+  body.dark-mode .btn-primary,body.dark-mode .stat-chip.active { color:#FFFFFF; }
+  body.dark-mode .btn-primary:hover { color:#FFFFFF; }
   body.dark-mode .stat-chip.active .pct { color:rgba(6,36,22,.78); }
   body.dark-mode .archive-table-wrap { background:var(--surface); border-color:var(--border); }
   body.dark-mode #arsivTablosu thead th { background:#1B222E; }
@@ -1486,7 +1486,7 @@
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <div class="color-legend">
           <span class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span></span>
-          <span class="legend-item"><span class="legend-dot" style="background:#059669;"></span></span>
+          <span class="legend-item"><span class="legend-dot" style="background:#007FFF;"></span></span>
           <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span></span>
           <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span></span>
         </div>
