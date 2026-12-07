@@ -581,9 +581,7 @@ function saveCouponImage(){
  ctx.font="500 12px Poppins,Arial";ctx.fillText("EXOR · Bu görsel bilgilendirme amaçlı kupon özetidir; bahis işlemi gerçekleştirmez.",58,height-63);
  canvas.toBlob(blob=>{
   if(!blob){alert("PNG oluşturulamadı.");return}
-  const d=new Date();if(window.EXORStorage?.ready){const stamp=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0"),"-",String(d.getHours()).padStart(2,"0"),String(d.getMinutes()).padStart(2,"0")].join("");EXORStorage.writeBlob("KAYITLAR/KUPONLAR/exor-kupon-"+stamp+".png",blob).then(()=>EXORStorage.status("Kupon görseli KAYITLAR/KUPONLAR klasörüne kaydedildi.")).catch(e=>alert("Kupon kaydedilemedi: "+e.message));return;}const url=URL.createObjectURL(blob),a=document.createElement("a");
-  const stamp=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0"),"-",String(d.getHours()).padStart(2,"0"),String(d.getMinutes()).padStart(2,"0")].join("");
-  a.href=url;a.download="exor-kupon-"+stamp+".png";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  const d=new Date();if(window.EXORStorage?.ready){const stamp=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0"),"-",String(d.getHours()).padStart(2,"0"),String(d.getMinutes()).padStart(2,"0")].join("");EXORStorage.writeBlob("KAYITLAR/KUPONLAR/exor-kupon-"+stamp+".png",blob).then(()=>EXORStorage.status("Kupon görseli KAYITLAR/KUPONLAR klasörüne kaydedildi.")).catch(e=>alert("Kupon kaydedilemedi: "+e.message));return;}EXORStorage.status("Kupon PNG dosyası KAYITLAR/KUPONLAR klasörüne kaydediliyor.");
  },"image/png");
 }
 function slipMarkup(){
