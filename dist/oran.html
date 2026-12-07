@@ -924,6 +924,179 @@
   @media(max-width:1050px) { .overview-grid {grid-template-columns:repeat(2,minmax(0,1fr));} .analysis-grid {grid-template-columns:1fr;} }
   @media(max-width:640px) { body {padding:12px;} .card {padding:14px;} .overview-grid {grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;} .overview-card {padding:12px;} .overview-value {font-size:21px;} .main-nav {gap:2px;} .main-nav a {padding:8px 10px;font-size:12px;} }
 
+
+  /* Analiz Özeti — görsel dashboard katmanı (hesaplama/DOM mantığına dokunmaz) */
+  #genelBakis {
+    padding:20px;
+    border-radius:18px;
+    background:linear-gradient(145deg,var(--surface),var(--surface-2));
+    overflow:hidden;
+  }
+  #genelBakis > .card-head {
+    align-items:center;
+    margin-bottom:16px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--border);
+  }
+  #genelBakis > .card-head .card-title {
+    color:var(--text);
+    font-size:14px;
+    font-weight:850;
+    letter-spacing:.09em;
+  }
+  #genelBakis .overview-grid {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+  }
+  #genelBakis .overview-card {
+    position:relative;
+    min-height:112px;
+    padding:17px 18px;
+    overflow:hidden;
+    border-radius:13px;
+    background:linear-gradient(145deg,var(--surface),var(--surface-2));
+    box-shadow:0 5px 16px rgba(15,23,42,.055);
+  }
+  #genelBakis .overview-card::before {
+    content:"";
+    position:absolute;
+    inset:0 auto 0 0;
+    width:4px;
+    background:var(--overview-accent,#4389df);
+  }
+  #genelBakis .overview-card:nth-child(1) { --overview-accent:#4389df; }
+  #genelBakis .overview-card:nth-child(2) { --overview-accent:#25ad7a; }
+  #genelBakis .overview-card:nth-child(3) { --overview-accent:#e6a04d; }
+  #genelBakis .overview-card:nth-child(4) { --overview-accent:#a17be0; }
+  #genelBakis .overview-label { font-size:10px; letter-spacing:.1em; }
+  #genelBakis .overview-value {
+    color:var(--overview-accent);
+    font-size:30px;
+    font-weight:850;
+    letter-spacing:-.045em;
+  }
+  #genelBakis .analysis-grid {
+    grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);
+    gap:13px;
+    margin-top:13px;
+  }
+  #genelBakis .analysis-card,
+  #genelBakis .analysis-detail-card {
+    position:relative;
+    padding:17px;
+    overflow:hidden;
+    border:1px solid var(--border);
+    border-radius:14px;
+    background:linear-gradient(150deg,var(--surface),var(--surface-2));
+    box-shadow:0 5px 16px rgba(15,23,42,.045);
+  }
+  #genelBakis .analysis-card h3,
+  #genelBakis .analysis-detail-card h3 {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:15px;
+    color:var(--muted);
+    font-size:10px;
+    font-weight:850;
+    letter-spacing:.11em;
+  }
+  #genelBakis .analysis-card h3::before,
+  #genelBakis .analysis-detail-card h3::before {
+    content:"";
+    width:7px;
+    height:7px;
+    flex:0 0 7px;
+    border-radius:50%;
+    background:#4389df;
+    box-shadow:0 0 0 4px rgba(67,137,223,.13);
+  }
+  #genelBakis .bar-list { gap:13px; }
+  #genelBakis .bar-row {
+    grid-template-columns:90px minmax(50px,1fr) 78px;
+    gap:10px;
+    font-size:11px;
+  }
+  #genelBakis .bar-track {
+    height:11px;
+    border:0;
+    background:rgba(125,145,170,.14);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.08);
+  }
+  #genelBakis .bar-fill {
+    border-radius:99px;
+    background:linear-gradient(90deg,#367bd4,#58a6f5);
+  }
+  #genelBakis #ovSonucDagilim .bar-row:nth-child(1) .bar-fill { background:linear-gradient(90deg,#2875d2,#55a5fa); }
+  #genelBakis #ovSonucDagilim .bar-row:nth-child(2) .bar-fill { background:linear-gradient(90deg,#69798c,#a4b1bf); }
+  #genelBakis #ovSonucDagilim .bar-row:nth-child(3) .bar-fill { background:linear-gradient(90deg,#c77c3d,#f2aa68); }
+  #genelBakis #ovGolDagilim .bar-fill,
+  #genelBakis #ovKGBilgi .bar-fill { background:linear-gradient(90deg,#23966b,#4bd394); }
+  #genelBakis #ovIYDagilim .bar-fill { background:linear-gradient(90deg,#397fd4,#69b0f4); }
+  #genelBakis .bar-value { font-weight:750; }
+  #genelBakis .score-list { gap:8px; }
+  #genelBakis .score-row {
+    align-items:center;
+    min-height:38px;
+    padding:9px 12px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:rgba(125,145,170,.08);
+  }
+  #genelBakis .score-row strong { color:var(--success); font-size:12px; }
+  #genelBakis .analysis-detail-grid {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:13px;
+    margin-top:13px;
+  }
+  #genelBakis .analysis-detail-card .bar-row {
+    grid-template-columns:100px minmax(35px,1fr) 72px;
+    gap:8px;
+  }
+  #genelBakis .analysis-detail-card[style*="margin-top"] { margin-top:13px !important; }
+  #genelBakis .analysis-detail-note,
+  #genelBakis .analysis-footnote { font-size:10px; line-height:1.55; }
+  #genelBakis .score-matrix td { border-radius:7px; padding:9px 5px; }
+  #genelBakis .score-matrix td.matrix-hot {
+    background:linear-gradient(135deg,rgba(37,99,235,.18),rgba(16,185,129,.18));
+    border-color:var(--primary);
+  }
+  #genelBakis .confidence-row {
+    padding:9px 11px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:rgba(125,145,170,.07);
+  }
+  #genelBakis .odds-band-table { margin-top:8px; }
+  #genelBakis .odds-band-table th { background:var(--surface-2); }
+  body.dark-mode #genelBakis {
+    background:linear-gradient(145deg,#0d1723,#111d2a);
+    border-color:#293847;
+  }
+  body.dark-mode #genelBakis .overview-card,
+  body.dark-mode #genelBakis .analysis-card,
+  body.dark-mode #genelBakis .analysis-detail-card {
+    background:linear-gradient(145deg,#142130,#111b28);
+    border-color:#293a49;
+    box-shadow:0 8px 22px rgba(0,0,0,.16);
+  }
+  body.dark-mode #genelBakis .overview-card { background:linear-gradient(145deg,#172636,#121e2b); }
+  body.dark-mode #genelBakis .bar-track { background:#1b2a38; }
+  body.dark-mode #genelBakis .score-row,
+  body.dark-mode #genelBakis .confidence-row { background:#172533; border-color:#293a49; }
+  @media(max-width:1050px) {
+    #genelBakis .analysis-detail-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @media(max-width:640px) {
+    #genelBakis { padding:13px; border-radius:13px; }
+    #genelBakis .overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #genelBakis .overview-card { min-height:96px; padding:13px; }
+    #genelBakis .overview-value { font-size:24px; }
+    #genelBakis .analysis-detail-grid { grid-template-columns:1fr; }
+    #genelBakis .analysis-card,
+    #genelBakis .analysis-detail-card { padding:13px; }
+  }
+
 </style>
 </head>
 <body>
