@@ -1329,6 +1329,16 @@
   body.dark-mode #arsivTablosu thead tr.archive-filter-row th{background:#111d2a}
   @media(max-width:650px){.archive-actions{width:100%}.archive-actions button{flex:1}}
 
+  /* Match Center ile ortak klavye odak durumu */
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  .archive-filter:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
   /* FIRO terminal palette: consistent accents, readable data and restrained selection states */
   body, body * { font-variant-numeric: tabular-nums; }
   body { background:var(--bg); color:var(--text); }
