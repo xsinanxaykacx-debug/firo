@@ -36,6 +36,19 @@ body.dark-mode .drawer-inner{background:#0F131A;box-shadow:inset 0 5px 12px rgba
 .drawer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .drawer-col{min-width:0;padding:10px;border:1px solid var(--border);border-radius:7px;background:var(--surface)}
 .drawer-col h4{margin:0 0 10px;font-size:10px;letter-spacing:.045em;text-transform:uppercase;color:var(--muted)}
+.market-count{font-size:10px;color:var(--muted);margin:-3px 0 8px}
+.market-group{border:1px solid var(--border);border-radius:6px;margin:0 0 6px;background:var(--surface2);overflow:hidden}
+.market-group summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 9px;cursor:pointer;list-style:none;font-size:11px;font-weight:750}
+.market-group summary::-webkit-details-marker{display:none}
+.market-group summary:after{content:"+";color:var(--muted);font-size:14px}
+.market-group[open] summary:after{content:"−"}
+.market-group summary small{margin-left:auto;color:var(--muted);font-size:9px;font-weight:600;white-space:nowrap}
+.market-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:0 7px 7px}
+.market-option{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:7px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text);font-size:10px;text-align:left}
+.market-option span{overflow-wrap:anywhere;color:var(--muted)}
+.market-option strong{color:var(--primary);font-size:11px;font-variant-numeric:tabular-nums}
+.market-option:hover{border-color:var(--primary)}
+
 .drawer-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px}.drawer-line:last-child{border-bottom:0}
 .drawer-muted{color:var(--muted)}.drawer-value{font-weight:800;font-variant-numeric:tabular-nums}
 .drawer-chip{font-size:10px;border-radius:4px;padding:3px 6px;background:var(--bg);color:var(--muted)}
@@ -163,48 +176,47 @@ function normalizeTeamName(value){
 function parseMatchOddsHtml(html,m){
  const doc=new DOMParser().parseFromString(html,"text/html");
  const markets=[];
- const specs=[
-  [/^ma[cç] sonucu$/i,3,["1","X","2"]],
-  [/^handikap/i,5,["Handikap","H1","HX","H2"]],
-  [/^(?:i?y\s*1[,.]5\s*gol)$/i,2,["Alt","Üst"]],
-  [/^a[üu]\s*1[,.]5\s*gol$/i,2,["Alt","Üst"]],
-  [/^a[üu]\s*2[,.]5\s*gol$/i,2,["Alt","Üst"]],
-  [/^a[üu]\s*3[,.]5\s*gol$/i,2,["Alt","Üst"]],
-  [/^karsilikli gol$/i,2,["Var","Yok"]],
-  [/^i?lk yar[ıi] sonucu$/i,3,["1","X","2"]],
-  [/^çifte [şs]ans$/i,3,["1-X","1-2","X-2"]],
-  [/^toplam gol$/i,4,["0-1","2-3","4-6","7+"]]
- ];
- const norm=s=>String(s||"").toLocaleLowerCase("tr-TR").replace(/ı/g,"i").replace(/ş/g,"s").replace(/ç/g,"c").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ğ/g,"g").replace(/\s+/g," ").trim();
- const isOdd=s=>/^\d+(?:[.,]\d+)?$/.test(String(s||"").trim())&&Number(String(s).replace(",","."))>=1;
- for(const table of doc.querySelectorAll("table.iddaa-ms-h")){
-  const rows=[...table.querySelectorAll("tr")].filter(tr=>!tr.classList.contains("iddaa-tab-alt"));
-  if(rows.length<2)continue;
-  const headers=[...rows[0].querySelectorAll("th,td")].map(td=>(td.innerText||td.textContent||"").replace(/\s+/g," ").trim()).filter(Boolean);
-  const values=rows.slice(1).flatMap(tr=>[...tr.querySelectorAll("th,td")].map(td=>(td.innerText||td.textContent||"").replace(/\s+/g," ").trim()));
-  let cursor=0;
-  for(const header of headers){
-   const name=header.replace(/\s+/g," ").trim();
-   const normalized=norm(name);
-   let spec=specs.find(([re])=>re.test(normalized));
-   if(spec){
-    const [,count,labels]=spec,chunk=values.slice(cursor,cursor+count);cursor+=count;
-    if(normalized.startsWith("handikap")){
-     const handicap=chunk[0]&&!isOdd(chunk[0])?chunk[0]:"";
-     const odds=chunk.slice(handicap?1:0);
-     const outcomeLabels=handicap?["1","X","2","Handikap"]:["H","1","X","2","H"];
-     odds.forEach((value,i)=>{if(isOdd(value))markets.push({name:handicap?"Handikap ("+handicap+")":"Handikap",selection:outcomeLabels[i]||("Seçenek "+(i+1)),odd:Number(String(value).replace(",","." )).toFixed(2)})});
-    }else{
-     chunk.forEach((value,i)=>{if(isOdd(value))markets.push({name,selection:labels[i]||("Seçenek "+(i+1)),odd:Number(String(value).replace(",","." )).toFixed(2)})});
-    }
-    continue;
-   }
-   if(/ilk yar[ıi]\s*\/\s*ma[cç] sonucu/i.test(normalized)){
-    const labels=["1/1","1/X","1/2","X/1","X/X","X/2","2/1","2/X","2/2"];
-    const chunk=values.slice(cursor,cursor+9);cursor+=9;
-    chunk.forEach((value,i)=>{if(isOdd(value))markets.push({name,selection:labels[i],odd:Number(String(value).replace(",","." )).toFixed(2)})});
-    continue;
-   }
+ const clean=node=>(node?.textContent||"").replace(/\s+/g," ").trim();
+ const isOdd=value=>{
+  const normalized=String(value||"").replace(",",".").trim();
+  return /^\d+(?:\.\d+)?$/.test(normalized)&&Number(normalized)>0;
+ };
+ // Maçkolik arşiv yapısı: .md market bloğu, .detail-title başlık,
+ // .sgoutcome-name seçenek adı ve .sgoutcome-value oran değeridir.
+ for(const block of doc.querySelectorAll(".md")){
+  const titleNode=block.querySelector(".detail-title");
+  if(!titleNode)continue;
+  const titleCopy=titleNode.cloneNode(true);
+  titleCopy.querySelectorAll("span,img").forEach(node=>node.remove());
+  const name=clean(titleCopy);
+  if(!name)continue;
+  const options=block.querySelectorAll(".sgoutcome-name");
+  if(!options.length)continue;
+  options.forEach(option=>{
+   const valueNode=option.nextElementSibling?.classList.contains("sgoutcome-value")
+    ?option.nextElementSibling
+    :option.parentElement?.querySelector(".sgoutcome-value");
+   const rawOdd=clean(valueNode?.querySelector("a")||valueNode);
+   if(!isOdd(rawOdd))return;
+   const selection=clean(option);
+   if(selection)markets.push({name,selection,odd:Number(rawOdd.replace(",","." )).toFixed(2)});
+  });
+ }
+ // Alternatif HTML sürümlerinde tablo düzeni kullanılırsa onu da destekle.
+ if(!markets.length){
+  for(const table of doc.querySelectorAll("table.iddaa-ms-h")){
+   const rows=[...table.querySelectorAll("tr")].filter(tr=>!tr.classList.contains("iddaa-tab-alt"));
+   if(rows.length<2)continue;
+   const headers=[...rows[0].querySelectorAll("th,td")].map(clean).filter(Boolean);
+   const values=rows.slice(1).flatMap(tr=>[...tr.querySelectorAll("th,td")].map(clean));
+   let cursor=0;
+   headers.forEach((name,index)=>{
+    const count=index===0?3:2,labels=count===3?["1","X","2"]:["Alt","Üst"];
+    values.slice(cursor,cursor+count).forEach((rawOdd,i)=>{
+     if(isOdd(rawOdd))markets.push({name,selection:labels[i]||("Seçenek "+(i+1)),odd:Number(rawOdd.replace(",","." )).toFixed(2)});
+    });
+    cursor+=count;
+   });
   }
  }
  return {markets,source:"https://arsiv.mackolik.com/Match/Default.aspx?id="+encodeURIComponent(m.id)};
@@ -235,20 +247,29 @@ function renderMatchMarkets(detail,cols,m){
  const {col2}=cols;
  if(!detail.markets.length){
   const note=document.createElement("div");note.className="drawer-muted";note.style.cssText="font-size:10px;margin:6px 0 10px";
-  note.textContent="Maçkolik sayfasında gösterilebilir ek market/oran bulunamadı.";
+  note.textContent="Maçkolik sayfasında gösterilebilir market/oran bulunamadı.";
   col2.append(note);
  }else{
   const grouped=new Map();
   detail.markets.forEach(item=>{if(!grouped.has(item.name))grouped.set(item.name,[]);grouped.get(item.name).push(item)});
-  grouped.forEach((items,name)=>{
-   const h=document.createElement("h4");h.textContent=name;col2.append(h);
-   items.forEach((item,index)=>{
-    const row=document.createElement("div");row.className="drawer-line";
-    const label=document.createElement("span");label.className="drawer-muted";label.textContent=item.selection;
-    const button=document.createElement("button");button.className="drawer-pick";button.textContent=item.odd;
-    button.title="Kupona ekle";button.onclick=()=>togglePick(m,"mackolik:"+name+":"+item.selection,name+" · "+item.selection,item.odd,name);
-    row.append(label,button);col2.append(row);
+  const summary=document.createElement("div");summary.className="market-count";summary.textContent=grouped.size+" market · "+detail.markets.length+" oran";col2.append(summary);
+  grouped.forEach((items,name,index)=>{
+   const group=document.createElement("details");group.className="market-group";
+   if(index===0)group.open=true;
+   const head=document.createElement("summary");
+   const label=document.createElement("span");label.textContent=name;
+   const count=document.createElement("small");count.textContent=items.length+" seçenek";
+   head.append(label,count);group.append(head);
+   const options=document.createElement("div");options.className="market-options";
+   items.forEach(item=>{
+    const pick=document.createElement("button");pick.className="market-option";
+    const selection=document.createElement("span");selection.textContent=item.selection;
+    const odd=document.createElement("strong");odd.textContent=item.odd;
+    pick.append(selection,odd);pick.title="Kupona ekle";
+    pick.onclick=()=>togglePick(m,"mackolik:"+name+":"+item.selection,name+" · "+item.selection,item.odd,name);
+    options.append(pick);
    });
+   group.append(options);col2.append(group);
   });
  }
  const link=document.createElement("a");link.href=detail.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Maçkolik oran sayfasını aç ↗";link.style.cssText="display:inline-block;margin-top:10px;color:var(--primary);font-size:10px;font-weight:700;text-decoration:none";col2.append(link);
