@@ -239,7 +239,10 @@
     display: block;
   }
 
-  .filter-grid-10 {
+  .market-select-cell { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:38px; }
+.market-select-cell label { margin:0; cursor:pointer; }
+.market-select-cell input[type="checkbox"] { width:16px; height:16px; flex:0 0 auto; accent-color:var(--accent,#2563eb); }
+.filter-grid-10 {
     display: grid;
     grid-template-columns: repeat(10, minmax(110px, 1fr));
     gap: 6px;
@@ -1476,78 +1479,70 @@
     </div>
 
     <div class="odds-section">
-      <div class="odds-section-top">
-        <span class="odds-hint">Tik seçilmezse tüm oranlar çekilir; tik seçilirse yalnızca işaretli kutular doldurulur.</span>
-        <div>
-          <button type="button" class="btn-secondary btn-sm" onclick="tumTikleriAyarla(true)">Tümünü Seç</button>
-          <button type="button" class="btn-secondary btn-sm" onclick="tumTikleriAyarla(false)">Seçimi Kaldır</button>
-        </div>
-      </div>
-
       <div class="odds-group-label">İlk Yarı, Maç Sonucu, Toplam Gol, Alt/Üst ve KG</div>
       <div class="odds-grid-11">
-        <div class="odd-cell"><div class="odd-cell-top"><small>İY 1</small><input type="checkbox" class="ref-check" id="chk_IY1"></div><input type="text" id="refIY1"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>İY X</small><input type="checkbox" class="ref-check" id="chk_IYX"></div><input type="text" id="refIYX"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>İY 2</small><input type="checkbox" class="ref-check" id="chk_IY2"></div><input type="text" id="refIY2"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>İY 0.5 Alt</small><input type="checkbox" class="ref-check" id="chk_IY05Alt"></div><input type="text" id="refIY05Alt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>İY 0.5 Üst</small><input type="checkbox" class="ref-check" id="chk_IY05Ust"></div><input type="text" id="refIY05Ust"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>İY 1.5 Alt</small><input type="checkbox" class="ref-check" id="chk_IY15Alt"></div><input type="text" id="refIY15Alt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>İY 1.5 Üst</small><input type="checkbox" class="ref-check" id="chk_IY15Ust"></div><input type="text" id="refIY15Ust"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>MS 1</small><input type="checkbox" class="ref-check" id="chk_MS1"></div><input type="text" id="refMS1"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>MS X</small><input type="checkbox" class="ref-check" id="chk_MSX"></div><input type="text" id="refMSX"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>MS 2</small><input type="checkbox" class="ref-check" id="chk_MS2"></div><input type="text" id="refMS2"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>TGA 0-1</small><input type="checkbox" class="ref-check" id="chk_TGA01"></div><input type="text" id="refTGA01"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 1</small></div><input type="text" id="refIY1"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY X</small></div><input type="text" id="refIYX"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 2</small></div><input type="text" id="refIY2"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 0.5 Alt</small></div><input type="text" id="refIY05Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 0.5 Üst</small></div><input type="text" id="refIY05Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 1.5 Alt</small></div><input type="text" id="refIY15Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 1.5 Üst</small></div><input type="text" id="refIY15Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>MS 1</small></div><input type="text" id="refMS1"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>MS X</small></div><input type="text" id="refMSX"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>MS 2</small></div><input type="text" id="refMS2"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>TGA 0-1</small></div><input type="text" id="refTGA01"></div>
 
-        <div class="odd-cell"><div class="odd-cell-top"><small>TGA 2-3</small><input type="checkbox" class="ref-check" id="chk_TGA23"></div><input type="text" id="refTGA23"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>TGA 4-5</small><input type="checkbox" class="ref-check" id="chk_TGA45"></div><input type="text" id="refTGA45"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>TGA 6+</small><input type="checkbox" class="ref-check" id="chk_TGA6"></div><input type="text" id="refTGA6"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>0.5 Alt</small><input type="checkbox" class="ref-check" id="chk_A05Alt"></div><input type="text" id="refA05Alt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>0.5 Üst</small><input type="checkbox" class="ref-check" id="chk_A05Ust"></div><input type="text" id="refA05Ust"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>4.5 Alt</small><input type="checkbox" class="ref-check" id="chk_A45Alt"></div><input type="text" id="refA45Alt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>4.5 Üst</small><input type="checkbox" class="ref-check" id="chk_A45Ust"></div><input type="text" id="refA45Ust"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>5.5 Alt</small><input type="checkbox" class="ref-check" id="chk_A55Alt"></div><input type="text" id="refA55Alt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>5.5 Üst</small><input type="checkbox" class="ref-check" id="chk_A55Ust"></div><input type="text" id="refA55Ust"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>1.5 Alt</small><input type="checkbox" class="ref-check" id="chk_A15Alt"></div><input type="text" id="refA15Alt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>1.5 Üst</small><input type="checkbox" class="ref-check" id="chk_A15Ust"></div><input type="text" id="refA15Ust"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>2.5 Alt</small><input type="checkbox" class="ref-check" id="chk_A25Alt"></div><input type="text" id="refA25Alt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>2.5 Üst</small><input type="checkbox" class="ref-check" id="chk_A25Ust"></div><input type="text" id="refA25Ust"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>3.5 Alt</small><input type="checkbox" class="ref-check" id="chk_A35Alt"></div><input type="text" id="refA35Alt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>3.5 Üst</small><input type="checkbox" class="ref-check" id="chk_A35Ust"></div><input type="text" id="refA35Ust"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>KG Var</small><input type="checkbox" class="ref-check" id="chk_KGVar"></div><input type="text" id="refKGVar"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>KG Yok</small><input type="checkbox" class="ref-check" id="chk_KGYok"></div><input type="text" id="refKGYok"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>TGA 2-3</small></div><input type="text" id="refTGA23"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>TGA 4-5</small></div><input type="text" id="refTGA45"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>TGA 6+</small></div><input type="text" id="refTGA6"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>0.5 Alt</small></div><input type="text" id="refA05Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>0.5 Üst</small></div><input type="text" id="refA05Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>4.5 Alt</small></div><input type="text" id="refA45Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>4.5 Üst</small></div><input type="text" id="refA45Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>5.5 Alt</small></div><input type="text" id="refA55Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>5.5 Üst</small></div><input type="text" id="refA55Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1.5 Alt</small></div><input type="text" id="refA15Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1.5 Üst</small></div><input type="text" id="refA15Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2.5 Alt</small></div><input type="text" id="refA25Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2.5 Üst</small></div><input type="text" id="refA25Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>3.5 Alt</small></div><input type="text" id="refA35Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>3.5 Üst</small></div><input type="text" id="refA35Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>KG Var</small></div><input type="text" id="refKGVar"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>KG Yok</small></div><input type="text" id="refKGYok"></div>
       </div>
 
       <div class="odds-group-label">İlk Yarı / Maç Sonucu (İY/MS)</div>
       <div class="odds-grid-9">
-        <div class="odd-cell"><div class="odd-cell-top"><small>1/1</small><input type="checkbox" class="ref-check" id="chk_IYMS11"></div><input type="text" id="refIYMS11"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>1/X</small><input type="checkbox" class="ref-check" id="chk_IYMS1X"></div><input type="text" id="refIYMS1X"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>1/2</small><input type="checkbox" class="ref-check" id="chk_IYMS12"></div><input type="text" id="refIYMS12"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>X/1</small><input type="checkbox" class="ref-check" id="chk_IYMSX1"></div><input type="text" id="refIYMSX1"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>X/X</small><input type="checkbox" class="ref-check" id="chk_IYMSXX"></div><input type="text" id="refIYMSXX"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>X/2</small><input type="checkbox" class="ref-check" id="chk_IYMSX2"></div><input type="text" id="refIYMSX2"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>2/1</small><input type="checkbox" class="ref-check" id="chk_IYMS21"></div><input type="text" id="refIYMS21"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>2/X</small><input type="checkbox" class="ref-check" id="chk_IYMS2X"></div><input type="text" id="refIYMS2X"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>2/2</small><input type="checkbox" class="ref-check" id="chk_IYMS22"></div><input type="text" id="refIYMS22"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1/1</small></div><input type="text" id="refIYMS11"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1/X</small></div><input type="text" id="refIYMS1X"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1/2</small></div><input type="text" id="refIYMS12"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X/1</small></div><input type="text" id="refIYMSX1"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X/X</small></div><input type="text" id="refIYMSXX"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X/2</small></div><input type="text" id="refIYMSX2"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2/1</small></div><input type="text" id="refIYMS21"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2/X</small></div><input type="text" id="refIYMS2X"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2/2</small></div><input type="text" id="refIYMS22"></div>
       </div>
 
       <div class="odds-group-label">MS ve 2.5 Alt/Üst</div>
       <div class="odds-grid-6">
-        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 2.5 Alt</small><input type="checkbox" class="ref-check" id="chk_MS25_1Alt"></div><input type="text" id="refMS25_1Alt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 2.5 Alt</small><input type="checkbox" class="ref-check" id="chk_MS25_XAlt"></div><input type="text" id="refMS25_XAlt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 2.5 Alt</small><input type="checkbox" class="ref-check" id="chk_MS25_2Alt"></div><input type="text" id="refMS25_2Alt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 2.5 Üst</small><input type="checkbox" class="ref-check" id="chk_MS25_1Ust"></div><input type="text" id="refMS25_1Ust"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 2.5 Üst</small><input type="checkbox" class="ref-check" id="chk_MS25_XUst"></div><input type="text" id="refMS25_XUst"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 2.5 Üst</small><input type="checkbox" class="ref-check" id="chk_MS25_2Ust"></div><input type="text" id="refMS25_2Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 2.5 Alt</small></div><input type="text" id="refMS25_1Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 2.5 Alt</small></div><input type="text" id="refMS25_XAlt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 2.5 Alt</small></div><input type="text" id="refMS25_2Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 2.5 Üst</small></div><input type="text" id="refMS25_1Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 2.5 Üst</small></div><input type="text" id="refMS25_XUst"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 2.5 Üst</small></div><input type="text" id="refMS25_2Ust"></div>
       </div>
 
       <div class="odds-group-label">MS ve 1.5 Alt/Üst</div>
       <div class="odds-grid-6">
-        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 1.5 Alt</small><input type="checkbox" class="ref-check" id="chk_MS15_1Alt"></div><input type="text" id="refMS15_1Alt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 1.5 Alt</small><input type="checkbox" class="ref-check" id="chk_MS15_XAlt"></div><input type="text" id="refMS15_XAlt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 1.5 Alt</small><input type="checkbox" class="ref-check" id="chk_MS15_2Alt"></div><input type="text" id="refMS15_2Alt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 1.5 Üst</small><input type="checkbox" class="ref-check" id="chk_MS15_1Ust"></div><input type="text" id="refMS15_1Ust"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 1.5 Üst</small><input type="checkbox" class="ref-check" id="chk_MS15_XUst"></div><input type="text" id="refMS15_XUst"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 1.5 Üst</small><input type="checkbox" class="ref-check" id="chk_MS15_2Ust"></div><input type="text" id="refMS15_2Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 1.5 Alt</small></div><input type="text" id="refMS15_1Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 1.5 Alt</small></div><input type="text" id="refMS15_XAlt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 1.5 Alt</small></div><input type="text" id="refMS15_2Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 1.5 Üst</small></div><input type="text" id="refMS15_1Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 1.5 Üst</small></div><input type="text" id="refMS15_XUst"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 1.5 Üst</small></div><input type="text" id="refMS15_2Ust"></div>
       </div>
     </div>
 
@@ -1996,6 +1991,8 @@ function tumKategorileriAcKapat(acik) {
   });
 }
 
+const ORAN_CEKIM_MARKETLERI = [{"label":"İY 1","id":"chk_IY1"},{"label":"İY X","id":"chk_IYX"},{"label":"İY 2","id":"chk_IY2"},{"label":"İY 0.5 Alt","id":"chk_IY05Alt"},{"label":"İY 0.5 Üst","id":"chk_IY05Ust"},{"label":"İY 1.5 Alt","id":"chk_IY15Alt"},{"label":"İY 1.5 Üst","id":"chk_IY15Ust"},{"label":"MS 1","id":"chk_MS1"},{"label":"MS X","id":"chk_MSX"},{"label":"MS 2","id":"chk_MS2"},{"label":"TGA 0-1","id":"chk_TGA01"},{"label":"TGA 2-3","id":"chk_TGA23"},{"label":"TGA 4-5","id":"chk_TGA45"},{"label":"TGA 6+","id":"chk_TGA6"},{"label":"0.5 Alt","id":"chk_A05Alt"},{"label":"0.5 Üst","id":"chk_A05Ust"},{"label":"4.5 Alt","id":"chk_A45Alt"},{"label":"4.5 Üst","id":"chk_A45Ust"},{"label":"5.5 Alt","id":"chk_A55Alt"},{"label":"5.5 Üst","id":"chk_A55Ust"},{"label":"1.5 Alt","id":"chk_A15Alt"},{"label":"1.5 Üst","id":"chk_A15Ust"},{"label":"2.5 Alt","id":"chk_A25Alt"},{"label":"2.5 Üst","id":"chk_A25Ust"},{"label":"3.5 Alt","id":"chk_A35Alt"},{"label":"3.5 Üst","id":"chk_A35Ust"},{"label":"KG Var","id":"chk_KGVar"},{"label":"KG Yok","id":"chk_KGYok"},{"label":"1/1","id":"chk_IYMS11"},{"label":"1/X","id":"chk_IYMS1X"},{"label":"1/2","id":"chk_IYMS12"},{"label":"X/1","id":"chk_IYMSX1"},{"label":"X/X","id":"chk_IYMSXX"},{"label":"X/2","id":"chk_IYMSX2"},{"label":"2/1","id":"chk_IYMS21"},{"label":"2/X","id":"chk_IYMS2X"},{"label":"2/2","id":"chk_IYMS22"},{"label":"1 & 2.5 Alt","id":"chk_MS25_1Alt"},{"label":"X & 2.5 Alt","id":"chk_MS25_XAlt"},{"label":"2 & 2.5 Alt","id":"chk_MS25_2Alt"},{"label":"1 & 2.5 Üst","id":"chk_MS25_1Ust"},{"label":"X & 2.5 Üst","id":"chk_MS25_XUst"},{"label":"2 & 2.5 Üst","id":"chk_MS25_2Ust"},{"label":"1 & 1.5 Alt","id":"chk_MS15_1Alt"},{"label":"X & 1.5 Alt","id":"chk_MS15_XAlt"},{"label":"2 & 1.5 Alt","id":"chk_MS15_2Alt"},{"label":"1 & 1.5 Üst","id":"chk_MS15_1Ust"},{"label":"X & 1.5 Üst","id":"chk_MS15_XUst"},{"label":"2 & 1.5 Üst","id":"chk_MS15_2Ust"}];
+
 function filtreMatrisiniKur(ekBasliklar = []) {
   const container = document.getElementById("filtreKategorileri");
   if (!container) return;
@@ -2052,6 +2049,7 @@ function filtreMatrisiniKur(ekBasliklar = []) {
   }
 
   const kategoriListesi = [
+    { key: "market_secim", baslik: "0. Maçkolik'ten Çekilecek Oranlar", kutular: ORAN_CEKIM_MARKETLERI.map(m => ({ type: "market-check", label: m.label, id: m.id })) },
     { key: "meta", baslik: "1. Maç Metası (Tarih, Sezon, Lig, Takımlar)", kutular: metaKutular },
     { key: "iy", baslik: "2. İlk Yarı (İY)", kutular: gruplar.iy },
     { key: "ms", baslik: "3. Maç Sonu (MS)", kutular: gruplar.ms },
@@ -2065,6 +2063,12 @@ function filtreMatrisiniKur(ekBasliklar = []) {
   container.innerHTML = kategoriListesi.map(kat => {
     const isOpen = Boolean(KATEGORI_ACIK_DURUM[kat.key]);
     const cellsHtml = kat.kutular.map(cfg => {
+      if (cfg.type === "market-check") {
+        return `<div class="fcell market-select-cell">
+          <label for="${cfg.id}" title="${cfg.label}">${cfg.label}</label>
+          <input type="checkbox" class="ref-check market-fetch-check" id="${cfg.id}" aria-label="${cfg.label} oranını çek">
+        </div>`;
+      }
       if (cfg.type === "date-range") {
         return `<div class="fcell fcell-date-range">
           <label title="${cfg.label}">${cfg.label}</label>
@@ -3115,7 +3119,7 @@ async function mackolikBultenMaciniSec(match, button, options = {}) {
     const activeRefChecks = new Set(activePreset && Array.isArray(activePreset.refChecks) ? activePreset.refChecks : []);
     if(window.FIRO_TOPLU_ANALIZ_AKTIF) {
       const checked=Array.from(document.querySelectorAll(".ref-check:checked")).map(box=>box.id.replace(/^chk_/,""));
-      window.FIRO_TOPLU_FILTR_KEYS=checked.length?checked:null;
+      window.FIRO_TOPLU_FILTR_KEYS=null;
     }
     for (const [key, inputId] of Object.entries(fallback)) {
       const check = document.getElementById("chk_" + inputId);
@@ -3124,7 +3128,7 @@ async function mackolikBultenMaciniSec(match, button, options = {}) {
       // Bülten oranları, referans filtresinde seçili olmasa da tüm-market önerilerinde kullanılabilir.
       if (input && !input.value && match.odds[key]) input.value = match.odds[key];
       // Toplu analizde mevcut seçimleri değiştirme; bu oranlar sadece öneri havuzuna eklenir.
-      if (!window.FIRO_TOPLU_ANALIZ_AKTIF && allowedByPreset && input && input.value && check) check.checked = true;
+      
     }
 
     document.getElementById("refEvSahibi").value = match.home;
