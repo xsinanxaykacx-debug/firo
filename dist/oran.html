@@ -1379,6 +1379,9 @@
 
 /* EXOR: Bülten içindeki oran giriş kutularını arayüzden kaldır; analiz için DOM alanlarını koru. */
 #bulten .odds-section{display:none!important}
+.filter-bulk-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:8px}
+.filter-bulk-tools button{min-width:130px}
+@media(max-width:560px){.filter-bulk-tools button{flex:1;min-width:0}}
 #filtreKategorileri .market-select-cell{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px}
 #filtreKategorileri .market-select-cell label{cursor:pointer;flex:1}
 #filtreKategorileri .fcell-label-row{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;min-width:0}
@@ -1450,6 +1453,11 @@
       <h2 class="card-title">Filtreler · Arşiv Marketleri</h2>
     </div>
 
+    <div class="filter-bulk-tools" role="group" aria-label="Market tikleri toplu işlemleri">
+      <button type="button" class="btn-primary btn-sm" onclick="tumMarketTikleriniSec()">Hepsini Seç</button>
+      <button type="button" class="btn-secondary btn-sm" onclick="tumMarketTikleriniTemizle()">Hepsini Temizle</button>
+      <button type="button" class="btn-secondary btn-sm" onclick="isaretliMarketleriTemizle()">İşaretlileri Temizle</button>
+    </div>
     <div id="filtreKategorileri" class="accordion-list"></div>
     <div class="saved-filter-tools">
       <input type="text" id="savedFilterName" maxlength="48" placeholder="Filtre adı (örn. KG + 2,5 Üst)" aria-label="Kayıtlı filtre adı">
@@ -2531,7 +2539,24 @@ function referansOzetGoster(ozet) {
 }
 
 function tumTikleriAyarla(durum) {
-  document.querySelectorAll(".ref-check").forEach(cb => { cb.checked = durum; });
+  document.querySelectorAll("#filtreKategorileri .ref-check").forEach(cb => { cb.checked = durum; });
+}
+
+function tumMarketTikleriniSec() {
+  tumTikleriAyarla(true);
+}
+
+function tumMarketTikleriniTemizle() {
+  tumTikleriAyarla(false);
+}
+
+function isaretliMarketleriTemizle() {
+  document.querySelectorAll("#filtreKategorileri .ref-check:checked").forEach(cb => {
+    const cell = cb.closest(".fcell");
+    const valueInput = cell?.querySelector('input[type="text"]');
+    if (valueInput) valueInput.value = "";
+    cb.checked = false;
+  });
 }
 
 function ustFiltreleriTemizle() {
