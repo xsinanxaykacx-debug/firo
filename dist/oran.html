@@ -2923,7 +2923,12 @@ async function mackolikSecilenleriTopluAnalizEt() {
         };
       }).filter(item => item.currentOdds !== null && Number.isFinite(Number(item.currentOdds)) && Number(item.currentOdds) > 1 && Number.isFinite(item.percent));
 
-      const topFive = recommendations.slice().sort(guvenSiralamasi).slice(0,5);
+      const topFive = recommendations.slice().sort((a,b) =>
+        wilsonAltSiniri(b)-wilsonAltSiniri(a) ||
+        Number(b.percent)-Number(a.percent) ||
+        Number(b.count)-Number(a.count) ||
+        Number(b.hits)-Number(a.hits)
+      ).slice(0,5);
       if (!recommendations.length) {
         results.push({ match, failed: true, reason: "Güncel oranı bulunan ve geçerli tarihsel sonucu olan uygun market bulunamadı.", recommendations: [], allRecommendations: [] });
       } else {
