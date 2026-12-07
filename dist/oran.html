@@ -1211,9 +1211,9 @@
     border-radius:99px;
     background:linear-gradient(90deg,#3984d8,#68aff1);
   }
-  #marketAnalysisCards .market-analysis-fill.is-high { background:linear-gradient(90deg,#2996FF,#66BFFF); }
-  #marketAnalysisCards .market-analysis-fill.is-mid { background:linear-gradient(90deg,#397fd4,#70b6f5); }
-  #marketAnalysisCards .market-analysis-fill.is-low { background:linear-gradient(90deg,#c66a70,#e8959b); }
+  #marketAnalysisCards .market-analysis-fill.market-outcome-1 { background:linear-gradient(90deg,#16803C,#4ADE80); }
+  #marketAnalysisCards .market-analysis-fill.market-outcome-2 { background:linear-gradient(90deg,#D97706,#FDBA74); }
+  #marketAnalysisCards .market-analysis-fill.market-outcome-3 { background:linear-gradient(90deg,#007FFF,#66BFFF); }
   #marketAnalysisCards .market-analysis-value {
     font-weight:800;
     color:var(--text);
@@ -3514,12 +3514,12 @@ async function eslestir(matchContext = null) {
             diag.appendChild(document.createElement("div")).textContent="Seçilen "+market.aktifKeys.length+" oranın tamamı birlikte eşleşme: "+fmt(market.matched);
             card.appendChild(diag);          }
         }else{
-          for(const outcome of market.outcomes){
+          for(const [outcomeIndex,outcome] of market.outcomes.entries()){
             const n=counts.get(outcome)||0,percent=n/valid*100;
             const line=document.createElement("div");line.className="market-analysis-row";
             const label=document.createElement("strong");label.className="market-analysis-label";label.textContent=outcome;
             const track=document.createElement("div");track.className="market-analysis-track";
-            const fill=document.createElement("div");fill.className="market-analysis-fill "+(percent>=60?"is-high":percent>=30?"is-mid":"is-low");fill.style.width=percent.toFixed(2)+"%";track.appendChild(fill);
+            const fill=document.createElement("div");fill.className="market-analysis-fill market-outcome-"+((outcomeIndex%3)+1);fill.style.width=percent.toFixed(2)+"%";track.appendChild(fill);
             const value=document.createElement("span");value.className="market-analysis-value";value.textContent=fmt(n)+" · %"+percent.toFixed(1).replace(".",",")+(noVig&&noVig.has(outcome)?" · Marjsız %"+noVig.get(outcome).toFixed(1).replace(".",","):"");
             line.append(label,track,value);card.appendChild(line);
           }
