@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<title>EXOR | Excel Oran Analizi</title>
+<title>EXOR | Tüm Arşiv ve Analiz</title>
 <style>
   :root {
     /* 60-30-10: kırık beyaz / buz beyazı / elektrik zümrüt */
@@ -1374,20 +1374,19 @@
   </header>
 
   <nav class="main-nav" aria-label="Ana gezinme">
-    <a href="oran-merkezi.html">Oran Merkezi</a>
-    <a href="#filtrePaneli">Oran & Filtreler</a>
-    <a href="#macSonuclari">Geçmiş Maçlar</a>
     <a href="#arsivTablosu">Tüm Arşiv</a>
-    <a href="#genelBakis">Genel Bakış</a>
-    <a href="#analizPaneli">Maç Analizi</a>
-    <a href="kullanim-kilavuzu.html">Kullanım Kılavuzu</a>
+    <a href="#bulten">Bülten</a>
+    <a href="#filtrePaneli">Filtreler</a>
+    <a href="#macSonuclari">Analiz</a>
+    <a href="oran-merkezi.html">Maç Merkezi</a>
+    <a href="kullanim-kilavuzu.html#sss">SSS</a>
   </nav>
 
 
 
   <section class="card" id="filtrePaneli">
     <div class="card-head">
-      <h2 class="card-title">Filtre Seç</h2>
+      <h2 class="card-title">Filtreler · Arşiv Marketleri</h2>
     </div>
 
     <div id="filtreKategorileri" class="accordion-list"></div>
@@ -1401,9 +1400,9 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card" id="bulten">
     <div class="card-head">
-      <h2 class="card-title">Referans Oranlar ve Eşleştirme</h2>
+      <h2 class="card-title">Bülten</h2>
     </div>
 
     <div class="bulletin-toolbar">
@@ -1428,7 +1427,7 @@
       <button type="button" class="btn-primary" id="bulkAnalyzeBtn" onclick="mackolikSecilenleriTopluAnalizEt()" disabled>Seçilenleri Toplu Analiz Et</button>
       <span class="bulk-status" id="bulkStatus">0 maç seçildi · En fazla 25 maç</span>
     </div>
-    <section id="bulkRecommendations" class="recommendation-panel bulk-results" style="display:none" aria-live="polite"></section>
+    <div id="tekliAnaliz" class="section-anchor" aria-hidden="true"></div>
     <div class="ref-toolbar">
       <input type="text" id="url" placeholder="https://arsiv.mackolik.com/Match/Default.aspx?id=4550622 gibi Maçkolik maç linkini yapıştırın">
       <button type="button" class="btn-primary" onclick="referansCek()">Mackolik'ten Çek</button>
@@ -1517,6 +1516,7 @@
       </div>
     </div>
 
+    <div class="analysis-section-label">Tek Maç Analizi</div>
     <div class="action-bar">
       <div class="action-left">
         <button type="button" class="btn-primary" onclick="eslestir()">Analiz Eşleştir</button>
@@ -1528,7 +1528,7 @@
 
   <section class="card" id="macSonuclari">
     <div class="card-head">
-      <h2 class="card-title">Eşleşen Maçlar <span id="sayac" style="font-weight:500; text-transform:none; letter-spacing:0;"></span></h2>
+      <h2 class="card-title">Analiz Sonuçları · Eşleşen Maçlar <span id="sayac" style="font-weight:500; text-transform:none; letter-spacing:0;"></span></h2>
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <div class="color-legend">
           <span class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span></span>
@@ -1541,6 +1541,7 @@
       </div>
     </div>
 
+    <section id="bulkRecommendations" class="recommendation-panel bulk-results" style="display:none" aria-live="polite"></section>
     <div id="veriKapsami" class="analysis-extra" style="display:none;"></div>
     <div id="oranFrekans" class="analysis-extra" style="display:none;"></div>
     <section id="matchRecommendations" class="recommendation-panel" style="display:none;" aria-live="polite"></section>
