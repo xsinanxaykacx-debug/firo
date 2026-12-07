@@ -5200,15 +5200,16 @@ function oddsSave(){
 let qualityIssues=[];
 function qualityRun(){
  const rows=archive(),seen=new Map(),issues=[];let missingScore=0,badScore=0,missingTeams=0,missingDate=0,invalidOdds=0;
+ const add=(type,r,detail)=>issues.push({type,row:r,detail});
  for(const r of rows){
-  const k=teamKey(r);if(seen.has(k))issues.push({type:"Muhtemel tekrar",row:r,detail:"Aynı tarih/takım/lig anahtarı daha önce görüldü."});else seen.set(k,1);
-  if(!String(r["Tarih"]||"").trim())missingDate++;
-  if(!String(r["Ev Sahibi"]||"").trim()||!String(r["Deplasman"]||"").trim())missingTeams++;
-  if(!String(r["Skor"]||"").trim())missingScore++;else if(!score(r["Skor"]))badScore++;
-  for(const [k,v] of Object.entries(r)){if(/oran/i.test(k)&&String(v??"").trim()){const n=Number(String(v).replace(",","."));if(!Number.isFinite(n)||n<=1)invalidOdds++;}}
+  const k=teamKey(r);if(seen.has(k))add("Muhtemel tekrar",r,"Aynı tarih/takım/lig anahtarı daha önce görüldü.");else seen.set(k,1);
+  if(!String(r["Tarih"]||"").trim()){missingDate++;add("Eksik tarih",r,"Tarih alanı boş.");}
+  if(!String(r["Ev Sahibi"]||"").trim()||!String(r["Deplasman"]||"").trim()){missingTeams++;add("Eksik takım",r,"Ev sahibi veya deplasman alanı boş.");}
+  if(!String(r["Skor"]||"").trim()){missingScore++;add("Skorsuz kayıt",r,"Maç sonu skoru boş.");}else if(!score(r["Skor"])){badScore++;add("Hatalı skor",r,"Skor alanı X-Y biçiminde değil.");}
+  for(const [col,value] of Object.entries(r)){if(/oran/i.test(col)&&String(value??"").trim()){const n=Number(String(value).replace(",","."));if(!Number.isFinite(n)||n<=1){invalidOdds++;add("Geçersiz oran",r,col+" alanındaki değer 1'den büyük sayısal oran değil: "+value);}}}
  }
  qualityIssues=issues;
- const out=document.getElementById("exorQualityOut");out.textContent="Taranan: "+fmt(rows.length)+" · Muhtemel tekrar: "+fmt(issues.length)+" · Skorsuz: "+fmt(missingScore)+" · Hatalı skor: "+fmt(badScore)+" · Eksik takım: "+fmt(missingTeams)+" · Eksik tarih: "+fmt(missingDate)+" · Geçersiz oran hücresi: "+fmt(invalidOdds)+". Tekrar kontrolü tarih+lig+ev+dep alanlarıyla yapılır; kesin mükerrer kararı değildir.";
+ const out=document.getElementById("exorQualityOut");out.textContent="Taranan: "+fmt(rows.length)+" · Bulgu: "+fmt(issues.length)+" · Muhtemel tekrar: "+fmt(seen.size?issues.filter(x=>x.type==="Muhtemel tekrar").length:0)+" · Skorsuz: "+fmt(missingScore)+" · Hatalı skor: "+fmt(badScore)+" · Eksik takım: "+fmt(missingTeams)+" · Eksik tarih: "+fmt(missingDate)+" · Geçersiz oran hücresi: "+fmt(invalidOdds)+". Tekrar kontrolü tarih+lig+ev+dep alanlarıyla yapılır; kesin mükerrer kararı değildir. Bulgular CSV olarak dışa aktarılabilir.";
 }
 function qualityCsv(){const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const rows=[["Hata","Tarih","Lig","Ev Sahibi","Deplasman","Skor","Açıklama"],...qualityIssues.map(x=>[x.type,x.row["Tarih"],x.row["Lig/Sezon"],x.row["Ev Sahibi"],x.row["Deplasman"],x.row["Skor"],x.detail])];download("exor_veri_kalite_kontrolu.csv","\uFEFF"+rows.map(r=>r.map(q).join(";")).join("\r\n"),"text/csv;charset=utf-8");}
 function venueReport(){
