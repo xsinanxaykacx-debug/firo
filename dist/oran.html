@@ -1329,6 +1329,15 @@
   body.dark-mode #arsivTablosu thead tr.archive-filter-row th{background:#111d2a}
   @media(max-width:650px){.archive-actions{width:100%}.archive-actions button{flex:1}}
 
+  /* Özet ve analiz kartlarını Match Center panel geometrisiyle eşitle */
+  .overview-card,
+  .analysis-card {
+    border-radius: var(--r-lg);
+    border-color: var(--border);
+    box-shadow: var(--shadow);
+  }
+  #genelBakis .overview-card { border-radius: var(--r-lg); }
+
   /* Match Center ile ortak klavye odak durumu */
   button:focus-visible,
   input:focus-visible,
