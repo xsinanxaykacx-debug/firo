@@ -3064,7 +3064,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
             noVigPercent:null,matchLevel:cohort.matchedCount,selectedCount:cohort.selectedCount,cohortMatchCount:cohort.matchCount
           };
         };
-        const valid=item=>item.currentOdds!==null&&Number.isFinite(Number(item.currentOdds))&&Number(item.currentOdds)>1&&Number.isFinite(item.percent);
+        const valid=item=>Number.isFinite(Number(item.percent))&&Number.isFinite(Number(item.count))&&Number(item.count)>0;
         return {
           matchedCount:cohort.matchedCount,selectedCount:cohort.selectedCount,matchCount:cohort.matchCount,
           recommendations:cohort.recommendations.map(convert).filter(valid),
