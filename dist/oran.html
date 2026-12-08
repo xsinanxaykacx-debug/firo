@@ -4359,7 +4359,7 @@ async function eslestir(matchContext = null) {
           for(const market of (cohort.marketStats||[]))for(const outcome of market.outcomes){
             allRecommendations.push({market:market.title,choice:outcome.outcome,percent:outcome.percent,count:outcome.valid,hits:outcome.hits,
               currentOdds:mackolikTopluOranOku(market.title,outcome.outcome),
-              method:(cohort.marketTitle||"Market")+" · "+cohort.subset.length+"/"+selectedKeys.filter(key=>grupByKey.get(key)?.id===cohort.marketId).length+" oran eşleşmesi · "+cohort.method,
+              method:(cohort.marketTitle||"Market")+" · "+cohort.subset.length+"/"+marketSelectedCount+" oran eşleşmesi · "+cohort.method,
               type:"Market bazlı",matchLevel:cohort.subset.length,selectedCount:marketSelectedCount,cohortMatchCount:cohort.matchCount,noVigPercent:null});
           }
           const best=allRecommendations.reduce((winner,item)=>{
