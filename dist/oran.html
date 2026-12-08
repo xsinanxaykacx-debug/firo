@@ -3071,7 +3071,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
         return {
           matchedCount:cohort.matchedCount,selectedCount:cohort.selectedCount,matchCount:cohort.matchCount,
           subset:Array.isArray(cohort.subset)?cohort.subset.slice():[],
-          scope:cohort.scope||"market",marketId:cohort.marketId||"",marketTitle:cohort.marketTitle||"",
+          scope:cohort.scope||"market",marketId:cohort.marketId||"",marketTitle:cohort.marketTitle||"",marketChoice:cohort.marketChoice||"",
           jointEligible:cohort.jointEligible!==false,
           validCount:Number(cohort.validCount)||0,jointHits:Number(cohort.jointHits)||0,jointPercent:Number(cohort.jointPercent)||0,
           recommendations:(Array.isArray(cohort.recommendations)?cohort.recommendations:[]).map(convert).filter(valid),
@@ -3153,7 +3153,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
           totalCohorts++;
           const cohortCard=document.createElement("div");cohortCard.className="bulk-cohort-card";
           const cohortHeading=document.createElement("div");cohortHeading.className="bulk-cohort-heading";
-          cohortHeading.textContent=(cohort.scope==="joint"?"Tüm seçili marketler":(cohort.marketTitle||"Market")+" · "+cohort.subset.length+" seçili oran")+" · "+cohort.matchCount.toLocaleString("tr-TR")+" geçmiş maç";
+          cohortHeading.textContent=(cohort.scope==="joint"?"Tüm seçili marketler":(cohort.marketTitle||"Market")+" · "+(cohort.marketChoice||cohort.subset.length+" seçili oran"))+" · "+cohort.matchCount.toLocaleString("tr-TR")+" geçmiş maç";
           cohortCard.appendChild(cohortHeading);
           if(cohort.scope==="joint"&&cohort.jointEligible&&cohort.subset.length>1&&cohort.validCount>0){
             const joint=document.createElement("div");joint.className="recommendation-meta";
@@ -4108,33 +4108,26 @@ async function eslestir(matchContext = null) {
     };
     const kademeliLimitAsildi=false;
     if(window.FIRO_TOPLU_ANALIZ_AKTIF){
-      // Toplu analizde her market tek karttır: aynı markette seçilmiş oranların tamamı birlikte eşleştirilir.
-      // Böylece MS 1/X/2 gibi aynı markete ait oranlar ayrı ayrı tekrar kart üretmez.
-      const marketKeys=new Map();
+      // Toplu analizde her seçili oran kendi başına eşleştirilir.
+      // Aynı marketteki 1/X/2 veya Alt/Üst gibi alternatifler asla birbirleriyle kesiştirilmez.
+      const marketByKey=new Map();
       for(const key of aktifKeys){
         const market=grupByKey.get(key);
-        if(!market)continue;
-        if(!marketKeys.has(market.id))marketKeys.set(market.id,{market,keys:[]});
-        marketKeys.get(market.id).keys.push(key);
+        const index=oranIndeksleri.get(key);
+        if(!market||!index)continue;
+        const result=kayitSonucuOlustur([key],index.exact,index.near);
+        if(!result)continue;
+        result.scope="market";
+        result.marketId=market.id;
+        result.marketTitle=market.title;
+        result.marketChoice=beklenenSonuc(key);
+        kademeliSonuclar.push(result);
+        marketByKey.set(key,market.id);
       }
-      for(const {market,keys} of marketKeys.values()){
-        let exactSet=null,nearSet=null;
-        for(const key of keys){
-          const index=oranIndeksleri.get(key);
-          if(!index){exactSet=new Set();nearSet=new Set();break;}
-          exactSet=kesisim(exactSet,index.exact);
-          nearSet=kesisim(nearSet,index.near);
-        }
-        const result=kayitSonucuOlustur(keys,exactSet||new Set(),nearSet||new Set());
-        if(result){
-          result.scope="market";
-          result.marketId=market.id;
-          result.marketTitle=market.title;
-          kademeliSonuclar.push(result);
-        }
-      }
-      // Ayrıca tüm seçili marketlerin ortak tarihsel eşleşmesini tek bir kartta ara.
-      if(aktifKeys.length>1){
+      // Ortak eşleşme yalnızca seçilen oranlar farklı marketlere aitse anlamlıdır.
+      // Aynı marketteki zıt sonuçlar (MS 1/X/2 gibi) ortak havuzda birleştirilmez.
+      const uniqueMarketSelection=aktifKeys.length>1&&new Set(aktifKeys.map(key=>marketByKey.get(key)).filter(Boolean)).size===aktifKeys.length;
+      if(uniqueMarketSelection){
         let exactSet=null,nearSet=null;
         for(const key of aktifKeys){
           const index=oranIndeksleri.get(key);
@@ -4364,7 +4357,7 @@ async function eslestir(matchContext = null) {
               method:(cohort.scope==="joint"?"Tüm seçili marketlerin ortak eşleşmesi":(cohort.marketTitle||"Market")+" bazlı eşleşme")+" · "+cohort.method,
               type:cohort.scope==="joint"?"Tüm marketler":"Market bazlı",matchLevel:cohort.subset.length,selectedCount:selectedKeys.length,cohortMatchCount:cohort.matchCount,noVigPercent:null});
           }
-          return {scope:cohort.scope||"market",marketId:cohort.marketId||"",marketTitle:cohort.marketTitle||"",
+          return {scope:cohort.scope||"market",marketId:cohort.marketId||"",marketTitle:cohort.marketTitle||"",marketChoice:cohort.marketChoice||"",
             jointEligible:cohort.jointEligible!==false,matchedCount:cohort.subset.length,selectedCount:selectedKeys.length,matchCount:cohort.matchCount,
             validCount:cohort.validCount,jointHits:cohort.jointHits,jointPercent:cohort.jointPercent,
             subset:cohort.subset.slice(),recommendations:allRecommendations,allRecommendations};
