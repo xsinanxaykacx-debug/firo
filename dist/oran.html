@@ -4350,6 +4350,16 @@ async function eslestir(matchContext = null) {
         const pay=z*Math.sqrt((p*(1-p)/toplam)+(z2/(4*toplam*toplam)))/den;
         return [Math.max(0,merkez-pay)*100,Math.min(1,merkez+pay)*100];
       };
+      // Bu fonksiyon onerileriOlustur kapsaminda tanımlanır; toplu analizdeki
+      // market kombinasyonlarının sıralaması için ayrıca yerel Wilson hesabı gerekir.
+      const wilsonAltSiniri=item=>{
+        const toplam=Number(item?.count),isabet=Number(item?.hits);
+        if(!Number.isFinite(toplam)||toplam<=0||!Number.isFinite(isabet)||isabet<0||isabet>toplam)return 0;
+        const z=1.96,z2=z*z,p=isabet/toplam,den=1+z2/toplam;
+        const merkez=p+z2/(2*toplam);
+        const pay=z*Math.sqrt((p*(1-p)/toplam)+(z2/(4*toplam*toplam)));
+        return Math.max(0,((merkez-pay)/den)*100);
+      };
       if(window.FIRO_TOPLU_ANALIZ_AKTIF) {
         const selectedKeys=aktifKeys.filter(key=>!Array.isArray(window.FIRO_TOPLU_FILTR_KEYS)||window.FIRO_TOPLU_FILTR_KEYS.includes(key));
         const bulkCohorts=kademeliSonuclar.filter(cohort=>cohort.subset.every(key=>selectedKeys.includes(key))&&cohort.scope==="market");
