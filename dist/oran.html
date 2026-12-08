@@ -877,6 +877,11 @@
   .bulk-match-vs { color:var(--muted); font-size:9px; font-weight:700; letter-spacing:.08em; }
   .bulk-picks-list { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:center; gap:4px; min-width:0; }
   .bulk-pick-row { display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:5px; min-width:0; min-height:30px; padding:4px 6px; border:1px solid var(--border); border-radius:6px; background:var(--surface-2); font-size:9px; line-height:1.1; white-space:nowrap; }
+  .bulk-pick-quality { flex:0 0 auto; padding:2px 4px; border:1px solid var(--border-strong); border-radius:4px; color:var(--muted); background:var(--surface); font-size:8px; line-height:1.1; white-space:nowrap; }
+  .bulk-pick-quality.quality-insufficient,.bulk-pick-quality.quality-low { color:#B45309; border-color:rgba(217,119,6,.4); background:rgba(217,119,6,.08); }
+  .bulk-pick-quality.quality-medium { color:#64748B; }
+  .bulk-pick-quality.quality-good { color:#087F5B; border-color:rgba(5,150,105,.35); background:rgba(5,150,105,.08); }
+  .bulk-pick-quality.quality-strong { color:#1D4ED8; border-color:rgba(37,99,235,.35); background:rgba(37,99,235,.08); }
   .bulk-pick-market { display:inline; min-width:0; overflow:hidden; color:var(--muted); font-size:9px; font-weight:400; text-overflow:ellipsis; white-space:nowrap; }
   .bulk-pick-choice { flex:0 0 auto; color:var(--text); font-size:10px; font-weight:400; white-space:nowrap; }
   .bulk-pick-bottom { display:flex; align-items:center; gap:5px; min-width:0; margin:0 0 0 auto; padding:0; border:0; }
