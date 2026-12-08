@@ -3026,7 +3026,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
   heading.textContent="Toplu Analiz – Eşleşme Sayısına Göre Market Tercihleri";
   const subtitle=document.createElement("div");
   subtitle.className="recommendation-subtitle";
-  subtitle.textContent="Seçilen oranlar geçmiş maçları 5/5, 4/5, 3/5… şeklinde gruplar. Her grubun bütün marketleri yalnızca o gruptaki maçlar üzerinden analiz edilir; her markette en güçlü tercih gösterilir.";
+  subtitle.textContent="Her seçili market/oran ayrı ayrı analiz edilir. Ayrıca yalnızca seçilen oranların tamamının aynı tarihsel maçta eşleşmesi aranır; ara kombinasyonlar üretilmez.";
   head.append(heading,subtitle);
   output.appendChild(head);
 
@@ -3986,7 +3986,8 @@ async function eslestir(matchContext = null) {
       ortakPanel.style.display="block";
     }else if(ortakPanel){ortakPanel.style.display="none";ortakPanel.replaceChildren();}
 
-    // Kademeli çapraz oran eşleşmesi: girilen bütün market/oran alanlarının tüm alt kümeleri.
+    // Toplu analizde yalnızca her seçili oran tek başına ve seçilen oranların tamamı birlikte aranır.
+    // Tekli analizde mevcut tüm alt küme/kademeli analiz davranışı korunur.
     const kademeliPanel=document.createElement("section");
     kademeliPanel.id="steppedOddsAnalysis";
     kademeliPanel.className="recommendation-panel";
@@ -4095,7 +4096,30 @@ async function eslestir(matchContext = null) {
       }
     };
     const kademeliLimitAsildi=false;
-    altKombinasyonlariTara(0,[],null,null);
+    if(window.FIRO_TOPLU_ANALIZ_AKTIF){
+      // Her seçili oranı bağımsız analiz et; toplu analizde ara kombinasyonları üretme.
+      for(const key of aktifKeys){
+        const index=oranIndeksleri.get(key);
+        if(!index)continue;
+        const result=kayitSonucuOlustur([key],index.exact,index.near);
+        if(result)kademeliSonuclar.push(result);
+      }
+      // Ayrıca yalnızca kullanıcının seçtiği oranların tamamının ortak eşleşmesini ara.
+      if(aktifKeys.length>1){
+        let exactSet=null,nearSet=null;
+        for(const key of aktifKeys){
+          const index=oranIndeksleri.get(key);
+          if(!index){exactSet=new Set();nearSet=new Set();break;}
+          exactSet=kesisim(exactSet,index.exact);
+          nearSet=kesisim(nearSet,index.near);
+        }
+        const combined=kayitSonucuOlustur(aktifKeys,exactSet||new Set(),nearSet||new Set());
+        if(combined)kademeliSonuclar.push(combined);
+      }
+    }else{
+      // Tekli analizde mevcut kademeli tüm alt kombinasyon mantığı aynen devam eder.
+      altKombinasyonlariTara(0,[],null,null);
+    }
     kademeliSonuclar.sort((a,b)=>b.subset.length-a.subset.length||b.matchCount-a.matchCount);
     if(kademeliSonuclar.length){
       const storageKey="firo_kademeli_oran_analizleri_v1";
@@ -4302,7 +4326,7 @@ async function eslestir(matchContext = null) {
       };
       if(window.FIRO_TOPLU_ANALIZ_AKTIF) {
         const selectedKeys=aktifKeys.filter(key=>!Array.isArray(window.FIRO_TOPLU_FILTR_KEYS)||window.FIRO_TOPLU_FILTR_KEYS.includes(key));
-        const bulkCohorts=kademeliSonuclar.filter(cohort=>cohort.subset.every(key=>selectedKeys.includes(key)));
+        const bulkCohorts=kademeliSonuclar.filter(cohort=>cohort.subset.every(key=>selectedKeys.includes(key))&&(cohort.subset.length===1||cohort.subset.length===selectedKeys.length));
         const cohortGroups=bulkCohorts.map(cohort=>{
           const allRecommendations=[];
           for(const market of (cohort.marketStats||[]))for(const outcome of market.outcomes){
