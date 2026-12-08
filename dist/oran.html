@@ -3071,6 +3071,8 @@ async function mackolikSecilenleriTopluAnalizEt() {
         return {
           matchedCount:cohort.matchedCount,selectedCount:cohort.selectedCount,matchCount:cohort.matchCount,
           subset:Array.isArray(cohort.subset)?cohort.subset.slice():[],
+          scope:cohort.scope||"market",marketId:cohort.marketId||"",marketTitle:cohort.marketTitle||"",
+          jointEligible:cohort.jointEligible!==false,
           validCount:Number(cohort.validCount)||0,jointHits:Number(cohort.jointHits)||0,jointPercent:Number(cohort.jointPercent)||0,
           recommendations:(Array.isArray(cohort.recommendations)?cohort.recommendations:[]).map(convert).filter(valid),
           allRecommendations:(Array.isArray(cohort.allRecommendations)?cohort.allRecommendations:[]).map(convert).filter(valid)
@@ -3151,9 +3153,9 @@ async function mackolikSecilenleriTopluAnalizEt() {
           totalCohorts++;
           const cohortCard=document.createElement("div");cohortCard.className="bulk-cohort-card";
           const cohortHeading=document.createElement("div");cohortHeading.className="bulk-cohort-heading";
-          cohortHeading.textContent=cohort.matchedCount+"/"+cohort.selectedCount+" oran eşleşmesi · "+cohort.matchCount.toLocaleString("tr-TR")+" geçmiş maç";
+          cohortHeading.textContent=(cohort.scope==="joint"?"Tüm seçili marketler":(cohort.marketTitle||"Market")+" · "+cohort.subset.length+" seçili oran")+" · "+cohort.matchCount.toLocaleString("tr-TR")+" geçmiş maç";
           cohortCard.appendChild(cohortHeading);
-          if(cohort.subset.length===cohort.selectedCount&&cohort.subset.length>1&&cohort.validCount>0){
+          if(cohort.scope==="joint"&&cohort.jointEligible&&cohort.subset.length>1&&cohort.validCount>0){
             const joint=document.createElement("div");joint.className="recommendation-meta";
             joint.textContent="Seçilen tüm tercihler birlikte: "+Number(cohort.jointHits||0).toLocaleString("tr-TR")+" / "+Number(cohort.validCount||0).toLocaleString("tr-TR")+" geçerli maç · %"+Number(cohort.jointPercent||0).toFixed(1).replace(".",",");
             cohortCard.appendChild(joint);
@@ -3615,9 +3617,10 @@ async function eslestir(matchContext = null) {
   for(const key in raw) {
     const selectedForBulk=!window.FIRO_TOPLU_ANALIZ_AKTIF||!bulkFilterKeys||bulkFilterKeys.has(key);
     const selectedForMarket=checkAllMarkets||selectedMarketKeys.has(key);
-    targets[key]=raw[key]!==""&&selectedForBulk&&selectedForMarket?parseFloat(raw[key]):null;
+    const parsedOdds=raw[key]!==""?parseFloat(raw[key]):NaN;
+    targets[key]=selectedForBulk&&selectedForMarket&&Number.isFinite(parsedOdds)?parsedOdds:null;
   }
-  const aktifKeys=Object.keys(targets).filter(k=>targets[k]!==null);
+  const aktifKeys=Object.keys(targets).filter(k=>Number.isFinite(targets[k]));
 
   try {
     durumMesajiGoster("CSV yükleniyor...");
@@ -4077,6 +4080,7 @@ async function eslestir(matchContext = null) {
       const result={
         subset:subset.slice(),labels,matchCount:found.length,
         validCount:jointValid,jointHits,jointPercent:jointValid?jointHits/jointValid*100:0,
+        jointEligible:subset.every((key,index)=>subset.slice(0,index).every(previous=>grupByKey.get(previous)?.id!==grupByKey.get(key)?.id)),
         keyStats,marketStats,method:isExact?"Birebir":"±0,05 tolerans",
         matchRate:arsivSatirlari.length?found.length/arsivSatirlari.length*100:0,
         matchedTotal:found.length,
@@ -4104,14 +4108,32 @@ async function eslestir(matchContext = null) {
     };
     const kademeliLimitAsildi=false;
     if(window.FIRO_TOPLU_ANALIZ_AKTIF){
-      // Her seçili oranı bağımsız analiz et; toplu analizde ara kombinasyonları üretme.
+      // Toplu analizde her market tek karttır: aynı markette seçilmiş oranların tamamı birlikte eşleştirilir.
+      // Böylece MS 1/X/2 gibi aynı markete ait oranlar ayrı ayrı tekrar kart üretmez.
+      const marketKeys=new Map();
       for(const key of aktifKeys){
-        const index=oranIndeksleri.get(key);
-        if(!index)continue;
-        const result=kayitSonucuOlustur([key],index.exact,index.near);
-        if(result)kademeliSonuclar.push(result);
+        const market=grupByKey.get(key);
+        if(!market)continue;
+        if(!marketKeys.has(market.id))marketKeys.set(market.id,{market,keys:[]});
+        marketKeys.get(market.id).keys.push(key);
       }
-      // Ayrıca yalnızca kullanıcının seçtiği oranların tamamının ortak eşleşmesini ara.
+      for(const {market,keys} of marketKeys.values()){
+        let exactSet=null,nearSet=null;
+        for(const key of keys){
+          const index=oranIndeksleri.get(key);
+          if(!index){exactSet=new Set();nearSet=new Set();break;}
+          exactSet=kesisim(exactSet,index.exact);
+          nearSet=kesisim(nearSet,index.near);
+        }
+        const result=kayitSonucuOlustur(keys,exactSet||new Set(),nearSet||new Set());
+        if(result){
+          result.scope="market";
+          result.marketId=market.id;
+          result.marketTitle=market.title;
+          kademeliSonuclar.push(result);
+        }
+      }
+      // Ayrıca tüm seçili marketlerin ortak tarihsel eşleşmesini tek bir kartta ara.
       if(aktifKeys.length>1){
         let exactSet=null,nearSet=null;
         for(const key of aktifKeys){
@@ -4121,7 +4143,7 @@ async function eslestir(matchContext = null) {
           nearSet=kesisim(nearSet,index.near);
         }
         const combined=kayitSonucuOlustur(aktifKeys,exactSet||new Set(),nearSet||new Set());
-        if(combined)kademeliSonuclar.push(combined);
+        if(combined){combined.scope="joint";combined.marketTitle="Tüm seçili marketler";kademeliSonuclar.push(combined);}
       }
     }else{
       // Tekli analizde mevcut kademeli tüm alt kombinasyon mantığı aynen devam eder.
@@ -4333,7 +4355,7 @@ async function eslestir(matchContext = null) {
       };
       if(window.FIRO_TOPLU_ANALIZ_AKTIF) {
         const selectedKeys=aktifKeys.filter(key=>!Array.isArray(window.FIRO_TOPLU_FILTR_KEYS)||window.FIRO_TOPLU_FILTR_KEYS.includes(key));
-        const bulkCohorts=kademeliSonuclar.filter(cohort=>cohort.subset.every(key=>selectedKeys.includes(key))&&(cohort.subset.length===1||cohort.subset.length===selectedKeys.length));
+        const bulkCohorts=kademeliSonuclar.filter(cohort=>cohort.subset.every(key=>selectedKeys.includes(key))&&(cohort.scope==="market"||cohort.scope==="joint"));
         const cohortGroups=bulkCohorts.map(cohort=>{
           const allRecommendations=[];
           for(const market of (cohort.marketStats||[]))for(const outcome of market.outcomes){
@@ -4342,7 +4364,8 @@ async function eslestir(matchContext = null) {
               method:cohort.subset.length+"/"+selectedKeys.length+" oran alt kümesi · "+cohort.method,
               type:"Ortak alt kombinasyon",matchLevel:cohort.subset.length,selectedCount:selectedKeys.length,cohortMatchCount:cohort.matchCount,noVigPercent:null});
           }
-          return {matchedCount:cohort.subset.length,selectedCount:selectedKeys.length,matchCount:cohort.matchCount,
+          return {scope:cohort.scope||"market",marketId:cohort.marketId||"",marketTitle:cohort.marketTitle||"",
+            jointEligible:cohort.jointEligible!==false,matchedCount:cohort.subset.length,selectedCount:selectedKeys.length,matchCount:cohort.matchCount,
             validCount:cohort.validCount,jointHits:cohort.jointHits,jointPercent:cohort.jointPercent,
             subset:cohort.subset.slice(),recommendations:allRecommendations,allRecommendations};
         });
