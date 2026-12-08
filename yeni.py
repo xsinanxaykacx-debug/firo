@@ -1,7 +1,16 @@
 # -*- coding: utf-8 -*-
 """
-Maçkolik arşivi — v15.14
-+ v15.13 tabanı üzerine:
+# v15.20: Kontrollü hız testi — eşzamanlı görev 4, minimum istek aralığı 2.0 sn,
+# jitter üst sınırı 0.4 sn; Excel kayıt aralığı 3000. MatchData, AJAX yedeği,
+# 429 bekleme/koruma ve WARP reset limitleri korunmuştur.
+
+Maçkolik arşivi — v15.20 KONTROLLÜ HIZ TESTİ
++ v15.18 tabanı üzerine; kontrollü hız testi ayarları:
+  - Kullanılmayan kadro eksikliği yardımcıları ve sayaçları kaldırıldı
+  - Eski __matchdata_denendi dalı kaldırıldı; kalıcı MatchData Denendi alanı kullanılır
+  - WARP reset cooldown değeri mevcut uzun beklemeyi kısaltmaz
+  - Senkron livedata 429 Retry-After değeri 60 saniyeyle sınırlandırılır
+  - Kullanılmayan onceki_durum parametresi ve istatistik alias'ı kaldırıldı
   - Basketbol market/oran filtresi (Toplam Sayı, Handikap, Çeyrek vb. çekilmez)
   - Basketbol ligi tespit edilirse maç arşivden atlanır
   - Kadro/olaylar (sarı-kırmızı kart, gol, değişiklik) arşiv HTML'inden çekilir
@@ -23,6 +32,7 @@ import requests
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+from contextvars import ContextVar
 
 import pandas as pd
 import cloudscraper
@@ -63,7 +73,10 @@ def _lig_uygun_mu(yarisma):
 
 
 def _lig_filtresi_imzasi():
-    return "ALL_IDDAA"
+    # Farklı grup verilerinin aynı checkpoint/klasör altında karışmasını önle.
+    if not AKTIF_GRUPLAR or AKTIF_ETIKET == "ALL":
+        return "ALL_IDDAA"
+    return "GRUP_" + "-".join(sorted(AKTIF_GRUPLAR))
 
 
 # ============================================================
@@ -71,13 +84,11 @@ def _lig_filtresi_imzasi():
 # ============================================================
 
 KLASOR = Path(__file__).resolve().parent
-ISTEK_ARASI = 8.0
-ISTEK_JITTER = 1.8
-ISTEK_ARASI_LIVEDATA = 5.0
-ISTEK_JITTER_LIVEDATA = 1.5
 
 ZAMAN_ASIMI = 60
-EXCEL_KAYIT_ARALIGI = 100
+CHECKPOINT_KAYIT_ARALIGI = 100
+EXCEL_OTOMATIK = False
+EXCEL_KAYIT_ARALIGI = 3000  # EXCEL_OTOMATIK=True yapılırsa kullanılır.
 ISTATISTIK_ON_EK = "İSTATİSTİK | "
 MAKS_TUR = 3
 LOG_AKTIF = True
@@ -85,9 +96,9 @@ LOG_AKTIF = True
 MATCHDATA_AKTIF = True
 
 # ═══ HTTP THROTTLE ═══
-ESZAMANLI_ISTEK = 2
-MIN_ISTEK_ARASI = 5.0
-ISTEK_JITTER_ASYNC = 2.1
+ESZAMANLI_ISTEK = 4
+MIN_ISTEK_ARASI = 2.0
+ISTEK_JITTER_ASYNC = 0.4
 
 # ═══ WARP OTO-RESET ═══
 ARDISIK_429_ESIK = 3
@@ -167,7 +178,7 @@ MAC_KOLONLARI = [
 HATA_KOLONLARI = ["Tarih", "ID", "Maç", "Hata"]
 
 # Takip amaçlı iç alanlar; Excel'de oran sütunu olarak gösterilmez.
-METADATA_KOLONLARI = {"İY Skor Kaynağı", "Oran Durumu"}
+METADATA_KOLONLARI = {"İY Skor Kaynağı", "Oran Durumu", "MatchData Denendi"}
 
 
 # ============================================================
@@ -314,7 +325,9 @@ def hata_kayitlarini_temizle(hatalar, mac_id, baslangiclar=(), icerenler=()):
             continue
         mesaj = metin_temizle(kayit.get("Hata", ""))
         temizle = any(mesaj.startswith(x) for x in baslangiclar)
-        temizle = temizle or any(x.casefold() in mesaj.casefold() for x in icerenler)
+        temizle = temizle or any(
+            x and x.casefold() in mesaj.casefold() for x in icerenler
+        )
         if not temizle:
             kalan.append(kayit)
     if kalan:
@@ -718,6 +731,8 @@ def istek_yap(url, params=None, livedata=False):
             durum = cevap.status_code
             if durum == 429:
                 retry_after = _retry_after_saniye(cevap)
+                if livedata and retry_after is not None:
+                    retry_after = min(retry_after, LIVEDATA_RETRY_AFTER_MAX)
                 raise ErisimKisitlamaHatasi(
                     f"HTTP 429 — URL: {url}. Retry-After={retry_after or 'yok'}",
                     url=url, durum_kodu=429, retry_after_saniye=retry_after)
@@ -760,6 +775,7 @@ _last_actual_request_time = 0.0
 _last_global_cooldown_log_time = 0.0
 _consecutive_429_global = 0
 _warp_reset_in_progress = False
+_http_session_ctx = ContextVar("mackolik_http_session", default=None)
 
 
 def _lock_al():
@@ -897,13 +913,22 @@ async def istek_yap_async(url, params=None, livedata=False, max_retries=6):
             "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
         }
         try:
-            async with AsyncSession(impersonate=CURL_IMPERSONATE) as session:
+            session = _http_session_ctx.get()
+            if session is None:
+                # Ana maç işleyicisi dışında çağrılırsa güvenli tek-seferlik oturum.
+                async with AsyncSession(impersonate=CURL_IMPERSONATE) as tek_session:
+                    r = await tek_session.get(
+                        url, params=params, headers=headers,
+                        timeout=ZAMAN_ASIMI, allow_redirects=True,
+                    )
+            else:
+                # Aynı maçın arşiv/MatchData/AJAX çağrıları TCP/TLS bağlantısını paylaşır.
                 r = await session.get(
                     url, params=params, headers=headers,
-                    timeout=60.0, allow_redirects=True,
+                    timeout=ZAMAN_ASIMI, allow_redirects=True,
                 )
-                wrapped = _AsyncCevap(status_code=r.status_code,
-                                       headers=r.headers, text=r.text)
+            wrapped = _AsyncCevap(status_code=r.status_code,
+                                   headers=r.headers, text=r.text)
         except Exception as e:
             if _warp_reset_in_progress:
                 print(f"[AĞ] {url[:60]} | WARP reset devam ediyor, bekleniyor...")
@@ -957,7 +982,8 @@ async def istek_yap_async(url, params=None, livedata=False, max_retries=6):
 
                     if reset_ok:
                         async with _lock_al():
-                            _global_cooldown_until = (
+                            _global_cooldown_until = max(
+                                _global_cooldown_until,
                                 time.time() + WARP_RESET_SONRASI_BEKLEME
                             )
                             _last_request_time = time.time()
@@ -1141,32 +1167,6 @@ def matchdata_events_parse(events):
     return sonuc
 
 
-async def _matchdata_uygula_async(bilgi, mac_id, hatalar):
-    try:
-        veri = await matchdata_cek_async(mac_id)
-        kadro = matchdata_kadro_parse(veri)
-        event = matchdata_events_parse(veri.get("e", []))
-        for k, v in kadro.items():
-            bilgi[k] = v
-        for k, v in event.items():
-            bilgi[k] = v
-        hatalar = hata_kayitlarini_temizle(
-            hatalar, mac_id, baslangiclar=("MATCHDATA:",))
-        return bilgi, hatalar, True
-    except ErisimKisitlamaHatasi as hata:
-        hata_ekle(hatalar, {
-            "Tarih": bilgi.get("Tarih", ""), "ID": mac_id,
-            "Maç": bilgi.get("Maç", ""),
-            "Hata": f"MATCHDATA: HTTP {hata.durum_kodu}; URL={hata.url}",
-        })
-        return bilgi, hatalar, False
-    except Exception as hata:
-        hata_ekle(hatalar, {
-            "Tarih": bilgi.get("Tarih", ""), "ID": mac_id,
-            "Maç": bilgi.get("Maç", ""),
-            "Hata": f"MATCHDATA: {hata}",
-        })
-        return bilgi, hatalar, False
 
 
 # ============================================================
@@ -1353,6 +1353,7 @@ def arsiv_mac_bilgisi_cikar(soup, row):
         iy_skor = _skor_duzenle(row.get("İY Skor", ""))
         if iy_skor: iy_kaynak = "Maç listesi ilk yarı skoru"
     sonuc["İY Skor"], sonuc["Maç Slug"] = iy_skor, ""
+    sonuc["İY Skor Kaynağı"] = iy_kaynak
     return sonuc
 
 
@@ -1455,9 +1456,6 @@ def _eski_tablo_ayristir(tablo, rows):
 # İSTATİSTİK
 # ============================================================
 
-ISTATISTIK_ON_TARAF_EK = ISTATISTIK_ON_EK
-
-
 def _satirlari_parse_et(kapsayici):
     satirlar = kapsayici.select(
         ".match-statistics-rows, .match-statistics-rows-2, "
@@ -1477,8 +1475,8 @@ def _satirlari_parse_et(kapsayici):
         ev = metin_temizle(ev_el.get_text(" ", strip=True)) if ev_el else ""
         dep = metin_temizle(dep_el.get_text(" ", strip=True)) if dep_el else ""
         if isim and (ev or dep):
-            bulunan[f"{ISTATISTIK_ON_TARAF_EK}{isim} | Ev Sahibi"] = ev
-            bulunan[f"{ISTATISTIK_ON_TARAF_EK}{isim} | Deplasman"] = dep
+            bulunan[f"{ISTATISTIK_ON_EK}{isim} | Ev Sahibi"] = ev
+            bulunan[f"{ISTATISTIK_ON_EK}{isim} | Deplasman"] = dep
     return bulunan
 
 
@@ -1611,6 +1609,9 @@ async def get_bahis_oranlari_async(row):
         if kadro_eksik or olay_eksik:
             try:
                 md = await matchdata_cek_async(mac_id)
+                # Geçerli yanıt alındı: bu maç için aynı yedek isteği tekrar yapma.
+                # Ağ/HTTP hatasında işaret koymuyoruz; sonraki tur yeniden deneyebilir.
+                olaylar["MatchData Denendi"] = "1"
                 md_veri = {**matchdata_kadro_parse(md), **matchdata_events_parse(md.get("e", []))}
                 for alan, deger in md_veri.items():
                     if not metin_temizle(olaylar.get(alan, "")) and metin_temizle(deger):
@@ -1936,6 +1937,9 @@ def iddaa_bilgi(basla, son, hedef_gunler=None, ara_kayit_dosyasi=None,
                     continue
                 if sayiya_cevir(yarisma[11]) != 1:
                     continue
+                # ALL tüm İddaa maçlarını kapsar; seçili grup ise ülke/lig ID'siyle filtrelenir.
+                if AKTIF_ETIKET != "ALL" and not _lig_uygun_mu(yarisma):
+                    continue
                 mac_id = metin_temizle(kayit[0])
                 ev, dep = metin_temizle(kayit[2]), metin_temizle(kayit[4])
                 if not mac_id.isdigit() or not ev or not dep:
@@ -1989,7 +1993,7 @@ def iddaa_bilgi(basla, son, hedef_gunler=None, ara_kayit_dosyasi=None,
 
 
 def _eksik_gunleri_cevir(df_mac, hatalar, basla, son, ara_liste_dosyasi,
-                          tamamlanan_gunler=None, onceki_durum=None):
+                          tamamlanan_gunler=None):
     if tamamlanan_gunler is None:
         tamamlanan_gunler = set()
     eksik_gunler = _eksik_gunleri_bul(basla, son, tamamlanan_gunler)
@@ -2033,21 +2037,11 @@ def _tamamlanma_kriteri(bilgi):
 
     # Hiçbiri dolu değil: veri kaynağı gerçekten yok mu?
     ist_durum = metin_temizle(bilgi.get("İstatistik Durumu", ""))
-    if ist_durum in ("kapsayici_yok", "hata"):
+    if ist_durum == "kapsayici_yok" or ist_durum.casefold().startswith("hata"):
         # İstatistik kaynağı yok; olaylar da boş olabilir (0-0, olaysız maç)
         return True
     # Kaynak var ama veri boş → tekrar dene
     return False
-
-
-def _kadro_eksik_mi(bilgi):
-    if not MATCHDATA_AKTIF:
-        return False
-    if not _tamamlanma_kriteri(bilgi):
-        return False
-    ev_eksik = not bool(metin_temizle(bilgi.get("Ev Kadro", "")))
-    dep_eksik = not bool(metin_temizle(bilgi.get("Deplasman Kadro", "")))
-    return ev_eksik or dep_eksik
 
 
 def _olaylar_bos_mu(bilgi):
@@ -2061,7 +2055,7 @@ def _matchdata_denenmeli_mi(bilgi):
         return False
     if not isinstance(bilgi, dict):
         return False
-    if bilgi.get("__matchdata_denendi") == "1":
+    if bilgi.get("MatchData Denendi") == "1":
         return False
     if not metin_temizle(bilgi.get("Ev Kadro", "")):
         return True
@@ -2214,10 +2208,15 @@ async def iddaa_bahis_oranlari_async(basla, son):
     kalici_hata_idler = set()
 
     print("=" * 76)
-    print(f"Maçkolik ARŞİV v15.14: {basla} → {son}")
+    print(f"Maçkolik ARŞİV v15.20: {basla} → {son}")
     print(f"Grup: {AKTIF_ETIKET}  ({', '.join(AKTIF_GRUPLAR)})")
     print(f"Eşzamanlı: {ESZAMANLI_ISTEK} | Min istek: {MIN_ISTEK_ARASI}s | "
           f"Jitter: {ISTEK_JITTER_ASYNC}s")
+    print(f"Kayıt: JSON checkpoint {CHECKPOINT_KAYIT_ARALIGI} maç | "
+          f"JSONL: her maç | Otomatik Excel: {'AÇIK' if EXCEL_OTOMATIK else 'KAPALI'}")
+    if not EXCEL_OTOMATIK:
+        print("Excel daha sonra --excel komutuyla yerel JSON'dan üretilecek.")
+    print("HTTP oturumu: maç başına yeniden kullanılıyor")
     print(f"TLS Impersonate: {CURL_IMPERSONATE}")
     print(f"Basketbol filtresi: AKTİF")
     print(f"Korner/kart istatistikleri: AKTİF")
@@ -2305,7 +2304,7 @@ async def iddaa_bahis_oranlari_async(basla, son):
             print(f"[DEVAM] Maç listesi checkpoint'ten yüklendi: {len(df_mac):,}")
             df_mac, hatalar, mac_listesi_durum = _eksik_gunleri_cevir(
                 df_mac, hatalar, basla, son, ara_liste_dosyasi,
-                tamamlanan_gunler, onceki_durum=mac_listesi_durum)
+                tamamlanan_gunler)
         elif kayit:
             eski_mac_df = checkpoint_mac_listesi_uret(genis_veri)
             if not eski_mac_df.empty:
@@ -2314,8 +2313,7 @@ async def iddaa_bahis_oranlari_async(basla, son):
                       f"kuruldu: {len(df_mac):,}")
                 df_mac, hatalar, mac_listesi_durum = _eksik_gunleri_cevir(
                     df_mac, hatalar, basla, son, ara_liste_dosyasi,
-                    tamamlanan_gunler,
-                    onceki_durum=kayit.get("mac_listesi_durum"))
+                    tamamlanan_gunler)
             else:
                 print("[MAÇ LİSTESİ] Checkpoint'te maç listesi yok; yeniden çekiliyor...")
                 df_mac, liste_hatalari = iddaa_bilgi(
@@ -2391,19 +2389,15 @@ async def iddaa_bahis_oranlari_async(basla, son):
             mid for mid in df_mac_ids
             if _tamamlanma_kriteri(genis_veri.get(mid, {}))
         }
-        kadro_eksik_idler = {
-            mid for mid in df_mac_ids if _kadro_eksik_mi(genis_veri.get(mid, {}))
-        }
         print(f"Toplam maç: {toplam_mac:,}")
         print(f"Önceden tamamlanan (sayfa+oran+istatistik): {len(tamamlanan_idler):,}")
         print(f"Tamamlanan gün sayısı: {len(tamamlanan_gunler):,}")
-        if MATCHDATA_AKTIF:
-            print(f"Kadro eksiği olan: {len(kadro_eksik_idler):,}")
         if kalici_hata_idler:
             print(f"Kalıcı 401/403 (atlanacak): {len(kalici_hata_idler):,}")
 
         oturumda_islenen = 0
         son_kayit = 0
+        son_excel_kayit = 0
 
         for tur in range(1, MAKS_TUR + 1):
             kalan_idler_tur = [
@@ -2429,14 +2423,13 @@ async def iddaa_bahis_oranlari_async(basla, son):
             tur_kisitlama_401 = 0
             tur_kisitlama_403 = 0
             tur_hata = 0
-            tur_matchdata_eksik = 0
 
             semaphore = asyncio.Semaphore(ESZAMANLI_ISTEK)
 
             async def process_row(row, tur=tur):
-                nonlocal oturumda_islenen, son_kayit, temp_silindi
+                nonlocal oturumda_islenen, son_kayit, son_excel_kayit, temp_silindi
                 nonlocal tur_kisitlama_429, tur_kisitlama_401
-                nonlocal tur_kisitlama_403, tur_hata, tur_matchdata_eksik
+                nonlocal tur_kisitlama_403, tur_hata
 
                 mac_id = str(row["Maç ID"])
                 durum = "hata"
@@ -2444,8 +2437,14 @@ async def iddaa_bahis_oranlari_async(basla, son):
 
                 try:
                     async with semaphore:
-                        durum, hatalar_guncel = await _tek_mac_isle_async(
-                            row, tur, genis_veri, hatalar, oran_kolonlari)
+                        # Bir maçın ana sayfa ve yedek veri isteklerinde aynı bağlantıyı kullan.
+                        async with AsyncSession(impersonate=CURL_IMPERSONATE) as session:
+                            session_token = _http_session_ctx.set(session)
+                            try:
+                                durum, hatalar_guncel = await _tek_mac_isle_async(
+                                    row, tur, genis_veri, hatalar, oran_kolonlari)
+                            finally:
+                                _http_session_ctx.reset(session_token)
                 except Exception as exc:
                     import traceback
                     traceback.print_exc()
@@ -2476,9 +2475,12 @@ async def iddaa_bahis_oranlari_async(basla, son):
 
                 kritik = durum in ("kisitlama_429", "kisitlama_401",
                                     "kisitlama_403")
-                esik_asildi = ((oturumda_islenen - son_kayit)
+                checkpoint_esigi = ((oturumda_islenen - son_kayit)
+                                    >= CHECKPOINT_KAYIT_ARALIGI)
+                excel_esigi = (EXCEL_OTOMATIK and
+                               (oturumda_islenen - son_excel_kayit)
                                >= EXCEL_KAYIT_ARALIGI)
-                if kritik or esik_asildi:
+                if kritik or checkpoint_esigi or excel_esigi:
                     try:
                         json_ok, excel_ok, hata_ok = await guvenli_tam_kaydet(
                             yollar, basla, son, genis_veri, hatalar,
@@ -2486,7 +2488,7 @@ async def iddaa_bahis_oranlari_async(basla, son):
                             mac_listesi_=df_mac_records,
                             mac_listesi_durum_=mac_listesi_durum,
                             excel_dosya_=excel_dosya, hata_dosya_=hata_dosya,
-                            mac_log_=mac_log, excel_yazilsin_=True,
+                            mac_log_=mac_log, excel_yazilsin_=excel_esigi,
                             tamamlanan_gunler_=tamamlanan_gunler,
                             kalici_hata_idler_=kalici_hata_idler,
                         )
@@ -2497,16 +2499,13 @@ async def iddaa_bahis_oranlari_async(basla, son):
 
                     if json_ok:
                         son_kayit = oturumda_islenen
-                        if excel_ok and hata_ok:
-                            print(f"[TUR {tur}] [KAYIT] Checkpoint + Excel + "
-                                  f"Hata raporu güncellendi.")
-                        else:
-                            parcalar = ["Checkpoint OK"]
-                            parcalar.append("Excel OK" if excel_ok
-                                            else "Excel BAŞARISIZ")
-                            parcalar.append("Hata raporu OK" if hata_ok
-                                            else "Hata raporu BAŞARISIZ")
-                            print(f"[TUR {tur}] [KAYIT] " + " | ".join(parcalar))
+                        parcalar = ["JSON checkpoint OK"]
+                        if excel_esigi:
+                            if excel_ok:
+                                son_excel_kayit = oturumda_islenen
+                            parcalar.append("Excel OK" if excel_ok else "Excel BAŞARISIZ")
+                            parcalar.append("Hata raporu OK" if hata_ok else "Hata raporu BAŞARISIZ")
+                        print(f"[TUR {tur}] [KAYIT] " + " | ".join(parcalar))
 
                         if (not temp_silindi
                                 and ara_liste_dosyasi.exists()
@@ -2535,8 +2534,6 @@ async def iddaa_bahis_oranlari_async(basla, son):
                     tur_kisitlama_401 += 1
                 elif durum == "kisitlama_403":
                     tur_kisitlama_403 += 1
-                elif durum == "matchdata_eksik":
-                    tur_matchdata_eksik += 1
                 elif durum == "hata":
                     tur_hata += 1
 
@@ -2579,7 +2576,7 @@ async def iddaa_bahis_oranlari_async(basla, son):
                             mac_listesi_=df_mac_records,
                             mac_listesi_durum_=mac_listesi_durum,
                             excel_dosya_=excel_dosya, hata_dosya_=hata_dosya,
-                            mac_log_=mac_log, excel_yazilsin_=True,
+                            mac_log_=mac_log, excel_yazilsin_=EXCEL_OTOMATIK,
                             tamamlanan_gunler_=tamamlanan_gunler,
                             kalici_hata_idler_=kalici_hata_idler,
                         )
@@ -2587,12 +2584,13 @@ async def iddaa_bahis_oranlari_async(basla, son):
                             print("[CTRL+C] Checkpoint kaydedildi.")
                         else:
                             print("[CTRL+C] Checkpoint kaydedilemedi!")
-                        if excel_ok:
-                            print(f"[CTRL+C] Excel kaydedildi: {excel_dosya.resolve()}")
+                        if EXCEL_OTOMATIK:
+                            if excel_ok:
+                                print(f"[CTRL+C] Excel kaydedildi: {excel_dosya.resolve()}")
+                            else:
+                                print("[CTRL+C] Excel kaydı başarısız; JSON checkpoint korundu.")
                         else:
-                            print("[CTRL+C] Excel kaydı başarısız; JSON checkpoint korundu.")
-                        if not hata_ok:
-                            print("[CTRL+C] Hata raporu yazılamadı.")
+                            print("[CTRL+C] Excel üretilmedi; JSON kayıtları korundu.")
                     except Exception as kayit_hatasi:
                         print(f"[CTRL+C] Kayıt sırasında hata: {kayit_hatasi}")
                     print("[CTRL+C] Güvenli durdurma tamamlandı.")
@@ -2607,7 +2605,7 @@ async def iddaa_bahis_oranlari_async(basla, son):
                     mac_listesi_=df_mac_records,
                     mac_listesi_durum_=mac_listesi_durum,
                     excel_dosya_=excel_dosya, hata_dosya_=hata_dosya,
-                    mac_log_=mac_log, excel_yazilsin_=True,
+                    mac_log_=mac_log, excel_yazilsin_=EXCEL_OTOMATIK,
                     tamamlanan_gunler_=tamamlanan_gunler,
                     kalici_hata_idler_=kalici_hata_idler,
                 )
@@ -2618,8 +2616,12 @@ async def iddaa_bahis_oranlari_async(basla, son):
         print("TAMAMLANDI")
         print(f"İşlenen maç: {oturumda_islenen:,}")
         print(f"Tamamlanan: {len(tamamlanan_idler):,}")
-        print(f"Excel: {excel_dosya.resolve()}")
-        print(f"Hata raporu: {hata_dosya.resolve()}")
+        print(f"JSON checkpoint: {yollar['checkpoint'].resolve()}")
+        print(f"JSONL kayıt: {yollar['log'].resolve()}")
+        if EXCEL_OTOMATIK:
+            print(f"Excel: {excel_dosya.resolve()}")
+        else:
+            print("Excel oluşturmak için aynı tarih ve grup parametreleriyle --excel kullanın.")
         print("=" * 76)
     finally:
         try:
@@ -2635,13 +2637,13 @@ async def iddaa_bahis_oranlari_async(basla, son):
 
 def _arg_parse():
     parser = argparse.ArgumentParser(
-        description="Maçkolik arşiv futbol oran/olay/istatistik çekici v15.14")
+        description="Maçkolik arşiv çekici v15.20 (JSON önce, Excel sonra)")
     parser.add_argument("--basla", help="Başlangıç tarihi (YYYY-MM-DD)")
     parser.add_argument("--son", help="Bitiş tarihi (YYYY-MM-DD)")
     parser.add_argument("--grup", default="ALL",
                         help="Ülke grupları (virgülle), örn: TR,EN veya ALL")
     parser.add_argument("--excel", action="store_true",
-                        help="Sadece checkpoint'ten Excel üret")
+                        help="Yerel JSON checkpoint/log kayıtlarından Excel üret; veri çekmez")
     return parser.parse_args()
 
 
