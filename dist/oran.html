@@ -3151,6 +3151,11 @@ async function mackolikSecilenleriTopluAnalizEt() {
           const cohortHeading=document.createElement("div");cohortHeading.className="bulk-cohort-heading";
           cohortHeading.textContent=cohort.matchedCount+"/"+cohort.selectedCount+" oran eşleşmesi · "+cohort.matchCount.toLocaleString("tr-TR")+" geçmiş maç";
           cohortCard.appendChild(cohortHeading);
+          if(cohort.subset.length===cohort.selectedCount&&cohort.subset.length>1&&cohort.validCount>0){
+            const joint=document.createElement("div");joint.className="recommendation-meta";
+            joint.textContent="Seçilen tüm tercihler birlikte: "+Number(cohort.jointHits||0).toLocaleString("tr-TR")+" / "+Number(cohort.validCount||0).toLocaleString("tr-TR")+" geçerli maç · %"+Number(cohort.jointPercent||0).toFixed(1).replace(".",",");
+            cohortCard.appendChild(joint);
+          }
           if(!cohort.recommendations.length) {
             const empty=document.createElement("div");empty.className="recommendation-empty";
             empty.textContent="Bu grupta güncel oranı bulunan geçerli market tercihi yok.";
@@ -4336,6 +4341,7 @@ async function eslestir(matchContext = null) {
               type:"Ortak alt kombinasyon",matchLevel:cohort.subset.length,selectedCount:selectedKeys.length,cohortMatchCount:cohort.matchCount,noVigPercent:null});
           }
           return {matchedCount:cohort.subset.length,selectedCount:selectedKeys.length,matchCount:cohort.matchCount,
+            validCount:cohort.validCount,jointHits:cohort.jointHits,jointPercent:cohort.jointPercent,
             subset:cohort.subset.slice(),recommendations:allRecommendations,allRecommendations};
         });
         tercihPanel._bulkOneriGruplari=cohortGroups;
