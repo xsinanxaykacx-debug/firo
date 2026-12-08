@@ -1420,6 +1420,89 @@
 /* EXOR ortak logo: oran-merkezi.html ile birebir aynı yuvarlak X */
 .brand-mark{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;border-radius:50%!important;background:var(--primary)!important;color:#FFFFFF!important;font-weight:900!important;font-size:21px!important;border:2px solid rgba(255,255,255,.9)!important;box-shadow:0 0 0 2px var(--primary-soft)!important;line-height:1!important;letter-spacing:0!important}
 .brand-mark span{display:block!important}
+
+  /* Toplu analiz tercih kartları: dar sütunlarda taşmayı önleyen düzen */
+  .bulk-picks-list {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));
+    align-items:stretch;
+    gap:7px;
+  }
+  .bulk-pick-row {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:
+      "quality quality"
+      "market choice"
+      "bottom bottom";
+    align-content:start;
+    align-items:center;
+    justify-content:stretch;
+    gap:6px 7px;
+    min-width:0;
+    min-height:0;
+    padding:8px;
+    white-space:normal;
+    line-height:1.35;
+  }
+  .bulk-pick-quality {
+    grid-area:quality;
+    justify-self:start;
+    max-width:100%;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    font-size:9px;
+    line-height:1.25;
+  }
+  .bulk-pick-market {
+    grid-area:market;
+    display:block;
+    min-width:0;
+    overflow:visible;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-overflow:clip;
+    font-size:10px;
+    line-height:1.3;
+  }
+  .bulk-pick-choice {
+    grid-area:choice;
+    justify-self:end;
+    min-width:0;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-align:right;
+    font-size:11px;
+    line-height:1.3;
+  }
+  .bulk-pick-bottom {
+    grid-area:bottom;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    width:100%;
+    gap:8px;
+    margin:2px 0 0;
+    padding-top:6px;
+    border-top:1px solid var(--border);
+  }
+  .bulk-pick-metric {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:2px;
+    min-width:0;
+  }
+  .bulk-pick-metric-label { font-size:8px; line-height:1.2; }
+  .bulk-pick-odds,.bulk-pick-percent {
+    max-width:100%;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    font-size:11px;
+    line-height:1.25;
+  }
+  @media(max-width:600px) {
+    .bulk-picks-list { grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr)); }
+    .bulk-pick-row { padding:8px; }
+  }
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23007FFF%22 stroke=%22white%22 stroke-width=%223%22/%3E%3Cpath d=%22M20 19L44 45M44 19L20 45%22 stroke=%22white%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 </head>
