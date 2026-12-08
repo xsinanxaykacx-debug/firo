@@ -2718,7 +2718,8 @@ function mackolikTopluXlsxIndir() {
     ["Güncel oran","Maçkolik maç detay sayfasından okunabilen seçili market oranıdır. Sayfada bulunamazsa boş bırakılır."],
     ["Örneklem değerlendirmesi","1–29: Yetersiz veri; 30–99: Düşük güven; 100–299: Orta güven; 300–999: İyi örneklem; 1.000+: Güçlü örneklem. Bu sınıflar karar desteğidir, güven garantisi değildir."],
     ["Eşleşme türü","Tam: oran birebir eşleşti. Yakın: birebir eşleşme bulunmayınca yakın oran aralığı kullanıldı."],
-    ["Güven aralığı","%95 Wilson güven aralığı, geçmiş örneklem yüzdesinin istatistiksel belirsizliğini gösterir. Tek başına gelecekteki başarı olasılığı değildir."],\n    ["Veri dönemi uyarısı","Arşiv veri kapsamının tarih aralığını kontrol edin. Eski dönem verileri güncel takım gücünü ve kadroları temsil etmeyebilir. İleriye dönük, zamana göre ayrılmış test yapılmadan tahmin gücü kanıtlanmış sayılmaz."],
+    ["Güven aralığı","%95 Wilson güven aralığı, geçmiş örneklem yüzdesinin istatistiksel belirsizliğini gösterir. Tek başına gelecekteki başarı olasılığı değildir."],
+    ["Veri dönemi uyarısı","Arşiv veri kapsamının tarih aralığını kontrol edin. Eski dönem verileri güncel takım gücünü ve kadroları temsil etmeyebilir. İleriye dönük, zamana göre ayrılmış test yapılmadan tahmin gücü kanıtlanmış sayılmaz."],
     ["Marjsız piyasa olasılığı","Aynı marketin karşılıklı tüm oranları okunabildiyse normalize edilmiş piyasa olasılığıdır."]
   ];
   const wb = XLSX.utils.book_new();
@@ -3191,7 +3192,9 @@ async function mackolikSecilenleriTopluAnalizEt() {
               const choiceEl=document.createElement("span");choiceEl.className="bulk-pick-choice";choiceEl.textContent=item.choice;
               const bottomEl=document.createElement("div");bottomEl.className="bulk-pick-bottom";
               const sampleQuality=firoOrneklemDegerlendir(item.count);
-              const qualityEl=document.createElement("span");qualityEl.className="bulk-pick-quality quality-"+sampleQuality.level;qualityEl.textContent=sampleQuality.label;qualityEl.title=sampleQuality.note+" · Geçmiş örneklem sınıfı; gelecek maç garantisi değildir.";\n              pick.appendChild(qualityEl);\n              const oddsMetric=document.createElement("div");oddsMetric.className="bulk-pick-metric";
+              const qualityEl=document.createElement("span");qualityEl.className="bulk-pick-quality quality-"+sampleQuality.level;qualityEl.textContent=sampleQuality.label;qualityEl.title=sampleQuality.note+" · Geçmiş örneklem sınıfı; gelecek maç garantisi değildir.";
+              pick.appendChild(qualityEl);
+              const oddsMetric=document.createElement("div");oddsMetric.className="bulk-pick-metric";
               const oddsLabel=document.createElement("span");oddsLabel.className="bulk-pick-metric-label";oddsLabel.textContent="ORAN";
               const oddsEl=document.createElement("span");oddsEl.className="bulk-pick-odds";oddsEl.textContent=item.currentOdds||"Oran yok";
               oddsMetric.append(oddsLabel,oddsEl);
