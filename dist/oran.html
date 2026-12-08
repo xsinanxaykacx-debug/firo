@@ -4354,12 +4354,13 @@ async function eslestir(matchContext = null) {
         const selectedKeys=aktifKeys.filter(key=>!Array.isArray(window.FIRO_TOPLU_FILTR_KEYS)||window.FIRO_TOPLU_FILTR_KEYS.includes(key));
         const bulkCohorts=kademeliSonuclar.filter(cohort=>cohort.subset.every(key=>selectedKeys.includes(key))&&cohort.scope==="market");
         const cohortGroups=bulkCohorts.map(cohort=>{
+          const marketSelectedCount=selectedKeys.filter(key=>grupByKey.get(key)?.id===cohort.marketId).length;
           const allRecommendations=[];
           for(const market of (cohort.marketStats||[]))for(const outcome of market.outcomes){
             allRecommendations.push({market:market.title,choice:outcome.outcome,percent:outcome.percent,count:outcome.valid,hits:outcome.hits,
               currentOdds:mackolikTopluOranOku(market.title,outcome.outcome),
               method:(cohort.marketTitle||"Market")+" · "+cohort.subset.length+"/"+selectedKeys.filter(key=>grupByKey.get(key)?.id===cohort.marketId).length+" oran eşleşmesi · "+cohort.method,
-              type:"Market bazlı",matchLevel:cohort.subset.length,selectedCount:selectedKeys.length,cohortMatchCount:cohort.matchCount,noVigPercent:null});
+              type:"Market bazlı",matchLevel:cohort.subset.length,selectedCount:marketSelectedCount,cohortMatchCount:cohort.matchCount,noVigPercent:null});
           }
           const best=allRecommendations.reduce((winner,item)=>{
             const score=wilsonAltSiniri(item);
@@ -4367,7 +4368,7 @@ async function eslestir(matchContext = null) {
               (score===wilsonAltSiniri(winner)&&item.count>winner.count)?item:winner;
           },null);
           return {scope:"market",marketId:cohort.marketId||"",marketTitle:cohort.marketTitle||"",marketChoice:cohort.marketChoice||"",
-            jointEligible:false,matchedCount:cohort.subset.length,selectedCount:selectedKeys.length,matchCount:cohort.matchCount,
+            jointEligible:false,matchedCount:cohort.subset.length,selectedCount:marketSelectedCount,matchCount:cohort.matchCount,
             validCount:cohort.validCount,jointHits:cohort.jointHits,jointPercent:cohort.jointPercent,
             subset:cohort.subset.slice(),recommendations:best?[best]:[],allRecommendations};
         });
