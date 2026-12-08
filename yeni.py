@@ -94,16 +94,15 @@ MAKS_TUR = 3
 LOG_AKTIF = True
 # HTML'de kadro/olay eksikse MatchData yedek kaynağı da denenir.
 MATCHDATA_AKTIF = True
+SURUM = "v15.21"
 
 # ═══ HTTP THROTTLE ═══
-ESZAMANLI_ISTEK = 4
-MIN_ISTEK_ARASI = 2.0
+# Kontrollü başlangıç: en fazla 2 maç eşzamanlı, istekler arası en az 4 saniye.
+ESZAMANLI_ISTEK = 2
+MIN_ISTEK_ARASI = 4.0
 ISTEK_JITTER_ASYNC = 0.4
 
-# ═══ WARP OTO-RESET ═══
-ARDISIK_429_ESIK = 3
-WARP_RESET_SONRASI_BEKLEME = 90
-WARP_RESET_MAKS = 3
+# 429 durumunda IP değiştirme yapılmaz; Retry-After ve global cooldown uygulanır.
 WARP_PATH_CANDIDATES = [
     "warp-cli",
     r"C:\Program Files\Cloudflare\Cloudflare WARP\warp-cli.exe",
@@ -132,9 +131,8 @@ ISTATISTIK_NORMALIZE = {
     "Tackles": "Müdahale",
 }
 
+# Retry-After en fazla 7 gün olarak ayrıştırılır; sunucunun süresi kısaltılmaz.
 RETRY_AFTER_BILGI_MAKS = 604800
-RETRY_AFTER_BEKLEME_MAKS = 900
-LIVEDATA_RETRY_AFTER_MAX = 60
 
 DENEME_SAYISI_5XX = 3
 DENEME_SAYISI_AG = 3
@@ -731,8 +729,6 @@ def istek_yap(url, params=None, livedata=False):
             durum = cevap.status_code
             if durum == 429:
                 retry_after = _retry_after_saniye(cevap)
-                if livedata and retry_after is not None:
-                    retry_after = min(retry_after, LIVEDATA_RETRY_AFTER_MAX)
                 raise ErisimKisitlamaHatasi(
                     f"HTTP 429 — URL: {url}. Retry-After={retry_after or 'yok'}",
                     url=url, durum_kodu=429, retry_after_saniye=retry_after)
@@ -943,94 +939,30 @@ async def istek_yap_async(url, params=None, livedata=False, max_retries=6):
         durum = wrapped.status_code
 
         if durum == 429:
-            should_reset = False
-            async with _lock_al():
-                if not _warp_reset_in_progress:
-                    _consecutive_429_global += 1
-                    print(f"[429] {url[:60]} | Birikimli 429: "
-                          f"{_consecutive_429_global}/{ARDISIK_429_ESIK}")
-                    if _consecutive_429_global >= ARDISIK_429_ESIK:
-                        should_reset = True
-                        _warp_reset_in_progress = True
-                        _consecutive_429_global = 0
-                        _global_cooldown_until = max(
-                            _global_cooldown_until,
-                            time.time() + WARP_RESET_SONRASI_BEKLEME + 60)
-
-            if should_reset:
-                warp_resets += 1
-                if warp_resets > WARP_RESET_MAKS:
-                    print(f"[WARP] Reset limiti ({WARP_RESET_MAKS}) aşıldı; "
-                          f"bu istek için tekrar denenmeyecek.")
-                    async with _lock_al():
-                        _warp_reset_in_progress = False
-                        _consecutive_429_global = 0
-                    raise ErisimKisitlamaHatasi(
-                        f"WARP reset limiti ({WARP_RESET_MAKS}) aşıldı: {url}",
-                        url=url, durum_kodu=429, retry_after_saniye=None)
-
-                print(f"\n{'!' * 60}")
-                print(f"{ARDISIK_429_ESIK} KEZ 429 ALINDI! "
-                      f"OTOMATİK WARP RESET ({warp_resets}/{WARP_RESET_MAKS})...")
-                print("!" * 60)
-                reset_ok = False
-                try:
-                    try:
-                        reset_ok = await asyncio.to_thread(_warp_reset_sync)
-                    except Exception as e:
-                        print(f"[WARP HATA] {e}")
-
-                    if reset_ok:
-                        async with _lock_al():
-                            _global_cooldown_until = max(
-                                _global_cooldown_until,
-                                time.time() + WARP_RESET_SONRASI_BEKLEME
-                            )
-                            _last_request_time = time.time()
-                        print(
-                            f"\n[SOĞUMA] {WARP_RESET_SONRASI_BEKLEME} "
-                            "saniye bekleniyor..."
-                        )
-                        bitis = time.time() + WARP_RESET_SONRASI_BEKLEME
-                        while True:
-                            kalan = bitis - time.time()
-                            if kalan <= 0:
-                                break
-                            print(f"[SOĞUMA] Kalan: {int(kalan)} saniye...")
-                            await asyncio.sleep(min(kalan, 30))
-                        print("[SOĞUMA] Bitti. Kaldığı yerden devam ediliyor...")
-                    else:
-                        async with _lock_al():
-                            _consecutive_429_global = ARDISIK_429_ESIK
-                            _global_cooldown_until = max(
-                                _global_cooldown_until, time.time() + 120
-                            )
-                        print("[WARP] Reset başarısız; normal 429 backoff (120s).")
-                finally:
-                    async with _lock_al():
-                        _warp_reset_in_progress = False
-                continue
-
-            if _warp_reset_in_progress:
-                await asyncio.sleep(5)
-                continue
-
+            # Tek bir maç değil, tüm worker'lar aynı global cooldown'a uyar.
             retry_after = _retry_after_saniye(wrapped)
-            tavan = LIVEDATA_RETRY_AFTER_MAX if livedata else RETRY_AFTER_BEKLEME_MAKS
-            if retry_after:
-                if retry_after <= tavan:
-                    wait = retry_after
-                else:
-                    wait = tavan
-                    print(f"[429] Sunucu {retry_after}s istedi; politika "
-                          f"tavanı {tavan}s uygulanıyor.")
+            if retry_after is not None:
+                wait = retry_after
+                wait_kaynagi = "sunucunun Retry-After değeri"
             else:
                 wait = min((2 ** attempt) * 5, 300)
+                wait_kaynagi = "artan güvenli bekleme"
+
             async with _lock_al():
-                _global_cooldown_until = max(_global_cooldown_until,
-                                              time.time() + wait)
-            print(f"[429 GLOBAL] {url[:60]} | tüm istekler {wait}s duracak "
-                  f"({attempt + 1}/{max_retries})")
+                _consecutive_429_global += 1
+                _global_cooldown_until = max(
+                    _global_cooldown_until, time.time() + wait
+                )
+                toplam_429 = _consecutive_429_global
+
+            print(
+                f"[429 GLOBAL] {url[:60]} | {toplam_429} adet 429 | "
+                f"tüm istekler {wait}s bekleyecek ({wait_kaynagi}) "
+                f"({attempt + 1}/{max_retries})"
+            )
+            attempt += 1
+            continue
+
             attempt += 1
             continue
 
@@ -1049,8 +981,6 @@ async def istek_yap_async(url, params=None, livedata=False, max_retries=6):
         if 400 <= durum <= 499:
             raise KaliciHata(f"HTTP {durum} - {url}")
 
-        async with _lock_al():
-            _consecutive_429_global = 0
         return wrapped
 
     raise RuntimeError(f"Maks deneme aşıldı: {url[:80]}")
