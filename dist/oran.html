@@ -2708,8 +2708,11 @@ function mackolikTopluXlsxIndir() {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, sheet, "Toplu Analiz");
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(notes), "Açıklamalar");
-  const date = new Date().toISOString().slice(0,10);
-  const filename="toplu_mac_analizi_"+date+".xlsx";if(!EXORStorage.ready){alert("Excel dosyasını KAYITLAR\\EXCEL klasörüne kaydetmek için önce üstteki Kayıt klasörünü bağla.");return;}const bytes=XLSX.write(wb,{bookType:"xlsx",type:"array"});EXORStorage.writeBlob("KAYITLAR/EXCEL/"+filename,new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})).then(()=>EXORStorage.status("Excel kaydedildi: KAYITLAR/EXCEL/"+filename)).catch(e=>alert("Excel kaydedilemedi: "+e.message));
+  const now = new Date();
+  const pad = value => String(value).padStart(2,"0");
+  const date = now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+  const time = pad(now.getHours())+"-"+pad(now.getMinutes())+"-"+pad(now.getSeconds())+"-"+String(now.getMilliseconds()).padStart(3,"0");
+  const filename="toplu_mac_analizi_"+date+"_"+time+".xlsx";if(!EXORStorage.ready){alert("Excel dosyasını KAYITLAR\\EXCEL klasörüne kaydetmek için önce üstteki Kayıt klasörünü bağla.");return;}const bytes=XLSX.write(wb,{bookType:"xlsx",type:"array"});EXORStorage.writeBlob("KAYITLAR/EXCEL/"+filename,new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})).then(()=>EXORStorage.status("Excel kaydedildi: KAYITLAR/EXCEL/"+filename)).catch(e=>alert("Excel kaydedilemedi: "+e.message));
 }
 
 function mackolikTarihFormatla(value) {
