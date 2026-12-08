@@ -3087,25 +3087,36 @@ async function mackolikSecilenleriTopluAnalizEt() {
       cohorts:(group.cohorts||[]).map(cohort=>({...cohort,recommendations:cohort.recommendations.map(item=>({...item})),allRecommendations:cohort.allRecommendations.map(item=>({...item}))}))
     }));
 
-    // Genel ilk 5: Her maç yalnızca bir kez yer alır; o maçın en yüksek gerçekleşme yüzdeli tercihi temsil edilir.
+    // Genel ilk 5: Her maç bir kez temsil edilir. Sıralama %95 Wilson güven aralığının alt sınırına göredir.
+    // Kartlarda ham gerçekleşme yüzdesi korunur; düşük örneklemli sonuçların aşırı öne çıkması engellenir.
+    const wilsonAltSiniri=(hits,count)=>{
+      const n=Number(count),k=Number(hits);
+      if(!Number.isFinite(n)||n<=0||!Number.isFinite(k)||k<0||k>n)return 0;
+      const z=1.96,z2=z*z,p=k/n,denom=1+z2/n;
+      const center=p+z2/(2*n);
+      const margin=z*Math.sqrt((p*(1-p)/n)+(z2/(4*n*n)));
+      return Math.max(0,((center-margin)/denom)*100);
+    };
     const enGucluMacTercihleri=new Map();
     for(const group of results) {
       if(group.failed) continue;
       const matchName=[group.match.home,group.match.away].filter(Boolean).join(" - ");
       const matchKey=String(group.match.id||group.match.matchId||matchName).trim().toLocaleLowerCase("tr-TR");
       for(const item of (group.allRecommendations||[])) {
-        if(!Number.isFinite(Number(item.percent))||!Number(item.count)||Number(item.count)<=0) continue;
-        const candidate={...item,matchName,match:group.match};
+        const count=Number(item.count),hits=Number(item.hits);
+        if(!Number.isFinite(Number(item.percent))||!Number.isFinite(count)||count<=0||!Number.isFinite(hits)||hits<0||hits>count) continue;
+        const candidate={...item,matchName,match:group.match,wilson:wilsonAltSiniri(hits,count)};
         const current=enGucluMacTercihleri.get(matchKey);
-        if(!current||candidate.percent>current.percent||
-          (candidate.percent===current.percent&&candidate.count>current.count)||
-          (candidate.percent===current.percent&&candidate.count===current.count&&candidate.hits>current.hits)) {
+        if(!current||candidate.wilson>current.wilson||
+          (candidate.wilson===current.wilson&&candidate.count>current.count)||
+          (candidate.wilson===current.wilson&&candidate.count===current.count&&candidate.percent>current.percent)||
+          (candidate.wilson===current.wilson&&candidate.count===current.count&&candidate.percent===current.percent&&candidate.hits>current.hits)) {
           enGucluMacTercihleri.set(matchKey,candidate);
         }
       }
     }
     const globalTopFive=Array.from(enGucluMacTercihleri.values())
-      .sort((a,b)=>b.percent-a.percent||b.count-a.count||b.hits-a.hits)
+      .sort((a,b)=>b.wilson-a.wilson||b.count-a.count||b.percent-a.percent||b.hits-a.hits)
       .slice(0,5);
 
     const exportButton=document.createElement("button");
@@ -3180,7 +3191,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
       const recHead=document.createElement("div");recHead.className="recommendation-head";
       const recTitle=document.createElement("div");recTitle.className="recommendation-title";recTitle.textContent="Toplu Analizin Genel İlk 5 Tercihi";
       const recSubtitle=document.createElement("div");recSubtitle.className="recommendation-subtitle";
-      recSubtitle.textContent="Bu özet tüm maçların ve eşleşme gruplarının tercihlerini bir araya getirir; ayrıntılı sonuçlar yukarıdaki ayrı eşleşme kartlarındadır.";
+      recSubtitle.textContent="Sıralama %95 Wilson alt güven sınırına göre yapılır; kartlarda ham gerçekleşme yüzdesi ve geçerli maç sayısı gösterilir. Her maç ilk 5’te en fazla bir kez yer alır.";
       recHead.append(recTitle,recSubtitle);recommendationPanel.appendChild(recHead);
       if(!globalTopFive.length) {
         const empty=document.createElement("div");empty.className="recommendation-empty";
@@ -3195,7 +3206,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
           const choice=document.createElement("div");choice.className="recommendation-choice";choice.textContent=item.choice;
           const percent=document.createElement("div");percent.className="recommendation-percent";percent.textContent="%"+item.percent.toFixed(1).replace(".",",");
           const meta=document.createElement("div");meta.className="recommendation-meta";
-          meta.textContent=item.hits.toLocaleString("tr-TR")+" isabet / "+item.count.toLocaleString("tr-TR")+" geçerli maç";
+          meta.textContent=item.hits.toLocaleString("tr-TR")+" isabet / "+item.count.toLocaleString("tr-TR")+" geçerli maç · Wilson alt sınırı %"+Number(item.wilson||0).toFixed(1).replace(".",",");
           card.append(matchName,marketName,choice,percent,meta);recList.appendChild(card);
         });
         recommendationPanel.appendChild(recList);
@@ -3483,7 +3494,7 @@ function exorAnalizGecmisiniDiskeYaz(){if(!EXORStorage.ready){try{localStorage.s
 function exorAnalizGecmisiSil(id){EXOR_ANALIZ_GECMISI_CACHE=EXOR_ANALIZ_GECMISI_CACHE.filter(item=>String(item.id)!==String(id));exorAnalizGecmisiniDiskeYaz();exorAnalizGecmisiniCiz();}
 function exorAnalizDurumunuTopla(){const fields={};document.querySelectorAll("input[id],select[id],textarea[id]").forEach(el=>{if(["button","submit","file"].includes(el.type))return;fields[el.id]={value:el.value,checked:el.type==="checkbox"?el.checked:undefined};});return fields;}
 function exorAnalizGecmisiniCiz(){const host=document.getElementById("exorAnalysisHistoryList");if(!host)return;const items=exorAnalizGecmisiniOku();host.replaceChildren();if(!items.length){const e=document.createElement("div");e.className="analysis-empty";e.textContent="Henüz kaydedilmiş analiz yok. Başarılı analizler burada otomatik saklanır.";host.appendChild(e);return;}items.forEach(item=>{const row=document.createElement("div");row.className="exor-history-item";const meta=document.createElement("div");meta.className="exor-history-meta";const name=document.createElement("div");name.className="exor-history-name";name.textContent=item.name||"Oran analizi";const sub=document.createElement("div");sub.className="exor-history-sub";sub.textContent=(item.createdAt?new Date(item.createdAt).toLocaleString("tr-TR"):"Tarih bilinmiyor")+" · "+Number(item.count||0).toLocaleString("tr-TR")+" tekil eşleşme · "+(item.matchType||"Filtre analizi");meta.append(name,sub);const actions=document.createElement("div");actions.className="exor-history-actions";const run=document.createElement("button");run.type="button";run.className="btn-secondary btn-sm";run.textContent="Yeniden Çalıştır";run.addEventListener("click",()=>exorAnalizGecmisiniTekrarla(item.id));const del=document.createElement("button");del.type="button";del.className="btn-secondary btn-sm";del.textContent="Sil";del.addEventListener("click",()=>exorAnalizGecmisiSil(item.id));actions.append(run,del);row.append(meta,actions);host.appendChild(row);});}
-function exorAnalizTopluGecmisineEkle(matches,summary,topFive){const savedMatches=matches.slice(0,25).map(match=>({id:String(match.id||""),home:String(match.home||""),away:String(match.away||""),league:String(match.league||""),date:String(match.date||""),odds:{MS1:match.odds?.MS1||"",MSX:match.odds?.MSX||"",MS2:match.odds?.MS2||"",A25Alt:match.odds?.A25Alt||"",A25Ust:match.odds?.A25Ust||""}}));const savedTopFive=(topFive||[]).slice(0,5).map(item=>({matchName:String(item.matchName||""),market:String(item.market||""),choice:String(item.choice||""),percent:Number(item.percent)||0,hits:Number(item.hits)||0,count:Number(item.count)||0,matchLevel:Number(item.matchLevel)||0,selectedCount:Number(item.selectedCount)||0}));const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);const item={id,name:savedMatches.length+" maçlık toplu analiz",createdAt:new Date().toISOString(),count:savedMatches.length,matchType:"Toplu analiz · "+summary.completed+"/"+savedMatches.length+" maçta eşleşme · "+summary.cohorts+" grup · "+summary.picks+" tercih · İlk 5 sonuç saklandı",fields:exorAnalizDurumunuTopla(),bulkMatches:savedMatches,topFive:savedTopFive,summary:{completed:summary.completed,cohorts:summary.cohorts,picks:summary.picks}};const previous=exorAnalizGecmisiniOku().filter(entry=>entry.id!==id);EXOR_ANALIZ_GECMISI_CACHE=[item,...previous].slice(0,20);const saved=exorAnalizGecmisiniDiskeYaz();if(!saved){console.error("EXOR toplu analiz geçmişi depolama alanına yazılamadı.");const status=document.getElementById("bulkStatus");if(status)status.textContent="Toplu analiz tamamlandı; ancak tarayıcı depolama alanı dolu olduğu için geçmiş kaydedilemedi.";}exorAnalizGecmisiniCiz();return saved;}
+function exorAnalizTopluGecmisineEkle(matches,summary,topFive){const savedMatches=matches.slice(0,25).map(match=>({id:String(match.id||""),home:String(match.home||""),away:String(match.away||""),league:String(match.league||""),date:String(match.date||""),odds:{MS1:match.odds?.MS1||"",MSX:match.odds?.MSX||"",MS2:match.odds?.MS2||"",A25Alt:match.odds?.A25Alt||"",A25Ust:match.odds?.A25Ust||""}}));const savedTopFive=(topFive||[]).slice(0,5).map(item=>({matchName:String(item.matchName||""),market:String(item.market||""),choice:String(item.choice||""),percent:Number(item.percent)||0,hits:Number(item.hits)||0,count:Number(item.count)||0,wilson:Number(item.wilson)||0,matchLevel:Number(item.matchLevel)||0,selectedCount:Number(item.selectedCount)||0}));const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);const item={id,name:savedMatches.length+" maçlık toplu analiz",createdAt:new Date().toISOString(),count:savedMatches.length,matchType:"Toplu analiz · "+summary.completed+"/"+savedMatches.length+" maçta eşleşme · "+summary.cohorts+" grup · "+summary.picks+" tercih · İlk 5 sonuç saklandı",fields:exorAnalizDurumunuTopla(),bulkMatches:savedMatches,topFive:savedTopFive,summary:{completed:summary.completed,cohorts:summary.cohorts,picks:summary.picks}};const previous=exorAnalizGecmisiniOku().filter(entry=>entry.id!==id);EXOR_ANALIZ_GECMISI_CACHE=[item,...previous].slice(0,20);const saved=exorAnalizGecmisiniDiskeYaz();if(!saved){console.error("EXOR toplu analiz geçmişi depolama alanına yazılamadı.");const status=document.getElementById("bulkStatus");if(status)status.textContent="Toplu analiz tamamlandı; ancak tarayıcı depolama alanı dolu olduğu için geçmiş kaydedilemedi.";}exorAnalizGecmisiniCiz();return saved;}
 function exorAnalizGecmisineEkle(){const fields=exorAnalizDurumunuTopla();const val=id=>String(fields[id]?.value||"").trim();const name=[val("mackolikEvSahibi")||val("filterEvSahibi"),val("mackolikDeplasman")||val("filterDeplasman")].filter(Boolean).join(" - ")||"Oran analizi";const status=String(document.getElementById("durum")?.textContent||"");const matchType=/yuvarlanmış|yakın eşleşme/i.test(status)?"Tam + yakın eşleşme":/tam market|birebir/i.test(status)?"Birebir / market eşleşmesi":"Filtre eşleşmesi";const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,createdAt:new Date().toISOString(),count:Array.isArray(TUM_ESLESENLER)?TUM_ESLESENLER.length:0,matchType,fields};const items=exorAnalizGecmisiniOku();EXOR_ANALIZ_GECMISI_CACHE=[item,...items].slice(0,20);exorAnalizGecmisiniDiskeYaz();exorAnalizGecmisiniCiz();}
 async function exorAnalizGecmisiniTekrarla(id){const item=exorAnalizGecmisiniOku().find(x=>String(x.id)===String(id));if(!item||!item.fields)return;Object.entries(item.fields).forEach(([id,state])=>{const el=document.getElementById(id);if(!el)return;if(el.type==="checkbox")el.checked=Boolean(state.checked);else if(state.value!==undefined)el.value=state.value;});if(Array.isArray(item.bulkMatches)&&item.bulkMatches.length){const saved=new Map(item.bulkMatches.map(match=>[String(match.id),match]));MACKOLIK_BULTEN_MACLARI=[...MACKOLIK_BULTEN_MACLARI.filter(match=>!saved.has(String(match.id))),...item.bulkMatches];MACKOLIK_SECILI_MACLAR.clear();item.bulkMatches.forEach(match=>MACKOLIK_SECILI_MACLAR.add(String(match.id)));mackolikBultenFiltreleriniKur();mackolikBulteniniGoster();const toolbar=document.getElementById("bulkToolbar");const button=document.getElementById("bulkAnalyzeBtn");if(toolbar)toolbar.style.display="flex";if(button){button.disabled=false;button.textContent="Seçilenleri Toplu Analiz Et ("+item.bulkMatches.length+")";}await mackolikSecilenleriTopluAnalizEt();document.getElementById("bulkRecommendations")?.scrollIntoView({behavior:"smooth",block:"start"});return;}await eslestir();document.getElementById("macSonuclari")?.scrollIntoView({behavior:"smooth",block:"start"});}
 function exorAnalizGecmisiSil(id){const items=exorAnalizGecmisiniOku().filter(item=>String(item.id)!==String(id));try{localStorage.setItem(EXOR_ANALIZ_GECMISI_KEY,JSON.stringify(items));}catch(_){}exorAnalizGecmisiniCiz();}
