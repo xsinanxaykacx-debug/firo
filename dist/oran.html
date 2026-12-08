@@ -2638,6 +2638,16 @@ function mackolikTopluOranOku(market, choice) {
   return value && Number.isFinite(number) && number > 1 ? number : null;
 }
 
+function firoOrneklemDegerlendir(count) {
+  const n=Number(count);
+  if(!Number.isFinite(n)||n<1)return {label:"Yetersiz veri",level:"insufficient",note:"1–29 maç"};
+  if(n<30)return {label:"Yetersiz veri",level:"insufficient",note:"1–29 maç"};
+  if(n<100)return {label:"Düşük güven",level:"low",note:"30–99 maç"};
+  if(n<300)return {label:"Orta güven",level:"medium",note:"100–299 maç"};
+  if(n<1000)return {label:"İyi örneklem",level:"good",note:"300–999 maç"};
+  return {label:"Güçlü örneklem",level:"strong",note:"1.000+ maç"};
+}
+
 function mackolikTopluXlsxIndir() {
   const groups = MACKOLIK_TOPLU_ANALIZ_SONUCLARI;
   if (!Array.isArray(groups) || !groups.length) {
@@ -2653,7 +2663,7 @@ function mackolikTopluXlsxIndir() {
     "Maç Sırası","Tercih Sırası","Oran Eşleşmesi","Eşleşen Geçmiş Maç","Tarih","Saat","Lig","Ev Sahibi","Deplasman","Market","Tercih",
     "Güncel Oran","Tarihsel Gerçekleşme (%)","Geçerli Tarihsel Maç",
     "Eşleşme Türü","Eşleşme Yöntemi","Örneklem Düzeyi","%95 Güven Aralığı",
-    "Marjdan Arındırılmış Piyasa Olasılığı (%)","Analiz Durumu"
+    "Marjdan Arındırılmış Piyasa Olasılığı (%)","Örneklem Değerlendirmesi","Analiz Durumu"
   ]];
   groups.forEach((group, matchIndex) => {
     const match = group.match || {};
@@ -2666,7 +2676,7 @@ function mackolikTopluXlsxIndir() {
       return;
     }
     (group.recommendations || []).forEach((item, pickIndex) => {
-      const sampleLevel = item.count >= 300 ? "Geniş" : item.count >= 100 ? "Orta" : "Sınırlı";
+      const sample = firoOrneklemDegerlendir(item.count);\n      const sampleLevel = sample.label;
       data.push([
         matchIndex + 1,pickIndex + 1,(item.matchLevel??"")+"/"+(item.selectedCount??""),item.cohortMatchCount??null,
         match.date || "",match.time || "",match.league || "",match.home || "",match.away || "",
@@ -2700,9 +2710,9 @@ function mackolikTopluXlsxIndir() {
     ["Oran eşleşmesi","Seçili referans oranlarından kaçının geçmiş maçta eşleştiğini gösterir. Her eşleşme grubunun örneklemi ayrıdır."],
     ["Tarihsel gerçekleşme","Geçmiş eşleşmelerde tercih edilen sonucun görülme yüzdesidir; gelecek maç için garanti veya kesin olasılık değildir."],
     ["Güncel oran","Maçkolik maç detay sayfasından okunabilen seçili market oranıdır. Sayfada bulunamazsa boş bırakılır."],
-    ["Örneklem düzeyi","30–99: Sınırlı; 100–299: Orta; 300 ve üzeri: Geniş."],
+    ["Örneklem değerlendirmesi","1–29: Yetersiz veri; 30–99: Düşük güven; 100–299: Orta güven; 300–999: İyi örneklem; 1.000+: Güçlü örneklem. Bu sınıflar karar desteğidir, güven garantisi değildir."],
     ["Eşleşme türü","Tam: oran birebir eşleşti. Yakın: birebir eşleşme bulunmayınca yakın oran aralığı kullanıldı."],
-    ["Güven aralığı","%95 Wilson güven aralığı, geçmiş örneklem yüzdesinin istatistiksel belirsizliğini gösterir."],
+    ["Güven aralığı","%95 Wilson güven aralığı, geçmiş örneklem yüzdesinin istatistiksel belirsizliğini gösterir. Tek başına gelecekteki başarı olasılığı değildir."],\n    ["Veri dönemi uyarısı","Arşiv veri kapsamının tarih aralığını kontrol edin. Eski dönem verileri güncel takım gücünü ve kadroları temsil etmeyebilir. İleriye dönük, zamana göre ayrılmış test yapılmadan tahmin gücü kanıtlanmış sayılmaz."],
     ["Marjsız piyasa olasılığı","Aynı marketin karşılıklı tüm oranları okunabildiyse normalize edilmiş piyasa olasılığıdır."]
   ];
   const wb = XLSX.utils.book_new();
@@ -3062,7 +3072,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
           return {
             market:item.market||"",choice:item.choice||"",percent,count,hits,currentOdds,
             meta:hits.toLocaleString("tr-TR")+" isabet / "+count.toLocaleString("tr-TR")+" geçerli maç · "+(item.method||""),
-            extra:[count?"Örneklem düzeyi: "+(count>=300?"Geniş":count>=100?"Orta":"Sınırlı")+" · %95 güven aralığı: %"+lower+"–%"+upper:""].filter(Boolean),
+            extra:[count?"Örneklem: "+firoOrneklemDegerlendir(count).label+" ("+firoOrneklemDegerlendir(count).note+") · %95 Wilson aralığı: %"+lower+"–%"+upper:""].filter(Boolean),
             matchType:cohort.matchedCount+"/"+cohort.selectedCount+" oran eşleşmesi",
             method:item.method||"",confidence:count?"%"+lower+"–%"+upper:"",
             noVigPercent:null,matchLevel:cohort.matchedCount,selectedCount:cohort.selectedCount,cohortMatchCount:cohort.matchCount
@@ -3174,7 +3184,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
               const marketEl=document.createElement("span");marketEl.className="bulk-pick-market";marketEl.textContent=item.market;
               const choiceEl=document.createElement("span");choiceEl.className="bulk-pick-choice";choiceEl.textContent=item.choice;
               const bottomEl=document.createElement("div");bottomEl.className="bulk-pick-bottom";
-              const oddsMetric=document.createElement("div");oddsMetric.className="bulk-pick-metric";
+              const sampleQuality=firoOrneklemDegerlendir(item.count);\n              const qualityEl=document.createElement("span");qualityEl.className="bulk-pick-quality quality-"+sampleQuality.level;qualityEl.textContent=sampleQuality.label;qualityEl.title=sampleQuality.note+" · Geçmiş örneklem sınıfı; gelecek maç garantisi değildir.";\n              pick.appendChild(qualityEl);\n              const oddsMetric=document.createElement("div");oddsMetric.className="bulk-pick-metric";
               const oddsLabel=document.createElement("span");oddsLabel.className="bulk-pick-metric-label";oddsLabel.textContent="ORAN";
               const oddsEl=document.createElement("span");oddsEl.className="bulk-pick-odds";oddsEl.textContent=item.currentOdds||"Oran yok";
               oddsMetric.append(oddsLabel,oddsEl);
@@ -3204,7 +3214,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
       const recHead=document.createElement("div");recHead.className="recommendation-head";
       const recTitle=document.createElement("div");recTitle.className="recommendation-title";recTitle.textContent="Toplu Analizin Genel İlk 5 Tercihi";
       const recSubtitle=document.createElement("div");recSubtitle.className="recommendation-subtitle";
-      recSubtitle.textContent="Sıralama %95 Wilson alt güven sınırına göre yapılır; kartlarda ham gerçekleşme yüzdesi ve geçerli maç sayısı gösterilir. Her maç ilk 5’te en fazla bir kez yer alır.";
+      recSubtitle.textContent="Sıralama %95 Wilson alt sınırına göre yapılır. Örneklem sınıfı ayrıca gösterilir; geçmiş gerçekleşme yüzdesi gelecek maç olasılığı değildir. Her maç ilk 5’te en fazla bir kez yer alır. Arşiv eski dönemleri kapsıyorsa güncel performansı temsil etmeyebilir.";
       recHead.append(recTitle,recSubtitle);recommendationPanel.appendChild(recHead);
       if(!globalTopFive.length) {
         const empty=document.createElement("div");empty.className="recommendation-empty";
