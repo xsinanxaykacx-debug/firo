@@ -2681,7 +2681,8 @@ function mackolikTopluXlsxIndir() {
       return;
     }
     (group.recommendations || []).forEach((item, pickIndex) => {
-      const sample = firoOrneklemDegerlendir(item.count);\n      const sampleLevel = sample.label;
+      const sample = firoOrneklemDegerlendir(item.count);
+      const sampleLevel = sample.label;
       data.push([
         matchIndex + 1,pickIndex + 1,(item.matchLevel??"")+"/"+(item.selectedCount??""),item.cohortMatchCount??null,
         match.date || "",match.time || "",match.league || "",match.home || "",match.away || "",
@@ -3189,7 +3190,8 @@ async function mackolikSecilenleriTopluAnalizEt() {
               const marketEl=document.createElement("span");marketEl.className="bulk-pick-market";marketEl.textContent=item.market;
               const choiceEl=document.createElement("span");choiceEl.className="bulk-pick-choice";choiceEl.textContent=item.choice;
               const bottomEl=document.createElement("div");bottomEl.className="bulk-pick-bottom";
-              const sampleQuality=firoOrneklemDegerlendir(item.count);\n              const qualityEl=document.createElement("span");qualityEl.className="bulk-pick-quality quality-"+sampleQuality.level;qualityEl.textContent=sampleQuality.label;qualityEl.title=sampleQuality.note+" · Geçmiş örneklem sınıfı; gelecek maç garantisi değildir.";\n              pick.appendChild(qualityEl);\n              const oddsMetric=document.createElement("div");oddsMetric.className="bulk-pick-metric";
+              const sampleQuality=firoOrneklemDegerlendir(item.count);
+              const qualityEl=document.createElement("span");qualityEl.className="bulk-pick-quality quality-"+sampleQuality.level;qualityEl.textContent=sampleQuality.label;qualityEl.title=sampleQuality.note+" · Geçmiş örneklem sınıfı; gelecek maç garantisi değildir.";\n              pick.appendChild(qualityEl);\n              const oddsMetric=document.createElement("div");oddsMetric.className="bulk-pick-metric";
               const oddsLabel=document.createElement("span");oddsLabel.className="bulk-pick-metric-label";oddsLabel.textContent="ORAN";
               const oddsEl=document.createElement("span");oddsEl.className="bulk-pick-odds";oddsEl.textContent=item.currentOdds||"Oran yok";
               oddsMetric.append(oddsLabel,oddsEl);
