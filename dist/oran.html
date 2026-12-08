@@ -4353,7 +4353,7 @@ async function eslestir(matchContext = null) {
       if(window.FIRO_TOPLU_ANALIZ_AKTIF) {
         const selectedKeys=aktifKeys.filter(key=>!Array.isArray(window.FIRO_TOPLU_FILTR_KEYS)||window.FIRO_TOPLU_FILTR_KEYS.includes(key));
         const bulkCohorts=kademeliSonuclar.filter(cohort=>cohort.subset.every(key=>selectedKeys.includes(key))&&cohort.scope==="market");
-        const cohortGroups=bulkCohorts.map(cohort=>{
+        const cohortCandidates=bulkCohorts.map(cohort=>{
           const marketSelectedCount=selectedKeys.filter(key=>grupByKey.get(key)?.id===cohort.marketId).length;
           const allRecommendations=[];
           for(const market of (cohort.marketStats||[]))for(const outcome of market.outcomes){
@@ -4372,6 +4372,34 @@ async function eslestir(matchContext = null) {
             validCount:cohort.validCount,jointHits:cohort.jointHits,jointPercent:cohort.jointPercent,
             subset:cohort.subset.slice(),recommendations:best?[best]:[],allRecommendations};
         });
+        // Tüm kombinasyonlar değerlendirilir; sonuç kartında her marketin Wilson'a göre
+        // en güçlü tek tercihi gösterilir. Tüm adaylar genel ilk 5 sıralaması için korunur.
+        const bestByMarket=new Map();
+        for(const candidate of cohortCandidates){
+          const id=candidate.marketId;
+          let entry=bestByMarket.get(id);
+          if(!entry){
+            entry={...candidate,allRecommendations:[],_bestWilson:-1};
+            bestByMarket.set(id,entry);
+          }
+          entry.allRecommendations.push(...candidate.allRecommendations);
+          const pick=candidate.recommendations[0];
+          if(pick){
+            const score=wilsonAltSiniri(pick),previous=entry.recommendations[0];
+            if(!previous||score>entry._bestWilson||
+              (score===entry._bestWilson&&pick.count>previous.count)){
+              entry.marketChoice=candidate.marketChoice;
+              entry.matchedCount=candidate.matchedCount;
+              entry.selectedCount=candidate.selectedCount;
+              entry.matchCount=candidate.matchCount;
+              entry.validCount=candidate.validCount;
+              entry.subset=candidate.subset.slice();
+              entry.recommendations=[pick];
+              entry._bestWilson=score;
+            }
+          }
+        }
+        const cohortGroups=Array.from(bestByMarket.values()).map(({_bestWilson,...group})=>group);
         tercihPanel._bulkOneriGruplari=cohortGroups;
         tercihPanel._bulkOneriler=cohortGroups.flatMap(group=>group.allRecommendations);
         return;
