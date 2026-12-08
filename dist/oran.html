@@ -3115,11 +3115,9 @@ async function mackolikSecilenleriTopluAnalizEt() {
           const percent=Number(item.percent);
           const hits=Number.isFinite(Number(item.hits))?Number(item.hits):Math.round(percent*count/100);
           const currentOdds=mackolikTopluOranOku(item.market||"",item.choice||"");
-          const z=1.96,p=count?hits/count:0,z2=z*z,den=count?1+z2/count:1;
-          const center=count?(p+z2/(2*count))/den:0;
-          const margin=count?z*Math.sqrt((p*(1-p)/count)+(z2/(4*count*count)))/den:0;
-          const lower=count?(Math.max(0,center-margin)*100).toFixed(1).replace(".",","):"";
-          const upper=count?(Math.min(1,center+margin)*100).toFixed(1).replace(".",","):"";
+          const interval=window.EXOR.stats.wilsonInterval(hits,count);
+          const lower=interval?interval[0].toFixed(1).replace(".",","):"";
+          const upper=interval?interval[1].toFixed(1).replace(".",","):"";
           return {
             market:item.market||"",choice:item.choice||"",percent,count,hits,currentOdds,
             meta:hits.toLocaleString("tr-TR")+" isabet / "+count.toLocaleString("tr-TR")+" geçerli maç · "+(item.method||""),
@@ -4993,13 +4991,7 @@ function analizPaneliniGuncelle(rows) {
   if(!cardRows.length)cardEl.innerHTML='<div class="analysis-empty">CSV içinde okunabilir kart verisi bulunamadı.</div>';
   else for(const [label,value] of cardRows){const row=document.createElement("div");row.className="score-row";const a=document.createElement("span");a.textContent=label;const b=document.createElement("strong");b.textContent=value.toFixed(2).replace(".",",");row.append(a,b);cardEl.appendChild(row);}
   el("ovKartNot").textContent=(cards.n||red.n)?"Sarı kart örneklemi: "+fmt(cards.n)+" · Kırmızı kart örneklemi: "+fmt(red.n):"";
-  const ci=(success,total)=>{
-    if(!total)return null;
-    const z=1.96,p=success/total,z2=z*z,den=1+z2/total;
-    const center=(p+z2/(2*total))/den;
-    const margin=z*Math.sqrt((p*(1-p)/total)+(z2/(4*total*total)))/den;
-    return [Math.max(0,center-margin)*100,Math.min(1,center+margin)*100];
-  };
+  const ci = window.EXOR.stats.wilsonInterval;
   const ciEl=el("ovGuvenAraligi");ciEl.replaceChildren();
   if(!gecerli)ciEl.innerHTML='<div class="analysis-empty">Güven aralığı için geçerli skor örneklemi yok.</div>';
   else for(const [label,count] of [["Ev sahibi",sonuc["1"]],["Beraberlik",sonuc.X],["Deplasman",sonuc["2"]]]){
