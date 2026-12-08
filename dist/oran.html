@@ -3690,10 +3690,7 @@ async function eslestir(matchContext = null) {
       const n=Number(String(value??"").trim().replace(",","."));
       return String(value??"").trim()!==""&&Number.isFinite(n)?n:null;
     };
-    const skorAl=value=>{
-      const m=String(value??"").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
-      return m?[Number(m[1]),Number(m[2])]:null;
-    };
+    const skorAl = window.EXOR.score.skorParcala;
     const sonucKodu = window.EXOR.score.skorSonucKodu;
     const golAraligi=total=>total<=1?"0-1":total<=3?"2-3":total<=5?"4-5":"6+";
 
@@ -4602,10 +4599,7 @@ async function eslestir(matchContext = null) {
 function satirKartFiltreyeUygunMu(row, filtre) {
   if (!filtre) return true;
   const [tip, deger] = filtre.split(":");
-  const skorParcala = (d) => {
-    const m = String(d ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
-    return m ? [Number(m[1]), Number(m[2])] : null;
-  };
+  const skorParcala = window.EXOR.score.skorParcala;
   const sonucKodu = window.EXOR.score.skorSonucKodu;
   const ms = skorParcala(row["Skor"]);
   const iy = skorParcala(row["İY Skor"]);
@@ -4762,10 +4756,7 @@ function hesaplaIstatistik(rows) {
     "1Ust": 0, "XUst": 0, "2Ust": 0
   };
 
-  const skorParcala = (deger) => {
-    const m = String(deger ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
-    return m ? [Number(m[1]), Number(m[2])] : null;
-  };
+  const skorParcala = window.EXOR.score.skorParcala;
   const sonucKodu = window.EXOR.score.skorSonucKodu;
 
   for (const row of rows) {
@@ -4915,19 +4906,13 @@ function analizPaneliniGuncelle(rows) {
   const skorlar = new Map();
   const matris = Array.from({length:5},()=>Array(5).fill(0));
   let gecerli = 0, toplamGol = 0, kgVar = 0, kgYok = 0, gecerliIY = 0;
-  const parseSkor = value => {
-    const m = String(value ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
-    return m ? [Number(m[1]),Number(m[2])] : null;
-  };
+  const parseSkor = window.EXOR.score.skorParcala;
   const sonucKodu = window.EXOR.score.skorSonucKodu;
   const sayisal = value => {
     const n = Number(String(value ?? "").trim().replace(",","."));
     return String(value ?? "").trim() !== "" && Number.isFinite(n) ? n : null;
   };
-  const pair = value => {
-    const m = String(value ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
-    return m ? [Number(m[1]),Number(m[2])] : null;
-  };
+  const pair = window.EXOR.score.skorParcala;
   const countPair = (fields,kind) => {
     let n=0,total=0,over=0,home=0,draw=0,away=0;
     for(const row of liste) {
