@@ -3863,7 +3863,7 @@ async function eslestir(matchContext = null) {
         const noVig=sourceRows?null:marjdanArindirilmisOlasiliklar(market);
         const counts=new Map(market.outcomes.map(outcome=>[outcome,0]));
         let valid=0;
-        for(const row of market.rows){const outcome=market.getOutcome(row);if(counts.has(outcome)){counts.set(outcome,counts.get(outcome)+1);valid++;}}
+        for(const row of market.rows){const outcome=market.getOutcome(row);if(!outcome)continue;valid++;if(counts.has(outcome))counts.set(outcome,counts.get(outcome)+1);}
         if(!valid){
           const empty=document.createElement("div");empty.className="analysis-empty";empty.textContent=sourceRows?"Seçilen KDO eşleşmelerinde bu marketin sonucu hesaplanabilecek skor verisi bulunamadı.":(market.matched?"Eşleşme bulundu ancak sonuç skoru okunamadı.":(market.aktifKeys.length===1?"Bu markette seçilen oran için eşleşme bulunamadı.":"Seçilen "+market.aktifKeys.length+" oranın tamamı aynı maçta eşleşmedi."));card.appendChild(empty);
           if(!market.matched&&market.diagnostics?.length){
@@ -4062,7 +4062,7 @@ async function eslestir(matchContext = null) {
         if(!market.keys.some(key=>subset.includes(key)))continue;
         const counts=new Map(market.outcomes.map(outcome=>[outcome,0]));
         let valid=0;
-        for(const row of found){const outcome=market.getOutcome(row);if(!counts.has(outcome))continue;counts.set(outcome,counts.get(outcome)+1);valid++;}
+        for(const row of found){const outcome=market.getOutcome(row);if(!outcome)continue;valid++;if(counts.has(outcome))counts.set(outcome,counts.get(outcome)+1);}
         if(valid)marketStats.push({id:market.id,title:market.title,valid,outcomes:market.outcomes.map(outcome=>{const hits=counts.get(outcome)||0;return {outcome,hits,valid,percent:hits/valid*100};})});
       }
       const labels=subset.map(key=>keyStats.find(x=>x.key===key)?.label||cols[key]);
@@ -4336,9 +4336,9 @@ async function eslestir(matchContext = null) {
         let gecerli=0;
         for(const row of rows){
           const outcome=market.getOutcome(row);
-          if(!sayac.has(outcome))continue;
-          sayac.set(outcome,sayac.get(outcome)+1);
+          if(!outcome)continue;
           gecerli++;
+          if(sayac.has(outcome))sayac.set(outcome,sayac.get(outcome)+1);
         }
         // Tek maç analizinde örneklem alt sınırıyla eşleşmeleri gizleme; bulunan tüm geçerli örneklemleri göster.
         const hedefler=onlyOutcome!==null?[onlyOutcome]:market.outcomes;
