@@ -4361,8 +4361,8 @@ async function eslestir(matchContext = null) {
           for(const market of (cohort.marketStats||[]))for(const outcome of market.outcomes){
             allRecommendations.push({market:market.title,choice:outcome.outcome,percent:outcome.percent,count:outcome.valid,hits:outcome.hits,
               currentOdds:mackolikTopluOranOku(market.title,outcome.outcome),
-              method:cohort.subset.length+"/"+selectedKeys.length+" oran alt kümesi · "+cohort.method,
-              type:"Ortak alt kombinasyon",matchLevel:cohort.subset.length,selectedCount:selectedKeys.length,cohortMatchCount:cohort.matchCount,noVigPercent:null});
+              method:(cohort.scope==="joint"?"Tüm seçili marketlerin ortak eşleşmesi":(cohort.marketTitle||"Market")+" bazlı eşleşme")+" · "+cohort.method,
+              type:cohort.scope==="joint"?"Tüm marketler":"Market bazlı",matchLevel:cohort.subset.length,selectedCount:selectedKeys.length,cohortMatchCount:cohort.matchCount,noVigPercent:null});
           }
           return {scope:cohort.scope||"market",marketId:cohort.marketId||"",marketTitle:cohort.marketTitle||"",
             jointEligible:cohort.jointEligible!==false,matchedCount:cohort.subset.length,selectedCount:selectedKeys.length,matchCount:cohort.matchCount,
