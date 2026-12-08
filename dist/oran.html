@@ -2314,7 +2314,7 @@ function aktifCsvKutulariniAl() {
     if (raw !== "") {
       aktifler.push({
         baslik,
-        deger: trLower(raw),
+        deger: window.EXOR.score.trLower(raw),
         sayi: parseFloat(raw)
       });
     }
@@ -2409,45 +2409,13 @@ function futbolMacimiMi(row) {
   );
 }
 
-function trLower(str) { return str ? str.toLocaleLowerCase("tr-TR") : ""; }
 
-function skorNormalize(str) {
-  const m = String(str ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
-  return m ? `${Number(m[1])}-${Number(m[2])}` : trLower(str).replace(/\s+/g, "");
-}
 
-function skorSonucKodu(str) {
-  const m = String(str ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
-  if (!m) return "";
-  const ev = Number(m[1]);
-  const dep = Number(m[2]);
-  return ev > dep ? "1" : ev === dep ? "X" : "2";
-}
 
-function skorGolBilgisi(str) {
-  const m = String(str ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
-  if (!m) return null;
-  const ev = Number(m[1]);
-  const dep = Number(m[2]);
-  const toplam = ev + dep;
-  let tga = "6+";
-  if (toplam <= 1) tga = "0-1";
-  else if (toplam <= 3) tga = "2-3";
-  else if (toplam <= 5) tga = "4-5";
-  return {
-    ev,
-    dep,
-    toplam,
-    au25: toplam <= 2 ? "Alt" : "Ust",
-    kg: (ev > 0 && dep > 0) ? "Var" : "Yok",
-    tga
-  };
-}
 
-function customRound(val) {
-  if (val === null || val === "" || !Number.isFinite(Number(val))) return null;
-  return Math.round((Number(val) + Number.EPSILON) * 10) / 10;
-}
+
+
+
 
 function parseCSV(text) {
   const rows = []; let row = [], field = "", inQuotes = false;
@@ -2506,7 +2474,7 @@ async function csvYukle() {
   const tarihler = CSV_ROWS.map(r => String(r["Tarih"] || "").trim()).filter(Boolean).sort();
   const gecerliSkor = CSV_ROWS.reduce((n, r) => {
     const m = String(r["Skor"] || "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
-    return n + (m && gecerliGolSkoruMu(Number(m[1]), Number(m[2])) ? 1 : 0);
+    return n + (m && window.EXOR.score.gecerliGolSkoruMu(Number(m[1]), Number(m[2])) ? 1 : 0);
   }, 0);
   CSV_META = { toplam: CSV_ROWS.length, futbolDisiKayit, kaynakToplam: hamKayitlar.length, gecerliSkor, ilkTarih: tarihler[0] || "-", sonTarih: tarihler[tarihler.length - 1] || "-", guncelleme: res.headers.get("Last-Modified") || "" };
   veriKapsaminiGoster();
@@ -2563,7 +2531,7 @@ function takimIsimleriniAyikla(doc, html) {
     const ad = takimAdiTemizle(a.textContent);
     if (!ad || ad.length < 2 || ad.length > 50) return;
     if (/^\d+$/.test(ad)) return;
-    const anahtar = trLower(ad);
+    const anahtar = window.EXOR.score.trLower(ad);
     if (gorulen.has(anahtar)) return;
     gorulen.add(anahtar);
     takimLinkleri.push(ad);
@@ -2576,9 +2544,7 @@ function takimIsimleriniAyikla(doc, html) {
   return { ev: "", dep: "" };
 }
 
-function gecerliGolSkoruMu(ev, dep) {
-  return Number.isInteger(ev) && Number.isInteger(dep) && ev >= 0 && dep >= 0 && ev <= 15 && dep <= 15;
-}
+
 
 function referansMacOzetiAyikla(doc, html, takimlar) {
   const skorAlanlari = Array.from(doc.querySelectorAll(
@@ -2591,7 +2557,7 @@ function referansMacOzetiAyikla(doc, html, takimlar) {
   let msSkor = "-";
   for (const txt of skorAlanlari) {
     const m = txt.match(/\b(\d{1,2})\s*[-–—:]\s*(\d{1,2})\b/);
-    if (m && gecerliGolSkoruMu(Number(m[1]), Number(m[2]))) {
+    if (m && window.EXOR.score.gecerliGolSkoruMu(Number(m[1]), Number(m[2]))) {
       msSkor = `${Number(m[1])}-${Number(m[2])}`;
       break;
     }
@@ -2600,14 +2566,14 @@ function referansMacOzetiAyikla(doc, html, takimlar) {
   const metin = String(doc.body?.textContent || html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ");
   if (msSkor === "-") {
     const msEtiket = metin.match(/\b(?:MS|Maç Sonucu)\s*:?\s*(\d{1,2})\s*[-–—:]\s*(\d{1,2})\b/i);
-    if (msEtiket && gecerliGolSkoruMu(Number(msEtiket[1]), Number(msEtiket[2]))) {
+    if (msEtiket && window.EXOR.score.gecerliGolSkoruMu(Number(msEtiket[1]), Number(msEtiket[2]))) {
       msSkor = `${Number(msEtiket[1])}-${Number(msEtiket[2])}`;
     }
   }
 
   let iySkor = "-";
   const iyEtiket = metin.match(/\b(?:İY|İlk Yarı)\s*:?\s*(\d{1,2})\s*[-–—:]\s*(\d{1,2})\b/i);
-  if (iyEtiket && gecerliGolSkoruMu(Number(iyEtiket[1]), Number(iyEtiket[2]))) {
+  if (iyEtiket && window.EXOR.score.gecerliGolSkoruMu(Number(iyEtiket[1]), Number(iyEtiket[2]))) {
     iySkor = `${Number(iyEtiket[1])}-${Number(iyEtiket[2])}`;
   }
 
@@ -2682,10 +2648,10 @@ function satirSutunDegeriAl(row, anahtar) {
   if (row && Object.prototype.hasOwnProperty.call(row, anahtar)) {
     return row[anahtar];
   }
-  const hedef = trLower(anahtar);
+  const hedef = window.EXOR.score.trLower(anahtar);
   if (row) {
     for (const k of Object.keys(row)) {
-      if (trLower(k) === hedef) return row[k];
+      if (window.EXOR.score.trLower(k) === hedef) return row[k];
     }
   }
   return "";
@@ -3131,12 +3097,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
   head.append(heading,subtitle);
   output.appendChild(head);
 
-  const wilsonAltSiniri=item=>{
-    const n=Number(item.count)||0,k=Number(item.hits)||0;
-    if(!n)return 0;
-    const z=1.96,p=Math.max(0,Math.min(1,k/n)),z2=z*z,den=1+z2/n;
-    return ((p+z2/(2*n)-z*Math.sqrt((p*(1-p)/n)+(z2/(4*n*n))))/den)*100;
-  };
+  const wilsonAltSiniri = window.EXOR.stats.wilsonLower;
 
   window.FIRO_TOPLU_ANALIZ_AKTIF=true;
   try {
@@ -3197,14 +3158,7 @@ async function mackolikSecilenleriTopluAnalizEt() {
 
     // Genel ilk 5: Her maç bir kez temsil edilir. Sıralama %95 Wilson güven aralığının alt sınırına göredir.
     // Kartlarda ham gerçekleşme yüzdesi korunur; düşük örneklemli sonuçların aşırı öne çıkması engellenir.
-    const wilsonAltSiniri=(hits,count)=>{
-      const n=Number(count),k=Number(hits);
-      if(!Number.isFinite(n)||n<=0||!Number.isFinite(k)||k<0||k>n)return 0;
-      const z=1.96,z2=z*z,p=k/n,denom=1+z2/n;
-      const center=p+z2/(2*n);
-      const margin=z*Math.sqrt((p*(1-p)/n)+(z2/(4*n*n)));
-      return Math.max(0,((center-margin)/denom)*100);
-    };
+    const wilsonAltSiniri = window.EXOR.stats.wilsonLower;
     const enGucluMacTercihleri=new Map();
     for(const group of results) {
       if(group.failed) continue;
@@ -3670,20 +3624,20 @@ async function eslestir(matchContext = null) {
 
   const dateStart = document.getElementById("dateStart")?.value || "";
   const dateEnd = document.getElementById("dateEnd")?.value || "";
-  const filterLig = trLower(document.getElementById("filterLig")?.value.trim() || "");
-  const filterEvSahibi = trLower(document.getElementById("filterEvSahibi")?.value.trim() || "");
-  const filterDeplasman = trLower(document.getElementById("filterDeplasman")?.value.trim() || "");
-  const filterIYSKor = skorNormalize(document.getElementById("filterIYSKor")?.value.trim() || "");
-  const filterMSSkor = skorNormalize(document.getElementById("filterMSSkor")?.value.trim() || "");
+  const filterLig = window.EXOR.score.trLower(document.getElementById("filterLig")?.value.trim() || "");
+  const filterEvSahibi = window.EXOR.score.trLower(document.getElementById("filterEvSahibi")?.value.trim() || "");
+  const filterDeplasman = window.EXOR.score.trLower(document.getElementById("filterDeplasman")?.value.trim() || "");
+  const filterIYSKor = window.EXOR.score.skorNormalize(document.getElementById("filterIYSKor")?.value.trim() || "");
+  const filterMSSkor = window.EXOR.score.skorNormalize(document.getElementById("filterMSSkor")?.value.trim() || "");
   const filterIYSonuc = document.getElementById("filterIYSonuc")?.value || "";
   const filterMSSonuc = document.getElementById("filterMSSonuc")?.value || "";
   const filter25AU = document.getElementById("filter25AU")?.value || "";
   const filterKG = document.getElementById("filterKG")?.value || "";
   const filterToplamGol = document.getElementById("filterToplamGol")?.value || "";
-  const filterIYKorner = skorNormalize(document.getElementById("filterIYKorner")?.value.trim() || "");
-  const filterMSKorner = skorNormalize(document.getElementById("filterMSKorner")?.value.trim() || "");
-  const filterSariKart = skorNormalize(document.getElementById("filterSariKart")?.value.trim() || "");
-  const filterKirmiziKart = skorNormalize(document.getElementById("filterKirmiziKart")?.value.trim() || "");
+  const filterIYKorner = window.EXOR.score.skorNormalize(document.getElementById("filterIYKorner")?.value.trim() || "");
+  const filterMSKorner = window.EXOR.score.skorNormalize(document.getElementById("filterMSKorner")?.value.trim() || "");
+  const filterSariKart = window.EXOR.score.skorNormalize(document.getElementById("filterSariKart")?.value.trim() || "");
+  const filterKirmiziKart = window.EXOR.score.skorNormalize(document.getElementById("filterKirmiziKart")?.value.trim() || "");
   const aktifCsvKutular = aktifCsvKutulariniAl();
 
   const anyFilled = Object.values(raw).some(v=>v!=="") || Boolean(dateStart||dateEnd||filterLig||filterEvSahibi||filterDeplasman||filterIYSKor||filterMSSkor||filterIYSonuc||filterMSSonuc||filter25AU||filterKG||filterToplamGol||filterIYKorner||filterMSKorner||filterSariKart||filterKirmiziKart||aktifCsvKutular.length);
@@ -3740,12 +3694,12 @@ async function eslestir(matchContext = null) {
       const m=String(value??"").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
       return m?[Number(m[1]),Number(m[2])]:null;
     };
-    const sonucKodu=score=>!score?"":score[0]>score[1]?"1":score[0]===score[1]?"X":"2";
+    const sonucKodu = window.EXOR.score.skorSonucKodu;
     const golAraligi=total=>total<=1?"0-1":total<=3?"2-3":total<=5?"4-5":"6+";
 
     const alanEslesiyorMu=(row,adaySutunlar,aranan)=>{
       if(!aranan)return true;
-      for(const s of adaySutunlar){const v=skorNormalize(satirSutunDegeriAl(row,s));if(v&&v===aranan)return true;}
+      for(const s of adaySutunlar){const v=window.EXOR.score.skorNormalize(satirSutunDegeriAl(row,s));if(v&&v===aranan)return true;}
       return false;
     };
     const dynamicOdds = window.EXOR_MACKOLIK_DYNAMIC_ODDS || {};
@@ -3761,19 +3715,19 @@ async function eslestir(matchContext = null) {
       const rTarih=row["Tarih"]||"";
       if(dateStart&&rTarih<dateStart)return false;
       if(dateEnd&&rTarih>dateEnd)return false;
-      if(filterLig&&!trLower(row["Lig/Sezon"]||"").includes(filterLig))return false;
-      if(filterEvSahibi&&!trLower(row["Ev Sahibi"]||"").includes(filterEvSahibi))return false;
-      if(filterDeplasman&&!trLower(row["Deplasman"]||"").includes(filterDeplasman))return false;
-      if(filterIYSKor&&skorNormalize(row["İY Skor"])!==filterIYSKor)return false;
-      if(filterMSSkor&&skorNormalize(row["Skor"])!==filterMSSkor)return false;
-      if(filterIYSonuc&&skorSonucKodu(row["İY Skor"])!==filterIYSonuc)return false;
-      if(filterMSSonuc&&skorSonucKodu(row["Skor"])!==filterMSSonuc)return false;
+      if(filterLig&&!window.EXOR.score.trLower(row["Lig/Sezon"]||"").includes(filterLig))return false;
+      if(filterEvSahibi&&!window.EXOR.score.trLower(row["Ev Sahibi"]||"").includes(filterEvSahibi))return false;
+      if(filterDeplasman&&!window.EXOR.score.trLower(row["Deplasman"]||"").includes(filterDeplasman))return false;
+      if(filterIYSKor&&window.EXOR.score.skorNormalize(row["İY Skor"])!==filterIYSKor)return false;
+      if(filterMSSkor&&window.EXOR.score.skorNormalize(row["Skor"])!==filterMSSkor)return false;
+      if(filterIYSonuc&&window.EXOR.score.skorSonucKodu(row["İY Skor"])!==filterIYSonuc)return false;
+      if(filterMSSonuc&&window.EXOR.score.skorSonucKodu(row["Skor"])!==filterMSSonuc)return false;
       if(!alanEslesiyorMu(row,["İY Korner","1. Yarı Korner","1.Yarı Korner"],filterIYKorner))return false;
       if(!alanEslesiyorMu(row,["MS Korner","Korner","Toplam Korner"],filterMSKorner))return false;
       if(!alanEslesiyorMu(row,["Sarı Kart","Sarı Kartlar"],filterSariKart))return false;
       if(!alanEslesiyorMu(row,["Kırmızı Kart","Kırmızı Kartlar"],filterKirmiziKart))return false;
       if(filter25AU||filterKG||filterToplamGol){
-        const gol=skorGolBilgisi(row["Skor"]);if(!gol)return false;
+        const gol=window.EXOR.score.skorGolBilgisi(row["Skor"]);if(!gol)return false;
         if(filter25AU&&gol.au25!==filter25AU)return false;
         if(filterKG&&gol.kg!==filterKG)return false;
         if(filterToplamGol&&gol.tga!==filterToplamGol)return false;
@@ -3781,7 +3735,7 @@ async function eslestir(matchContext = null) {
       for(const k of aktifCsvKutular){
         const hucreRaw=String(row[k.baslik]??"").trim().replace(",",".");
         if(!isNaN(k.sayi)&&hucreRaw!==""){const hucreSayi=parseFloat(hucreRaw);if(!isNaN(hucreSayi)&&oranUygunMu(hucreSayi,k.sayi))continue;}
-        if(!trLower(hucreRaw).includes(k.deger))return false;
+        if(!window.EXOR.score.trLower(hucreRaw).includes(k.deger))return false;
       }
       return true;
     };
@@ -4447,23 +4401,10 @@ async function eslestir(matchContext = null) {
       tercihPanel.style.display="none";
       if(!window.FIRO_TOPLU_ANALIZ_AKTIF&&(!aktifGruplar.length||!eslesenler.length))return;
       const MIN_ORNEKLEM = window.FIRO_TOPLU_ANALIZ_AKTIF ? 1 : 30;
-      const wilsonAraligi=(isabet,toplam)=>{
-        if(!toplam)return null;
-        const z=1.96,p=isabet/toplam,z2=z*z,den=1+z2/toplam;
-        const merkez=(p+z2/(2*toplam))/den;
-        const pay=z*Math.sqrt((p*(1-p)/toplam)+(z2/(4*toplam*toplam)))/den;
-        return [Math.max(0,merkez-pay)*100,Math.min(1,merkez+pay)*100];
-      };
+      const wilsonAraligi = window.EXOR.stats.wilsonInterval;
       // Bu fonksiyon onerileriOlustur kapsaminda tanımlanır; toplu analizdeki
       // market kombinasyonlarının sıralaması için ayrıca yerel Wilson hesabı gerekir.
-      const wilsonAltSiniri=item=>{
-        const toplam=Number(item?.count),isabet=Number(item?.hits);
-        if(!Number.isFinite(toplam)||toplam<=0||!Number.isFinite(isabet)||isabet<0||isabet>toplam)return 0;
-        const z=1.96,z2=z*z,p=isabet/toplam,den=1+z2/toplam;
-        const merkez=p+z2/(2*toplam);
-        const pay=z*Math.sqrt((p*(1-p)/toplam)+(z2/(4*toplam*toplam)));
-        return Math.max(0,((merkez-pay)/den)*100);
-      };
+      const wilsonAltSiniri = window.EXOR.stats.wilsonLower;
       if(window.FIRO_TOPLU_ANALIZ_AKTIF) {
         const selectedKeys=aktifKeys.filter(key=>!Array.isArray(window.FIRO_TOPLU_FILTR_KEYS)||window.FIRO_TOPLU_FILTR_KEYS.includes(key));
         const bulkCohorts=kademeliSonuclar.filter(cohort=>cohort.subset.every(key=>selectedKeys.includes(key))&&cohort.scope==="market");
@@ -4665,7 +4606,7 @@ function satirKartFiltreyeUygunMu(row, filtre) {
     const m = String(d ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
     return m ? [Number(m[1]), Number(m[2])] : null;
   };
-  const sonucKodu = (ev, dep) => ev > dep ? "1" : ev === dep ? "X" : "2";
+  const sonucKodu = window.EXOR.score.skorSonucKodu;
   const ms = skorParcala(row["Skor"]);
   const iy = skorParcala(row["İY Skor"]);
   if (!ms) return false;
@@ -4673,7 +4614,7 @@ function satirKartFiltreyeUygunMu(row, filtre) {
   const msKod = sonucKodu(ev, dep);
   const iyKod = iy ? sonucKodu(iy[0], iy[1]) : "";
   const toplam = ev + dep;
-  const golBilgi = skorGolBilgisi(row["Skor"]);
+  const golBilgi = window.EXOR.score.skorGolBilgisi(row["Skor"]);
 
   if (tip === "iy") return iyKod === deger;
   if (tip === "ms") return msKod === deger;
@@ -4825,7 +4766,7 @@ function hesaplaIstatistik(rows) {
     const m = String(deger ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
     return m ? [Number(m[1]), Number(m[2])] : null;
   };
-  const sonucKodu = (ev, dep) => ev > dep ? "1" : ev === dep ? "X" : "2";
+  const sonucKodu = window.EXOR.score.skorSonucKodu;
 
   for (const row of rows) {
     const msSkor = skorParcala(row["Skor"]);
@@ -4978,7 +4919,7 @@ function analizPaneliniGuncelle(rows) {
     const m = String(value ?? "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
     return m ? [Number(m[1]),Number(m[2])] : null;
   };
-  const sonucKodu = (ev,dep) => ev>dep ? "1" : ev===dep ? "X" : "2";
+  const sonucKodu = window.EXOR.score.skorSonucKodu;
   const sayisal = value => {
     const n = Number(String(value ?? "").trim().replace(",","."));
     return String(value ?? "").trim() !== "" && Number.isFinite(n) ? n : null;
@@ -5512,5 +5453,6 @@ try{const savedArchive=JSON.parse(localStorage.getItem(EXOR_ARCHIVE_STATE_KEY)||
   uygula(tercih === "dark");
 })();
 </script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
