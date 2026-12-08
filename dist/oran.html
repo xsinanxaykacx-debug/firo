@@ -2667,8 +2667,8 @@ function mackolikTopluXlsxIndir() {
   const data = [[
     "Maç Sırası","Tercih Sırası","Oran Eşleşmesi","Eşleşen Geçmiş Maç","Tarih","Saat","Lig","Ev Sahibi","Deplasman","Market","Tercih",
     "Güncel Oran","Tarihsel Gerçekleşme (%)","Geçerli Tarihsel Maç",
-    "Eşleşme Türü","Eşleşme Yöntemi","Örneklem Düzeyi","%95 Güven Aralığı",
-    "Marjdan Arındırılmış Piyasa Olasılığı (%)","Örneklem Değerlendirmesi","Analiz Durumu"
+    "Eşleşme Türü","Eşleşme Yöntemi","Örneklem Düzeyi","Örneklem Değerlendirmesi","%95 Güven Aralığı",
+    "Marjdan Arındırılmış Piyasa Olasılığı (%)","Analiz Durumu"
   ]];
   groups.forEach((group, matchIndex) => {
     const match = group.match || {};
@@ -2687,7 +2687,7 @@ function mackolikTopluXlsxIndir() {
         matchIndex + 1,pickIndex + 1,(item.matchLevel??"")+"/"+(item.selectedCount??""),item.cohortMatchCount??null,
         match.date || "",match.time || "",match.league || "",match.home || "",match.away || "",
         item.market || "",item.choice || "",item.currentOdds ?? null,item.percent / 100,item.count,
-        item.matchType || "",item.method || "",sampleLevel,item.confidence || "",
+        item.matchType || "",item.method || "",sampleLevel,sample.note,item.confidence || "",
         item.noVigPercent !== null && item.noVigPercent !== undefined ? item.noVigPercent / 100 : null,
         "Tercih bulundu"
       ]);
@@ -2697,7 +2697,7 @@ function mackolikTopluXlsxIndir() {
   const sheet = XLSX.utils.aoa_to_sheet(data);
   sheet["!cols"] = [
     {wch:12},{wch:13},{wch:16},{wch:22},{wch:13},{wch:9},{wch:28},{wch:24},{wch:24},{wch:25},
-    {wch:16},{wch:13},{wch:20},{wch:22},{wch:17},{wch:34},{wch:17},{wch:24},{wch:30},{wch:38}
+    {wch:16},{wch:13},{wch:20},{wch:22},{wch:17},{wch:34},{wch:22},{wch:24},{wch:30},{wch:38}
   ];
   sheet["!autofilter"] = { ref: XLSX.utils.encode_range({s:{r:0,c:0},e:{r:data.length-1,c:data[0].length-1}}) };
   sheet["!freeze"] = { xSplit:0, ySplit:1, topLeftCell:"A2", activePane:"bottomLeft", state:"frozen" };
@@ -3236,7 +3236,8 @@ async function mackolikSecilenleriTopluAnalizEt() {
           const choice=document.createElement("div");choice.className="recommendation-choice";choice.textContent=item.choice;
           const percent=document.createElement("div");percent.className="recommendation-percent";percent.textContent="%"+item.percent.toFixed(1).replace(".",",");
           const meta=document.createElement("div");meta.className="recommendation-meta";
-          meta.textContent=item.hits.toLocaleString("tr-TR")+" isabet / "+item.count.toLocaleString("tr-TR")+" geçerli maç · Wilson alt sınırı %"+Number(item.wilson||0).toFixed(1).replace(".",",");
+          const sampleQuality=firoOrneklemDegerlendir(item.count);
+          meta.textContent=item.hits.toLocaleString("tr-TR")+" isabet / "+item.count.toLocaleString("tr-TR")+" geçerli maç · Wilson alt sınırı %"+Number(item.wilson||0).toFixed(1).replace(".",",")+" · "+sampleQuality.label+" ("+sampleQuality.note+")";
           card.append(matchName,marketName,choice,percent,meta);recList.appendChild(card);
         });
         recommendationPanel.appendChild(recList);
