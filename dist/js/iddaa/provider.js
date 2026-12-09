@@ -123,9 +123,13 @@ export async function fetchBulletin({ date } = {}) {
   for (const event of events) {
     const match = normalizeEvent(event, leagueMap);
     if (!match) continue;
+    if (match.live) {
+      unique.set(match.id, match);
+      continue;
+    }
     if (date && match.date !== dateFilterText(date)) continue;
     const previous = unique.get(match.id);
-    if (!previous || match.live) unique.set(match.id, match);
+    if (!previous) unique.set(match.id, match);
   }
   return [...unique.values()].sort((a, b) =>
     a.league.localeCompare(b.league, "tr") || a.timestamp - b.timestamp
