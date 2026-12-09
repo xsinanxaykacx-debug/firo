@@ -69,11 +69,11 @@ export function kartlariGoster(sourceRows=null,selectedKdoLabel="",context={}) {
     const label=document.createElement("strong");label.className="market-analysis-label";label.textContent=outcome;
     const track=document.createElement("div");track.className="market-analysis-track";
     const fill=document.createElement("div");fill.className="market-analysis-fill market-outcome-"+((outcomeIndex%3)+1);fill.style.width=percent.toFixed(2)+"%";track.appendChild(fill);
-    const value=document.createElement("span");value.className="market-analysis-value";value.textContent=fmt(n)+" · %"+percent.toFixed(1).replace(".",",")+(noVig&&noVig.has(outcome)?" · Marjsız %"+noVig.get(outcome).toFixed(1).replace(".",","):"");
+    const value=document.createElement("span");value.className="market-analysis-value";const noVigPercent=noVig&&noVig.has(outcome)?noVig.get(outcome):null;const edge=Number.isFinite(noVigPercent)?percent-noVigPercent:null;value.textContent=fmt(n)+" · Tarihsel %"+percent.toFixed(1).replace(".",",")+(Number.isFinite(noVigPercent)?" · Marjsız %"+noVigPercent.toFixed(1).replace(".",",")+" · Fark "+(edge>0?"+":"")+edge.toFixed(1).replace(".",",")+" yp":"");
     line.append(label,track,value);card.appendChild(line);
   }
   const note=document.createElement("div");note.className="market-analysis-note";
-  note.textContent="Tarihsel yüzde: "+fmt(valid)+" geçerli sonuç / "+fmt(market.matched)+" eşleşme. "+(sourceRows?"Bu dağılım, seçili KDO kartındaki tarihsel maçların skorlarından hesaplandı; bu marketin oran eşleşmesi ayrıca aranmadı.":(noVig?"Marjsız piyasa yüzdesi, aynı marketteki tüm oranların 1/oran değerleri normalize edilerek hesaplandı.":"Marjsız piyasa yüzdesi için bu marketin tüm karşılıklı oranları girilmiş olmalı.")+" Eşleşme tipi: "+(market.type==="Tam"?"birebir":market.type+" tolerans"));
+  note.textContent="Tarihsel yüzde: "+fmt(valid)+" geçerli sonuç / "+fmt(market.matched)+" eşleşme. "+(sourceRows?"Bu dağılım, seçili KDO kartındaki tarihsel maçların skorlarından hesaplandı; bu marketin oran eşleşmesi ayrıca aranmadı.":(noVig?"Marjsız piyasa yüzdesi, aynı marketteki tüm oranların 1/oran değerleri normalize edilerek hesaplandı. Fark, tarihsel yüzde eksi marjsız piyasa yüzdesidir (yüzde puan).":"Marjsız piyasa yüzdesi için bu marketin tüm karşılıklı oranları girilmiş olmalı.")+" Eşleşme tipi: "+(market.type==="Tam"?"birebir":market.type+" tolerans"));
   card.appendChild(note);
     }
     marketCardsEl.appendChild(card);

@@ -482,10 +482,10 @@ export async function mackolikSecilenleriTopluAnalizEt() {
           return {
             market:item.market||"",choice:item.choice||"",percent,count,hits,currentOdds,
             meta:hits.toLocaleString("tr-TR")+" isabet / "+count.toLocaleString("tr-TR")+" geçerli maç · "+(item.method||""),
-            extra:[count?"Örneklem: "+firoOrneklemDegerlendir(count).label+" ("+firoOrneklemDegerlendir(count).note+") · %95 Wilson aralığı: %"+lower+"–%"+upper:""].filter(Boolean),
+            extra:[count?"Örneklem: "+firoOrneklemDegerlendir(count).label+" ("+firoOrneklemDegerlendir(count).note+") · %95 Wilson aralığı: %"+lower+"–%"+upper:"",Number.isFinite(item.noVigPercent)?"Marjsız piyasa: %"+item.noVigPercent.toFixed(1).replace(".",",")+" · Tarihsel fark: "+(item.edgePercent>0?"+":"")+item.edgePercent.toFixed(1).replace(".",",")+" yüzde puan":""] .filter(Boolean),
             matchType:cohort.matchedCount+"/"+cohort.selectedCount+" oran eşleşmesi",
             method:item.method||"",confidence:count?"%"+lower+"–%"+upper:"",
-            noVigPercent:null,matchLevel:cohort.matchedCount,selectedCount:cohort.selectedCount,cohortMatchCount:cohort.matchCount
+            noVigPercent:item.noVigPercent,edgePercent:item.edgePercent,matchLevel:cohort.matchedCount,selectedCount:cohort.selectedCount,cohortMatchCount:cohort.matchCount
           };
         };
         const valid=item=>Number.isFinite(Number(item.percent))&&Number.isFinite(Number(item.count))&&Number(item.count)>0;
@@ -598,7 +598,7 @@ export async function mackolikSecilenleriTopluAnalizEt() {
               const percentMetric=document.createElement("div");percentMetric.className="bulk-pick-metric";
               const percentLabel=document.createElement("span");percentLabel.className="bulk-pick-metric-label";percentLabel.textContent="YÜZDE";
               const percentEl=document.createElement("span");percentEl.className="bulk-pick-percent";percentEl.textContent="%"+item.percent.toFixed(1).replace(".",",");
-              percentMetric.append(percentLabel,percentEl);bottomEl.append(oddsMetric,percentMetric);
+              percentMetric.append(percentLabel,percentEl);bottomEl.append(oddsMetric,percentMetric);if(Number.isFinite(item.noVigPercent)){const edgeMetric=document.createElement("div");edgeMetric.className="bulk-pick-metric";const edgeLabel=document.createElement("span");edgeLabel.className="bulk-pick-metric-label";edgeLabel.textContent="MARJSIZ / FARK";const edgeValue=document.createElement("span");edgeValue.className="bulk-pick-odds";edgeValue.textContent="%"+item.noVigPercent.toFixed(1).replace(".",",")+" / "+(item.edgePercent>0?"+":"")+item.edgePercent.toFixed(1).replace(".",",")+" yp";edgeMetric.append(edgeLabel,edgeValue);bottomEl.appendChild(edgeMetric);}
               pick.append(marketEl,choiceEl,bottomEl);picks.appendChild(pick);
             }
             cohortCard.appendChild(picks);
@@ -639,7 +639,7 @@ export async function mackolikSecilenleriTopluAnalizEt() {
           const percent=document.createElement("div");percent.className="recommendation-percent";percent.textContent="%"+item.percent.toFixed(1).replace(".",",");
           const meta=document.createElement("div");meta.className="recommendation-meta";
           const sampleQuality=firoOrneklemDegerlendir(item.count);
-          meta.textContent=item.hits.toLocaleString("tr-TR")+" isabet / "+item.count.toLocaleString("tr-TR")+" geçerli maç · Wilson alt sınırı %"+Number(item.wilson||0).toFixed(1).replace(".",",")+" · "+sampleQuality.label+" ("+sampleQuality.note+")";
+          meta.textContent=item.hits.toLocaleString("tr-TR")+" isabet / "+item.count.toLocaleString("tr-TR")+" geçerli maç · Wilson alt sınırı %"+Number(item.wilson||0).toFixed(1).replace(".",",")+" · "+sampleQuality.label+" ("+sampleQuality.note+")"+(Number.isFinite(item.noVigPercent)?" · Marjsız %"+item.noVigPercent.toFixed(1).replace(".",",")+" · Tarihsel fark "+(item.edgePercent>0?"+":"")+item.edgePercent.toFixed(1).replace(".",",")+" yp":"");
           card.append(matchName,marketName,choice,percent,meta);recList.appendChild(card);
         });
         recommendationPanel.appendChild(recList);
