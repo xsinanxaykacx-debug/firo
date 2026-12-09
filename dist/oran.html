@@ -20,12 +20,11 @@
 <link rel="stylesheet" href="css/dark.css">
 <link rel="stylesheet" href="css/accessibility.css">
 <style id="main-nav-scroll-fix">
-  /* This is the six-link page navigation, not a sticky toolbar. */
+  /* Keep the six-link page navigation visible while the document scrolls. */
   nav.main-nav {
-    position: static !important;
-    inset: auto !important;
-    top: auto !important;
-    bottom: auto !important;
+    position: sticky !important;
+    top: 34px !important;
+    z-index: 1000 !important;
     transform: none !important;
   }
 </style>
