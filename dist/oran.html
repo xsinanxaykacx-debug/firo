@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/progress.css">
 <link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/charts.css">
 <link rel="stylesheet" href="css/backtest.css">
 <link rel="stylesheet" href="css/market-cards.css">
 <link rel="stylesheet" href="css/archive.css">
@@ -378,7 +379,9 @@
     <div class="analysis-detail-card" style="margin-top:14px">
       <h3>Oran Aralığı Performansı · MS 1 / X / 2</h3>
       <div class="analysis-detail-note">Geçmiş maçların CSV oranları 0,25'lik bantlarda gruplanır. İsabet ve sabit 1 birim bahis için teorik net getiri hesaplanır.</div>
-      <div id="ovOranAralik"><div class="analysis-empty">Analiz için eşleşen maç bekleniyor.</div></div>      <div class="analysis-detail-note" id="ovOranAralikNot">Getiri, geçmişteki oranlarla yapılan geriye dönük simülasyondur; geleceğe yönelik tahmin değildir. Komisyon ve limitler dahil değildir.</div>
+      <div id="ovOranAralik"><div class="analysis-empty">Analiz için eşleşen maç bekleniyor.</div></div>      <h4 class="chart-subheading">Oran Dağılımı · Tüm Marketler</h4>
+      <div id="ovOranHistogram"><div class="analysis-empty">Oran dağılımı analiz bekliyor.</div></div>
+      <div class="analysis-detail-note" id="ovOranAralikNot">Getiri, geçmişteki oranlarla yapılan geriye dönük simülasyondur; geleceğe yönelik tahmin değildir. Komisyon ve limitler dahil değildir.</div>
     </div>
     <div class="analysis-detail-card backtest-card" style="margin-top:14px">
       <h3>Backtest · ROI ve Risk Analizi</h3>
@@ -388,6 +391,7 @@
     <div class="analysis-detail-card" style="margin-top:14px">
       <h3>Aylık Performans Trendi</h3>
       <div class="analysis-detail-note">Tarih alanı bulunan eşleşmiş maçlar ay bazında gruplanır. Sonuç yüzdeleri yalnızca geçerli skorlar üzerinden hesaplanır.</div>
+      <div id="ovAylikGrafik" class="chart-host"><div class="analysis-empty">Aylık gol trendi bekleniyor.</div></div>
       <div id="ovAylikTrend"><div class="analysis-empty">Aylık analiz için eşleşen maç bekleniyor.</div></div>
       <div class="analysis-detail-note" id="ovAylikTrendNot"></div>
     </div>
