@@ -20,3 +20,17 @@ test("market checkbox select and clear operations update all matching controls",
   matrix.tumMarketTikleriniSec(); assert.deepEqual(boxes.map(box => box.checked), [true, true]);
   matrix.tumMarketTikleriniTemizle(); assert.deepEqual(boxes.map(box => box.checked), [false, false]);
 });
+
+test("filter matrix creates and clears the minimum odds field", async () => {
+  const { JSDOM } = await import("jsdom");
+  const dom = new JSDOM("<!doctype html><div id='filtreKategorileri'></div>");
+  globalThis.window = dom.window;
+  globalThis.document = dom.window.document;
+  window.CSV_KUTU_MAP = matrix.CSV_KUTU_MAP;
+  matrix.filtreMatrisiniKur();
+  const minimum = document.getElementById("filterMinOdds");
+  assert.ok(minimum);
+  minimum.value = "2.50";
+  matrix.ustFiltreleriTemizle();
+  assert.equal(minimum.value, "");
+});

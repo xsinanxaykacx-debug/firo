@@ -10,10 +10,11 @@ export const golAraligi=t=>t<=1?"0-1":t<=3?"2-3":t<=5?"4-5":"6+";
 export const altSinir=o=>Number((o-0.05).toFixed(2)),ustSinir=o=>Number((o+0.05).toFixed(2));
 export function alanEslesiyorMu(row,cols,value,getValue){if(!value)return true;for(const c of cols){const v=skorNormalize(getValue(row,c));if(v&&v===value)return true;}return false;}
 export function temelUygun(row,c){
-const {dynamicOddsEntries,dateStart,dateEnd,filterLig,filterEvSahibi,filterDeplasman,filterIYSKor,filterMSSkor,filterIYSonuc,filterMSSonuc,filterIYKorner,filterMSKorner,filterSariKart,filterKirmiziKart,filter25AU,filterKG,filterToplamGol,aktifCsvKutular,satirSutunDegeriAl}=c;
+const {dynamicOddsEntries,dateStart,dateEnd,filterLig,filterEvSahibi,filterDeplasman,filterIYSKor,filterMSSkor,filterIYSonuc,filterMSSonuc,filterIYKorner,filterMSKorner,filterSariKart,filterKirmiziKart,filter25AU,filterKG,filterToplamGol,filterMinOdds,aktifCsvKutular,satirSutunDegeriAl}=c;
 for(const [h,o] of dynamicOddsEntries){const a=sayiAl(row[h]),b=sayiAl(o);if(a===null||b===null||Math.abs(a-b)>1e-9)return false;}
 const date=row["Tarih"]||"";if(dateStart&&date<dateStart)return false;if(dateEnd&&date>dateEnd)return false;
 if(filterLig&&!trLower(row["Lig/Sezon"]||"").includes(filterLig))return false;
+if(filterMinOdds){const minimum=sayiAl(filterMinOdds);if(minimum!==null&&minimum>1){const hasHighOdds=Object.entries(row).some(([header,value])=>header.includes("|")&&sayiAl(value)!==null&&sayiAl(value)>=minimum&&sayiAl(value)<10000);if(!hasHighOdds)return false;}}
 if(filterEvSahibi&&!trLower(row["Ev Sahibi"]||"").includes(filterEvSahibi))return false;
 if(filterDeplasman&&!trLower(row["Deplasman"]||"").includes(filterDeplasman))return false;
 if(filterIYSKor&&skorNormalize(row["İY Skor"])!==filterIYSKor)return false;

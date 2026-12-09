@@ -37,3 +37,11 @@ test("ortakOranAnalizi reports empty candidates without fabricating a match", ()
   const result = matcher.ortakOranAnalizi({ aktifKeys: ["MS1", "MSX"], targets: { MS1: 8, MSX: 9 }, adaylar: [], cols, aktifGruplar: [], gruplar });
   assert.equal(result.max, 0); assert.deepEqual(result.topRows, []); assert.equal(result.matchedAny, 0);
 });
+
+test("minimum odds filter keeps matches with at least one market price above the threshold", () => {
+  const row = { Tarih: "2025-01-01", Skor: "2-1", "Maç Sonucu | 1": "2.10", "Maç Sonucu | X": "3.20", "Maç Sonucu | 2": "4.10" };
+  assert.equal(matcher.temelUygun(row, context({ filterMinOdds: "2,50" })), true);
+  assert.equal(matcher.temelUygun(row, context({ filterMinOdds: "4.50" })), false);
+  assert.equal(matcher.temelUygun({ Tarih: "2025-01-01", "Maç ID": "2" }, context({ filterMinOdds: "2.00" })), false);
+  assert.equal(matcher.temelUygun(row, context({ filterMinOdds: "invalid" })), true);
+});

@@ -98,9 +98,10 @@ export async function eslestir(matchContext = null) {
   const filterMSKorner = window.EXOR.score.skorNormalize(document.getElementById("filterMSKorner")?.value.trim() || "");
   const filterSariKart = window.EXOR.score.skorNormalize(document.getElementById("filterSariKart")?.value.trim() || "");
   const filterKirmiziKart = window.EXOR.score.skorNormalize(document.getElementById("filterKirmiziKart")?.value.trim() || "");
+  const filterMinOdds = document.getElementById("filterMinOdds")?.value.trim() || "";
   const aktifCsvKutular = window.aktifCsvKutulariniAl();
 
-  const anyFilled = Object.values(raw).some(v=>v!=="") || Boolean(dateStart||dateEnd||filterLig||filterEvSahibi||filterDeplasman||filterIYSKor||filterMSSkor||filterIYSonuc||filterMSSonuc||filter25AU||filterKG||filterToplamGol||filterIYKorner||filterMSKorner||filterSariKart||filterKirmiziKart||aktifCsvKutular.length);
+  const anyFilled = Object.values(raw).some(v=>v!=="") || Boolean(dateStart||dateEnd||filterLig||filterEvSahibi||filterDeplasman||filterIYSKor||filterMSSkor||filterIYSonuc||filterMSSonuc||filter25AU||filterKG||filterToplamGol||filterIYKorner||filterMSKorner||filterSariKart||filterKirmiziKart||filterMinOdds||aktifCsvKutular.length);
   if(!anyFilled) {
     durumMesajiGoster("En az bir oran veya filtre kriteri girin.", "status-msg status-err");
     return;
@@ -131,7 +132,7 @@ export async function eslestir(matchContext = null) {
     const marjdanArindirilmisOlasiliklar=group=>window.EXOR.analysisMatcher.marjdanArindirilmisOlasiliklar(group,targets);
 const dynamicOdds=window.EXOR_MACKOLIK_DYNAMIC_ODDS||{};
 const dynamicOddsEntries=Object.entries(dynamicOdds).filter(([header,odd])=>Number.isFinite(Number(String(odd).replace(",",".")))&&odd!=="");
-const temelUygunContext={dynamicOddsEntries,dateStart,dateEnd,filterLig,filterEvSahibi,filterDeplasman,filterIYSKor,filterMSSkor,filterIYSonuc,filterMSSonuc,filterIYKorner,filterMSKorner,filterSariKart,filterKirmiziKart,filter25AU,filterKG,filterToplamGol,aktifCsvKutular,satirSutunDegeriAl};
+const temelUygunContext={dynamicOddsEntries,dateStart,dateEnd,filterLig,filterEvSahibi,filterDeplasman,filterIYSKor,filterMSSkor,filterIYSonuc,filterMSSonuc,filterIYKorner,filterMSKorner,filterSariKart,filterKirmiziKart,filter25AU,filterKG,filterToplamGol,filterMinOdds,aktifCsvKutular,satirSutunDegeriAl};
 const temelUygun=row=>window.EXOR.analysisMatcher.temelUygun(row,temelUygunContext);
 const indexCriteria = {};
     if (dateStart) indexCriteria.dateStart = dateStart;
