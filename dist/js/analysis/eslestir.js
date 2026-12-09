@@ -442,7 +442,8 @@ const MAX_KADEMELI_ORAN=10;
           }
           const body=document.createElement("div");body.className="market-analysis-body";card.appendChild(body);
           const total=document.createElement("div");total.className="recommendation-choice";
-          total.textContent="Eşleşme: "+market.matchCount.toLocaleString("tr-TR")+" / "+arsivSatirlari.length.toLocaleString("tr-TR")+" maç · "+market.validCount.toLocaleString("tr-TR")+" ortak geçerli skor · "+market.method+(market.method==="Birebir"?"":" · Ortalama oran sapması: "+market.meanOddsDeviation.toFixed(3).replace(".",",")+" (maks. "+market.maxOddsDeviation.toFixed(3).replace(".",",")+")");
+          const deviationText=market.method==="Birebir"?"":Number.isFinite(market.meanOddsDeviation)&&Number.isFinite(market.maxOddsDeviation)?" · Ortalama oran sapması: "+market.meanOddsDeviation.toFixed(3).replace(".",",")+" (maks. "+market.maxOddsDeviation.toFixed(3).replace(".",",")+")":"";
+          total.textContent="Eşleşme: "+market.matchCount.toLocaleString("tr-TR")+" / "+arsivSatirlari.length.toLocaleString("tr-TR")+" maç · "+market.validCount.toLocaleString("tr-TR")+" ortak geçerli skor · "+market.method+deviationText;
           body.appendChild(total);
           const outcomes=document.createElement("div");outcomes.className="market-analysis-outcomes";
           for(const marketStat of (market.marketStats||[])){
