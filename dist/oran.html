@@ -1695,7 +1695,7 @@
 
   <section class="card" id="macSonuclari">
     <div class="card-head">
-      <h2 class="card-title">Analiz Sonuçları · Eşleşen Maçlar <span id="sayac" style="font-weight:500; text-transform:none; letter-spacing:0;"></span></h2>
+      <h2 class="card-title">Analiz Sonuçları · Eşleşen Maçlar <span id="sayac" style="font-weight:500; text-transform:none; letter-spacing:0;"></span><span class="analysis-match-explainer" style="display:block; margin-top:5px; font-size:11px; line-height:1.45; font-weight:400; color:var(--muted); text-transform:none; letter-spacing:0;">Birlikte eşleşme: Seçili tüm oranların aynı maçta eşleşmesi. Tekli eşleşme: Her oranın bağımsız eşleşmesi. Aynı marketin zıt sonuçları (İY 1 + İY X, KG Var + KG Yok) birlikte eşleşemez.</span></h2>
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <div class="color-legend">
           <span class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span></span>
@@ -4107,6 +4107,13 @@ async function eslestir(matchContext = null) {
           const name=document.createElement("div");name.className="market-analysis-title";name.textContent=market.labels.join(" + ");
           const count=document.createElement("span");count.className="market-analysis-count";count.textContent=market.subset.length+"/"+aktifKeys.length;
           head.append(name,count);card.appendChild(head);
+          if(market.subset.some(key=>["IY1","IYX","IY2"].includes(key))){
+            const iyNote=document.createElement("div");
+            iyNote.className="recommendation-meta";
+            iyNote.style.marginTop="6px";
+            iyNote.textContent="İY 1, X ve 2 aynı maçta birlikte olamaz. Bu yüzden birlikte eşleşme 0 çıkar; tekli eşleşmeler ayrıca gösterilir.";
+            card.appendChild(iyNote);
+          }
           const body=document.createElement("div");body.className="market-analysis-body";card.appendChild(body);
           const total=document.createElement("div");total.className="recommendation-choice";
           total.textContent="Eşleşme: "+market.matchCount.toLocaleString("tr-TR")+" / "+arsivSatirlari.length.toLocaleString("tr-TR")+" maç · "+market.validCount.toLocaleString("tr-TR")+" ortak geçerli skor · "+market.method;
