@@ -1909,89 +1909,13 @@ function firoProbabilityTone(percent) {
   return "probability-very-low";
 }
 
-const FUTBOL_CSV_BASLIKLARI = [
-  "Maç Sonucu | 1","Maç Sonucu | X","Maç Sonucu | 2",
-  "Çifte Şans | 1-X","Çifte Şans | 1-2","Çifte Şans | X-2",
-  "Handikaplı Maç Sonucu (0:2) | 1","Handikaplı Maç Sonucu (0:2) | X","Handikaplı Maç Sonucu (0:2) | 2",
-  "Handikaplı Maç Sonucu (0:1) | 1","Handikaplı Maç Sonucu (0:1) | X","Handikaplı Maç Sonucu (0:1) | 2",
-  "Handikaplı Maç Sonucu (1:0) | 1","Handikaplı Maç Sonucu (1:0) | X","Handikaplı Maç Sonucu (1:0) | 2",
-  "Handikaplı Maç Sonucu (2:0) | 1","Handikaplı Maç Sonucu (2:0) | X","Handikaplı Maç Sonucu (2:0) | 2",
-  "İlk Yarı/Maç Sonucu | 1/1","İlk Yarı/Maç Sonucu | 1/X","İlk Yarı/Maç Sonucu | 1/2","İlk Yarı/Maç Sonucu | X/1","İlk Yarı/Maç Sonucu | X/X","İlk Yarı/Maç Sonucu | X/2","İlk Yarı/Maç Sonucu | 2/1","İlk Yarı/Maç Sonucu | 2/X","İlk Yarı/Maç Sonucu | 2/2",
-  "Maç Sonucu ve (1,5) Alt/Üst | 1 ve Alt","Maç Sonucu ve (1,5) Alt/Üst | X ve Alt","Maç Sonucu ve (1,5) Alt/Üst | 2 ve Alt","Maç Sonucu ve (1,5) Alt/Üst | 1 ve Üst","Maç Sonucu ve (1,5) Alt/Üst | X ve Üst","Maç Sonucu ve (1,5) Alt/Üst | 2 ve Üst",
-  "Maç Sonucu ve (2,5) Alt/Üst | 1 ve Alt","Maç Sonucu ve (2,5) Alt/Üst | X ve Alt","Maç Sonucu ve (2,5) Alt/Üst | 2 ve Alt","Maç Sonucu ve (2,5) Alt/Üst | 1 ve Üst","Maç Sonucu ve (2,5) Alt/Üst | X ve Üst","Maç Sonucu ve (2,5) Alt/Üst | 2 ve Üst",
-  "Maç Sonucu ve (3,5) Alt/Üst | 1 ve Alt","Maç Sonucu ve (3,5) Alt/Üst | X ve Alt","Maç Sonucu ve (3,5) Alt/Üst | 2 ve Alt","Maç Sonucu ve (3,5) Alt/Üst | 1 ve Üst","Maç Sonucu ve (3,5) Alt/Üst | X ve Üst","Maç Sonucu ve (3,5) Alt/Üst | 2 ve Üst",
-  "Maç Sonucu ve (4,5) Alt/Üst | 1 ve Alt","Maç Sonucu ve (4,5) Alt/Üst | X ve Alt","Maç Sonucu ve (4,5) Alt/Üst | 2 ve Alt","Maç Sonucu ve (4,5) Alt/Üst | 1 ve Üst","Maç Sonucu ve (4,5) Alt/Üst | X ve Üst","Maç Sonucu ve (4,5) Alt/Üst | 2 ve Üst",
-  "İlk Gol | 1","İlk Gol | Olmaz","İlk Gol | 2",
-  "0,5 Alt/Üst | Alt","1,5 Alt/Üst | Alt","1,5 Alt/Üst | Üst","2,5 Alt/Üst | Alt","2,5 Alt/Üst | Üst","3,5 Alt/Üst | Alt","3,5 Alt/Üst | Üst","4,5 Alt/Üst | Alt","4,5 Alt/Üst | Üst","5,5 Alt/Üst | Alt","5,5 Alt/Üst | Üst",
-  "Karşılıklı Gol | Var","Karşılıklı Gol | Yok",
-  "Toplam Gol Aralığı | 0-1 Gol","Toplam Gol Aralığı | 2-3 Gol","Toplam Gol Aralığı | 4-5 Gol","Toplam Gol Aralığı | 6+ Gol",
-  "1. Yarı Sonucu | 1","1. Yarı Sonucu | X","1. Yarı Sonucu | 2",
-  "1. Yarı Çifte Şans | 1-X","1. Yarı Çifte Şans | 1-2","1. Yarı Çifte Şans | X-2",
-  "2. Yarı Sonucu | 1","2. Yarı Sonucu | X","2. Yarı Sonucu | 2",
-  "1. Yarı 0,5 Alt/Üst | Alt","1. Yarı 0,5 Alt/Üst | Üst","1. Yarı 1,5 Alt/Üst | Alt","1. Yarı 1,5 Alt/Üst | Üst","1. Yarı 2,5 Alt/Üst | Alt","1. Yarı 2,5 Alt/Üst | Üst",
-  "Evsahibi 1,5 Alt/Üst | Alt","Evsahibi 1,5 Alt/Üst | Üst",
-  "Tek/Çift | Tek","Tek/Çift | Çift",
-  "Maç Skoru | 1-0","Maç Skoru | 2-0","Maç Skoru | 2-1","Maç Skoru | 3-0","Maç Skoru | 3-1","Maç Skoru | 3-2","Maç Skoru | 4-0","Maç Skoru | 4-1","Maç Skoru | 4-2","Maç Skoru | 5-0","Maç Skoru | 5-1","Maç Skoru | 6-0","Maç Skoru | 0-0","Maç Skoru | 1-1","Maç Skoru | 2-2","Maç Skoru | 3-3","Maç Skoru | 0-1","Maç Skoru | 0-2","Maç Skoru | 1-2","Maç Skoru | 0-3","Maç Skoru | 1-3","Maç Skoru | 2-3","Maç Skoru | 0-4","Maç Skoru | 1-4","Maç Skoru | 2-4","Maç Skoru | 0-5","Maç Skoru | 1-5","Maç Skoru | 0-6","Maç Skoru | Diğer",
-  "Gol Atacak Takımlar | Yalnız 1","Gol Atacak Takımlar | Yalnız 2","Gol Atacak Takımlar | Her İkisi","Gol Atacak Takımlar | Hiçbiri",
-  "Daha Çok Gol Olacak Yarı | 1.Y","Daha Çok Gol Olacak Yarı | Eşit","Daha Çok Gol Olacak Yarı | 2.Y",
-  "0,5 Alt/Üst | Üst","Deplasman 1,5 Alt/Üst | Alt","Deplasman 1,5 Alt/Üst | Üst","Deplasman 2,5 Alt/Üst | Alt","Deplasman 2,5 Alt/Üst | Üst","Evsahibi 2,5 Alt/Üst | Alt","Evsahibi 2,5 Alt/Üst | Üst","Deplasman 0,5 Alt/Üst | Alt","Deplasman 0,5 Alt/Üst | Üst","6,5 Alt/Üst | Alt","6,5 Alt/Üst | Üst",
-  "Evsahibi Gol Yemez | Evet","Evsahibi Gol Yemez | Hayır","Deplasman Gol Yemez | Evet","Deplasman Gol Yemez | Hayır","Uzatma Oynanır | Evet","Uzatma Oynanır | Hayır",
-  "(8,5) Korner Alt/Üst | Alt","(8,5) Korner Alt/Üst | Üst","(9,5) Korner Alt/Üst | Alt","(9,5) Korner Alt/Üst | Üst","(10,5) Korner Alt/Üst | Alt","(10,5) Korner Alt/Üst | Üst","1.Yarı (4,5) Korner Alt/Üst | Alt","1.Yarı (4,5) Korner Alt/Üst | Üst","1.Yarı (5,5) Korner Alt/Üst | Alt","1.Yarı (5,5) Korner Alt/Üst | Üst",
-  "En Çok Korner | 1","En Çok Korner | X","En Çok Korner | 2","1. Yarı En Çok Korner | 1","1. Yarı En Çok Korner | X","1. Yarı En Çok Korner | 2","İlk Korner | 1","İlk Korner | Olmaz","İlk Korner | 2","Toplam Korner Aralığı | 0-8","Toplam Korner Aralığı | 9-11","Toplam Korner Aralığı | 12+",
-  "(2,5) Kart Alt/Üst | Alt","(2,5) Kart Alt/Üst | Üst","(3,5) Kart Alt/Üst | Alt","(3,5) Kart Alt/Üst | Üst","Kırmızı Kart | Var","Kırmızı Kart | Yok",
-  "(11,5) Korner Alt/Üst | Alt","(11,5) Korner Alt/Üst | Üst","(12,5) Korner Alt/Üst | Alt","(12,5) Korner Alt/Üst | Üst","1.Yarı (6,5) Korner Alt/Üst | Alt","1.Yarı (6,5) Korner Alt/Üst | Üst",
-  "(1,5) Kart Alt/Üst | Alt","(1,5) Kart Alt/Üst | Üst","(4,5) Kart Alt/Üst | Alt","(4,5) Kart Alt/Üst | Üst","(5,5) Kart Alt/Üst | Alt","(5,5) Kart Alt/Üst | Üst","(6,5) Kart Alt/Üst | Alt","(6,5) Kart Alt/Üst | Üst","(7,5) Kart Alt/Üst | Alt","(7,5) Kart Alt/Üst | Üst",
-  "Evsahibi 0,5 Alt/Üst | Alt","Evsahibi 0,5 Alt/Üst | Üst","Evsahibi 3,5 Alt/Üst | Alt","Evsahibi 3,5 Alt/Üst | Üst",
-  "1. Yarı Korner Aralığı | 0-4","1. Yarı Korner Aralığı | 5-6","1. Yarı Korner Aralığı | 7+",
-  "Deplasman 3,5 Alt/Üst | Alt","Deplasman 3,5 Alt/Üst | Üst","1.Yarı (3,5) Korner Alt/Üst | Alt","1.Yarı (3,5) Korner Alt/Üst | Üst","(8,5) Kart Alt/Üst | Alt","(8,5) Kart Alt/Üst | Üst",
-  "Handikaplı Maç Sonucu (0:3) | 1","Handikaplı Maç Sonucu (0:3) | X","Handikaplı Maç Sonucu (0:3) | 2",
-  "Evsahibi 4,5 Alt/Üst | Alt","Evsahibi 4,5 Alt/Üst | Üst",
-  "Handikaplı Maç Sonucu (3:0) | 1","Handikaplı Maç Sonucu (3:0) | X","Handikaplı Maç Sonucu (3:0) | 2",
-  "Deplasman 4,5 Alt/Üst | Üst",
-  "Handikaplı Maç Sonucu (0:4) | 1","Handikaplı Maç Sonucu (0:4) | X","Handikaplı Maç Sonucu (0:4) | 2",
-  "Handikaplı Maç Sonucu (0:5) | 1","Handikaplı Maç Sonucu (0:5) | X","Handikaplı Maç Sonucu (0:5) | 2",
-  "Handikaplı Maç Sonucu (4:0) | 1","Handikaplı Maç Sonucu (4:0) | X","Handikaplı Maç Sonucu (4:0) | 2",
-  "7,5 Alt/Üst | Alt","7,5 Alt/Üst | Üst",
-  "1. Yarı Alt/Üst (3,5) | Alt","1. Yarı Alt/Üst (3,5) | Üst",
-  "Evsahibi Gol Yemeden Kazanır | Evet","Evsahibi Gol Yemeden Kazanır | Hayır","Deplasman Gol Yemeden Kazanır | Evet","Deplasman Gol Yemeden Kazanır | Hayır",
-  "(9,5) Kart Alt/Üst | Alt","(9,5) Kart Alt/Üst | Üst",
-  "1. Yarı Toplam Gol Sayısı | 0 Gol","1. Yarı Toplam Gol Sayısı | 1 Gol","1. Yarı Toplam Gol Sayısı | 2+ Gol",
-  "8,5 Alt/Üst | Alt","8,5 Alt/Üst | Üst",
-  "(7,5) Korner Alt/Üst | Alt","(7,5) Korner Alt/Üst | Üst"
-];
+;
 
-const HARIC_TUTULAN_SUTUNLAR = new Set([
-  "tarih",
-  "saat",
-  "lig/sezon",
-  "ev sahibi",
-  "deplasman",
-  "maç",
-  "i̇y skor",
-  "iy skor",
-  "skor",
-  "maç durumu",
-  "maç i̇d",
-  "maç id",
-  "i̇ddaa kodu",
-  "iddaa kodu",
-  "kaynak url",
-  "arşiv sayfa durumu",
-  "arsiv sayfa durumu"
-]);
+;
 
-function futbolBaslikMi(baslik) {
-  const b = String(baslik || "").trim();
-  if (!b) return false;
-  const norm = b.toLocaleLowerCase("tr-TR");
-  if (HARIC_TUTULAN_SUTUNLAR.has(norm)) return false;
-  if (/Periyot|Sayı|148,5|149,5|150,5|151,5|152,5|153,5|73,5|74,5|75,5|76,5|77,5|78,5|79,5|71,5|72,5|Uzt\. Dahil/i.test(b)) {
-    return false;
-  }
-  return true;
-}
 
-const CSV_KUTU_MAP = new Map();
+
+;
 let KATEGORI_ACIK_DURUM = {};
 const KAYITLI_FILTR_KEY = "exor_kayitli_analiz_filtreleri_v1";
 let AKTIF_KAYITLI_FILTR = "";
@@ -2305,22 +2229,7 @@ function filtreMatrisiniKur(ekBasliklar = []) {
   if (AKTIF_KAYITLI_FILTR) kayitliFiltreUygula(AKTIF_KAYITLI_FILTR);
 }
 
-function aktifCsvKutulariniAl() {
-  const aktifler = [];
-  for (const [inputId, baslik] of CSV_KUTU_MAP.entries()) {
-    const el = document.getElementById(inputId);
-    if (!el) continue;
-    const raw = el.value.trim().replace(",", ".");
-    if (raw !== "") {
-      aktifler.push({
-        baslik,
-        deger: window.EXOR.score.trLower(raw),
-        sayi: parseFloat(raw)
-      });
-    }
-  }
-  return aktifler;
-}
+
 
 function temaUygula(karanlik) {
   document.body.classList.toggle("dark-mode", karanlik);
@@ -2356,8 +2265,8 @@ function temaDegistir() {
 const PROXY = "/proxy?url=";
 const CSV_URL = "birlesik.csv";
 
-let CSV_ROWS = null;
-let CSV_COLS = null;
+
+
 let TUM_ESLESENLER = [];
 let GORUNEN_ESLESENLER = [];
 let SON_ARAMA_ORAN_ESLESTIRMESI = false;
@@ -2366,7 +2275,7 @@ let SIRALAMA_SUTUN = "";
 let SIRALAMA_YON = 1;
 let GUNCEL_SAYFA = 1;
 let SINIR_CACHE_LISTE = null, SINIR_CACHE_BASLIKLAR = "", SINIR_CACHE = {};
-let CSV_META = null;
+
 const SAYFA_BASI = 500;
 
 const ORAN_SUTUNLARI = [
@@ -2392,22 +2301,7 @@ const ORAN_SUTUNLARI = [
 ];
 
 // Basketbol kayıtlarını dışarıda bırakmak için yalnızca futbola özgü pazar sütunları kullanılır.
-const FUTBOL_TANIMA_SUTUNLARI = [
-  "Maç Sonucu | 1",
-  "Karşılıklı Gol | Var",
-  "Toplam Gol Aralığı | 0-1 Gol",
-  "İlk Gol | 1",
-  "1. Yarı Sonucu | 1",
-  "Maç Sonucu ve (2,5) Alt/Üst | 1 ve Alt",
-  "(7,5) Korner Alt/Üst | Alt",
-  "(1,5) Kart Alt/Üst | Alt"
-];
-
-function futbolMacimiMi(row) {
-  return FUTBOL_TANIMA_SUTUNLARI.some(baslik =>
-    String(row[baslik] ?? "").trim() !== ""
-  );
-}
+;
 
 
 
@@ -2417,68 +2311,13 @@ function futbolMacimiMi(row) {
 
 
 
-function parseCSV(text) {
-  const rows = []; let row = [], field = "", inQuotes = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (inQuotes) {
-      if (c === '"') { if (text[i+1] === '"') { field += '"'; i++; } else inQuotes = false; }
-      else field += c;
-    } else {
-      if (c === '"') inQuotes = true;
-      else if (c === ",") { row.push(field); field = ""; }
-      else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }      else if (c === "\r") {}
-      else field += c;
-    }
-  }  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
-  return rows;
-}
 
-function parseCSVAsync(source) {
-  if (typeof Worker === "undefined" || typeof Blob === "undefined" || typeof URL.createObjectURL !== "function") {
-    return Promise.resolve(parseCSV(source));
-  }
-  const workerCode = "self.onmessage = function(event) {\n  const source = event.data, rows = [];\n  let row = [], field = \"\", inQuotes = false;\n  for (let i = 0; i < source.length; i++) {\n    const c = source[i];\n    if (inQuotes) {\n      if (c === '\"') {\n        if (source[i + 1] === '\"') { field += '\"'; i++; }\n        else inQuotes = false;\n      } else field += c;\n    } else {\n      if (c === '\"') inQuotes = true;\n      else if (c === ',') { row.push(field); field = \"\"; }\n      else if (c === \"\\n\") { row.push(field); rows.push(row); row = []; field = \"\"; }\n      else if (c !== \"\\r\") field += c;\n    }\n  }\n  if (field.length || row.length) { row.push(field); rows.push(row); }\n  self.postMessage(rows);\n};";
-  return new Promise(resolve => {
-    let worker, workerUrl;
-    const fallback = () => resolve(parseCSV(source));
-    try {
-      workerUrl = URL.createObjectURL(new Blob([workerCode], { type: "text/javascript" }));
-      worker = new Worker(workerUrl);
-    } catch (e) {
-      if (workerUrl) URL.revokeObjectURL(workerUrl);
-      fallback();
-      return;    }
-    const cleanup = () => { worker.terminate(); URL.revokeObjectURL(workerUrl); };
-    worker.onmessage = event => { cleanup(); resolve(event.data); };
-    worker.onerror = () => { cleanup(); fallback(); };
-    try { worker.postMessage(source); }
-    catch (e) { cleanup(); fallback(); }
-  });
-}
 
-async function csvYukle() {
-  if (CSV_ROWS) return;
-  const res = await fetch(CSV_URL);
-  if (!res.ok) throw new Error("CSV yüklenemedi: " + CSV_URL + " (" + res.status + ")");
-  const text = await res.text();
-  const rows = await parseCSVAsync(text);
-  if (!rows.length || !rows[0].length) throw new Error("CSV dosyası boş veya başlık satırı okunamadı.");
-  CSV_COLS = rows[0].map(c => c.trim());
-  filtreMatrisiniKur(CSV_COLS);
-  const hamKayitlar = rows.slice(1).filter(r => r.length === CSV_COLS.length).map(r => {
-    const o = {}; for (let i = 0; i < CSV_COLS.length; i++) o[CSV_COLS[i]] = r[i]; return o;
-  });
-  CSV_ROWS = hamKayitlar.filter(futbolMacimiMi);
-  const futbolDisiKayit = hamKayitlar.length - CSV_ROWS.length;
-  const tarihler = CSV_ROWS.map(r => String(r["Tarih"] || "").trim()).filter(Boolean).sort();
-  const gecerliSkor = CSV_ROWS.reduce((n, r) => {
-    const m = String(r["Skor"] || "").trim().match(/^(\d+)\s*[-–—:]\s*(\d+)$/);
-    return n + (m && window.EXOR.score.gecerliGolSkoruMu(Number(m[1]), Number(m[2])) ? 1 : 0);
-  }, 0);
-  CSV_META = { toplam: CSV_ROWS.length, futbolDisiKayit, kaynakToplam: hamKayitlar.length, gecerliSkor, ilkTarih: tarihler[0] || "-", sonTarih: tarihler[tarihler.length - 1] || "-", guncelleme: res.headers.get("Last-Modified") || "" };
-  veriKapsaminiGoster();
-}
+
+
+
+
+
 
 function takimAdiTemizle(s) {
   return String(s || "")
@@ -2644,18 +2483,7 @@ function ustFiltreleriTemizle() {
   }
 }
 
-function satirSutunDegeriAl(row, anahtar) {
-  if (row && Object.prototype.hasOwnProperty.call(row, anahtar)) {
-    return row[anahtar];
-  }
-  const hedef = window.EXOR.score.trLower(anahtar);
-  if (row) {
-    for (const k of Object.keys(row)) {
-      if (window.EXOR.score.trLower(k) === hedef) return row[k];
-    }
-  }
-  return "";
-}
+
 
 
 let MACKOLIK_BULTEN_MACLARI = [];
@@ -4863,14 +4691,7 @@ function oranRenkSinifiBul(val, minVal, maxVal) {
   return "oran-kirmizi";
 }
 
-function veriKapsaminiGoster() {
-  const el = document.getElementById("veriKapsami");
-  if (!el || !CSV_META) return;
-  const guncelleme = CSV_META.guncelleme ? new Date(CSV_META.guncelleme).toLocaleString("tr-TR") : "Sunucu tarihi paylaşmadı";
-  const futbolDisiBilgi = CSV_META.futbolDisiKayit ? ` · ${CSV_META.futbolDisiKayit.toLocaleString("tr-TR")} futbol dışı kayıt atlandı` : "";
-  el.textContent = `Veri kapsamı: ${CSV_META.toplam.toLocaleString("tr-TR")} futbol maçı · ${CSV_META.gecerliSkor.toLocaleString("tr-TR")} geçerli skor · ${CSV_META.ilkTarih} – ${CSV_META.sonTarih}${futbolDisiBilgi} · Dosya güncellemesi: ${guncelleme}`;
-  el.style.display = "block";
-}
+
 
 function oranFrekansiniGoster(rows, aktifKeys, cols) {
   const el = document.getElementById("oranFrekans");
@@ -5260,151 +5081,6 @@ function temizle() {
   GUNCEL_SAYFA = 1;
 }
 
-/* Tüm tarihsel arşiv: CSV_ROWS kaynağını kullanır; analiz/eşleşme havuzundan bağımsızdır. */
-let ARSIV_FILTRI = {};
-let ARSIV_SIRALAMA = "";
-let ARSIV_SIRALAMA_YON = 1;
-let ARSIV_SAYFA = 1;
-const ARSIV_SAYFA_BOYUTU = 500;
-let ARSIV_GORUNEN = [];
-let ARSIV_FILTER_TIMER = null;
-const EXOR_ARCHIVE_STATE_KEY="exor_archive_view_v1";
-function arsivDurumunuKaydet(){
-  try{localStorage.setItem(EXOR_ARCHIVE_STATE_KEY,JSON.stringify({open:true,filters:ARSIV_FILTRI,sort:ARSIV_SIRALAMA,sortDir:ARSIV_SIRALAMA_YON,page:ARSIV_SAYFA}));}catch(_){}
-}
-function arsivDurumunuGeriYukle(){
-  try{const v=JSON.parse(localStorage.getItem(EXOR_ARCHIVE_STATE_KEY)||"null");if(v&&v.open){ARSIV_FILTRI=v.filters&&typeof v.filters==="object"?v.filters:{};ARSIV_SIRALAMA=String(v.sort||"");ARSIV_SIRALAMA_YON=Number(v.sortDir)||1;ARSIV_SAYFA=Math.max(1,Number(v.page)||1);return true;}}catch(_){}
-  return false;
-}
-
-async function arsivTablosunuYukle(){
-  const btn=document.getElementById("arsivYukleBtn");
-  const info=document.getElementById("arsivBilgi");
-  if(btn){btn.disabled=true;btn.textContent="Arşiv yükleniyor…";}
-  try{
-    arsivDurumunuGeriYukle();
-    arsivDurumunuKaydet();
-    await csvYukle();
-    arsivFiltreSatiriniKur();
-    arsivFiltreleVeCiz();
-  }catch(e){
-    info.textContent="Arşiv yüklenemedi: "+(e?.message||e);
-  }finally{
-    if(btn){btn.disabled=false;btn.textContent="Arşivi Yenile";}
-  }
-}
-function arsivFiltreSatiriniKur(){
-  const area=document.getElementById("arsivTabloAlani");
-  if(!area||!Array.isArray(CSV_COLS)||!CSV_ROWS)return;
-  const table=document.createElement("table");
-  table.id="arsivVeriTablosu";
-  const thead=document.createElement("thead");
-  const head=document.createElement("tr");
-  CSV_COLS.forEach((col,i)=>{
-    const th=document.createElement("th");
-    th.textContent=col+" ↕";
-    th.title="Sıralamak için tıkla";
-    th.addEventListener("click",()=>arsivSirala(col));
-    head.appendChild(th);
-  });
-  thead.appendChild(head);
-  const filters=document.createElement("tr");
-  filters.className="archive-filter-row";
-  CSV_COLS.forEach(col=>{
-    const th=document.createElement("th");
-    const input=document.createElement("input");
-    input.type="search";input.className="archive-filter";
-    input.placeholder="Filtrele…";input.setAttribute("aria-label",col+" filtresi");
-    input.dataset.column=col;
-    input.value=ARSIV_FILTRI[col]||"";
-    input.addEventListener("input",()=>{
-      ARSIV_FILTRI[col]=input.value;
-      ARSIV_SAYFA=1;
-      arsivDurumunuKaydet();
-      clearTimeout(ARSIV_FILTER_TIMER);
-      ARSIV_FILTER_TIMER=setTimeout(arsivFiltreleVeCiz,160);
-    });
-    th.appendChild(input);filters.appendChild(th);
-  });
-  thead.appendChild(filters);
-  const tbody=document.createElement("tbody");
-  table.append(thead,tbody);
-  area.replaceChildren(table);
-}
-function arsivFiltreleVeCiz(){
-  if(!CSV_ROWS||!CSV_COLS)return;
-  const filters=Object.entries(ARSIV_FILTRI).filter(([,v])=>String(v||"").trim());
-  let rows=CSV_ROWS.filter(row=>filters.every(([col,raw])=>{
-    const value=String(row[col]??"").toLocaleLowerCase("tr-TR");
-    const q=String(raw).trim().toLocaleLowerCase("tr-TR");
-    const numeric=q.match(/^(>=|<=|>|<|=)\s*(-?\d+(?:[.,]\d+)?)$/);
-    if(numeric){
-      const n=Number(value.replace(",","."));
-      const target=Number(numeric[2].replace(",","."));
-      if(!Number.isFinite(n))return false;
-      if(numeric[1]===">")return n>target;
-      if(numeric[1]===">=")return n>=target;
-      if(numeric[1]==="<")return n<target;
-      if(numeric[1]==="<=")return n<=target;
-      return n===target;
-    }
-    return value.includes(q);
-  }));
-  if(ARSIV_SIRALAMA){
-    const col=ARSIV_SIRALAMA,dir=ARSIV_SIRALAMA_YON;
-    rows=rows.slice().sort((a,b)=>{
-      const av=String(a[col]??""),bv=String(b[col]??"");
-      const an=Number(av.replace(",",".")),bn=Number(bv.replace(",","."));
-      if(av.trim()&&bv.trim()&&Number.isFinite(an)&&Number.isFinite(bn))return (an-bn)*dir;
-      return av.localeCompare(bv,"tr-TR",{numeric:true,sensitivity:"base"})*dir;
-    });
-  }
-  ARSIV_GORUNEN=rows;
-  const total=rows.length,pages=Math.max(1,Math.ceil(total/ARSIV_SAYFA_BOYUTU));
-  ARSIV_SAYFA=Math.min(ARSIV_SAYFA,pages);
-  const start=(ARSIV_SAYFA-1)*ARSIV_SAYFA_BOYUTU;
-  const tbody=document.querySelector("#arsivVeriTablosu tbody");
-  if(!tbody)return;
-  const frag=document.createDocumentFragment();
-  rows.slice(start,start+ARSIV_SAYFA_BOYUTU).forEach(row=>{
-    const tr=document.createElement("tr");
-    CSV_COLS.forEach(col=>{const td=document.createElement("td");td.textContent=row[col]??"";tr.appendChild(td);});
-    frag.appendChild(tr);
-  });
-  tbody.replaceChildren(frag);
-  document.getElementById("arsivBilgi").textContent=
-    "Tüm arşiv: "+CSV_ROWS.length.toLocaleString("tr-TR")+" maç · Filtre sonucu: "+total.toLocaleString("tr-TR")+" maç · "+CSV_COLS.length+" kolon · Sayfada "+Math.min(ARSIV_SAYFA_BOYUTU,total)+" satır";
-  const pager=document.getElementById("arsivSayfalama");
-  pager.hidden=total<=ARSIV_SAYFA_BOYUTU;
-  document.getElementById("arsivSayfaBilgi").textContent="Sayfa "+ARSIV_SAYFA+" / "+pages;
-  pager.querySelector("button:first-child").disabled=ARSIV_SAYFA===1;
-  pager.querySelector("button:last-child").disabled=ARSIV_SAYFA===pages;
-}
-function arsivSirala(col){
-  if(ARSIV_SIRALAMA===col)ARSIV_SIRALAMA_YON*=-1;
-  else{ARSIV_SIRALAMA=col;ARSIV_SIRALAMA_YON=1;}
-  arsivDurumunuKaydet();
-  arsivFiltreleVeCiz();
-}
-function arsivSayfaDegistir(dir){ARSIV_SAYFA+=dir;arsivDurumunuKaydet();arsivFiltreleVeCiz();}
-function arsivFiltreleriniTemizle(){
-  ARSIV_FILTRI={};ARSIV_SAYFA=1;arsivDurumunuKaydet();
-  document.querySelectorAll("#arsivTablosu .archive-filter").forEach(input=>input.value="");
-  if(CSV_ROWS)arsivFiltreleVeCiz();
-}
-function arsivCSVIndir(){
-  if(!ARSIV_GORUNEN.length){alert("Aktarılacak maç yok.");return;}
-  const esc=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const lines=[CSV_COLS.map(esc).join(";")];
-  for(const row of ARSIV_GORUNEN)lines.push(CSV_COLS.map(col=>esc(row[col])).join(";"));
-  const blob=new Blob(["\uFEFF"+lines.join("\n")],{type:"text/csv;charset=utf-8;"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="firo_tarihsel_arsiv_filtrelenmis.csv";a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-
-try{const savedArchive=JSON.parse(localStorage.getItem(EXOR_ARCHIVE_STATE_KEY)||"null");if(savedArchive&&savedArchive.open){setTimeout(()=>arsivTablosunuYukle(),0);}}catch(_){}
 
 </script>
 <script>
