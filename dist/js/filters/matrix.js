@@ -117,6 +117,8 @@ function filtreMatrisiniKur(ekBasliklar = []) {
     { type: "text", label: "Deplasman", id: "filterDeplasman", ph: "Deplasman" }
   ];
 
+  metaKutular.push({ type: "text", label: "Min. Oran", id: "filterMinOdds", ph: "2,50" });
+
   const iySabit = [
     { type: "text", label: "İY Skor", id: "filterIYSKor", ph: "1-0" },
     { type: "select", label: "İY Sonuç", id: "filterIYSonuc", opts: [["", "Tümü"], ["1", "İY 1"], ["X", "İY X"], ["2", "İY 2"]] }
@@ -230,7 +232,7 @@ function isaretliMarketleriTemizle() {
 }
 
 function ustFiltreleriTemizle() {
-  ["dateStart", "dateEnd", "filterLig", "filterEvSahibi", "filterDeplasman", "filterIYSKor", "filterMSSkor", "filterIYSonuc", "filterMSSonuc", "filter25AU", "filterKG", "filterToplamGol", "filterIYKorner", "filterMSKorner", "filterSariKart", "filterKirmiziKart"].forEach(id => {
+  ["dateStart", "dateEnd", "filterLig", "filterEvSahibi", "filterDeplasman", "filterIYSKor", "filterMSSkor", "filterIYSonuc", "filterMSSonuc", "filter25AU", "filterKG", "filterToplamGol", "filterIYKorner", "filterMSKorner", "filterSariKart", "filterKirmiziKart", "filterMinOdds"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = "";
   });

@@ -18,7 +18,7 @@ function kayitliFiltreDurumunuTopla() {
   const ids = [
     "dateStart","dateEnd","filterLig","filterEvSahibi","filterDeplasman",
     "filterIYSKor","filterIYSonuc","filterMSSkor","filterMSSonuc","filter25AU",
-    "filterKG","filterToplamGol","filterIYKorner","filterMSKorner","filterSariKart","filterKirmiziKart"
+    "filterKG","filterToplamGol","filterMinOdds","filterIYKorner","filterMSKorner","filterSariKart","filterKirmiziKart"
   ];
   const fields = {};
   ids.forEach(id => { const el=document.getElementById(id); if(el) fields[id]=el.value; });

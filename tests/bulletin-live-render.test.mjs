@@ -36,3 +36,15 @@ test("bulletin odds history is matched by event ID and does not invent first-loa
   assert.deepEqual(result[0].oddsChanges.MS1, { direction: "down", from: "2.10", to: "2.05" });
   assert.deepEqual(result[1].oddsChanges, {});
 });
+
+test("live-only preset filters the bulletin list to live fixtures", () => {
+  window.FIRO_BULTEN_CANLI_ONLY = true;
+  bulletin.setMackolikBultenMaclari([
+    { id: "live-only-1", home: "Live Home", away: "Live Away", league: "Test", time: "14:00", live: true, odds: {} },
+    { id: "not-live-1", home: "Future Home", away: "Future Away", league: "Test", time: "18:00", live: false, odds: {} }
+  ]);
+  bulletin.mackolikBulteniniGoster();
+  assert.equal(document.querySelectorAll(".bulletin-match").length, 1);
+  assert.match(document.querySelector(".bulletin-match").textContent, /Live Home/);
+  window.FIRO_BULTEN_CANLI_ONLY = false;
+});

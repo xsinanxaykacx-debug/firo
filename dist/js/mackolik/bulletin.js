@@ -244,7 +244,7 @@ export function mackolikBulteniniGoster() {
 
   const selectedLeague = leagueSelect?.value || "";
   const visible = MACKOLIK_BULTEN_MACLARI.filter(match => {
-    return !selectedLeague || match.league === selectedLeague;
+    return (!window.FIRO_BULTEN_CANLI_ONLY || match.live === true) && (!selectedLeague || match.league === selectedLeague);
   }).slice().sort((a,b) => {
     const leagueOrder = String(a.league || "").localeCompare(String(b.league || ""), "tr");
     if (leagueOrder) return leagueOrder;
