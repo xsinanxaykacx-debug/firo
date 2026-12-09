@@ -15,7 +15,7 @@ if(filterLig&&!trLower(row["Lig/Sezon"]||"").includes(filterLig))return false;
 if(filterEvSahibi&&!trLower(row["Ev Sahibi"]||"").includes(filterEvSahibi))return false;
 if(filterDeplasman&&!trLower(row["Deplasman"]||"").includes(filterDeplasman))return false;
 if(filterIYSKor&&skorNormalize(row["İY Skor"])!==filterIYSKor)return false;
-if(filterMSSkor&&skorNormalize(row["Skor"])!==filterMSSKor)return false;
+if(filterMSSkor&&skorNormalize(row["Skor"])!==filterMSSkor)return false;
 if(filterIYSonuc&&skorSonucKodu(row["İY Skor"])!==filterIYSonuc)return false;
 if(filterMSSonuc&&skorSonucKodu(row["Skor"])!==filterMSSonuc)return false;
 if(!alanEslesiyorMu(row,["İY Korner","1. Yarı Korner","1.Yarı Korner"],filterIYKorner,satirSutunDegeriAl))return false;
