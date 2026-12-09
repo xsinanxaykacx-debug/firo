@@ -385,25 +385,37 @@ export function mackolikBultenSecimDegistir(match, checkbox) {
   if (status) status.textContent = count + " maç seçildi · En fazla 25 maç";
 }
 
-export function mackolikTopluAnalizTemizle() {
-  const output = document.getElementById("bulkRecommendations");
-  const status = document.getElementById("bulkStatus");
-  const count = MACKOLIK_SECILI_MACLAR.size;
+export function mackolikBultenSecimleriniTemizle({ clearResults = true } = {}) {
+  // Keep the visible checkbox state and the selected-match Set in sync.
+  MACKOLIK_SECILI_MACLAR.clear();
+  document.querySelectorAll(".bulletin-pick").forEach(checkbox => {
+    checkbox.checked = false;
+  });
 
-  if (output) {
-    output.replaceChildren();
-    output.style.display = "none";
-  }
-  setMackolikTopluAnalizSonuclari([]);
-
+  const toolbar = document.getElementById("bulkToolbar");
   const runButton = document.getElementById("bulkAnalyzeBtn");
+  const status = document.getElementById("bulkStatus");
+  if (toolbar) toolbar.style.display = "none";
   if (runButton) {
-    runButton.disabled = count === 0;
-    runButton.textContent = "Seçilenleri Toplu Analiz Et (" + count + ")";
+    runButton.disabled = true;
+    runButton.textContent = "Se\u00e7ilenleri Toplu Analiz Et (0)";
   }
-  if (status) status.textContent = count
-    ? count + " maç seçildi · En fazla 25 maç"
-    : "Toplu analiz sonuçları temizlendi.";
+  if (status) status.textContent = "0 ma\u00e7 se\u00e7ildi \u00b7 En fazla 25 ma\u00e7";
+
+  if (clearResults) {
+    const output = document.getElementById("bulkRecommendations");
+    if (output) {
+      output.replaceChildren();
+      output.style.display = "none";
+    }
+    setMackolikTopluAnalizSonuclari([]);
+  }
+}
+
+export function mackolikTopluAnalizTemizle() {
+  mackolikBultenSecimleriniTemizle();
+  const status = document.getElementById("bulkStatus");
+  if (status) status.textContent = "Toplu analiz sonu\u00e7lar\u0131 ve ma\u00e7 se\u00e7imleri temizlendi.";
 }
 
 export async function mackolikSecilenleriTopluAnalizEt() {
