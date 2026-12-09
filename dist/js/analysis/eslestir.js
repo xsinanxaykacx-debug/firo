@@ -1,3 +1,4 @@
+import { queryCandidates } from "../data/indexes.js";
 // Faz 7: analiz e?le?tirme ak??? ve ?neri ?reticisi.
 import { CSV_ROWS, CSV_COLS, CSV_META, veriKapsaminiGoster, csvYukle, satirSutunDegeriAl } from "../data/csv-loader.js";
 import { gruplar, cols, ORAN_SUTUNLARI, setAktifGruplar } from "./groups.js";
@@ -127,7 +128,34 @@ const dynamicOdds=window.EXOR_MACKOLIK_DYNAMIC_ODDS||{};
 const dynamicOddsEntries=Object.entries(dynamicOdds).filter(([header,odd])=>Number.isFinite(Number(String(odd).replace(",",".")))&&odd!=="");
 const temelUygunContext={dynamicOddsEntries,dateStart,dateEnd,filterLig,filterEvSahibi,filterDeplasman,filterIYSKor,filterMSSkor,filterIYSonuc,filterMSSonuc,filterIYKorner,filterMSKorner,filterSariKart,filterKirmiziKart,filter25AU,filterKG,filterToplamGol,aktifCsvKutular,satirSutunDegeriAl};
 const temelUygun=row=>window.EXOR.analysisMatcher.temelUygun(row,temelUygunContext);
-const adaylar=CSV_ROWS.filter(temelUygun);
+const indexCriteria = {};
+    if (dateStart) indexCriteria.dateStart = dateStart;
+    if (dateEnd) indexCriteria.dateEnd = dateEnd;
+    if (filterLig) indexCriteria.league = filterLig;
+    if (filterEvSahibi) indexCriteria.homeTeam = filterEvSahibi;
+    if (filterDeplasman) indexCriteria.awayTeam = filterDeplasman;
+    if (filterMSSkor) indexCriteria.score = filterMSSkor;
+    if (filterIYSKor) indexCriteria.iyScore = filterIYSKor;
+
+    const perfStart = performance.now();
+    const candidateIndexes = Object.keys(indexCriteria).length ? queryCandidates(indexCriteria) : null;
+    const indexedCandidates = candidateIndexes
+      ? Array.from(candidateIndexes).map(index => CSV_ROWS[index]).filter(temelUygun)
+      : CSV_ROWS.filter(temelUygun);
+    const indexedDuration = performance.now() - perfStart;
+    console.info("[FIRO perf] Candidate filtering", { mode: candidateIndexes ? "indexed" : "full scan", totalRows: CSV_ROWS.length, candidateRows: candidateIndexes ? candidateIndexes.size : CSV_ROWS.length, matchedRows: indexedCandidates.length, durationMs: Number(indexedDuration.toFixed(2)) });
+
+    // Compare against the legacy full scan once; avoid repeated benchmark overhead.
+    if (!window.__FIRO_INDEX_CORRECTNESS_CHECKED && candidateIndexes) {
+      const fullScanStart = performance.now();
+      const fullScanCandidates = CSV_ROWS.filter(temelUygun);
+      const fullScanDuration = performance.now() - fullScanStart;
+      const same = fullScanCandidates.length === indexedCandidates.length && fullScanCandidates.every((row, index) => row === indexedCandidates[index]);
+      window.__FIRO_INDEX_CORRECTNESS_CHECKED = true;
+      console.info("[FIRO perf] First full-scan vs indexed comparison", { fullScanCount: fullScanCandidates.length, indexedCount: indexedCandidates.length, identical: same, fullScanMs: Number(fullScanDuration.toFixed(2)), indexedMs: Number(indexedDuration.toFixed(2)), speedup: indexedDuration > 0 ? Number((fullScanDuration / indexedDuration).toFixed(2)) : null });
+      if (!same) console.error("[FIRO index] Candidate list differs from the legacy scan.");
+    }
+    const adaylar = indexedCandidates;
 
     const aktifGruplar=setAktifGruplar(targets);
     SON_ARAMA_ORAN_ESLESTIRMESI = aktifGruplar.length > 0;

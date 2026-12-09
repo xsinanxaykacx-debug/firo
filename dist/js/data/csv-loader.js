@@ -1,3 +1,4 @@
+import { buildIndexes } from "./indexes.js";
 import { parseCSVAsync } from "./csv-parser.js";
 
 const CSV_URL = "birlesik.csv";
@@ -85,6 +86,7 @@ async function csvYukle() {
     const o = {}; for (let i = 0; i < CSV_COLS.length; i++) o[CSV_COLS[i]] = r[i]; return o;
   });
   setCSVRows(hamKayitlar.filter(futbolMacimiMi));
+  buildIndexes(CSV_ROWS, CSV_COLS);
   const futbolDisiKayit = hamKayitlar.length - CSV_ROWS.length;
   const tarihler = CSV_ROWS.map(r => String(r["Tarih"] || "").trim()).filter(Boolean).sort();
   const gecerliSkor = CSV_ROWS.reduce((n, r) => {
