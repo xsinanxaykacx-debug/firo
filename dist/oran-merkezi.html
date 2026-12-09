@@ -359,8 +359,15 @@ function parseIddaaEvent(e,leagueMap){
    if(isGoals25){if(name==="Alt")odds.under=v;else if(name==="\u00dcst"||name==="Ust")odds.over=v}
   }
  }
+ const scoreData=e.sc||{};
+ const scoreValue=value=>{if(value===null||value===undefined||value==="")return null;const n=Number(value);return Number.isFinite(n)&&n>=0?n:null};
+ const homeScore=scoreValue(scoreData.ht?.r??scoreData.ht?.c);
+ const awayScore=scoreValue(scoreData.at?.r??scoreData.at?.c);
+ const score=homeScore!==null&&awayScore!==null?homeScore+"-"+awayScore:"";
+ const minute=scoreValue(scoreData.min);
+ const label=Number(e.s)===1&&minute!==null&&minute>0?minute+"'":"";
  const competition=leagueMap.get(Number(e.ci))||{};
- return {id:String(e.i),home:String(e.hn),away:String(e.an),country:competition.country||"",league:competition.name||"Diğer Lig",date,time,timestamp:ts,code:Number(e.s)||0,label:"",live:Number(e.s)===1,finished:false,score:"",odds,markets:Array.isArray(e.m)?e.m:[],source:"iddaa.com"};
+ return {id:String(e.i),home:String(e.hn),away:String(e.an),country:competition.country||"",league:competition.name||"Diğer Lig",date,time,timestamp:ts,code:Number(e.s)||0,label,live:Number(e.s)===1,finished:false,score,odds,markets:Array.isArray(e.m)?e.m:[],source:"iddaa.com"};
 }
 async function iddaaJson(path){
  const response=await fetch("/iddaa-api?path="+encodeURIComponent(path),{headers:{Accept:"application/json"},cache:"no-store"});
