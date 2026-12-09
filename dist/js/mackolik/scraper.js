@@ -1,3 +1,5 @@
+import { h } from "../core/dom.js";
+
 const PROXY = "/proxy?url=";
 
 export function takimAdiTemizle(s) {
@@ -120,13 +122,14 @@ export function referansOzetGoster(ozet) {
   const bar = document.getElementById("refOzetBar");
   if (!bar) return;
   const baslik = (ozet.ev || ozet.dep) ? `${ozet.ev || "?"} - ${ozet.dep || "?"}` : "Referans Maç";
-  bar.innerHTML = `
-    <span class="ref-badge">${baslik}</span>
-    <span class="ref-badge">İY: ${ozet.iySkor}</span>
-    <span class="ref-badge">MS: ${ozet.msSkor}</span>
-    <span class="ref-badge">${ozet.tarih}</span>
-    ${ozet.lig !== "-" ? `<span class="ref-badge">${ozet.lig}</span>` : ""}
-  `;
+  const badges = [
+    h("span", { className: "ref-badge" }, baslik),
+    h("span", { className: "ref-badge" }, `\u0130Y: ${ozet.iySkor ?? ""}`),
+    h("span", { className: "ref-badge" }, `MS: ${ozet.msSkor ?? ""}`),
+    h("span", { className: "ref-badge" }, String(ozet.tarih ?? ""))
+  ];
+  if (ozet.lig !== "-") badges.push(h("span", { className: "ref-badge" }, String(ozet.lig ?? "")));
+  bar.replaceChildren(...badges);
   bar.style.display = "flex";
 }
 

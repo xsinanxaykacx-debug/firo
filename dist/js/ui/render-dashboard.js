@@ -1,9 +1,10 @@
 // Faz 6: dashboard ve istatistik render katman?.
 import { veriKapsaminiGoster } from "../data/csv-loader.js";
+import { h } from "../core/dom.js";
 export function drawBars(id,items,denominator,emptyText){
     const fmt=n=>Number(n).toLocaleString("tr-TR");
     const target=document.getElementById(id); target.replaceChildren();
-    if(!denominator){target.innerHTML='<div class="analysis-empty">'+emptyText+'</div>';return;}
+    if(!denominator){target.replaceChildren(h("div", { className: "analysis-empty" }, emptyText));return;}
     for(const [label,count] of items){
       const percent=count/denominator*100;
       const row=document.createElement("div");row.className="bar-row";
@@ -137,7 +138,7 @@ export function hesaplaIstatistik(rows) {
 export function oranFrekansiniGoster(rows, aktifKeys, cols) {
   const el = document.getElementById("oranFrekans");
   if (!el) return;
-  el.innerHTML = "";
+  el.replaceChildren();
   if (!aktifKeys.length || !rows.length) { el.style.display = "none"; return; }
   const title = document.createElement("div"); title.className = "analysis-extra-title"; title.textContent = "Eşleşen maçlarda en sık görülen oranlar";
   const content = document.createElement("div"); content.className = "analysis-extra-content";
@@ -208,14 +209,14 @@ export function analizPaneliniGuncelle(rows) {
   el("analizDurumu").textContent=liste.length?"Son analiz · "+new Date().toLocaleString("tr-TR"):"Eşleşen maç bulunamadı";
   drawBars("ovSonucDagilim",[["Ev sahibi",sonuc["1"]],["Beraberlik",sonuc.X],["Deplasman",sonuc["2"]]],gecerli,"Analiz edilebilir maç skoru yok.");
   const scoreList=el("ovSkorListesi");scoreList.replaceChildren();
-  if(!siraliSkorlar.length)scoreList.innerHTML='<div class="analysis-empty">Henüz skor verisi yok.</div>';
+  if(!siraliSkorlar.length)scoreList.replaceChildren(h("div", { className: "analysis-empty" }, "Hen\u00fcz skor verisi yok."));
   else for(const [score,count] of siraliSkorlar.slice(0,6)){const row=document.createElement("div");row.className="score-row";const name=document.createElement("span");name.textContent=score;const value=document.createElement("strong");value.textContent=fmt(count)+" maç · %"+pct(count,gecerli);row.append(name,value);scoreList.appendChild(row);}
   drawBars("ovGolDagilim",Object.entries(golDagilim),gecerli,"Geçerli skor verisi yok.");
   drawBars("ovKGBilgi",[["KG Var",kgVar],["KG Yok",kgYok]],gecerli,"KG analizi için skor verisi yok.");
   el("ovKGNot").textContent=gecerli?"Payda: "+fmt(gecerli)+" geçerli maç skoru.":"";
   drawBars("ovIYDagilim",[["İY 1",iySonuc["1"]],["İY X",iySonuc.X],["İY 2",iySonuc["2"]]],gecerliIY,"İlk yarı skor verisi bulunamadı.");
   const matrixEl=el("ovSkorMatrisi");matrixEl.replaceChildren();
-  if(!gecerli)matrixEl.innerHTML='<div class="analysis-empty">Geçerli skor verisi yok.</div>';
+  if(!gecerli)matrixEl.replaceChildren(h("div", { className: "analysis-empty" }, "Ge\u00e7erli skor verisi yok."));
   else {
     const max=Math.max(...matris.flat(),0);
     const table=document.createElement("table");table.className="score-matrix";
@@ -236,12 +237,12 @@ export function analizPaneliniGuncelle(rows) {
   if(cards.n)cardRows.push(["Sarı kart ort.",cards.total/cards.n]);
   if(red.n)cardRows.push(["Kırmızı kart ort.",red.total/red.n]);
   const cardEl=el("ovKart");cardEl.replaceChildren();
-  if(!cardRows.length)cardEl.innerHTML='<div class="analysis-empty">CSV içinde okunabilir kart verisi bulunamadı.</div>';
+  if(!cardRows.length)cardEl.replaceChildren(h("div", { className: "analysis-empty" }, "CSV i\u00e7inde okunabilir kart verisi bulunamad\u0131."));
   else for(const [label,value] of cardRows){const row=document.createElement("div");row.className="score-row";const a=document.createElement("span");a.textContent=label;const b=document.createElement("strong");b.textContent=value.toFixed(2).replace(".",",");row.append(a,b);cardEl.appendChild(row);}
   el("ovKartNot").textContent=(cards.n||red.n)?"Sarı kart örneklemi: "+fmt(cards.n)+" · Kırmızı kart örneklemi: "+fmt(red.n):"";
   const ci = window.EXOR.stats.wilsonInterval;
   const ciEl=el("ovGuvenAraligi");ciEl.replaceChildren();
-  if(!gecerli)ciEl.innerHTML='<div class="analysis-empty">Güven aralığı için geçerli skor örneklemi yok.</div>';
+  if(!gecerli)ciEl.replaceChildren(h("div", { className: "analysis-empty" }, "G\u00fcven aral\u0131\u011f\u0131 i\u00e7in ge\u00e7erli skor \u00f6rneklemi yok."));
   else for(const [label,count] of [["Ev sahibi",sonuc["1"]],["Beraberlik",sonuc.X],["Deplasman",sonuc["2"]]]){
     const range=ci(count,gecerli);const row=document.createElement("div");row.className="confidence-row";
     const name=document.createElement("strong");name.textContent=label;
@@ -291,7 +292,7 @@ export function analizPaneliniGuncelle(rows) {
     }
     table.appendChild(tbody);tablolar.push(table);
   }
-  if(!tablolar.length) oranAralikEl.innerHTML='<div class="analysis-empty">En az 3 maç içeren oran bantları bulunamadı. CSV’de MS 1/X/2 oranları ve geçerli skorlar olmalı.</div>';
+  if(!tablolar.length) oranAralikEl.replaceChildren(h("div", { className: "analysis-empty" }, "En az 3 ma\u00e7 i\u00e7eren oran bantlar\u0131 bulunamad\u0131. CSV'de MS 1/X/2 oranlar\u0131 ve ge\u00e7erli skorlar olmal\u0131."));
   else tablolar.forEach(t=>oranAralikEl.appendChild(t));
   el("ovOranAralikNot").textContent=tablolar.length
     ? "En az 3 maç içeren bantlar gösterilir. *Net getiri: Her maça 1 birim yatırıldığı varsayımıyla; kazanan bahis için o maçın oranı, kaybeden için -1 birim. Hesaplanan örneklem: "+fmt(toplamOrnek)+" maç. Komisyon/limit dahil değildir."
@@ -319,7 +320,7 @@ export function analizPaneliniGuncelle(rows) {
   }
   const aylikEl=el("ovAylikTrend");aylikEl.replaceChildren();
   const aylikListe=Array.from(aylikGruplar.entries()).sort((a,b)=>a[0].localeCompare(b[0]));
-  if(!aylikListe.length) aylikEl.innerHTML='<div class="analysis-empty">CSV içindeki Tarih alanından okunabilir ay bilgisi bulunamadı.</div>';
+  if(!aylikListe.length) aylikEl.replaceChildren(h("div", { className: "analysis-empty" }, "CSV i\u00e7indeki Tarih alan\u0131ndan okunabilir ay bilgisi bulunamad\u0131."));
   else {
     const table=document.createElement("table");table.className="score-matrix odds-band-table";
     const thead=document.createElement("thead"),hr=document.createElement("tr");
