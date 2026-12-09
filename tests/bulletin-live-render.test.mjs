@@ -6,6 +6,7 @@ const dom = new JSDOM(`<!doctype html><body>
   <div id="bulletinStatus"></div>
   <div id="bulletinList"></div>
   <select id="bulletinLeagueFilter"><option value="">All</option></select>
+  <section id="comparePanel" hidden></section>
 </body>`, { url: "http://localhost" });
 globalThis.window = dom.window;
 globalThis.document = dom.window.document;
@@ -47,4 +48,27 @@ test("live-only preset filters the bulletin list to live fixtures", () => {
   assert.equal(document.querySelectorAll(".bulletin-match").length, 1);
   assert.match(document.querySelector(".bulletin-match").textContent, /Live Home/);
   window.FIRO_BULTEN_CANLI_ONLY = false;
+});
+
+
+test("bulletin compare buttons open a two-match comparison and close resets selection", () => {
+  window.FIRO_BULTEN_CANLI_ONLY = false;
+  bulletin.setMackolikBultenMaclari([
+    { id: "cmp-1", home: "First Home", away: "First Away", league: "Test", time: "10:00", odds: { MS1: "2.10", MSX: "3.20" } },
+    { id: "cmp-2", home: "Second Home", away: "Second Away", league: "Test", time: "11:00", odds: { MS1: "2.50", MS2: "4.00" } }
+  ]);
+  bulletin.mackolikBulteniniGoster();
+  const buttons = [...document.querySelectorAll(".compare-match-button")];
+  assert.equal(buttons.length, 2);
+  buttons[0].click();
+  assert.equal(buttons[0].textContent, "1. Maç");
+  assert.equal(document.getElementById("comparePanel").hidden, true);
+  buttons[1].click();
+  const panel = document.getElementById("comparePanel");
+  assert.equal(panel.hidden, false);
+  assert.match(panel.textContent, /First Home - First Away/);
+  assert.match(panel.textContent, /Second Home - Second Away/);
+  panel.querySelector(".compare-close").click();
+  assert.equal(panel.hidden, true);
+  assert.equal(document.querySelectorAll(".compare-match-button.is-selected").length, 0);
 });

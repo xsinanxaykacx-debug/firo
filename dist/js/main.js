@@ -13,6 +13,7 @@ import * as filterPresets from "./filters/presets.js";
 import * as scraper from "./mackolik/scraper.js";
 import * as bulletin from "./mackolik/bulletin.js";
 import * as analysisGroups from "./analysis/groups.js";
+import * as analysisCompare from "./analysis/compare.js";
 import * as analysisMatcher from "./analysis/matcher.js?v=20261209-1";
 import * as analysisStepped from "./analysis/stepped.js?v=20261209-2";
 import * as analysisRecommendations from "./analysis/recommendations.js";
@@ -26,7 +27,7 @@ import { eslestir } from "./analysis/eslestir.js?v=20261209-2";
 import { initForwardValidationPanel } from "./analysis/forward-validation-ui.js?v=20261209-7";
 import { initArchiveTools } from "./data/archive-import.js?v=20261209-5";
 
-window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, filterPresets, scraper, bulletin, analysisGroups, analysisMatcher, analysisStepped, analysisRecommendations };
+window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, filterPresets, scraper, bulletin, analysisGroups, analysisCompare, analysisMatcher, analysisStepped, analysisRecommendations };
 
 // Inline onclick ve klasik script uyumluluğu: Faz 6'ya kadar korunacak.
 window.parseCSV = csvParser.parseCSV;
@@ -149,6 +150,8 @@ window.cizSayfa = uiTable.cizSayfa;
 window.sayfaDegistir = uiTable.sayfaDegistir;
 window.enableSwipe = enableSwipe;
 window.sutunSirala = uiTable.sutunSirala;
+window.compareMatches = analysisCompare.compareMatches;
+window.renderComparePanel = analysisCompare.renderComparePanel;
 window.kartFiltrele = uiTable.kartFiltrele;
 window.kartFiltreSifirla = uiTable.kartFiltreSifirla;
 window.satirKartFiltreyeUygunMu = uiTable.satirKartFiltreyeUygunMu;
