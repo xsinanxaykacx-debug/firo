@@ -4,7 +4,7 @@
   "reporter": ["text", "html", "lcov"],
   "report-dir": "coverage",
   "check-coverage": true,
-  "lines": 40,
-  "functions": 50,
-  "branches": 50
+  "lines": 60,
+  "functions": 65,
+  "branches": 70
 }
