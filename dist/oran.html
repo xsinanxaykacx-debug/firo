@@ -807,6 +807,7 @@
   .recommendation-choice { margin-top:4px; font-size:14px; font-weight:800; }
   .recommendation-percent { margin-top:5px; color:var(--rec-color); font-size:25px; line-height:1.1; font-weight:850; font-variant-numeric:tabular-nums; }
   .recommendation-meta { margin-top:7px; color:var(--muted); font-size:10px; line-height:1.4; }
+  .sample-warning { margin-top:8px; padding:7px 9px; border:1px solid color-mix(in srgb,var(--warn) 48%,var(--border)); border-radius:8px; background:color-mix(in srgb,var(--warn) 12%,var(--surface)); color:var(--warn); font-size:10px; line-height:1.45; font-weight:600; }
   .recommendation-empty { padding:12px; color:var(--muted); background:var(--surface-2); border-radius:9px; font-size:12px; }
   .common-overlap-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; margin-top:12px; }
   .common-overlap-item { padding:10px; border:1px solid var(--border); border-radius:9px; background:var(--surface-2); }
@@ -1695,7 +1696,7 @@
 
   <section class="card" id="macSonuclari">
     <div class="card-head">
-      <h2 class="card-title">Analiz Sonuçları · Eşleşen Maçlar <span id="sayac" style="font-weight:500; text-transform:none; letter-spacing:0;"></span><span class="analysis-match-explainer" style="display:block; margin-top:5px; font-size:11px; line-height:1.45; font-weight:400; color:var(--muted); text-transform:none; letter-spacing:0;">Birlikte eşleşme: Seçili tüm oranların aynı maçta eşleşmesi. Tekli eşleşme: Her oranın bağımsız eşleşmesi. Aynı marketin zıt sonuçları (İY 1 + İY X, KG Var + KG Yok) birlikte eşleşemez.</span></h2>
+      <h2 class="card-title">Analiz Sonuçları · Eşleşen Maçlar <span id="sayac" style="font-weight:500; text-transform:none; letter-spacing:0;"></span><span class="analysis-match-explainer" style="display:block; margin-top:5px; font-size:11px; line-height:1.45; font-weight:400; color:var(--muted); text-transform:none; letter-spacing:0;">Birlikte eşleşme: Seçili tüm oranların aynı maçta eşleşmesi. Tekli eşleşme: Her oranın bağımsız eşleşmesi. Aynı marketin zıt sonuçları (İY 1 + İY X, KG Var + KG Yok) birlikte eşleşemez.</span><span id="tekilMacAciklama" style="display:block; margin-top:4px; font-size:11px; line-height:1.45; font-weight:400; color:var(--muted); text-transform:none; letter-spacing:0;"></span></h2>
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <div class="color-legend">
           <span class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span></span>
@@ -3831,6 +3832,13 @@ async function eslestir(matchContext = null) {
           validRows.length.toLocaleString("tr-TR")+" · Skor eksik: "+
           missingScore.toLocaleString("tr-TR")+" · Örneklem: "+sampleLevel(validRows.length);
         item.append(name,details);
+        if(sampleLevel(validRows.length)==="Geniş"&&market.type!=="Tam"){
+          const toleranceNote=document.createElement("div");
+          toleranceNote.className="market-analysis-note";
+          toleranceNote.style.marginTop="7px";
+          toleranceNote.textContent="Bu markette çok sayıda maç ±0,05 toleransla eşleşti. Geniş örneklem, ama toleransın etkisi büyük — birebir eşleşme tercih edilir.";
+          item.appendChild(toleranceNote);
+        }
         qGrid.appendChild(item);
       }
       quality.appendChild(qGrid);
@@ -4134,6 +4142,11 @@ async function eslestir(matchContext = null) {
           const foot=document.createElement("div");foot.className="recommendation-meta";
           foot.textContent="Arşiv eşleşme oranı: %"+market.matchRate.toFixed(2).replace(".",",")+" · Her oran yüzdesi kendi geçerli sonuç sayısından hesaplanır. Aynı tarihsel maç farklı kombinasyonlarda tekrar değerlendirilebilir.";
           body.appendChild(foot);
+          if(market.matchCount<30){
+            const warning=document.createElement("div");warning.className="sample-warning";
+            warning.textContent="⚠️ Örneklem çok sınırlı ("+market.matchCount.toLocaleString("tr-TR")+" maç). %100 gibi yüksek oranlar yanıltıcı olabilir; güven aralığı çok geniştir.";
+            card.appendChild(warning);
+          }
           if(market.matchedMatches&&market.matchedMatches.length){
             const details=document.createElement("details");details.className="recommendation-meta";details.style.marginTop="8px";
             const summary=document.createElement("summary");summary.textContent="Eşleşen maçları göster ("+market.matchedTotal.toLocaleString("tr-TR")+")";summary.style.cursor="pointer";summary.style.fontWeight="600";details.appendChild(summary);
@@ -4421,8 +4434,12 @@ async function eslestir(matchContext = null) {
 
     const sayacEl = document.getElementById("sayac");
   if (sayacEl) sayacEl.textContent = "— " + TUM_ESLESENLER.length + " tekil maç" + (aktifGruplar.length ? " · tam market eşleşmelerinin birleşimi" : "");
+    const tekilAciklamaEl=document.getElementById("tekilMacAciklama");
+    if(tekilAciklamaEl)tekilAciklamaEl.textContent=aktifGruplar.length
+      ?TUM_ESLESENLER.length.toLocaleString("tr-TR")+" tekil maç, tüm marketlerin eşleşmelerinin birleşimidir. Aynı tarihsel maç birden fazla markette eşleşebilir. Market bazında toplam eşleşme sayısı daha yüksektir (örn. MS 42 + İY 36 + KG 40 ...)."
+      :"Tekil maç sayısı, filtreye uyan farklı tarihsel maçları gösterir.";
     if(aktifGruplar.length){
-      const detay=marketSonuclari.map(m=>m.title+" "+m.matched+" maç ("+(m.type==="Tam"?"birebir":m.type)+")").join(" · ");
+      const detay=marketSonuclari.map(m=>m.title+" "+m.matched+" maç ("+(m.type==="Tam"?"birebir (tam oran)":"±0,05 tolerans (birebir bulunamadı)")+")").join(" · ");
       durumMesajiGoster("Market bazlı eşleştirme tamamlandı. " + detay + ". " + toplamTam + " tam / " + toplamYuvarlanmis + " yuvarlanmış market eşleşmesi; tabloda tekil maçlar gösteriliyor.", toplamYuvarlanmis ? "status-msg status-warn" : "status-msg status-ok");
     }else{
       durumMesajiGoster("Filtre eşleşmesi tamamlandı. " + TUM_ESLESENLER.length + " maç bulundu.", "status-msg status-ok");
