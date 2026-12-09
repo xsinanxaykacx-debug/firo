@@ -140,7 +140,10 @@ window.kartFiltreSifirla = uiTable.kartFiltreSifirla;
 window.satirKartFiltreyeUygunMu = uiTable.satirKartFiltreyeUygunMu;
 window.istatistikKutulariniRenklendir = uiTable.istatistikKutulariniRenklendir;
 window.oranRenkSinifiBul = uiTable.oranRenkSinifiBul;
-window.temizle = uiTable.temizle;
+window.temizle = () => {
+  uiTable.temizle();
+  bulletin.mackolikBultenSecimleriniTemizle();
+};
 window.eslesenMaclariTemizle = uiTable.eslesenMaclariTemizle;
 window.indirCSV = uiTable.indirCSV;
 window.analizPaneliniGuncelle = uiDashboard.analizPaneliniGuncelle;
