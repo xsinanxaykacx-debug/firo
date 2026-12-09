@@ -275,6 +275,7 @@ body.drawer-open{overflow:hidden;overscroll-behavior:none}
 
 /* Navigation follows normal document flow. */
 .nav { position: static !important; top: auto !important; z-index: auto !important; }
+.match-odds-unavailable{display:block;margin-top:2px;color:var(--muted);font-size:9px;line-height:1.2}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23007FFF%22 stroke=%22white%22 stroke-width=%223%22/%3E%3Cpath d=%22M20 19L44 45M44 19L20 45%22 stroke=%22white%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <style id="main-nav-scroll-fix">
@@ -350,8 +351,8 @@ function parseIddaaEvent(e,leagueMap){
   const t=Number(market.t),st=Number(market.st),line=String(market.sov||"").replace(/\.0$/,"");
   for(const o of (Array.isArray(market.o)?market.o:[])){
    const v=num(o.odd);if(!v)continue;
-   if(t===1&&st===1){if(o.n==="1")odds.one=v;else if(o.n==="0")odds.draw=v;else if(o.n==="2")odds.two=v}
-   if(t===2&&st===101&&line==="2.5"){if(o.n==="Alt")odds.under=v;else if(o.n==="Üst")odds.over=v}
+   if((t===1&&st===1)||(t===4&&st===4)){if(o.n==="1")odds.one=v;else if(o.n==="0")odds.draw=v;else if(o.n==="2")odds.two=v}
+   if(((t===2&&st===101)||(t===4&&st===14))&&line==="2.5"){if(o.n==="Alt")odds.under=v;else if(o.n==="Üst"||o.n==="Ust")odds.over=v}
   }
  }
  const competition=leagueMap.get(Number(e.ci))||{};
@@ -423,7 +424,7 @@ function renderMatches(){
   items.forEach(m=>{
    const row=document.createElement("div");row.className="match-row";
    const time=document.createElement("div");time.className="match-time";const tm=document.createElement("span");tm.textContent=m.time||"—";const st=document.createElement("span");st.className="match-state"+(m.live&&!m.finished?" live":"");st.textContent=stateText(m);st.setAttribute("aria-label",m.live&&!m.finished?"Canlı maç durumu":m.finished?"Maç tamamlandı":"Maç başlangıç saati");time.append(tm,st);
-   const teams=document.createElement("div");teams.className="teams";const h=document.createElement("div");h.className="team-line";h.textContent=m.home;const a=document.createElement("div");a.className="team-line";a.textContent=m.away;if(m.score){const score=document.createElement("span");score.className="score";score.textContent=m.score;h.append(score)}teams.append(h,a);
+   const teams=document.createElement("div");teams.className="teams";const h=document.createElement("div");h.className="team-line";h.textContent=m.home;const a=document.createElement("div");a.className="team-line";a.textContent=m.away;if(m.score){const score=document.createElement("span");score.className="score";score.textContent=m.score;h.append(score)}teams.append(h,a);if(![m.odds.one,m.odds.draw,m.odds.two,m.odds.under,m.odds.over].some(Boolean)){const unavailable=document.createElement("small");unavailable.className="match-odds-unavailable";unavailable.textContent="Oranlar henüz açılmadı";teams.append(unavailable)}
    const analyze=document.createElement("button");analyze.className="team-analysis";analyze.type="button";analyze.title="Detaylı analiz";analyze.setAttribute("aria-label",m.home+" - "+m.away+" detaylı analiz");analyze.setAttribute("aria-expanded",String(openAnalysisId===m.id));analyze.textContent="⌄";analyze.onclick=e=>{e.stopPropagation();toggleAnalysis(m.id)};teams.append(analyze);teams.style.cursor="pointer";teams.title="Detaylı analiz panelini aç";
    row.classList.toggle("analysis-active",openAnalysisId===m.id);
    row.append(time,teams,oddButton(m,"one","1",m.odds.one),oddButton(m,"draw","X",m.odds.draw),oddButton(m,"two","2",m.odds.two),oddButton(m,"under","Alt",m.odds.under),oddButton(m,"over","Üst",m.odds.over));
@@ -497,8 +498,8 @@ function slugifyMatch(value){
 }
 function iddaaMarketName(market){
  const t=Number(market.t),st=Number(market.st),line=String(market.sov??"").replace(/\.0$/,"");
- if(t===1&&st===1)return "Maç Sonucu";
- const known={"101":"Maç Toplam Gol","60":"İlk Yarı Toplam Gol","89":"Karşılıklı Gol","88":"İlk Yarı Sonucu","4":"Toplam Gol Aralığı","92":"Çifte Şans","91":"Tek/Çift","100":"Handikaplı Maç Sonucu"};
+ if((t===1&&st===1)||(t===4&&st===4))return "Maç Sonucu";
+ const known={"101":"Maç Toplam Gol","14":"Maç Toplam Gol","60":"İlk Yarı Toplam Gol","89":"Karşılıklı Gol","131":"Karşılıklı Gol","88":"İlk Yarı Sonucu","4":"Toplam Gol Aralığı","92":"Çifte Şans","91":"Tek/Çift","100":"Handikaplı Maç Sonucu"};
  const base=known[String(st)]||("Market "+t+"/"+st);
  return line?base+" ("+line+")":base;
 }

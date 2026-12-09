@@ -52,23 +52,28 @@ function normalizeMarkets(markets) {
     const line = String(market.sov ?? "").replace(/\.0$/, "").replace(".", ",");
     for (const outcome of Array.isArray(market.o) ? market.o : []) {
       const name = String(outcome.n || "").trim();
-      if (t === 1 && st === 1) {
+      const label = name.toLocaleLowerCase("tr-TR");
+      const isOver = label === "üst" || label === "ust";
+      const isMatchResult = (t === 1 && st === 1) || (t === 4 && st === 4);
+      const isFullTimeTotal = (t === 2 && st === 101) || (t === 4 && st === 14);
+      const isBothTeamsScore = (t === 2 && st === 89) || (t === 4 && st === 131);
+      if (isMatchResult) {
         const key = ({ "1": "MS1", "0": "MSX", "2": "MS2" })[name];
         if (key) put(key, outcome.odd);
       }
-      if (t === 2 && st === 101) {
+      if (isFullTimeTotal) {
         const prefix = "A" + line.replace(",", "");
-        if (name === "Alt") put(prefix + "Alt", outcome.odd);
-        if (name === "Üst") put(prefix + "Ust", outcome.odd);
+        if (label === "alt") put(prefix + "Alt", outcome.odd);
+        if (isOver) put(prefix + "Ust", outcome.odd);
       }
       if (t === 2 && st === 60) {
         const prefix = "IY" + line.replace(",", "");
-        if (name === "Alt") put(prefix + "Alt", outcome.odd);
-        if (name === "Üst") put(prefix + "Ust", outcome.odd);
+        if (label === "alt") put(prefix + "Alt", outcome.odd);
+        if (isOver) put(prefix + "Ust", outcome.odd);
       }
-      if (t === 2 && st === 89) {
-        if (name === "Var") put("KGVar", outcome.odd);
-        if (name === "Yok") put("KGYok", outcome.odd);
+      if (isBothTeamsScore) {
+        if (label === "var") put("KGVar", outcome.odd);
+        if (label === "yok") put("KGYok", outcome.odd);
       }
       if (t === 2 && st === 88) {
         const key = ({ "1": "IY1", "0": "IYX", "2": "IY2" })[name];
