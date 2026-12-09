@@ -76,6 +76,7 @@ window.mackolikSaatNormalize = bulletin.mackolikSaatNormalize;
 window.mackolikBultenFiltreleriniKur = bulletin.mackolikBultenFiltreleriniKur;
 window.mackolikBulteniniGoster = bulletin.mackolikBulteniniGoster;
 window.mackolikBulteniniCek = bulletin.mackolikBulteniniCek;
+window.mackolikCanliGuncellemeyiDegistir = bulletin.mackolikCanliGuncellemeyiDegistir;
 window.mackolikBultenSecimDegistir = bulletin.mackolikBultenSecimDegistir;
 window.mackolikBultenMaciniSec = bulletin.mackolikBultenMaciniSec;
 window.mackolikSecilenleriTopluAnalizEt = bulletin.mackolikSecilenleriTopluAnalizEt;
