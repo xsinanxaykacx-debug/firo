@@ -379,7 +379,7 @@ body { padding: 22px 28px 48px; font-size: var(--fs-base); line-height: var(--lh
 }
 
 @layer r130 {
-.main-nav { position:sticky; top:8px; z-index:30; }
+.main-nav { position:static; top:auto; z-index:auto; }
 }
 
 @layer r131 {

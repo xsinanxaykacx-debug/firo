@@ -19,6 +19,15 @@
 <link rel="stylesheet" href="css/bulletin.css">
 <link rel="stylesheet" href="css/dark.css">
 <link rel="stylesheet" href="css/accessibility.css">
+<style id="main-nav-scroll-fix">
+  /* Keep the six-link page navigation visible while the document scrolls. */
+  nav.main-nav {
+    position: sticky !important;
+    top: 34px !important;
+    z-index: 1000 !important;
+    transform: none !important;
+  }
+</style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23007FFF%22 stroke=%22white%22 stroke-width=%223%22/%3E%3Cpath d=%22M20 19L44 45M44 19L20 45%22 stroke=%22white%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 </head>
 <body>
@@ -100,7 +109,7 @@
       <input type="date" id="bulletinDate" aria-label="Bülten tarihi">
       <button type="button" class="btn-primary" id="bulletinLoadBtn" onclick="mackolikBulteniniCek()">Maçkolik Bültenini Çek</button>
       <div class="bulletin-status-line">
-        <span class="bulletin-status" id="bulletinStatus">Maçkolik günlük futbol bülteni</span>
+        <button type="button" class="bulletin-status bulletin-daily-btn" id="bulletinStatus" onclick="mackolikBulteniniCek()">Maçkolik günlük futbol bülteni</button>
         <div class="bulletin-filters" id="bulletinFilters">
           <label class="bulletin-filter-label" for="bulletinLeagueFilter">Lig</label>
           <select id="bulletinLeagueFilter" aria-label="Lig filtresi">
@@ -195,9 +204,9 @@
       </div>
     </div>
 
-    <div class="analysis-section-label">Tek Maç Analizi</div>
     <div class="action-bar">
-      <div class="action-left">
+      <div class="action-left single-analysis-actions">
+        <div class="analysis-section-label">Tek Maç Analizi</div>
         <button type="button" class="btn-primary" onclick="window.eslestir()">Analiz Eşleştir</button>
         <button type="button" class="btn-secondary" onclick="temizle()">Tümünü Temizle</button>
       </div>

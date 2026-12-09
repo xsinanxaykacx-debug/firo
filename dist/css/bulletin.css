@@ -287,3 +287,94 @@
 .filter-bulk-tools button {flex:1;min-width:0}
 }
 }
+
+
+/* Explicit bulletin layout: date, fetch button and status share one row. */
+#bulten .bulletin-toolbar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 9px;
+}
+
+#bulten #bulletinDate {
+  flex: 0 0 160px;
+  width: 160px;
+  max-width: 160px;
+}
+
+#bulten #bulletinLoadBtn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+#bulten .bulletin-status-line {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: row !important;
+  align-items: center;
+  flex-wrap: nowrap;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+#bulten #bulletinStatus {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+#bulten .action-bar .single-analysis-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+#bulten .single-analysis-actions .analysis-section-label {
+  display: block;
+  margin: 0 8px 0 0;
+  white-space: nowrap;
+}
+
+#bulten .action-bar { flex-wrap: nowrap; }
+
+@media (max-width: 700px) {
+  #bulten .bulletin-toolbar {
+    flex-wrap: wrap;
+  }
+  #bulten #bulletinDate {
+    flex-basis: 150px;
+    width: 150px;
+  }
+  #bulten .bulletin-status-line {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  #bulten #bulletinStatus { white-space: normal; }
+  #bulten .action-bar,
+  #bulten .action-bar .single-analysis-actions { flex-wrap: wrap; }
+}
+
+/* Navigation follows normal document flow and scrolls away with the page. */
+.main-nav {
+  position: static !important;
+  top: auto;
+  z-index: auto;
+  isolation: auto;
+}
+
+
+/* Daily bulletin is a real, clickable control beside the fetch button. */
+#bulten #bulletinStatus { cursor:pointer; font:inherit; font-size:12px; font-weight:650; }
+#bulten #bulletinStatus:hover { border-color:var(--primary); background:var(--surface-2); }
