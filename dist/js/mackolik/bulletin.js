@@ -1,5 +1,6 @@
 import { showProgress, updateProgress, hideProgress, showSkeleton, hideSkeleton } from "../ui/progress.js";
 import { referansCek, durumMesajiGoster, mackolikProxyJson, mackolikTarihFormatla, mackolikSayi } from "./scraper.js";
+import { applyBulkRefCheckSnapshot } from "../filters/bulk-selection.js";
 
 export let MACKOLIK_BULTEN_MACLARI = [];
 
@@ -435,6 +436,8 @@ export async function mackolikSecilenleriTopluAnalizEt() {
   const status=document.getElementById("bulkStatus");
   const output=document.getElementById("bulkRecommendations");
   const results=[];
+  // Snapshot the manual market selection before processing any bulk matches.
+  window.FIRO_TOPLU_REF_CHECK_IDS=Array.from(document.querySelectorAll(".ref-check:checked")).map(box=>box.id);
   runButton.disabled=true;
   output.replaceChildren();
   output.style.display="block";
@@ -652,6 +655,7 @@ export async function mackolikSecilenleriTopluAnalizEt() {
     hideProgress();
     window.FIRO_TOPLU_ANALIZ_AKTIF=false;
     window.FIRO_TOPLU_FILTR_KEYS=null;
+    window.FIRO_TOPLU_REF_CHECK_IDS=null;
     runButton.disabled=false;
   }
 }
@@ -663,15 +667,10 @@ export async function mackolikBultenMaciniSec(match, button, options = {}) {
   if (status) status.textContent = match.home + " - " + match.away + " Maçkolik detayları alınıyor...";
 
   try {
-    // Kayıtlı filtre aktif değilse önceki maçtan kalan market seçimlerini temizle.
-    // Aktif kayıtlı filtre varsa seçilmiş marketler tekli ve çoklu analiz boyunca korunur.
-    const matchPreset = window.AKTIF_KAYITLI_FILTR ? window.kayitliFiltreyiBul(window.AKTIF_KAYITLI_FILTR) : null;
-    const manuallyChecked = new Set(Array.from(document.querySelectorAll(".ref-check:checked")).map(box=>box.id));
-    if (matchPreset) {
-      const wantedChecks = new Set(Array.isArray(matchPreset.refChecks) ? matchPreset.refChecks : []);
-      document.querySelectorAll(".ref-check").forEach(box => { box.checked = wantedChecks.has(box.id); });
-    } else {
-      document.querySelectorAll(".ref-check").forEach(box => { box.checked = manuallyChecked.has(box.id); });
+    // Keep manual market selection; saved presets require an explicit user action.
+    const refCheckboxes = Array.from(document.querySelectorAll(".ref-check"));
+    if (window.FIRO_TOPLU_ANALIZ_AKTIF && Array.isArray(window.FIRO_TOPLU_REF_CHECK_IDS)) {
+      applyBulkRefCheckSnapshot(refCheckboxes, window.FIRO_TOPLU_REF_CHECK_IDS);
     }
     const selectedMarketKeys = new Set(Array.from(document.querySelectorAll(".market-fetch-check:checked")).map(box => box.dataset.marketId));
     const allowAllMarkets = selectedMarketKeys.size === 0;
@@ -692,15 +691,12 @@ export async function mackolikBultenMaciniSec(match, button, options = {}) {
       MS1: "MS1", MSX: "MSX", MS2: "MS2",
       A25Alt: "A25Alt", A25Ust: "A25Ust"
     };
-    const activePreset = window.AKTIF_KAYITLI_FILTR ? window.kayitliFiltreyiBul(window.AKTIF_KAYITLI_FILTR) : null;
-    const activeRefChecks = new Set(activePreset && Array.isArray(activePreset.refChecks) ? activePreset.refChecks : []);
     if(window.FIRO_TOPLU_ANALIZ_AKTIF) {
       const checked=Array.from(document.querySelectorAll(".ref-check:checked")).map(box=>box.id.replace(/^chk_/,""));
       window.FIRO_TOPLU_FILTR_KEYS=null;
     }
     for (const [key, inputId] of Object.entries(fallback)) {
       const check = document.getElementById("chk_" + inputId);
-      const allowedByPreset = !activePreset || !activePreset.refChecks || !activePreset.refChecks.length || activeRefChecks.has("chk_" + inputId);
       const input = document.getElementById("ref" + inputId);
       const allowedBySelection = allowAllMarkets || selectedMarketKeys.has(inputId);
       // Yedek oranlar da yalnızca seçili marketlere yazılır; seçim yoksa tüm marketler açıktır.

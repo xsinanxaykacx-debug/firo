@@ -51,7 +51,7 @@ export async function eslestir(matchContext = null) {
   AKTIF_KART_FILTRE = "";
   SIRALAMA_SUTUN = "";
   SIRALAMA_YON = 1;
-  document.querySelectorAll(".stat-chip.clickable").forEach(k => k.classList.remove("active"));
+  document.querySelectorAll(".stat-chip.clickable").forEach(chip => { chip.classList.remove("active"); chip.setAttribute("aria-pressed", "false"); });
   const btnKartTemizle = document.getElementById("btnKartTemizle");
   if (btnKartTemizle) btnKartTemizle.style.display = "none";
   durumMesajiGoster("");
@@ -495,7 +495,7 @@ const kademeliLimitAsildi=false;
               SIRALAMA_SUTUN="";
               SIRALAMA_YON=1;
               GUNCEL_SAYFA=1;
-              document.querySelectorAll(".stat-chip.clickable").forEach(chip=>chip.classList.remove("active"));
+              document.querySelectorAll(".stat-chip.clickable").forEach(chip=>{chip.classList.remove("active");chip.setAttribute("aria-pressed","false")});
               const clearButton=document.getElementById("btnKartTemizle");
               if(clearButton)clearButton.style.display="none";
               cizSayfa();
