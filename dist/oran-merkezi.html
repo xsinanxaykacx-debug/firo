@@ -681,7 +681,9 @@ window.__EXOR_TEST_RENDER_MOCK_LIVE_MATCHES=function(mockMatches){
  if(!Array.isArray(mockMatches))throw new TypeError("Mock maç listesi dizi olmalı."); window.__EXOR_TEST_MOCK_ACTIVE=true;
  matches=mockMatches.map(m=>({id:String(m.id),home:String(m.home),away:String(m.away),country:"Türkiye",league:String(m.league||"Diğer Lig"),date:String(m.date||"10.12.2026").replaceAll(".","/"),time:String(m.time||"20:00"),timestamp:new Date(2026,11,10,20,0).getTime(),live:m.isLive===true,finished:false,score:"",odds:{one:num(m.odds?.MS1),draw:num(m.odds?.MSX),two:num(m.odds?.MS2),under:num(m.odds?.A25Alt),over:num(m.odds?.A25Ust)},markets:[],source:"mock-test"}));
  $("stateFilter").value="live";$("marketFilter").value="all";$("searchInput").value="";selectedLeague="";renderAll();
- return {count:matches.length,visible:document.querySelectorAll("#matchList .match-row").length,odds:matches[0]?.odds};
+ const liveCount=matches.filter(m=>m.live&&!m.finished).length;
+ $("liveCount").textContent="● "+liveCount.toLocaleString("tr-TR")+" canlı";
+ return {count:matches.length,visible:document.querySelectorAll("#matchList .match-row").length,live:liveCount,odds:matches[0]?.odds};
 };
 $("refreshBtn").addEventListener("click",loadMatches);$("matchDate").addEventListener("change",()=>{selectedLeague="";syncDateChips();loadMatches()});document.querySelectorAll(".date-chip").forEach(b=>b.addEventListener("click",()=>{$("matchDate").value=dateOffset(Number(b.dataset.day));syncDateChips();selectedLeague="";loadMatches()}));let searchDebounce=null;$("searchInput").addEventListener("input",()=>{clearTimeout(searchDebounce);searchDebounce=setTimeout(renderAll,150)});["stateFilter","marketFilter"].forEach(id=>$(id).addEventListener("change",renderAll));
 function updateThemeButton(dark){
