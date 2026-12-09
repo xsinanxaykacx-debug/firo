@@ -124,8 +124,11 @@ export function auditArchive(rows) {
     if (["2,5 Alt/Üst | Alt", "2,5 Alt/Üst | Üst"].every(key => odds(row[key]))) completeTotals++;
     if (["Karşılıklı Gol | Var", "Karşılıklı Gol | Yok"].every(key => odds(row[key]))) completeKg++;
     if (["1. Yarı Sonucu | 1", "1. Yarı Sonucu | X", "1. Yarı Sonucu | 2"].every(key => odds(row[key]))) completeIY1X2++;
-    const year = String(row["Tarih"] ?? "").slice(0, 4);
-    if (/^\d{4}$/.test(year)) years.set(year, (years.get(year) || 0) + 1);
+    const date = String(row["Tarih"] ?? "").trim();
+    const ymd = date.match(/^(\d{4})[-/.]\d{1,2}[-/.]\d{1,2}$/);
+    const dmy = date.match(/^\d{1,2}[./-]\d{1,2}[./-](\d{4})$/);
+    const year = ymd ? ymd[1] : dmy ? dmy[1] : "";
+    if (year) years.set(year, (years.get(year) || 0) + 1);
     if (row["Lig/Sezon"]) leagues.add(String(row["Lig/Sezon"]));
   });
   return {
