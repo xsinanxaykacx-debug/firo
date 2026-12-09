@@ -5,7 +5,7 @@ import { CSV_ROWS, CSV_COLS, CSV_META, veriKapsaminiGoster, csvYukle, satirSutun
 import { gruplar, cols, ORAN_SUTUNLARI, setAktifGruplar } from "./groups.js";
 import { kartlariGoster, firoMarketTone } from "../ui/render-cards.js";
 import { cizSayfa } from "../ui/render-table.js";
-import { analizPaneliniGuncelle, hesaplaIstatistik, oranFrekansiniGoster } from "../ui/render-dashboard.js";
+import { analizPaneliniGuncelle, hesaplaIstatistik, oranFrekansiniGoster, eslesenSkorIsiHaritasiniGuncelle } from "../ui/render-dashboard.js";
 import { exorAnalizGecmisineEkle } from "../ui/render-history.js";
 import { durumMesajiGoster } from "../mackolik/scraper.js";
 import { h } from "../core/dom.js";
@@ -581,11 +581,13 @@ const kademeliLimitAsildi=false;
       tbody.replaceChildren(h("tr", {}, h("td", { colSpan: goster.length, style: { textAlign: "center", color: "var(--muted)", padding: "28px" } }, "E\u015fle\u015fen ma\u00e7 bulunamad\u0131.")));
       durumMesajiGoster(aktifGruplar.length ? "Girilen marketlerin hiçbirinde eşleşen maç bulunamadı." : "Kriterlere uyan maç yok.", "status-msg status-err");
       TUM_ESLESENLER=[];GORUNEN_ESLESENLER=[];GUNCEL_SAYFA=1;
+      eslesenSkorIsiHaritasiniGuncelle([]);
       return;
     }
 
     eslesenler.sort((a,b)=>(b.__tutanSayi||0)-(a.__tutanSayi||0)||String(a["Tarih"]).localeCompare(String(b["Tarih"])));
     TUM_ESLESENLER=eslesenler;
+    eslesenSkorIsiHaritasiniGuncelle(aktifGruplar.length > 1 ? TUM_ESLESENLER : []);
     GORUNEN_ESLESENLER=[...eslesenler];
     GUNCEL_SAYFA=1;
     if(aktifGruplar.length<=1) {

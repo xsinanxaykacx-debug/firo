@@ -49,6 +49,8 @@ export function eslesenMaclariTemizle() {
   window.TUM_ESLESENLER = [];
   window.GORUNEN_ESLESENLER = [];
   window.SON_ARAMA_ORAN_ESLESTIRMESI = false;
+  const heatmapPanel = document.getElementById("scoreHeatmapPanel");
+  if (heatmapPanel) heatmapPanel.style.display = "none";
   window.AKTIF_KART_FILTRE = "";
   window.SIRALAMA_SUTUN = "";
   window.SIRALAMA_YON = 1;

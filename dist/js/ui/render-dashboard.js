@@ -1,6 +1,7 @@
 // Faz 6: dashboard ve istatistik render katman?.
 import { veriKapsaminiGoster } from "../data/csv-loader.js";
 import { h } from "../core/dom.js";
+import { renderHeatmap, renderLineChart, renderHistogram, buildOddsHistogram, buildScoreMatrix } from "./charts.js";
 export function drawBars(id,items,denominator,emptyText){
     const fmt=n=>Number(n).toLocaleString("tr-TR");
     const target=document.getElementById(id); target.replaceChildren();
@@ -156,6 +157,19 @@ export function analizOzetiniTemizle() {
   if (panel) panel.hidden = true;
 }
 
+export function eslesenSkorIsiHaritasiniGuncelle(rows) {
+  const panel = document.getElementById("scoreHeatmapPanel");
+  const host = document.getElementById("scoreHeatmap");
+  if (!panel || !host) return;
+  const liste = Array.isArray(rows) ? rows : [];
+  const matrix = buildScoreMatrix(liste, window.EXOR.score.skorParcala);
+  const scored = matrix.reduce((sum, row) => sum + row.reduce((n, value) => n + value, 0), 0);
+  panel.style.display = liste.length ? "block" : "none";
+  renderHeatmap(host, matrix);
+  const note = document.getElementById("scoreHeatmapNote");
+  if (note) note.textContent = scored.toLocaleString("tr-TR") + " geçerli skor · 0–4 ev/deplasman golleri. 5 ve üzeri goller hücrelere dahil edilmez.";
+}
+
 export function analizPaneliniGuncelle(rows) {
   document.getElementById("genelBakis").hidden = false;
   const liste = Array.isArray(rows) ? rows : [];
@@ -215,17 +229,8 @@ export function analizPaneliniGuncelle(rows) {
   drawBars("ovKGBilgi",[["KG Var",kgVar],["KG Yok",kgYok]],gecerli,"KG analizi için skor verisi yok.");
   el("ovKGNot").textContent=gecerli?"Payda: "+fmt(gecerli)+" geçerli maç skoru.":"";
   drawBars("ovIYDagilim",[["İY 1",iySonuc["1"]],["İY X",iySonuc.X],["İY 2",iySonuc["2"]]],gecerliIY,"İlk yarı skor verisi bulunamadı.");
-  const matrixEl=el("ovSkorMatrisi");matrixEl.replaceChildren();
-  if(!gecerli)matrixEl.replaceChildren(h("div", { className: "analysis-empty" }, "Ge\u00e7erli skor verisi yok."));
-  else {
-    const max=Math.max(...matris.flat(),0);
-    const table=document.createElement("table");table.className="score-matrix";
-    const head=document.createElement("thead");const hr=document.createElement("tr");
-    ["Ev\\Dep","0","1","2","3","4"].forEach(label=>{const th=document.createElement("th");th.textContent=label;hr.appendChild(th);});head.appendChild(hr);table.appendChild(head);
-    const body=document.createElement("tbody");
-    matris.forEach((line,home)=>{const tr=document.createElement("tr");const th=document.createElement("th");th.textContent=String(home);tr.appendChild(th);line.forEach(count=>{const td=document.createElement("td");td.textContent=fmt(count);if(count>0&&count===max)td.className="matrix-hot";tr.appendChild(td);});body.appendChild(tr);});
-    table.appendChild(body);matrixEl.appendChild(table);
-  }
+  const matrixEl=el("ovSkorMatrisi");
+  renderHeatmap(matrixEl, matris);
   const corners=countPair(["MS Korner","Korner","Toplam Korner"],"corner");
   drawBars("ovKorner",[
     ["Ev sahibi fazla",corners.home],["Eşit",corners.draw],["Deplasman fazla",corners.away]
@@ -297,6 +302,7 @@ export function analizPaneliniGuncelle(rows) {
   el("ovOranAralikNot").textContent=tablolar.length
     ? "En az 3 maç içeren bantlar gösterilir. *Net getiri: Her maça 1 birim yatırıldığı varsayımıyla; kazanan bahis için o maçın oranı, kaybeden için -1 birim. Hesaplanan örneklem: "+fmt(toplamOrnek)+" maç. Komisyon/limit dahil değildir."
     : "Yeterli veri bulunamadı; sonuç üretilmedi.";
+  renderHistogram(el("ovOranHistogram"), buildOddsHistogram(liste));
 
   const aylikGruplar=new Map();
   for(const row of liste) {
@@ -309,17 +315,24 @@ export function analizPaneliniGuncelle(rows) {
       if(tarihMatch) yilAy=tarihMatch[3]+"-"+String(tarihMatch[2]).padStart(2,"0");
     }
     if(!yilAy) continue;
-    if(!aylikGruplar.has(yilAy)) aylikGruplar.set(yilAy,{n:0,skorN:0,ev:0,ber:0,dep:0,gol:0});
+    if(!aylikGruplar.has(yilAy)) aylikGruplar.set(yilAy,{n:0,skorN:0,ev:0,ber:0,dep:0,gol:0,evGol:0,depGol:0});
     const g=aylikGruplar.get(yilAy);g.n++;
     const score=parseSkor(row["Skor"]);
     if(score) {
-      g.skorN++;g.gol+=score[0]+score[1];
+      g.skorN++;g.gol+=score[0]+score[1];g.evGol+=score[0];g.depGol+=score[1];
       const code=sonucKodu(score[0],score[1]);
       if(code==="1")g.ev++;else if(code==="X")g.ber++;else g.dep++;
     }
   }
-  const aylikEl=el("ovAylikTrend");aylikEl.replaceChildren();
   const aylikListe=Array.from(aylikGruplar.entries()).sort((a,b)=>a[0].localeCompare(b[0]));
+  const monthlySeries = [
+    { label: "Toplam gol ortalaması", values: aylikListe.filter(([,g])=>g.skorN).map(([month,g])=>({x:month,y:g.gol/g.skorN})) },
+    { label: "Ev sahibi gol ortalaması", values: aylikListe.filter(([,g])=>g.skorN).map(([month,g])=>({x:month,y:g.evGol/g.skorN})) },
+    { label: "Deplasman gol ortalaması", values: aylikListe.filter(([,g])=>g.skorN).map(([month,g])=>({x:month,y:g.depGol/g.skorN})) }
+  ];
+  renderLineChart(el("ovAylikGrafik"), monthlySeries);
+  const aylikEl=el("ovAylikTrend");aylikEl.replaceChildren();
+
   if(!aylikListe.length) aylikEl.replaceChildren(h("div", { className: "analysis-empty" }, "CSV i\u00e7indeki Tarih alan\u0131ndan okunabilir ay bilgisi bulunamad\u0131."));
   else {
     const table=document.createElement("table");table.className="score-matrix odds-band-table";
