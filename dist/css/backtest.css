@@ -1,0 +1,24 @@
+﻿@layer r0 {
+.backtest-card { min-width: 0; }
+.backtest-summary { margin: 10px 0; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.backtest-table-wrap { max-height: 430px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+.backtest-table { width: 100%; min-width: 590px; border-collapse: separate; border-spacing: 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+.backtest-table th, .backtest-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+.backtest-table th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); color: var(--muted); font-weight: 700; }
+.backtest-table th:first-child, .backtest-table td:first-child { text-align: left; }
+.backtest-table tbody tr:last-child td { border-bottom: 0; }
+.backtest-market-cell { font-weight: 600; }
+.backtest-positive { color: var(--success); }
+.backtest-negative { color: var(--danger); }
+.backtest-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 18px 0 8px; }
+.backtest-chart-head label { font-size: 12px; font-weight: 700; }
+.backtest-chart-head select { max-width: 100%; min-width: min(280px, 100%); padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface); color: var(--text); }
+.backtest-chart-host { min-width: 0; }
+.backtest-chart { display: block; width: 100%; height: auto; overflow: visible; }
+.backtest-gridline { stroke: var(--border); stroke-width: 1; }
+.backtest-zero-line { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.backtest-line { fill: none; stroke: var(--primary); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.backtest-point { fill: var(--primary); stroke: var(--surface); stroke-width: 2; }
+.backtest-axis-label { fill: var(--muted); font-size: 10px; }
+.backtest-note { margin-top: 12px; }
+}

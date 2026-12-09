@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/progress.css">
 <link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/backtest.css">
 <link rel="stylesheet" href="css/market-cards.css">
 <link rel="stylesheet" href="css/archive.css">
 <link rel="stylesheet" href="css/bulletin.css">
@@ -378,6 +379,11 @@
       <h3>Oran Aralığı Performansı · MS 1 / X / 2</h3>
       <div class="analysis-detail-note">Geçmiş maçların CSV oranları 0,25'lik bantlarda gruplanır. İsabet ve sabit 1 birim bahis için teorik net getiri hesaplanır.</div>
       <div id="ovOranAralik"><div class="analysis-empty">Analiz için eşleşen maç bekleniyor.</div></div>      <div class="analysis-detail-note" id="ovOranAralikNot">Getiri, geçmişteki oranlarla yapılan geriye dönük simülasyondur; geleceğe yönelik tahmin değildir. Komisyon ve limitler dahil değildir.</div>
+    </div>
+    <div class="analysis-detail-card backtest-card" style="margin-top:14px">
+      <h3>Backtest · ROI ve Risk Analizi</h3>
+      <div class="analysis-detail-note">Mevcut analiz örneklemindeki tarihsel oranlar üzerinden tüm market seçimleri ayrı ayrı simüle edilir. Sabit bahis 1 birimdir.</div>
+      <div id="ovBacktest"><div class="analysis-empty">Backtest için analiz çalıştırılması bekleniyor.</div></div>
     </div>
     <div class="analysis-detail-card" style="margin-top:14px">
       <h3>Aylık Performans Trendi</h3>
