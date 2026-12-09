@@ -109,6 +109,10 @@ function dateFilterText(value) {
   return match ? match[3] + "/" + match[2] + "/" + match[1] : text;
 }
 
+export async function fetchLiveBulletin() {
+  return request("/sportsbook/live-events-for-widget");
+}
+
 export async function fetchBulletin({ date } = {}) {
   const [leagueMap, prematchPayload, livePayload] = await Promise.all([
     competitions(),
@@ -147,3 +151,11 @@ export async function fetchEvent(id) {
 }
 
 export function clearCache() { cache.clear(); }
+// SADECE TEST İÇİN. Canlı maç verisi geldiğinde bu fonksiyon kullanılmaz.
+export async function fetchMockLiveMatch() {
+  return [{
+    id: "mock-1", home: "Galatasaray", away: "Fenerbahçe", league: "Süper Lig",
+    date: "10.12.2026", time: "20:00", isLive: true,
+    odds: { MS1: "2.10", MSX: "3.20", MS2: "2.80", A25Alt: "1.85", A25Ust: "1.95" }
+  }];
+}

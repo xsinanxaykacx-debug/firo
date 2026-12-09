@@ -347,11 +347,16 @@ function parseIddaaEvent(e,leagueMap){
  const time=[String(d.getHours()).padStart(2,"0"),String(d.getMinutes()).padStart(2,"0")].join(":");
  const odds={one:"",draw:"",two:"",under:"",over:""};
  for(const market of (Array.isArray(e.m)?e.m:[])){
-  const t=Number(market.t),st=Number(market.st),line=String(market.sov||"").replace(/\.0$/,"");
-  for(const o of (Array.isArray(market.o)?market.o:[])){
+  const outcomes=Array.isArray(market.o)?market.o:[];
+  const line=String(market.sov??"").replace(/\.0$/,"");
+  const names=new Set(outcomes.map(o=>String(o.n||"").trim()));
+  const isMatchResult=names.has("1")&&names.has("2")&&(names.has("0")||names.has("X"));
+  const isGoals25=line==="2.5"&&names.has("Alt")&&(names.has("\u00dcst")||names.has("Ust"));
+  for(const o of outcomes){
    const v=num(o.odd);if(!v)continue;
-   if(t===1&&st===1){if(o.n==="1")odds.one=v;else if(o.n==="0")odds.draw=v;else if(o.n==="2")odds.two=v}
-   if(t===2&&st===101&&line==="2.5"){if(o.n==="Alt")odds.under=v;else if(o.n==="Üst")odds.over=v}
+   const name=String(o.n||"").trim();
+   if(isMatchResult){if(name==="1")odds.one=v;else if(name==="0"||name==="X")odds.draw=v;else if(name==="2")odds.two=v}
+   if(isGoals25){if(name==="Alt")odds.under=v;else if(name==="\u00dcst"||name==="Ust")odds.over=v}
   }
  }
  const competition=leagueMap.get(Number(e.ci))||{};
@@ -369,14 +374,15 @@ async function iddaaJson(path){
   const selectedDate=$("matchDate").value||todayLocal();$("matchDate").value=selectedDate;
   const [prematchPayload,livePayload,competitions]=await Promise.all([
    iddaaJson("/sportsbook/events?st=1&type=0&version=0"),
-   iddaaJson("/sportsbook/events?st=1&type=1&version=0"),
+   import("./js/iddaa/provider.js").then(provider=>provider.fetchLiveBulletin()),
    iddaaJson("/sportsbook/competitions")
   ]);
   const leagueMap=new Map((Array.isArray(competitions)?competitions:[]).map(c=>[Number(c.i),{name:String(c.n||c.sn||"Diğer Lig"),country:iddaaCountryName(c.cid)}]));
-  const events=[...(Array.isArray(prematchPayload?.events)?prematchPayload.events:[]),...(Array.isArray(livePayload?.events)?livePayload.events.filter(e=>Number(e.s)===1):[])];
+  const liveEvents=Array.isArray(livePayload)?livePayload:(Array.isArray(livePayload?.events)?livePayload.events:[]);
+  const events=[...(Array.isArray(prematchPayload?.events)?prematchPayload.events:[]),...liveEvents.filter(e=>Number(e.s)===1&&Number(e.sid)===1)];
   const unique=new Map();
   for(const event of events){
-   const m=parseIddaaEvent(event,leagueMap);if(!m||normalizeMatchDate(m.date)!==selectedDate)continue;
+   const m=parseIddaaEvent(event,leagueMap);if(!m||(!m.live&&normalizeMatchDate(m.date)!==selectedDate))continue;
    const previous=unique.get(m.id);if(!previous||m.live)unique.set(m.id,m);
   }
   matches=[...unique.values()];
@@ -393,7 +399,7 @@ function filtered(){
  const state=$("stateFilter").value,q=$("searchInput").value.trim().toLocaleLowerCase("tr-TR"),market=$("marketFilter").value;
  return matches.filter(m=>{
   if(selectedLeague&&(m.country?m.country+" · "+m.league:m.league)!==selectedLeague)return false;
-  if(state==="live"&&(!m.live||m.finished||normalizeMatchDate(m.date)!==($("matchDate").value||todayLocal())))return false;
+  if(state==="live"&&(!m.live||m.finished))return false;
   if(state==="upcoming"&&(m.live||m.finished))return false;
   if(state==="finished"&&!m.finished)return false;
   if(q&&!(m.home+" "+m.away+" "+m.league+" "+m.country).toLocaleLowerCase("tr-TR").includes(q))return false;
@@ -670,6 +676,15 @@ window.addEventListener("exor-storage-ready",async()=>{
 });
 window.addEventListener("pagehide",()=>{try{localStorage.setItem(EXOR_COUPON_CACHE_KEY,JSON.stringify({updatedAt:new Date().toISOString(),mode:slipMode,stake:Number(document.querySelector("#stakeInput")?.value||window.EXOR_SAVED_STAKE||100),selections:slip}));}catch(_){}});
 function renderAll(){renderLeagues();renderMatches();renderSlip()}
+// SADECE TEST: konsoldan import edilen mock maçları Maç Merkezi render akışına verir.
+window.__EXOR_TEST_RENDER_MOCK_LIVE_MATCHES=function(mockMatches){
+ if(!Array.isArray(mockMatches))throw new TypeError("Mock maç listesi dizi olmalı."); window.__EXOR_TEST_MOCK_ACTIVE=true;
+ matches=mockMatches.map(m=>({id:String(m.id),home:String(m.home),away:String(m.away),country:"Türkiye",league:String(m.league||"Diğer Lig"),date:String(m.date||"10.12.2026").replaceAll(".","/"),time:String(m.time||"20:00"),timestamp:new Date(2026,11,10,20,0).getTime(),live:m.isLive===true,finished:false,score:"",odds:{one:num(m.odds?.MS1),draw:num(m.odds?.MSX),two:num(m.odds?.MS2),under:num(m.odds?.A25Alt),over:num(m.odds?.A25Ust)},markets:[],source:"mock-test"}));
+ $("stateFilter").value="live";$("marketFilter").value="all";$("searchInput").value="";selectedLeague="";renderAll();
+ const liveCount=matches.filter(m=>m.live&&!m.finished).length;
+ $("liveCount").textContent="● "+liveCount.toLocaleString("tr-TR")+" canlı";
+ return {count:matches.length,visible:document.querySelectorAll("#matchList .match-row").length,live:liveCount,odds:matches[0]?.odds};
+};
 $("refreshBtn").addEventListener("click",loadMatches);$("matchDate").addEventListener("change",()=>{selectedLeague="";syncDateChips();loadMatches()});document.querySelectorAll(".date-chip").forEach(b=>b.addEventListener("click",()=>{$("matchDate").value=dateOffset(Number(b.dataset.day));syncDateChips();selectedLeague="";loadMatches()}));let searchDebounce=null;$("searchInput").addEventListener("input",()=>{clearTimeout(searchDebounce);searchDebounce=setTimeout(renderAll,150)});["stateFilter","marketFilter"].forEach(id=>$(id).addEventListener("change",renderAll));
 function updateThemeButton(dark){
  const button=$("themeBtn");
@@ -697,6 +712,6 @@ $("openSlip").onclick=openCouponDrawer;$("openCouponDesktop").onclick=openCoupon
 $("couponOverlay").addEventListener("click",e=>{if(e.target===$("couponOverlay"))closeCouponDrawer()});
 $("analysisOverlay").addEventListener("click",e=>{if(e.target===$("analysisOverlay")){openAnalysisId="";renderMatches()}});
 document.addEventListener("keydown",e=>{const coupon=$("couponOverlay"),analysis=$("analysisOverlay"),active=coupon.classList.contains("open")?coupon:analysis.classList.contains("open")?analysis:null;if(e.key==="Escape"){if(coupon.classList.contains("open"))closeCouponDrawer();if(analysis.classList.contains("open")){const id=openAnalysisId;openAnalysisId="";renderMatches();const m=matches.find(x=>x.id===id);[...document.querySelectorAll(".team-analysis")].find(b=>m&&b.getAttribute("aria-label")===m.home+" - "+m.away+" detaylı analiz")?.focus()}return}if(e.key==="Tab"&&active){const items=[...active.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetParent!==null);if(!items.length){e.preventDefault();return}const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
-$("matchDate").value=todayLocal();syncDateChips();loadMatches();setInterval(loadMatches,60000);
+$("matchDate").value=todayLocal();syncDateChips();loadMatches();setInterval(()=>{if(!window.__EXOR_TEST_MOCK_ACTIVE)loadMatches()},60000);
 </script></body>
 </html>
