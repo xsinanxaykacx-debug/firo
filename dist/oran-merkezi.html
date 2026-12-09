@@ -659,7 +659,7 @@ $("matchDate").value=todayLocal();syncDateChips();loadMatches();setInterval(load
 </script>
 <style>
 /* Scroll-following navigation: fixed only after its original position reaches the viewport top. */
-.nav.nav-fixed{position:fixed!important;top:8px!important;z-index:1000!important;transform:none!important;margin:0!important}
+.nav.nav-fixed{position:fixed!important;top:var(--exor-nav-top,50px)!important;z-index:1000!important;transform:none!important;margin:0!important}
 </style>
 <script>
 (()=>{
@@ -670,10 +670,10 @@ $("matchDate").value=todayLocal();syncDateChips();loadMatches();setInterval(load
  spacer.setAttribute('aria-hidden','true');
  spacer.style.display='none';
  nav.after(spacer);
- let startY=nav.getBoundingClientRect().top+window.scrollY-8;
+ const topOffset=()=>{const bar=document.getElementById("exorDiskBar");return (bar&&getComputedStyle(bar).display!=="none"?bar.getBoundingClientRect().height:0)+8};let startY=nav.getBoundingClientRect().top+window.scrollY-topOffset();
  let fixed=false;
  const update=()=>{
-  const shouldFix=window.scrollY>=startY;
+  nav.style.setProperty("--exor-nav-top",topOffset()+"px");const shouldFix=window.scrollY>=startY;
   if(shouldFix&&!fixed){
    spacer.style.height=nav.offsetHeight+'px';
    spacer.style.display='block';
@@ -694,7 +694,7 @@ $("matchDate").value=todayLocal();syncDateChips();loadMatches();setInterval(load
  };
  window.addEventListener('scroll',update,{passive:true});
  window.addEventListener('resize',()=>{
-  if(!fixed)startY=nav.getBoundingClientRect().top+window.scrollY-8;
+  if(!fixed)startY=nav.getBoundingClientRect().top+window.scrollY-topOffset();
   update();
  },{passive:true});
  update();
