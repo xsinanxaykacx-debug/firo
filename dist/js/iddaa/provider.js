@@ -123,7 +123,7 @@ export async function fetchBulletin({ date } = {}) {
   for (const event of events) {
     const match = normalizeEvent(event, leagueMap);
     if (!match) continue;
-    if (date && match.date !== dateFilterText(date)) continue;
+    if (date && !match.live && match.date !== dateFilterText(date)) continue;
     const previous = unique.get(match.id);
     if (!previous || match.live) unique.set(match.id, match);
   }

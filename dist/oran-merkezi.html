@@ -376,7 +376,7 @@ async function iddaaJson(path){
   const events=[...(Array.isArray(prematchPayload?.events)?prematchPayload.events:[]),...(Array.isArray(livePayload?.events)?livePayload.events.filter(e=>Number(e.s)===1):[])];
   const unique=new Map();
   for(const event of events){
-   const m=parseIddaaEvent(event,leagueMap);if(!m||normalizeMatchDate(m.date)!==selectedDate)continue;
+   const m=parseIddaaEvent(event,leagueMap);if(!m||(!m.live&&normalizeMatchDate(m.date)!==selectedDate))continue;
    const previous=unique.get(m.id);if(!previous||m.live)unique.set(m.id,m);
   }
   matches=[...unique.values()];
@@ -393,7 +393,7 @@ function filtered(){
  const state=$("stateFilter").value,q=$("searchInput").value.trim().toLocaleLowerCase("tr-TR"),market=$("marketFilter").value;
  return matches.filter(m=>{
   if(selectedLeague&&(m.country?m.country+" · "+m.league:m.league)!==selectedLeague)return false;
-  if(state==="live"&&(!m.live||m.finished||normalizeMatchDate(m.date)!==($("matchDate").value||todayLocal())))return false;
+  if(state==="live"&&(!m.live||m.finished))return false;
   if(state==="upcoming"&&(m.live||m.finished))return false;
   if(state==="finished"&&!m.finished)return false;
   if(q&&!(m.home+" "+m.away+" "+m.league+" "+m.country).toLocaleLowerCase("tr-TR").includes(q))return false;
