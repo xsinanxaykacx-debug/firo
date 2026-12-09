@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>EXOR | Tüm Arşiv ve Analiz</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/progress.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/charts.css">
+<link rel="stylesheet" href="css/backtest.css?v=20261209-4">
+<link rel="stylesheet" href="css/market-cards.css">
+<link rel="stylesheet" href="css/archive.css?v=20261209-4">
+<link rel="stylesheet" href="css/bulletin.css">
+<link rel="stylesheet" href="css/dark.css">
+<link rel="stylesheet" href="css/accessibility.css">
+<style id="main-nav-scroll-fix">
+  /* Keep the six-link page navigation visible while the document scrolls. */
+  nav.main-nav {
+    position: sticky !important;
+    top: 34px !important;
+    z-index: 1000 !important;
+    transform: none !important;
+  }
+</style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23007FFF%22 stroke=%22white%22 stroke-width=%223%22/%3E%3Cpath d=%22M20 19L44 45M44 19L20 45%22 stroke=%22white%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="app-shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-label="EXOR"><span>X</span></div>
+      <div>
+        <div class="brand-title">EXOR</div>
+        <div class="brand-sub">EXCEL ORAN ANALİZ</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="themeToggle" class="theme-icon-btn" onclick="temaDegistir()" aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="Ana gezinme">
+    <a href="#arsivTablosu">Tüm Arşiv</a>
+    <a href="#bulten">Bülten</a>
+    <a href="#filtrePaneli">Filtreler</a>
+    <a href="#macSonuclari">Analiz</a>
+    <a href="oran-merkezi.html">MAÇ MERKEZİ</a>
+    <a href="kullanim-kilavuzu.html#sss">SSS</a>
+  </nav>
+
+  <section class="card" id="arsivTablosu">
+    <div class="card-head">
+      <h2 class="card-title">Tüm Tarihsel Maç Arşivi</h2>
+      <div class="archive-actions">
+        <button type="button" class="btn-primary btn-sm" id="arsivYukleBtn" onclick="arsivTablosunuYukle()">Arşivi Aç</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="arsivFiltreleriniTemizle()">Filtreleri Temizle</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="arsivCSVIndir()">Filtrelenenleri Excel'e Aktar</button>
+        <button type="button" class="btn-secondary btn-sm" id="archiveImportButton">CSV ile Arşivi Genişlet</button>
+        <button type="button" class="btn-secondary btn-sm" id="archiveExportButton">Birleşik Arşivi İndir</button>
+        <input type="file" id="archiveCsvInput" accept=".csv,text/csv" hidden>
+      </div>
+    </div>
+    <div class="archive-summary" id="arsivBilgi">Arşiv henüz yüklenmedi. “Arşivi Aç” düğmesine bas.</div>
+    <div id="archiveAudit" class="archive-audit"></div>
+<div class="archive-table-wrap" id="arsivTabloAlani">
+      <div class="analysis-empty">Tarihsel arşiv tablosunu görüntülemek için arşivi aç.</div>
+    </div>
+    <div class="archive-pagination" id="arsivSayfalama" hidden>
+      <button type="button" class="btn-secondary btn-sm" onclick="arsivSayfaDegistir(-1)">Önceki</button>
+      <span id="arsivSayfaBilgi">Sayfa 1 / 1</span>
+      <button type="button" class="btn-secondary btn-sm" onclick="arsivSayfaDegistir(1)">Sonraki</button>
+    </div>
+  </section>
+
+
+
+
+
+  <section class="card" id="filtrePaneli">
+    <div class="card-head">
+      <h2 class="card-title">Filtreler · Arşiv Marketleri</h2>
+    </div>
+
+    <div class="filter-bulk-tools" role="group" aria-label="Market tikleri toplu işlemleri">
+      <button type="button" class="btn-primary btn-sm" onclick="tumMarketTikleriniSec()">Hepsini Seç</button>
+      <button type="button" class="btn-secondary btn-sm" onclick="tumMarketTikleriniTemizle()">Hepsini Temizle</button>
+      <button type="button" class="btn-secondary btn-sm" onclick="isaretliMarketleriTemizle()">İşaretlileri Temizle</button>
+    </div>
+    <div id="filtreKategorileri" class="accordion-list"></div>
+    <div class="saved-filter-tools">
+      <input type="text" id="savedFilterName" maxlength="48" placeholder="Filtre adı (örn. KG + 2,5 Üst)" aria-label="Kayıtlı filtre adı">
+      <button type="button" class="btn-primary btn-sm" onclick="kayitliFiltreKaydet()">Mevcut Filtreyi Kaydet</button>
+      <select id="savedFilterSelect" aria-label="Kayıtlı filtreler"><option value="">Kayıtlı filtre seç</option></select>
+      <button type="button" class="btn-secondary btn-sm" onclick="kayitliFiltreUygula()">Uygula</button>
+      <button type="button" class="btn-secondary btn-sm" onclick="kayitliFiltreSil()">Sil</button>
+      <span id="savedFilterStatus" class="saved-filter-status">Filtreler bu tarayıcıda saklanır.</span>
+    </div>
+  </section>
+
+  <section class="card" id="bulten">
+    <div class="card-head">
+      <h2 class="card-title">Bülten</h2>
+    </div>
+
+    <div class="bulletin-toolbar">
+      <input type="date" id="bulletinDate" aria-label="Bülten tarihi">
+      <button type="button" class="btn-primary" id="bulletinLoadBtn" onclick="mackolikBulteniniCek()">iDDAA Bültenini Çek</button>
+      <div class="bulletin-status-line">
+        <button type="button" class="bulletin-status bulletin-daily-btn" id="bulletinStatus" onclick="mackolikBulteniniCek()">iDDAA günlük futbol bülteni</button>
+        <div class="bulletin-filters" id="bulletinFilters">
+          <label class="bulletin-filter-label" for="bulletinLeagueFilter">Lig</label>
+          <select id="bulletinLeagueFilter" aria-label="Lig filtresi">
+            <option value="">Tüm ligler</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div id="bulletinList" class="bulletin-list" style="display:none"></div>
+    <div id="bulkToolbar" class="bulk-toolbar" style="display:none">
+      <button type="button" class="btn-primary" id="bulkAnalyzeBtn" onclick="mackolikSecilenleriTopluAnalizEt()" disabled>Seçilenleri Toplu Analiz Et</button>
+      <span class="bulk-status" id="bulkStatus">0 maç seçildi · En fazla 25 maç</span>
+    </div>
+    <div id="tekliAnaliz" class="section-anchor" aria-hidden="true"></div>
+    <div class="ref-toolbar">
+      <input type="text" id="url" placeholder="İddaa maç numarası veya ID içeren bağlantı">
+      <button type="button" class="btn-primary" onclick="referansCek()">İddaa'dan Çek</button>
+      <input type="text" id="refEvSahibi" placeholder="Ev Sahibi">
+      <input type="text" id="refDeplasman" placeholder="Deplasman">
+    </div>
+
+    <div class="ref-status-row">
+      <div class="ref-badges" id="refOzetBar"></div>
+      <span id="durum" class="status-msg"></span>
+    </div>
+
+    <div class="odds-section">
+      <div class="odds-group-label">İlk Yarı, Maç Sonucu, Toplam Gol, Alt/Üst ve KG</div>
+      <div class="odds-grid-11">
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 1</small></div><input type="text" id="refIY1"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY X</small></div><input type="text" id="refIYX"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 2</small></div><input type="text" id="refIY2"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 0.5 Alt</small></div><input type="text" id="refIY05Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 0.5 Üst</small></div><input type="text" id="refIY05Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 1.5 Alt</small></div><input type="text" id="refIY15Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>İY 1.5 Üst</small></div><input type="text" id="refIY15Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>MS 1</small></div><input type="text" id="refMS1"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>MS X</small></div><input type="text" id="refMSX"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>MS 2</small></div><input type="text" id="refMS2"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>TGA 0-1</small></div><input type="text" id="refTGA01"></div>
+
+        <div class="odd-cell"><div class="odd-cell-top"><small>TGA 2-3</small></div><input type="text" id="refTGA23"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>TGA 4-5</small></div><input type="text" id="refTGA45"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>TGA 6+</small></div><input type="text" id="refTGA6"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>0.5 Alt</small></div><input type="text" id="refA05Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>0.5 Üst</small></div><input type="text" id="refA05Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>4.5 Alt</small></div><input type="text" id="refA45Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>4.5 Üst</small></div><input type="text" id="refA45Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>5.5 Alt</small></div><input type="text" id="refA55Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>5.5 Üst</small></div><input type="text" id="refA55Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1.5 Alt</small></div><input type="text" id="refA15Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1.5 Üst</small></div><input type="text" id="refA15Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2.5 Alt</small></div><input type="text" id="refA25Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2.5 Üst</small></div><input type="text" id="refA25Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>3.5 Alt</small></div><input type="text" id="refA35Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>3.5 Üst</small></div><input type="text" id="refA35Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>KG Var</small></div><input type="text" id="refKGVar"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>KG Yok</small></div><input type="text" id="refKGYok"></div>
+      </div>
+
+      <div class="odds-group-label">İlk Yarı / Maç Sonucu (İY/MS)</div>
+      <div class="odds-grid-9">
+        <div class="odd-cell"><div class="odd-cell-top"><small>1/1</small></div><input type="text" id="refIYMS11"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1/X</small></div><input type="text" id="refIYMS1X"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1/2</small></div><input type="text" id="refIYMS12"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X/1</small></div><input type="text" id="refIYMSX1"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X/X</small></div><input type="text" id="refIYMSXX"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X/2</small></div><input type="text" id="refIYMSX2"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2/1</small></div><input type="text" id="refIYMS21"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2/X</small></div><input type="text" id="refIYMS2X"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2/2</small></div><input type="text" id="refIYMS22"></div>
+      </div>
+
+      <div class="odds-group-label">MS ve 2.5 Alt/Üst</div>
+      <div class="odds-grid-6">
+        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 2.5 Alt</small></div><input type="text" id="refMS25_1Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 2.5 Alt</small></div><input type="text" id="refMS25_XAlt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 2.5 Alt</small></div><input type="text" id="refMS25_2Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 2.5 Üst</small></div><input type="text" id="refMS25_1Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 2.5 Üst</small></div><input type="text" id="refMS25_XUst"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 2.5 Üst</small></div><input type="text" id="refMS25_2Ust"></div>
+      </div>
+
+      <div class="odds-group-label">MS ve 1.5 Alt/Üst</div>
+      <div class="odds-grid-6">
+        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 1.5 Alt</small></div><input type="text" id="refMS15_1Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 1.5 Alt</small></div><input type="text" id="refMS15_XAlt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 1.5 Alt</small></div><input type="text" id="refMS15_2Alt"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 1.5 Üst</small></div><input type="text" id="refMS15_1Ust"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 1.5 Üst</small></div><input type="text" id="refMS15_XUst"></div>
+        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 1.5 Üst</small></div><input type="text" id="refMS15_2Ust"></div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <div class="action-left single-analysis-actions">
+        <div class="analysis-section-label">Tek Maç Analizi</div>
+        <button type="button" class="btn-primary" onclick="window.eslestir()">Analiz Eşleştir</button>
+        <button type="button" class="btn-secondary" onclick="temizle()">Tümünü Temizle</button>
+      </div>
+      <button type="button" class="btn-success" onclick="indirCSV()">CSV İndir</button>
+
+    </div>
+  </section>
+
+  <section class="card" id="macSonuclari">
+    <div class="card-head">
+      <h2 class="card-title">Analiz Sonuçları · Eşleşen Maçlar <span id="sayac" style="font-weight:500; text-transform:none; letter-spacing:0;"></span><span class="analysis-match-explainer" style="display:block; margin-top:5px; font-size:11px; line-height:1.45; font-weight:400; color:var(--muted); text-transform:none; letter-spacing:0;">Birlikte eşleşme: Seçili tüm oranların aynı maçta eşleşmesi. Tekli eşleşme: Her oranın bağımsız eşleşmesi. Aynı marketin zıt sonuçları (İY 1 + İY X, KG Var + KG Yok) birlikte eşleşemez.</span><span id="tekilMacAciklama" style="display:block; margin-top:4px; font-size:11px; line-height:1.45; font-weight:400; color:var(--muted); text-transform:none; letter-spacing:0;"></span></h2>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div class="color-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span></span>
+          <span class="legend-item"><span class="legend-dot" style="background:#15ff00;"></span></span>
+          <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span></span>
+          <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span></span>
+        </div>
+        <button type="button" id="btnEslesenMaclariTemizle" class="btn-secondary btn-sm" onclick="eslesenMaclariTemizle()">Eşleşen Maçları Temizle</button>
+        <button type="button" id="btnKartTemizle" class="btn-secondary btn-sm" style="display:none;" onclick="kartFiltreSifirla()">Kart Süzgecini Kaldır</button>
+      </div>
+    </div>
+
+    <section id="bulkRecommendations" class="recommendation-panel bulk-results" style="display:none" aria-live="polite"></section>
+    <div id="veriKapsami" class="analysis-extra" style="display:none;"></div>
+    <div id="oranFrekans" class="analysis-extra" style="display:none;"></div>
+    <section id="matchRecommendations" class="recommendation-panel" style="display:none;" aria-live="polite"></section>
+    <section id="scoreHeatmapPanel" class="analysis-detail-card" style="display:none; margin-top:14px;">
+      <h3>Skor Isı Haritası · Toplu Eşleşmeler</h3>
+      <div class="analysis-detail-note">Birden fazla market seçildiğinde, tekil eşleşen tarihsel maçların ev sahibi/deplasman skor dağılımı gösterilir.</div>
+      <div class="score-matrix-wrap" id="scoreHeatmap"><div class="analysis-empty">Skor verisi bekleniyor.</div></div>
+      <div class="analysis-detail-note" id="scoreHeatmapNote"></div>
+    </section>
+    <section id="exorAnalysisHistory" class="exor-history" aria-label="Analiz geçmişi"><div class="exor-history-head"><div class="exor-history-title">Analiz Geçmişi</div><button type="button" class="btn-secondary btn-sm" onclick="exorAnalizGecmisiniTemizle()">Geçmişi Temizle</button></div><div id="exorAnalysisHistoryList" class="exor-history-list"><div class="analysis-empty">Henüz kaydedilmiş analiz yok. Başarılı analizler burada otomatik saklanır.</div></div></section>
+    <section id="commonMarketMatches" class="recommendation-panel" style="display:none;" aria-live="polite"></section>
+    <div id="marketAnalysisCards" class="market-analysis-grid" style="display:none;"></div>
+    <div class="analysis-detail-card forward-validation-card" style="margin-top:14px">
+  <h3>İleriye Dönük Oran Benzerliği Testi</h3>
+  <div class="analysis-detail-note">Her test maçının oranları yalnızca daha önce oynanmış maçlarla karşılaştırılır. Test maçının kendisi ve aynı takvim günündeki maçlar eğitim havuzuna alınmaz.</div>
+  <div id="ovForwardTest"></div>
+</div>
+
+    <div class="stats-wrap" id="istatistikler">
+      <div class="stats-row-group">
+        <div class="stats-row-title">İlk Yarı Sonucu</div>
+        <div class="stats-chips">
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iy:1" onclick="kartFiltrele('iy:1', this)">İY 1: <span id="sayiIY1">0</span> <span class="pct" id="yuzdeIY1"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iy:X" onclick="kartFiltrele('iy:X', this)">İY X: <span id="sayiIYX">0</span> <span class="pct" id="yuzdeIYX"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iy:2" onclick="kartFiltrele('iy:2', this)">İY 2: <span id="sayiIY2">0</span> <span class="pct" id="yuzdeIY2"></span></button>
+        </div>
+      </div>
+
+      <div class="stats-row-group">
+        <div class="stats-row-title">Maç Sonucu, Alt/Üst ve Karşılıklı Gol</div>
+        <div class="stats-chips">
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms:1" onclick="kartFiltrele('ms:1', this)">MS 1: <span id="sayi1">0</span> <span class="pct" id="yuzde1"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms:X" onclick="kartFiltrele('ms:X', this)">MS X: <span id="sayiX">0</span> <span class="pct" id="yuzdeX"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms:2" onclick="kartFiltrele('ms:2', this)">MS 2: <span id="sayi2">0</span> <span class="pct" id="yuzde2"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="au25:Alt" onclick="kartFiltrele('au25:Alt', this)">2.5 Alt: <span id="sayiAlt">0</span> <span class="pct" id="yuzdeAlt"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="au25:Ust" onclick="kartFiltrele('au25:Ust', this)">2.5 Üst: <span id="sayiUst">0</span> <span class="pct" id="yuzdeUst"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="kg:Var" onclick="kartFiltrele('kg:Var', this)">KG Var: <span id="sayiKGVar">0</span> <span class="pct" id="yuzdeKGVar"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="kg:Yok" onclick="kartFiltrele('kg:Yok', this)">KG Yok: <span id="sayiKGYok">0</span> <span class="pct" id="yuzdeKGYok"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="kg25ust:1" onclick="kartFiltrele('kg25ust:1', this)">KG Var &amp; 2.5 Üst: <span id="sayiKG25Ust">0</span> <span class="pct" id="yuzdeKG25Ust"></span></button>
+        </div>
+      </div>
+
+      <div class="stats-row-group">
+        <div class="stats-row-title">Toplam Gol Aralığı ve Gol Ortalaması</div>
+        <div class="stats-chips">
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="tga:0-1" onclick="kartFiltrele('tga:0-1', this)">0-1 Gol: <span id="sayiTGA01">0</span> <span class="pct" id="yuzdeTGA01"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="tga:2-3" onclick="kartFiltrele('tga:2-3', this)">2-3 Gol: <span id="sayiTGA23">0</span> <span class="pct" id="yuzdeTGA23"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="tga:4-5" onclick="kartFiltrele('tga:4-5', this)">4-5 Gol: <span id="sayiTGA45">0</span> <span class="pct" id="yuzdeTGA45"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="tga:6+" onclick="kartFiltrele('tga:6+', this)">6+ Gol: <span id="sayiTGA6">0</span> <span class="pct" id="yuzdeTGA6"></span></button>
+          <div class="stat-chip">Ort. MS Gol: <span id="ortMSGol">0.00</span></div>
+          <div class="stat-chip">Ort. İY Gol: <span id="ortIYGol">0.00</span></div>
+        </div>
+      </div>
+
+      <div class="stats-row-group">
+        <div class="stats-row-title">İlk Yarı / Maç Sonucu (İY/MS)</div>
+        <div class="stats-chips">
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:11" onclick="kartFiltrele('iyms:11', this)">1/1: <span id="sayiIYMS11">0</span> <span class="pct" id="yuzdeIYMS11"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:1X" onclick="kartFiltrele('iyms:1X', this)">1/X: <span id="sayiIYMS1X">0</span> <span class="pct" id="yuzdeIYMS1X"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:12" onclick="kartFiltrele('iyms:12', this)">1/2: <span id="sayiIYMS12">0</span> <span class="pct" id="yuzdeIYMS12"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:X1" onclick="kartFiltrele('iyms:X1', this)">X/1: <span id="sayiIYMSX1">0</span> <span class="pct" id="yuzdeIYMSX1"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:XX" onclick="kartFiltrele('iyms:XX', this)">X/X: <span id="sayiIYMSXX">0</span> <span class="pct" id="yuzdeIYMSXX"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:X2" onclick="kartFiltrele('iyms:X2', this)">X/2: <span id="sayiIYMSX2">0</span> <span class="pct" id="yuzdeIYMSX2"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:21" onclick="kartFiltrele('iyms:21', this)">2/1: <span id="sayiIYMS21">0</span> <span class="pct" id="yuzdeIYMS21"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:2X" onclick="kartFiltrele('iyms:2X', this)">2/X: <span id="sayiIYMS2X">0</span> <span class="pct" id="yuzdeIYMS2X"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:22" onclick="kartFiltrele('iyms:22', this)">2/2: <span id="sayiIYMS22">0</span> <span class="pct" id="yuzdeIYMS22"></span></button>
+        </div>
+      </div>
+
+      <div class="stats-row-group">
+        <div class="stats-row-title">MS ve 2.5 Alt / Üst</div>
+        <div class="stats-chips">
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:1Alt" onclick="kartFiltrele('ms25:1Alt', this)">1 &amp; 2.5 Alt: <span id="sayiMS25_1Alt">0</span> <span class="pct" id="yuzdeMS25_1Alt"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:XAlt" onclick="kartFiltrele('ms25:XAlt', this)">X &amp; 2.5 Alt: <span id="sayiMS25_XAlt">0</span> <span class="pct" id="yuzdeMS25_XAlt"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:2Alt" onclick="kartFiltrele('ms25:2Alt', this)">2 &amp; 2.5 Alt: <span id="sayiMS25_2Alt">0</span> <span class="pct" id="yuzdeMS25_2Alt"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:1Ust" onclick="kartFiltrele('ms25:1Ust', this)">1 &amp; 2.5 Üst: <span id="sayiMS25_1Ust">0</span> <span class="pct" id="yuzdeMS25_1Ust"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:XUst" onclick="kartFiltrele('ms25:XUst', this)">X &amp; 2.5 Üst: <span id="sayiMS25_XUst">0</span> <span class="pct" id="yuzdeMS25_XUst"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:2Ust" onclick="kartFiltrele('ms25:2Ust', this)">2 &amp; 2.5 Üst: <span id="sayiMS25_2Ust">0</span> <span class="pct" id="yuzdeMS25_2Ust"></span></button>
+        </div>
+      </div>
+
+      <div class="stats-row-group">
+        <div class="stats-row-title">MS ve 1.5 Alt / Üst</div>
+        <div class="stats-chips">
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:1Alt" onclick="kartFiltrele('ms15:1Alt', this)">1 &amp; 1.5 Alt: <span id="sayiMS15_1Alt">0</span> <span class="pct" id="yuzdeMS15_1Alt"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:XAlt" onclick="kartFiltrele('ms15:XAlt', this)">X &amp; 1.5 Alt: <span id="sayiMS15_XAlt">0</span> <span class="pct" id="yuzdeMS15_XAlt"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:2Alt" onclick="kartFiltrele('ms15:2Alt', this)">2 &amp; 1.5 Alt: <span id="sayiMS15_2Alt">0</span> <span class="pct" id="yuzdeMS15_2Alt"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:1Ust" onclick="kartFiltrele('ms15:1Ust', this)">1 &amp; 1.5 Üst: <span id="sayiMS15_1Ust">0</span> <span class="pct" id="yuzdeMS15_1Ust"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:XUst" onclick="kartFiltrele('ms15:XUst', this)">X &amp; 1.5 Üst: <span id="sayiMS15_XUst">0</span> <span class="pct" id="yuzdeMS15_XUst"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:2Ust" onclick="kartFiltrele('ms15:2Ust', this)">2 &amp; 1.5 Üst: <span id="sayiMS15_2Ust">0</span> <span class="pct" id="yuzdeMS15_2Ust"></span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="sonucTablosu">
+        <thead><tr id="theadRow"></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="pagination" id="sayfalama">
+      <button type="button" class="btn-secondary btn-sm" id="btnPrev" onclick="sayfaDegistir(-1)">Önceki</button>
+      <span class="page-info" id="sayfaBilgi">Sayfa 1 / 1</span>
+      <button type="button" class="btn-secondary btn-sm" id="btnNext" onclick="sayfaDegistir(1)">Sonraki</button>
+    </div>
+  </section>
+
+  <section class="card" id="genelBakis" hidden>
+    <div class="card-head">
+      <h2 class="card-title">Analiz Özeti</h2>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="overview-note" id="analizDurumu">Henüz analiz çalıştırılmadı</span>
+        <button type="button" id="btnAnalizOzetiTemizle" class="btn-secondary btn-sm" onclick="analizOzetiniTemizle()">Analiz Özetini Temizle</button>
+      </div>
+    </div>
+    <div class="overview-grid">
+      <div class="overview-card"><div class="overview-label">Eşleşen Maç</div><div class="overview-value" id="ovEslesen">—</div><div class="overview-note">Aktif analiz örneklemi</div></div>
+      <div class="overview-card"><div class="overview-label">Geçerli Skor</div><div class="overview-value" id="ovSkor">—</div><div class="overview-note">İstatistiğe dahil edilen maç</div></div>
+      <div class="overview-card"><div class="overview-label">Ortalama Gol</div><div class="overview-value" id="ovGol">—</div><div class="overview-note">Maç başına toplam gol</div></div>
+      <div class="overview-card"><div class="overview-label">En Sık Skor</div><div class="overview-value" id="ovSkorTop">—</div><div class="overview-note" id="ovSkorTopNot">Skor verisi bekleniyor</div></div>
+    </div>
+    <div class="analysis-grid" id="analizPaneli">
+      <div class="analysis-card">
+        <h3>Maç Sonucu Dağılımı</h3>
+        <div class="bar-list" id="ovSonucDagilim"><div class="analysis-empty">Analiz için önce oranları girip eşleştirme yapın.</div></div>
+      </div>
+      <div class="analysis-card">
+        <h3>En Sık Gerçekleşen Skorlar</h3>
+        <div class="score-list" id="ovSkorListesi"><div class="analysis-empty">Henüz skor verisi yok.</div></div>
+      </div>
+    </div>
+
+    <div class="analysis-detail-grid" id="analizDetayGrid">
+      <div class="analysis-detail-card">
+        <h3>Toplam Gol Dağılımı</h3>
+        <div class="bar-list" id="ovGolDagilim"><div class="analysis-empty">Analiz bekleniyor.</div></div>
+      </div>
+      <div class="analysis-detail-card">
+        <h3>KG Var / Yok</h3>
+        <div class="bar-list" id="ovKGBilgi"><div class="analysis-empty">Analiz bekleniyor.</div></div>
+        <div class="analysis-detail-note" id="ovKGNot"></div>
+      </div>
+      <div class="analysis-detail-card">
+        <h3>İlk Yarı Sonuç Dağılımı</h3>
+        <div class="bar-list" id="ovIYDagilim"><div class="analysis-empty">İlk yarı skor verisi bekleniyor.</div></div>
+      </div>
+      <div class="analysis-detail-card">
+        <h3>Skor Matrisi · Ev / Deplasman</h3>        <div class="score-matrix-wrap" id="ovSkorMatrisi"><div class="analysis-empty">Skor matrisi bekleniyor.</div></div>
+        <div class="analysis-detail-note">Matriste 0–4 gol aralıkları gösterilir; daha yüksek skorlar toplam analizden çıkarılmaz.</div>
+      </div>      <div class="analysis-detail-card">
+        <h3>Korner Analizi</h3>
+        <div class="bar-list" id="ovKorner"><div class="analysis-empty">Korner verisi aranıyor.</div></div>
+        <div class="analysis-detail-note" id="ovKornerNot"></div>
+      </div>
+      <div class="analysis-detail-card">
+        <h3>Kart Analizi</h3>
+        <div class="bar-list" id="ovKart"><div class="analysis-empty">Kart verisi aranıyor.</div></div>
+        <div class="analysis-detail-note" id="ovKartNot"></div>
+      </div>
+    </div>
+    <div class="analysis-detail-card" style="margin-top:14px">
+      <h3>Sonuç Dağılımı · %95 Güven Aralığı</h3>
+      <div class="confidence-list" id="ovGuvenAraligi"><div class="analysis-empty">Yeterli veri bekleniyor.</div></div>
+      <div class="analysis-detail-note">Wilson yöntemiyle hesaplanır. Bu aralık geçmiş örneklem oranının istatistiksel belirsizliğini gösterir; gelecek maçın kesin olasılığı değildir.</div>
+    </div>
+    <div class="analysis-footnote" id="ovGuvenNotu">Yüzdeler yalnızca eşleşen geçmiş maçların gerçekleşmiş sonuçlarını gösterir; gelecek maç garantisi değildir.</div>
+    <div class="analysis-detail-card" style="margin-top:14px">
+      <h3>Oran Aralığı Performansı · MS 1 / X / 2</h3>
+      <div class="analysis-detail-note">Geçmiş maçların CSV oranları 0,25'lik bantlarda gruplanır. İsabet ve sabit 1 birim bahis için teorik net getiri hesaplanır.</div>
+      <div id="ovOranAralik"><div class="analysis-empty">Analiz için eşleşen maç bekleniyor.</div></div>      <h4 class="chart-subheading">Oran Dağılımı · Tüm Marketler</h4>
+      <div id="ovOranHistogram"><div class="analysis-empty">Oran dağılımı analiz bekliyor.</div></div>
+      <div class="analysis-detail-note" id="ovOranAralikNot">Getiri, geçmişteki oranlarla yapılan geriye dönük simülasyondur; geleceğe yönelik tahmin değildir. Komisyon ve limitler dahil değildir.</div>
+    </div>
+    <div class="analysis-detail-card backtest-card" style="margin-top:14px">
+      <h3>Backtest · ROI ve Risk Analizi</h3>
+      <div class="analysis-detail-note">Mevcut analiz örneklemindeki tarihsel oranlar üzerinden tüm market seçimleri ayrı ayrı simüle edilir. Sabit bahis 1 birimdir.</div>
+      <div id="ovBacktest"><div class="analysis-empty">Backtest için analiz çalıştırılması bekleniyor.</div></div>
+    </div>
+
+    <div class="analysis-detail-card" style="margin-top:14px">
+      <h3>Aylık Performans Trendi</h3>
+      <div class="analysis-detail-note">Tarih alanı bulunan eşleşmiş maçlar ay bazında gruplanır. Sonuç yüzdeleri yalnızca geçerli skorlar üzerinden hesaplanır.</div>
+      <div id="ovAylikGrafik" class="chart-host"><div class="analysis-empty">Aylık gol trendi bekleniyor.</div></div>
+      <div id="ovAylikTrend"><div class="analysis-empty">Aylık analiz için eşleşen maç bekleniyor.</div></div>
+      <div class="analysis-detail-note" id="ovAylikTrendNot"></div>
+    </div>
+    <div class="analysis-detail-card" style="margin-top:14px">
+      <h3>Lig ve Takım Performans Raporu</h3>
+      <div class="analysis-detail-note">Yalnızca mevcut analiz örneklemindeki maçlar kullanılır. Takım performansı ev sahibi ve deplasman sonuçları birlikte değerlendirilerek hesaplanır; skor verisi olmayan kayıtlar yüzdelere dahil edilmez.</div>
+      <div class="analysis-grid" style="margin-top:12px">
+        <div class="analysis-detail-card"><h3>Lig Performansı · İlk 10</h3><div id="exorLeagueReport"><div class="analysis-empty">Analiz bekleniyor.</div></div></div>
+        <div class="analysis-detail-card"><h3>Takım Performansı · İlk 15</h3><div id="exorTeamReport"><div class="analysis-empty">Analiz bekleniyor.</div></div></div>
+      </div>
+      <div class="analysis-detail-note" id="exorPerformanceReportNote"></div>
+    </div>
+  </section>
+
+</div>
+
+<script src="exor-storage.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+
+;
+
+;
+
+
+
+;
+
+(function temaBaslat() {
+  let tercih = "light";
+  try { tercih = localStorage.getItem("exor-theme") || localStorage.getItem("oranEsleştiriciTema") || "light"; } catch (e) {}
+  document.addEventListener("DOMContentLoaded", function () {
+    temaUygula(tercih === "dark");
+    window.filtreMatrisiniKur();
+    window.kayitliFiltreListesiniGuncelle();
+    try {
+      const activeId=localStorage.getItem("exor_aktif_analiz_filtre_v1") || "";
+      if(activeId && window.kayitliFiltreyiBul(activeId)) window.kayitliFiltreUygula(activeId);
+    } catch(error) {}
+  });
+})();
+
+
+const CSV_URL = "birlesik.csv";
+
+
+
+
+
+
+// Basketbol kayıtlarını dışarıda bırakmak için yalnızca futbola özgü pazar sütunları kullanılır.
+;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</script>
+  <script type="module" src="js/main.js?v=20261209-7"></script>
+</body>
+</html>
