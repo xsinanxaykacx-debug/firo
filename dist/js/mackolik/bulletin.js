@@ -1,5 +1,6 @@
 import { showProgress, updateProgress, hideProgress, showSkeleton, hideSkeleton } from "../ui/progress.js";
 import { referansCek, durumMesajiGoster, mackolikProxyJson, mackolikTarihFormatla, mackolikSayi } from "./scraper.js";
+import { applyBulkRefCheckSnapshot } from "../filters/bulk-selection.js";
 
 export let MACKOLIK_BULTEN_MACLARI = [];
 
@@ -435,6 +436,8 @@ export async function mackolikSecilenleriTopluAnalizEt() {
   const status=document.getElementById("bulkStatus");
   const output=document.getElementById("bulkRecommendations");
   const results=[];
+  // Snapshot the manual market selection before processing any bulk matches.
+  window.FIRO_TOPLU_REF_CHECK_IDS=Array.from(document.querySelectorAll(".ref-check:checked")).map(box=>box.id);
   runButton.disabled=true;
   output.replaceChildren();
   output.style.display="block";
@@ -652,6 +655,7 @@ export async function mackolikSecilenleriTopluAnalizEt() {
     hideProgress();
     window.FIRO_TOPLU_ANALIZ_AKTIF=false;
     window.FIRO_TOPLU_FILTR_KEYS=null;
+    window.FIRO_TOPLU_REF_CHECK_IDS=null;
     runButton.disabled=false;
   }
 }
@@ -666,12 +670,16 @@ export async function mackolikBultenMaciniSec(match, button, options = {}) {
     // Kayıtlı filtre aktif değilse önceki maçtan kalan market seçimlerini temizle.
     // Aktif kayıtlı filtre varsa seçilmiş marketler tekli ve çoklu analiz boyunca korunur.
     const matchPreset = window.AKTIF_KAYITLI_FILTR ? window.kayitliFiltreyiBul(window.AKTIF_KAYITLI_FILTR) : null;
-    const manuallyChecked = new Set(Array.from(document.querySelectorAll(".ref-check:checked")).map(box=>box.id));
-    if (matchPreset) {
+    const refCheckboxes = Array.from(document.querySelectorAll(".ref-check"));
+    const manuallyChecked = new Set(refCheckboxes.filter(box=>box.checked).map(box=>box.id));
+    if (window.FIRO_TOPLU_ANALIZ_AKTIF && Array.isArray(window.FIRO_TOPLU_REF_CHECK_IDS)) {
+      // During bulk analysis, keep the initial manual selection instead of reapplying a saved preset.
+      applyBulkRefCheckSnapshot(refCheckboxes, window.FIRO_TOPLU_REF_CHECK_IDS);
+    } else if (matchPreset) {
       const wantedChecks = new Set(Array.isArray(matchPreset.refChecks) ? matchPreset.refChecks : []);
-      document.querySelectorAll(".ref-check").forEach(box => { box.checked = wantedChecks.has(box.id); });
+      refCheckboxes.forEach(box => { box.checked = wantedChecks.has(box.id); });
     } else {
-      document.querySelectorAll(".ref-check").forEach(box => { box.checked = manuallyChecked.has(box.id); });
+      refCheckboxes.forEach(box => { box.checked = manuallyChecked.has(box.id); });
     }
     const selectedMarketKeys = new Set(Array.from(document.querySelectorAll(".market-fetch-check:checked")).map(box => box.dataset.marketId));
     const allowAllMarkets = selectedMarketKeys.size === 0;
