@@ -8,8 +8,8 @@ globalThis.fetch=async url=>{
  const path=new URL(String(url),"http://localhost").searchParams.get("path")||"";
  let data;
  if(path.includes("/competitions")) data=[{i:10,n:"Süper Lig",cid:"TR"}];
- else if(path.includes("/events?st=1&type=0")) data={events:[event(1),event(2,{sid:2}),event(3,{i:0}),event(4,{hn:""})]};
- else if(path.includes("/events?st=1&type=1")) data={events:[event(1,{s:1,hn:"Canlı Ev"}),event(5,{s:0}),event(6,{s:1})]};
+ else if(path.includes("/events?st=1&type=0")) data={events:[event(1),event(2,{sid:2}),event(3,{i:0}),event(4,{hn:""}),event(8,{d:stamp+86400})]};
+ else if(path.includes("/events?st=1&type=1")) data={events:[event(1,{s:1,hn:"Canl\u0131 Ev"}),event(5,{s:0}),event(6,{s:1}),event(7,{s:1,d:stamp-86400,hn:"D\u00fcn Canl\u0131 Ev"})]};
  else if(path.includes("/event/77")) data={event:event(77)};
  else if(path.includes("/event/78")) data={event:{sid:0}};
  else return {ok:false,status:503,json:async()=>({})};
@@ -18,10 +18,11 @@ globalThis.fetch=async url=>{
 const provider=await import("../dist/js/iddaa/provider.js");
 test("fetchBulletin bülteni normalize eder, canlı tekrarı seçer ve tarihi filtreler",async()=>{
  provider.clearCache(); const rows=await provider.fetchBulletin();
- assert.equal(rows.length,2); const live=rows.find(row=>row.id==="1");
+ assert.equal(rows.length,4); const live=rows.find(row=>row.id==="1");
  assert.equal(live.live,true);assert.equal(live.home,"Canlı Ev");assert.equal(live.league,"Süper Lig");assert.equal(live.source,"iddaa.com");
  const d=new Date(stamp*1000);const date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
- assert.equal((await provider.fetchBulletin({date})).length,2);assert.equal((await provider.fetchBulletin({date:"2026-01-06"})).length,0);
+ const todayRows=await provider.fetchBulletin({date});assert.equal(todayRows.length,3);assert.ok(todayRows.some(row=>row.id==="7"&&row.live));
+ const tomorrowRows=await provider.fetchBulletin({date:"2026-01-06"});assert.equal(tomorrowRows.length,4);assert.ok(tomorrowRows.some(row=>row.id==="8"&&!row.live));assert.ok(tomorrowRows.some(row=>row.id==="7"&&row.live));
 });
 test("fetchEvent detayı cache eder ve geçersiz maçta hata verir",async()=>{
  provider.clearCache();const before=calls.length;const first=await provider.fetchEvent(77);const second=await provider.fetchEvent("77");
