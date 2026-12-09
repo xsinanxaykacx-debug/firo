@@ -1,3 +1,4 @@
+import { showProgress, updateProgress, hideProgress } from "../ui/progress.js";
 import { buildIndexes } from "./indexes.js";
 import { parseCSVAsync } from "./csv-parser.js";
 
@@ -75,10 +76,15 @@ function veriKapsaminiGoster() {
 
 async function csvYukle() {
   if (CSV_ROWS) return;
+  showProgress("CSV yükleniyor...", 100);
+  try {
   const res = await fetch(CSV_URL);
+  await updateProgress(15, 100, "Dosya indiriliyor...");
   if (!res.ok) throw new Error("CSV yüklenemedi: " + CSV_URL + " (" + res.status + ")");
   const text = await res.text();
+  await updateProgress(35, 100, "CSV ayrıştırılıyor...");
   const rows = await parseCSVAsync(text);
+  await updateProgress(65, 100, "Kayıtlar hazırlanıyor...");
   if (!rows.length || !rows[0].length) throw new Error("CSV dosyası boş veya başlık satırı okunamadı.");
   setCSVCols(rows[0].map(c => c.trim()));
   window.filtreMatrisiniKur(CSV_COLS);
@@ -86,6 +92,7 @@ async function csvYukle() {
     const o = {}; for (let i = 0; i < CSV_COLS.length; i++) o[CSV_COLS[i]] = r[i]; return o;
   });
   setCSVRows(hamKayitlar.filter(futbolMacimiMi));
+  await updateProgress(85, 100, "Arama indeksleri oluşturuluyor...");
   buildIndexes(CSV_ROWS, CSV_COLS);
   const futbolDisiKayit = hamKayitlar.length - CSV_ROWS.length;
   const tarihler = CSV_ROWS.map(r => String(r["Tarih"] || "").trim()).filter(Boolean).sort();
@@ -95,6 +102,10 @@ async function csvYukle() {
   }, 0);
   setCSVMeta({ toplam: CSV_ROWS.length, futbolDisiKayit, kaynakToplam: hamKayitlar.length, gecerliSkor, ilkTarih: tarihler[0] || "-", sonTarih: tarihler[tarihler.length - 1] || "-", guncelleme: res.headers.get("Last-Modified") || "" });
   veriKapsaminiGoster();
+  await updateProgress(100, 100, "CSV hazırlandı");
+  } finally {
+    hideProgress();
+  }
 }
 
 export { csvYukle, futbolMacimiMi, veriKapsaminiGoster, satirSutunDegeriAl, aktifCsvKutulariniAl, CSV_KUTU_MAP, FUTBOL_TANIMA_SUTUNLARI };

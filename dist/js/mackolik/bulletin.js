@@ -1,3 +1,4 @@
+import { showProgress, updateProgress, hideProgress, showSkeleton, hideSkeleton } from "../ui/progress.js";
 import { referansCek, durumMesajiGoster, mackolikProxyJson, mackolikTarihFormatla, mackolikSayi } from "./scraper.js";
 
 export let MACKOLIK_BULTEN_MACLARI = [];
@@ -449,18 +450,22 @@ export async function mackolikSecilenleriTopluAnalizEt() {
   subtitle.textContent="Her market kendi içinde taranır: önce seçili oranların tamamı, sonra bir eksik, ardından daha küçük kombinasyonlar. Her kombinasyon için birebir eşleşme önceliklidir; birebir yoksa ±0,05 tolerans kullanılır. Tercihler %95 Wilson alt sınırına göre karşılaştırılır.";
   head.append(heading,subtitle);
   output.appendChild(head);
+  showSkeleton(output, Math.min(secilenler.length, 4));
 
   const wilsonAltSiniri = window.EXOR.stats.wilsonLower;
 
   window.FIRO_TOPLU_ANALIZ_AKTIF=true;
+  showProgress("Toplu analiz başlıyor...", secilenler.length);
   try {
     for(let i=0;i<secilenler.length;i++) {
       const match=secilenler[i];
+      await updateProgress(i, secilenler.length, "Hazırlanıyor: " + match.home + " - " + match.away);
       if(status)status.textContent=(i+1)+"/"+secilenler.length+" analiz ediliyor · "+match.home+" - "+match.away;
       const panel=document.getElementById("matchRecommendations");
       if(panel){panel.replaceChildren();panel.style.display="none";panel._bulkOneriler=[];panel._bulkOneriGruplari=[];}
       await mackolikBultenMaciniSec(match,{disabled:false},{silent:true});
       const panelAfter=document.getElementById("matchRecommendations");
+      await updateProgress(i + 1, secilenler.length, "Tamamlandı: " + match.home + " - " + match.away);
       const rawCohorts=panelAfter&&Array.isArray(panelAfter._bulkOneriGruplari)?panelAfter._bulkOneriGruplari:[];
       const cohorts=rawCohorts.map(cohort=>{
         const convert=item=>{
@@ -601,6 +606,7 @@ export async function mackolikSecilenleriTopluAnalizEt() {
       }
       list.appendChild(section);
     }
+    hideSkeleton(output);
     output.appendChild(list);
     const completed=results.filter(group=>!group.failed).length;
     const summary=document.createElement("div");summary.className="recommendation-subtitle";summary.style.marginTop="12px";
@@ -639,8 +645,11 @@ export async function mackolikSecilenleriTopluAnalizEt() {
     if(status)status.textContent="Toplu analiz tamamland\u0131 \u00b7 "+completed+"/"+secilenler.length+" ma\u00e7ta e\u015fle\u015fme grubu bulundu \u00b7 "+totalCohorts+" e\u015fle\u015fme kart\u0131 \u00b7 "+totalPicks+" tercih g\u00f6sterildi \u00b7 S\u00fcre: "+durationText;
     exorAnalizTopluGecmisineEkle(secilenler,{completed,cohorts:totalCohorts,picks:totalPicks},globalTopFive);
   } catch(error) {
+    hideSkeleton(output);
     if(status)status.textContent="Toplu analiz durdu: "+error.message+" \u00b7 Ge\u00e7en s\u00fcre: "+formatMackolikTopluSure(analysisStartedAt);
   } finally {
+    hideSkeleton(output);
+    hideProgress();
     window.FIRO_TOPLU_ANALIZ_AKTIF=false;
     window.FIRO_TOPLU_FILTR_KEYS=null;
     runButton.disabled=false;
