@@ -289,13 +289,59 @@
 }
 
 
-/* Keep bulletin and single-match controls aligned on desktop. */
-.bulletin-toolbar { flex-wrap: nowrap; }
-.bulletin-status-line { flex-wrap: nowrap; white-space: nowrap; }
-.single-analysis-actions { align-items: center; flex-wrap: nowrap; gap: 8px; }
-.single-analysis-actions .analysis-section-label { margin: 0 8px 0 0; white-space: nowrap; }
+/* Explicit bulletin layout: date, fetch button and status share one row. */
+#bulten .bulletin-toolbar {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 9px;
+}
+
+#bulten .bulletin-status-line {
+  display: flex;
+  flex-direction: row !important;
+  align-items: center;
+  flex-wrap: nowrap;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+#bulten #bulletinStatus { white-space: nowrap; }
+
+#bulten .action-bar .single-analysis-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+#bulten .single-analysis-actions .analysis-section-label {
+  display: block;
+  margin: 0 8px 0 0;
+  white-space: nowrap;
+}
+
+#bulten .action-bar { flex-wrap: nowrap; }
+
 @media (max-width: 700px) {
-  .bulletin-toolbar { flex-wrap: wrap; }
-  .bulletin-status-line { flex-wrap: wrap; white-space: normal; }
-  .single-analysis-actions { flex-wrap: wrap; }
+  #bulten .bulletin-toolbar {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  #bulten .bulletin-status-line {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  #bulten #bulletinStatus { white-space: normal; }
+  #bulten .action-bar,
+  #bulten .action-bar .single-analysis-actions { flex-wrap: wrap; }
+}
+
+/* Keep the primary navigation visible while scrolling. */
+.main-nav {
+  position: sticky !important;
+  top: 8px;
+  z-index: 100;
+  isolation: isolate;
 }
