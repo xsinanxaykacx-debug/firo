@@ -1,4 +1,5 @@
 import { CSV_KUTU_MAP as csvLoaderKutuMap, aktifCsvKutulariniAl } from "../data/csv-loader.js";
+import { h } from "../core/dom.js";
 import { FUTBOL_CSV_BASLIKLARI, HARIC_TUTULAN_SUTUNLAR, futbolBaslikMi } from "../data/csv-parser.js";
 
 export { FUTBOL_CSV_BASLIKLARI, HARIC_TUTULAN_SUTUNLAR, futbolBaslikMi, aktifCsvKutulariniAl };
@@ -165,55 +166,39 @@ function filtreMatrisiniKur(ekBasliklar = []) {
   ];
 
   let kutuSayac = 0;
-  container.innerHTML = kategoriListesi.map(kat => {
+  const kategoriDugumleri = kategoriListesi.map(kat => {
     const isOpen = Boolean(KATEGORI_ACIK_DURUM[kat.key]);
-    const cellsHtml = kat.kutular.map(cfg => {
-      if (cfg.type === "date-range") {
-        return `<div class="fcell fcell-date-range">
-          <label title="${cfg.label}">${cfg.label}</label>
-          <div class="fcell-pair">
-            <input type="date" id="${cfg.id1}" min="2010-01-01" max="2030-12-31">
-            <input type="date" id="${cfg.id2}" min="2010-01-01" max="2030-12-31">
-          </div>
-        </div>`;
-      }
-      if (cfg.type === "text") {
-        return `<div class="fcell">
-          <label title="${cfg.label}">${cfg.label}</label>
-          <input type="text" id="${cfg.id}" placeholder="${cfg.ph || ""}">
-        </div>`;
-      }
-      if (cfg.type === "select") {
-        const optsHtml = cfg.opts.map(([val, txt]) => `<option value="${val}">${txt}</option>`).join("");
-        return `<div class="fcell">
-          <label title="${cfg.label}">${cfg.label}</label>
-          <select id="${cfg.id}">${optsHtml}</select>
-        </div>`;
-      }
+    const cells = kat.kutular.map(cfg => {
+      if (cfg.type === "date-range") return h("div", { className: "fcell fcell-date-range" }, h("label", { title: cfg.label }, cfg.label), h("div", { className: "fcell-pair" }, h("input", { type: "date", id: cfg.id1, min: "2010-01-01", max: "2030-12-31" }), h("input", { type: "date", id: cfg.id2, min: "2010-01-01", max: "2030-12-31" })));
+      if (cfg.type === "text") return h("div", { className: "fcell" }, h("label", { title: cfg.label }, cfg.label), h("input", { type: "text", id: cfg.id, placeholder: cfg.ph || "" }));
+      if (cfg.type === "select") return h("div", { className: "fcell" }, h("label", { title: cfg.label }, cfg.label), h("select", { id: cfg.id }, cfg.opts.map(([val, txt]) => h("option", { value: val }, txt))));
       const inputId = `csv_kutu_${kutuSayac++}`;
+      const index = kutuSayac - 1;
       CSV_KUTU_MAP.set(inputId, cfg.label);
-      const marketId = csvBasligindanMarketId(cfg.label);
-      const marketCheck = `<label class="fcell-market-check" title="${cfg.label} oranını Maçkolik'ten çek ve analizde kullan"><input type="checkbox" class="ref-check market-fetch-check" id="chk_csv_${kutuSayac - 1}" data-market-id="${marketId || "CSV_" + (kutuSayac - 1)}" data-market-label="${cfg.label.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" aria-label="${cfg.label.replace(/"/g, "&quot;")} oranını analize dahil et"><span>Oranı çek</span></label>`;
-      return `<div class="fcell">
-        <div class="fcell-label-row"><label title="${cfg.label}">${cfg.label}</label>${marketCheck}</div>
-        <input type="text" id="${inputId}" placeholder="Değer" title="${cfg.label}">
-      </div>`;
-    }).join("");
-
-    return `<div class="acc-item ${isOpen ? "open" : ""}" data-kat="${kat.key}">
-      <div class="acc-header-row">
-      <button type="button" class="acc-header" onclick="kategoriToggle('${kat.key}')">
-        <span class="acc-left"><span class="acc-arrow">&gt;</span><span>${kat.baslik}</span></span>
-        <span class="acc-meta">${kat.kutular.length} kutu</span>
-      </button>
-
-      </div>
-      <div class="acc-body">
-        <div class="filter-grid-10">${cellsHtml}</div>
-      </div>
-    </div>`;
-  }).join("");
-  // CSV başlıkları sonradan yüklendiğinde aktif kayıtlı filtrenin dinamik alanlarını da geri yükle.
+      const marketId = csvBasligindanMarketId(cfg.label) || `CSV_${index}`;
+      const ariaLabel = `${cfg.label} oran\u0131n\u0131 analize dahil et`;
+      return h("div", { className: "fcell" },
+        h("div", { className: "fcell-label-row" },
+          h("label", { title: cfg.label }, cfg.label),
+          h("label", { className: "fcell-market-check", title: `${cfg.label} oran\u0131n\u0131 Ma\u00e7kolik'ten \u00e7ek ve analizde kullan` },
+            h("input", { type: "checkbox", className: "ref-check market-fetch-check", id: `chk_csv_${index}`, "data-market-id": marketId, "data-market-label": cfg.label, "aria-label": ariaLabel }),
+            h("span", {}, "Oran\u0131 \u00e7ek")
+          )
+        ),
+        h("input", { type: "text", id: inputId, placeholder: "De\u011fer", title: cfg.label })
+      );
+    });
+    return h("div", { className: `acc-item ${isOpen ? "open" : ""}`, "data-kat": kat.key },
+      h("div", { className: "acc-header-row" },
+        h("button", { type: "button", className: "acc-header", onClick: () => kategoriToggle(kat.key) },
+          h("span", { className: "acc-left" }, h("span", { className: "acc-arrow" }, ">"), h("span", {}, kat.baslik)),
+          h("span", { className: "acc-meta" }, `${kat.kutular.length} kutu`)
+        )
+      ),
+      h("div", { className: "acc-body" }, h("div", { className: "filter-grid-10" }, cells))
+    );
+  });
+  container.replaceChildren(...kategoriDugumleri);
   if (window.AKTIF_KAYITLI_FILTR) window.kayitliFiltreUygula(window.AKTIF_KAYITLI_FILTR);
 }
 

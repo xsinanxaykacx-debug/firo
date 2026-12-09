@@ -7,6 +7,7 @@ import { cizSayfa } from "../ui/render-table.js";
 import { analizPaneliniGuncelle, hesaplaIstatistik, oranFrekansiniGoster } from "../ui/render-dashboard.js";
 import { exorAnalizGecmisineEkle } from "../ui/render-history.js";
 import { durumMesajiGoster } from "../mackolik/scraper.js";
+import { h } from "../core/dom.js";
 
 export let TUM_ESLESENLER = [];
 export let GORUNEN_ESLESENLER = [];
@@ -34,8 +35,8 @@ export async function eslestir(matchContext = null) {
   const tbody = document.querySelector("#sonucTablosu tbody");
   const theadRow = document.getElementById("theadRow");
   const marketCardsEl = document.getElementById("marketAnalysisCards");
-  tbody.innerHTML = "";
-  theadRow.innerHTML = "";
+  tbody.replaceChildren();
+  theadRow.replaceChildren();
   const sayacEl = document.getElementById("sayac");
   if (sayacEl) sayacEl.textContent = "";
   document.getElementById("istatistikler").style.display = "none";
@@ -568,10 +569,10 @@ const kademeliLimitAsildi=false;
     const aktifBaslikAdlari=aktifCsvKutular.map(k=>k.baslik);
     const temelGoster=CSV_COLS.filter(c=>["Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","İY Skor","Skor"].includes(c)||Object.values(cols).includes(c)||aktifBaslikAdlari.includes(c));
     const goster=SON_ARAMA_ORAN_ESLESTIRMESI?["Eşleşme","Ortalama Oran Farkı",...temelGoster]:temelGoster;
-    theadRow.innerHTML=goster.map(c=>"<th onclick=\"sutunSirala('"+c.replace(/'/g,"\\'")+"')\">"+c+"</th>").join("");
+    theadRow.replaceChildren(...goster.map(c => h("th", { onClick: () => window.sutunSirala(c) }, c)));
 
     if(!eslesenler.length){
-      tbody.innerHTML="<tr><td colspan=\""+goster.length+"\" style=\"text-align:center;color:var(--muted);padding:28px;\">Eşleşen maç bulunamadı.</td></tr>";
+      tbody.replaceChildren(h("tr", {}, h("td", { colSpan: goster.length, style: { textAlign: "center", color: "var(--muted)", padding: "28px" } }, "E\u015fle\u015fen ma\u00e7 bulunamad\u0131.")));
       durumMesajiGoster(aktifGruplar.length ? "Girilen marketlerin hiçbirinde eşleşen maç bulunamadı." : "Kriterlere uyan maç yok.", "status-msg status-err");
       TUM_ESLESENLER=[];GORUNEN_ESLESENLER=[];GUNCEL_SAYFA=1;
       return;

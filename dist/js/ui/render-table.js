@@ -148,7 +148,7 @@ export function oranRenkSinifiBul(val, minVal, maxVal) {
 }
 export function cizSayfa() {
   const tbody = document.querySelector("#sonucTablosu tbody");
-  tbody.innerHTML = "";
+  tbody.replaceChildren();
 
   const toplamSayfa = Math.ceil(window.GORUNEN_ESLESENLER.length / window.SAYFA_BASI) || 1;
   if (window.GUNCEL_SAYFA > toplamSayfa) window.GUNCEL_SAYFA = toplamSayfa;
@@ -249,10 +249,10 @@ export function temizle() {
   const btnKartTemizle = document.getElementById("btnKartTemizle");
   if (btnKartTemizle) btnKartTemizle.style.display = "none";
   const ozetBar = document.getElementById("refOzetBar");
-  if (ozetBar) { ozetBar.style.display = "none"; ozetBar.innerHTML = ""; }
+  if (ozetBar) { ozetBar.style.display = "none"; ozetBar.replaceChildren(); }
   window.durumMesajiGoster("");
-  document.querySelector("#sonucTablosu tbody").innerHTML = "";
-  document.getElementById("theadRow").innerHTML = "";
+  document.querySelector("#sonucTablosu tbody").replaceChildren();
+  document.getElementById("theadRow").replaceChildren();
   const sayacEl = document.getElementById("sayac");
   if (sayacEl) sayacEl.textContent = "";
   document.getElementById("istatistikler").style.display = "none";
