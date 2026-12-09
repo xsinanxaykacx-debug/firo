@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 globalThis.window = {};
 class FakeElement {
   constructor(value = "") { this.value = value; this.checked = false; this.id = ""; this.textContent = ""; this.children = []; }
@@ -66,4 +67,17 @@ test("saved filter cannot be stored without a name", () => {
   elements.get("savedFilterName").value = " ";
   saved.kayitliFiltreKaydet();
   assert.match(elements.get("savedFilterStatus").textContent, /isim ver/);
+});
+
+
+test("preset bar and module are removed while saved-filter controls and module remain", () => {
+  const html = readFileSync(new URL("../dist/oran.html", import.meta.url), "utf8");
+  const main = readFileSync(new URL("../dist/js/main.js", import.meta.url), "utf8");
+  assert.doesNotMatch(html, /presetBar|presetCustom|presetStatus|presets\.css/);
+  assert.match(html, /class="saved-filter-tools"/);
+  assert.match(html, /id="savedFilterSelect"/);
+  assert.match(main, /filters\/saved\.js/);
+  assert.match(main, /window\.kayitliFiltreKaydet/);
+  assert.equal(existsSync(new URL("../dist/js/filters/presets.js", import.meta.url)), false);
+  assert.equal(existsSync(new URL("../dist/css/presets.css", import.meta.url)), false);
 });
