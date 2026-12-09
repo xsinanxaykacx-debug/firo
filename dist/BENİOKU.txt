@@ -1,24 +1,3 @@
-Kurulum ve Çalıştırma AdımlarıDosyaları Birlikte Kopyalayın: dist klasörünü (veya içindeki firo-proxy.exe, oran.html ve birlesik.csv dosyalarını) hedef bilgisayarda istediğiniz bir klasöre taşıyın; üç dosyanın aynı klasörde kalması gerekir.
-
-Uygulamayı Başlatın: firo-proxy.exe dosyasına çift tıklayın; yerel sunucu (127.0.0.1:8000) açılacak ve varsayılan tarayıcınızda http://localhost:8000/oran.html otomatik yüklenecektir.
-
-İlk Eşleştirmeyi Bekleyin: birlesik.csv dosyası yaklaşık 93 MB olduğu için ilk CSV'de Eşleştir işleminde yükleme ve ayrıştırma birkaç saniye sürebilir; sonraki aramalar bellek üzerinden daha hızlı çalışır.
-
-Uygulamayı Kapatın: İşiniz bittiğinde firo-proxy.exe konsol penceresini kapatabilirsiniz.
-
-Kısa İpuçlarıGüvenlik / Ağ Uyarısı: Windows Güvenlik Duvarı veya antivirüs ilk çalıştırmada uyarı verirse yerel sunucu erişimine izin verin.
-
-Veri Güncelleme: Yeni CSV verisi kullanacağınızda mevcut birlesik.csv dosyasını aynı adla klasördeki dosyanın üzerine yazmanız yeterlidir.  
-
-EXOR Yerel Kayıt Sistemi
-İlk açılışta oran.html veya oran-merkezi.html sayfasının üst kısmındaki "EXOR ana klasörünü seç" düğmesine basın. İçinde oran.html, oran-merkezi.html ve birlesik.csv bulunan EXOR klasörünü seçip yazma izni verin. EXOR bu klasörün içinde KAYITLAR klasörünü ve gerekli alt klasörleri otomatik oluşturur.
-
-Kayıt düzeni:
-KAYITLAR/ANALIZLER/tekli
-KAYITLAR/ANALIZLER/toplu
-KAYITLAR/EXCEL
-KAYITLAR/KUPONLAR
-
-Analiz geçmişi ve aktif kupon JSON olarak diske kaydedilir. Toplu analiz Excel dosyaları EXCEL klasörüne, kupon PNG görselleri KUPONLAR klasörüne yazılır. Klasör izni tarayıcı profiline bağlıdır; başka bilgisayarda ilk kez açarken klasörü o bilgisayarda bir kez yeniden seçin. EXOR klasörünü ve KAYITLAR klasörünü birlikte kopyalarsanız kayıt dosyaları da taşınır.
-
-Not: Klasör erişimi güncel Chrome veya Edge gerektirir. Uygulama localhost üzerinden açılmalıdır; file:// üzerinden açmayın.
+Bu dosya eski sürüm için yazılmıştır. Güncel dokümantasyon için:
+- README.md (kurulum, özellikler)
+- ARCHITECTURE.md (mimari, modüller)
