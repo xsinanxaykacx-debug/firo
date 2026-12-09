@@ -657,5 +657,47 @@ $("analysisOverlay").addEventListener("click",e=>{if(e.target===$("analysisOverl
 document.addEventListener("keydown",e=>{const coupon=$("couponOverlay"),analysis=$("analysisOverlay"),active=coupon.classList.contains("open")?coupon:analysis.classList.contains("open")?analysis:null;if(e.key==="Escape"){if(coupon.classList.contains("open"))closeCouponDrawer();if(analysis.classList.contains("open")){const id=openAnalysisId;openAnalysisId="";renderMatches();const m=matches.find(x=>x.id===id);[...document.querySelectorAll(".team-analysis")].find(b=>m&&b.getAttribute("aria-label")===m.home+" - "+m.away+" detaylı analiz")?.focus()}return}if(e.key==="Tab"&&active){const items=[...active.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetParent!==null);if(!items.length){e.preventDefault();return}const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 $("matchDate").value=todayLocal();syncDateChips();loadMatches();setInterval(loadMatches,60000);
 </script>
-</body>
+<style>
+/* Scroll-following navigation: fixed only after its original position reaches the viewport top. */
+.nav.nav-fixed{position:fixed!important;top:8px!important;z-index:1000!important;transform:none!important;margin:0!important}
+</style>
+<script>
+(()=>{
+ const nav=document.querySelector('nav.nav');
+ const shell=nav&&nav.parentElement;
+ if(!nav||!shell)return;
+ const spacer=document.createElement('div');
+ spacer.setAttribute('aria-hidden','true');
+ spacer.style.display='none';
+ nav.after(spacer);
+ let startY=nav.getBoundingClientRect().top+window.scrollY-8;
+ let fixed=false;
+ const update=()=>{
+  const shouldFix=window.scrollY>=startY;
+  if(shouldFix&&!fixed){
+   spacer.style.height=nav.offsetHeight+'px';
+   spacer.style.display='block';
+   nav.classList.add('nav-fixed');
+   fixed=true;
+  }else if(!shouldFix&&fixed){
+   nav.classList.remove('nav-fixed');
+   nav.style.left='';nav.style.width='';
+   spacer.style.display='none';spacer.style.height='0px';
+   fixed=false;
+  }
+  if(fixed){
+   const rect=shell.getBoundingClientRect();
+   nav.style.left=rect.left+'px';
+   nav.style.width=rect.width+'px';
+   spacer.style.height=nav.offsetHeight+'px';
+  }
+ };
+ window.addEventListener('scroll',update,{passive:true});
+ window.addEventListener('resize',()=>{
+  if(!fixed)startY=nav.getBoundingClientRect().top+window.scrollY-8;
+  update();
+ },{passive:true});
+ update();
+})();
+</script></body>
 </html>
