@@ -35,7 +35,7 @@
 }
 
 @layer r477 {
-#arsivTablosu tbody tr:hover {background:rgba(59,130,246,.09)}
+#arsivTablosu tbody tr:hover {background:rgba(16,185,129,.09)}
 }
 
 @layer r478 {
@@ -82,5 +82,5 @@
 .archive-year-list{display:flex;flex-direction:column;gap:6px}
 .archive-year-row{display:grid;grid-template-columns:52px minmax(80px,1fr) 75px;align-items:center;gap:9px;font-size:11px;font-variant-numeric:tabular-nums}
 .archive-year-track{height:8px;border-radius:99px;background:var(--border,#e4e7ec);overflow:hidden}
-.archive-year-track span{display:block;height:100%;border-radius:inherit;background:var(--accent,#2878d0)}
+.archive-year-track span{display:block;height:100%;border-radius:inherit;background:var(--accent,#059669)}
 @media(max-width:600px){.archive-actions{display:flex;flex-wrap:wrap;gap:7px}.archive-actions button{flex:1 1 42%}}

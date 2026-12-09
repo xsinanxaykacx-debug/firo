@@ -1,0 +1,71 @@
+﻿1
+00:00:05,397 --> 00:00:10,397
+EXOR’a hoş geldin. Bu video, programı ilk kez açan kullanıcılar için gerçek ekran üzerinden hazırlanmıştır.
+
+2
+00:00:10,414 --> 00:00:15,414
+Üst menüde Tüm Arşiv, Bülten, Filtreler, Analiz ve Maç Merkezi bölümleri bulunur.
+
+3
+00:00:15,427 --> 00:00:20,427
+Önce tarihsel maç arşivini açalım. Arşiv, oran analizlerinde karşılaştırma yapılan geçmiş maç kayıtlarını içerir.
+
+4
+00:00:34,737 --> 00:00:40,737
+Arşiv açıldı: ekranda 82.759 maçlık yerel veri seti görünüyor.
+
+5
+00:00:43,321 --> 00:00:48,321
+Filtreler bölümünde tarihsel maç verisini market gruplarına göre süzebilirsin.
+
+6
+00:00:50,168 --> 00:00:56,168
+Maç Sonu grubunda 1, X, 2 gibi sonuç marketleri bulunur. İlgili alanları işaretleyip Uygula ile arşiv görünümünü daraltabilirsin.
+
+7
+00:00:58,895 --> 00:01:03,895
+Bülten bölümünde Maçkolik günlük futbol bültenini çekebilirsin. Önce tarih alanını kontrol et.
+
+8
+00:01:04,624 --> 00:01:09,624
+Maçkolik Bültenini Çek düğmesi günlük maç listesini kaynaktan getirir. Kaynakta bulunmayan veriler oluşturulmaz.
+
+9
+00:01:14,449 --> 00:01:20,449
+Tek maç analizinde Maçkolik arşiv bağlantısını bu alana yapıştır. Örneğimiz, arşivde bulunan Gençlerbirliği – Başakşehir FK karşılaşmasıdır.
+
+10
+00:01:22,390 --> 00:01:28,390
+Maçkolik verisi alındı: 15 pazar / 47 oran bulundu. Takım bilgileri ve kaynakta bulunan oranlar forma aktarıldı.
+
+11
+00:01:40,395 --> 00:01:47,395
+Analiz tamamlandığında eşleşen maçları ve sonuç kartlarını incele. Eşleşme adedi ile geçerli sonuç sayısını birlikte oku.
+
+12
+00:01:47,408 --> 00:01:53,408
+Birlikte eşleşme, seçili oranların aynı geçmiş maçta bulunmasıdır. Tekli eşleşme her oranı bağımsız değerlendirir.
+
+13
+00:01:53,423 --> 00:02:00,423
+Yüzde tek başına yeterli değildir. Örneklem küçükse sonuç daha oynak olabilir; tarihsel benzerlik gelecek sonucu garanti etmez.
+
+14
+00:02:01,680 --> 00:02:07,680
+İleriye dönük test, geçmiş veriyi kronolojik sırayla değerlendirir. Bu bölüm geçmiş performansı ölçer; kesin tahmin üretmez.
+
+15
+00:02:12,005 --> 00:02:19,005
+Maç Merkezi, günlük karşılaşmaları bulmak ve maç detaylarını incelemek içindir. Tarih, lig, takım araması ve durum filtresini kullanabilirsin.
+
+16
+00:02:19,730 --> 00:02:26,730
+Sol taraftaki lig listesinden bir lig seç. Takım veya lig arama kutusuyla listeyi daralt; maç satırını açarak mevcut oranları incele.
+
+17
+00:02:26,733 --> 00:02:32,733
+Kupon alanı seçtiğin oranları ve tutar hesabını gösterir. EXOR bahis göndermez ve ödeme işlemi yapmaz.
+
+18
+00:02:32,739 --> 00:02:38,739
+Başlangıç sırası: arşivi aç, maçını bul, Maçkolik bağlantısını getir, analiz et ve örneklem sayısını kontrol et. Eğitim tamamlandı.

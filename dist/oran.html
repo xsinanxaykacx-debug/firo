@@ -111,9 +111,9 @@
 
     <div class="bulletin-toolbar">
       <input type="date" id="bulletinDate" aria-label="Bülten tarihi">
-      <button type="button" class="btn-primary" id="bulletinLoadBtn" onclick="mackolikBulteniniCek()">Maçkolik Bültenini Çek</button>
+      <button type="button" class="btn-primary" id="bulletinLoadBtn" onclick="mackolikBulteniniCek()">iDDAA Bültenini Çek</button>
       <div class="bulletin-status-line">
-        <button type="button" class="bulletin-status bulletin-daily-btn" id="bulletinStatus" onclick="mackolikBulteniniCek()">Maçkolik günlük futbol bülteni</button>
+        <button type="button" class="bulletin-status bulletin-daily-btn" id="bulletinStatus" onclick="mackolikBulteniniCek()">iDDAA günlük futbol bülteni</button>
         <div class="bulletin-filters" id="bulletinFilters">
           <label class="bulletin-filter-label" for="bulletinLeagueFilter">Lig</label>
           <select id="bulletinLeagueFilter" aria-label="Lig filtresi">
@@ -129,8 +129,8 @@
     </div>
     <div id="tekliAnaliz" class="section-anchor" aria-hidden="true"></div>
     <div class="ref-toolbar">
-      <input type="text" id="url" placeholder="https://arsiv.mackolik.com/Match/Default.aspx?id=4550622 Link Yapıştır">
-      <button type="button" class="btn-primary" onclick="referansCek()">Mackolik'ten Çek</button>
+      <input type="text" id="url" placeholder="İddaa maç numarası veya ID içeren bağlantı">
+      <button type="button" class="btn-primary" onclick="referansCek()">İddaa'dan Çek</button>
       <input type="text" id="refEvSahibi" placeholder="Ev Sahibi">
       <input type="text" id="refDeplasman" placeholder="Deplasman">
     </div>
@@ -224,7 +224,7 @@
       <h2 class="card-title">Analiz Sonuçları · Eşleşen Maçlar <span id="sayac" style="font-weight:500; text-transform:none; letter-spacing:0;"></span><span class="analysis-match-explainer" style="display:block; margin-top:5px; font-size:11px; line-height:1.45; font-weight:400; color:var(--muted); text-transform:none; letter-spacing:0;">Birlikte eşleşme: Seçili tüm oranların aynı maçta eşleşmesi. Tekli eşleşme: Her oranın bağımsız eşleşmesi. Aynı marketin zıt sonuçları (İY 1 + İY X, KG Var + KG Yok) birlikte eşleşemez.</span><span id="tekilMacAciklama" style="display:block; margin-top:4px; font-size:11px; line-height:1.45; font-weight:400; color:var(--muted); text-transform:none; letter-spacing:0;"></span></h2>
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <div class="color-legend">
-          <span class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span></span>
+          <span class="legend-item"><span class="legend-dot" style="background:#10B981;"></span></span>
           <span class="legend-item"><span class="legend-dot" style="background:#15ff00;"></span></span>
           <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span></span>
           <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span></span>

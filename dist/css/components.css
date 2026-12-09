@@ -99,7 +99,7 @@
 }
 
 @layer r30 {
-.market-select-cell input[type="checkbox"] { width:16px; height:16px; flex:0 0 auto; accent-color:var(--accent,#2563eb); }
+.market-select-cell input[type="checkbox"] { width:16px; height:16px; flex:0 0 auto; accent-color:var(--accent,#10B981); }
 }
 
 @layer r31 {
@@ -392,7 +392,7 @@ tbody tr:nth-child(even) td { background: rgba(148, 163, 184, 0.04); }
 }
 
 @layer r101 {
-tbody tr:hover td { background: rgba(37, 99, 235, 0.07); }
+tbody tr:hover td { background: rgba(5, 150, 105, 0.07); }
 }
 
 @layer r111 {

@@ -103,11 +103,11 @@
 }
 
 @layer r193 {
-.market-analysis-fill.is-high { background:#007FFF; }
+.market-analysis-fill.is-high { background:#059669; }
 }
 
 @layer r194 {
-.market-analysis-fill.is-mid { background:#2563EB; }
+.market-analysis-fill.is-mid { background:#10B981; }
 }
 
 @layer r195 {
@@ -143,11 +143,11 @@
 }
 
 @layer r203 {
-.market-analysis-outcome-percent.is-high { color:#007FFF; }
+.market-analysis-outcome-percent.is-high { color:#059669; }
 }
 
 @layer r204 {
-.market-analysis-outcome-percent.is-mid { color:#2563EB; }
+.market-analysis-outcome-percent.is-mid { color:#10B981; }
 }
 
 @layer r205 {
@@ -202,15 +202,15 @@
 }
 
 @layer r216 {
-.recommendation-item { --rec-color:#3986D7; padding:12px; border:1px solid var(--border); border-left:4px solid var(--rec-color); border-radius:10px; background:var(--surface-2); min-width:0; }
+.recommendation-item { --rec-color:#059669; padding:12px; border:1px solid var(--border); border-left:4px solid var(--rec-color); border-radius:10px; background:var(--surface-2); min-width:0; }
 }
 
 @layer r217 {
-.recommendation-item.high { --rec-color:#2996FF; }
+.recommendation-item.high { --rec-color:#34D399; }
 }
 
 @layer r218 {
-.recommendation-item.mid { --rec-color:#3986D7; }
+.recommendation-item.mid { --rec-color:#059669; }
 }
 
 @layer r219 {
@@ -266,11 +266,11 @@
 }
 
 @layer r255 {
-.recommendation-item.rank-1 { --rec-color:#007FFF; }
+.recommendation-item.rank-1 { --rec-color:#059669; }
 }
 
 @layer r256 {
-.recommendation-item.rank-2 { --rec-color:#2563EB; }
+.recommendation-item.rank-2 { --rec-color:#10B981; }
 }
 
 @layer r257 {
@@ -359,7 +359,7 @@
 }
 
 @layer r294 {
-.bulk-pick-quality.quality-strong { color:#1D4ED8; border-color:rgba(37,99,235,.35); background:rgba(37,99,235,.08); }
+.bulk-pick-quality.quality-strong { color:#047857; border-color:rgba(16,185,129,.35); background:rgba(16,185,129,.08); }
 }
 
 @layer r295 {
@@ -407,7 +407,7 @@
 }
 
 @layer r306 {
-.probability-very-low { --probability-color:#3986D7; --probability-bg:rgba(57,134,215,.10); }
+.probability-very-low { --probability-color:#059669; --probability-bg:rgba(5,150,105,.10); }
 }
 
 @layer r307 {
@@ -530,7 +530,7 @@
 @layer r449 {
 #marketAnalysisCards .market-analysis-fill {
     border-radius:99px;
-    background:linear-gradient(90deg,#3984d8,#68aff1);
+    background:linear-gradient(90deg,#059669,#34D399);
   }
 }
 
@@ -543,7 +543,7 @@
 }
 
 @layer r452 {
-#marketAnalysisCards .market-analysis-fill.market-outcome-3 { background:linear-gradient(90deg,#007FFF,#66BFFF); }
+#marketAnalysisCards .market-analysis-fill.market-outcome-3 { background:linear-gradient(90deg,#059669,#6EE7B7); }
 }
 
 @layer r453 {

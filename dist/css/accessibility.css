@@ -8,7 +8,7 @@
   min-height: 30px; height: auto; padding: 4px 9px; border-radius: 6px;
   font: inherit; font-size: 12px; font-weight: 600; line-height: 1.35; white-space: normal; color: inherit;
 }
-td.oran.oran-mavi { background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(29,78,216,.22) 5px 6px, transparent 6px 10px) !important; }
+td.oran.oran-mavi { background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(5,150,105,.22) 5px 6px, transparent 6px 10px) !important; }
 td.oran.oran-yesil { background-image: radial-gradient(rgba(0,90,55,.42) 1px, transparent 1.4px) !important; background-size: 6px 6px !important; }
 td.oran.oran-turuncu { background-image: repeating-linear-gradient(0deg, transparent 0 4px, rgba(146,64,14,.24) 4px 5px) !important; }
 td.oran.oran-kirmizi { background-image: repeating-linear-gradient(45deg, transparent 0 5px, rgba(153,27,27,.22) 5px 6px), repeating-linear-gradient(-45deg, transparent 0 5px, rgba(153,27,27,.16) 5px 6px) !important; }

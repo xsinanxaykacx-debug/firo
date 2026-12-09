@@ -20,13 +20,18 @@ ALLOWED_HOSTS = {
     "arsiv.mackolik.com",
     "www.mackolik.com",
     "mackolik.com",
-    "vd.mackolik.com"
+    "vd.mackolik.com",
+    "sportsbookv2.iddaa.com",
+    "statisticsv2.iddaa.com"
 }
 
-if getattr(sys, "frozen", False):
+SCRIPT_DIR = Path(__file__).resolve().parent
+if Path(sys.executable).name.lower() == "firo-proxy.exe":
     BASE_DIR = Path(sys.executable).resolve().parent
+elif (SCRIPT_DIR / "dist" / "oran.html").exists():
+    BASE_DIR = SCRIPT_DIR / "dist"
 else:
-    BASE_DIR = Path(__file__).resolve().parent
+    BASE_DIR = SCRIPT_DIR
 
 
 class FiroHandler(SimpleHTTPRequestHandler):
@@ -48,12 +53,45 @@ class FiroHandler(SimpleHTTPRequestHandler):
         if parsed.path == "/proxy":
             self.handle_proxy(parsed.query)
             return
+        if parsed.path == "/iddaa-api":
+            self.handle_iddaa_proxy(parsed.query)
+            return
         if parsed.path == "/favicon.ico":
             self.send_response(204)
             self.end_headers()
             return
         super().do_GET()
 
+    def handle_iddaa_proxy(self, query):
+        params = parse_qs(query)
+        path = params.get("path", [""])[0].strip()
+        if not path.startswith(("/sportsbook/", "/statistics/", "/live-results")):
+            self.send_json_error(403, "İzin verilmeyen İddaa API yolu.")
+            return
+        target = "https://sportsbookv2.iddaa.com" + path if path.startswith("/sportsbook/") else "https://statisticsv2.iddaa.com" + path
+        request = urllib.request.Request(target, headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+            "Accept": "application/json, text/plain, */*",
+            "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
+            "Referer": "https://www.iddaa.com/",
+            "Platform": "web",
+        })
+        try:
+            with urllib.request.urlopen(request, timeout=25) as response:
+                body = response.read()
+                content_type = response.headers.get("Content-Type", "application/json; charset=utf-8")
+                self.send_response(response.status)
+                self.send_header("Content-Type", content_type)
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+        except HTTPError as exc:
+            self.send_json_error(exc.code, f"İddaa API HTTP {exc.code}: {exc.reason}")
+        except (URLError, TimeoutError, OSError) as exc:
+            self.send_json_error(502, f"İddaa bağlantı hatası: {exc}")
+        except Exception as exc:
+            self.send_json_error(500, f"İddaa proxy hatası: {exc}")
     def handle_proxy(self, query):
         params = parse_qs(query)
         target = params.get("url", [""])[0].strip()
@@ -124,7 +162,8 @@ if __name__ == "__main__":
     adres = f"http://localhost:{PORT}/oran.html"
     print(f"Çalışma dizini: {BASE_DIR}")
     print(f"FIRO hazır: {adres}")
-    print("Maçkolik proxy: /proxy?url=...")
+    print("İddaa API proxy: /iddaa-api?path=...")
+    print("Maçkolik proxy (eski arşiv bağlantısı): /proxy?url=...")
     print("Durdurmak için Ctrl+C")
     tarayiciyi_ac(adres)
     try:

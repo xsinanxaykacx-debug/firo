@@ -24,21 +24,21 @@ body.dark-mode .stat-chip.chip-turuncu {
 body.dark-mode .stat-chip.chip-yesil {
     background: rgba(16, 185, 129, 0.22);
     border-color: rgba(16, 185, 129, 0.55);
-    color: #9CCFFF;
+    color: #6EE7B7;
   }
 }
 
 @layer r107 {
 body.dark-mode .oran-mavi {
-    background: rgba(59, 130, 246, 0.24) !important;
-    color: #93c5fd !important;
+    background: rgba(16, 185, 129, 0.24) !important;
+    color: #6EE7B7 !important;
   }
 }
 
 @layer r108 {
 body.dark-mode .oran-yesil {
     background: rgba(16, 185, 129, 0.24) !important;
-    color: #9CCFFF !important;
+    color: #6EE7B7 !important;
   }
 }
 

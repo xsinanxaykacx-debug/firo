@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F4F6F9;--surface:#fff;--surface2:#fff;--surface-2:#fff;--border:#E2E8F0;--border-strong:#CBD5E1;--text:#0F172A;--muted:#64748B;--primary:#007FFF;--primary-hover:#006FE0;--primary-soft:#E5F2FF;--success:#007FFF;--success-hover:#0066CC;--danger:#E11D48;--warn:#D97706;--r-sm:6px;--r-md:9px;--r-lg:14px;--r-pill:999px;--shadow:0 2px 8px rgba(15,23,42,.055),0 1px 2px rgba(15,23,42,.04);--fs-xs:11px;--fs-sm:12px;--fs-base:13.5px;--fs-md:15px;--fs-lg:18px;--fs-xl:26px;--lh-tight:1.25;--lh-base:1.5;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--r-sm:6px;--r-md:9px;--r-lg:14px;--r-pill:999px;--odd-high:#DC2626;--odd-mid:#F97316;--odd-low:#EAB308;--odd-good:#059669;--odd-best:#007FFF}
-body.dark-mode{--bg:#0B0E14;--surface:#151A23;--surface2:#151A23;--surface-2:#151A23;--border:#232A38;--border-strong:#354052;--text:#F8FAFC;--muted:#8A94A6;--primary:#007FFF;--primary-hover:#168BFF;--primary-soft:#102B45;--success:#2996FF;--success-hover:#66BFFF;--danger:#F43F5E;--warn:#FBBF24;--shadow:0 8px 24px rgba(0,0,0,.24);color-scheme:dark}
+:root{--bg:#F4F6F9;--surface:#fff;--surface2:#fff;--surface-2:#fff;--border:#E2E8F0;--border-strong:#CBD5E1;--text:#0F172A;--muted:#64748B;--primary:#059669;--primary-hover:#047857;--primary-soft:#D1FAE5;--success:#059669;--success-hover:#047857;--danger:#E11D48;--warn:#D97706;--r-sm:6px;--r-md:9px;--r-lg:14px;--r-pill:999px;--shadow:0 2px 8px rgba(15,23,42,.055),0 1px 2px rgba(15,23,42,.04);--fs-xs:11px;--fs-sm:12px;--fs-base:13.5px;--fs-md:15px;--fs-lg:18px;--fs-xl:26px;--lh-tight:1.25;--lh-base:1.5;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--r-sm:6px;--r-md:9px;--r-lg:14px;--r-pill:999px;--odd-high:#DC2626;--odd-mid:#F97316;--odd-low:#EAB308;--odd-good:#059669;--odd-best:#059669}
+body.dark-mode{--bg:#0B0E14;--surface:#151A23;--surface2:#151A23;--surface-2:#151A23;--border:#232A38;--border-strong:#354052;--text:#F8FAFC;--muted:#8A94A6;--primary:#059669;--primary-hover:#10B981;--primary-soft:#064E3B;--success:#34D399;--success-hover:#6EE7B7;--danger:#F43F5E;--warn:#FBBF24;--shadow:0 8px 24px rgba(0,0,0,.24);color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;padding:14px 18px 34px;background:var(--bg);color:var(--text);font:var(--fs-base)/var(--lh-base) Poppins,Arial,sans-serif}
 button,input,select{font:inherit}button{cursor:pointer}
 .shell{max-width:1680px;margin:auto;display:flex;flex-direction:column;gap:18px}
@@ -290,7 +290,7 @@ body.drawer-open{overflow:hidden;overscroll-behavior:none}
 <body>
 <div class="shell">
 <header class="topbar">
- <div class="brand"><div class="mark" aria-label="EXOR"><span>X</span></div><div><div class="brand-title">EXOR</div><div class="brand-sub">ORAN MERKEZİ · MAÇKOLİK</div></div></div>
+ <div class="brand"><div class="mark" aria-label="EXOR"><span>X</span></div><div><div class="brand-title">EXOR</div><div class="brand-sub">ORAN MERKEZİ · İDDAA.COM</div></div></div>
  <div class="actions"><button class="btn" id="openCouponDesktop">Kupon <span id="desktopCount">0</span></button><button type="button" class="theme-icon-btn" id="themeBtn" aria-label="Koyu temaya geç" title="Koyu temaya geç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"></path></svg></button><button class="btn" id="refreshBtn" aria-label="Bülteni yenile" title="Yenile">↻</button></div>
 </header>
 <nav class="main-nav" aria-label="Ana gezinme">
@@ -304,14 +304,14 @@ body.drawer-open{overflow:hidden;overscroll-behavior:none}
 <section class="panel toolbar">
  <input type="date" id="matchDate" aria-label="Maç tarihi"><div class="quick-dates" aria-label="Hızlı tarih seçimi"><button type="button" data-day="0" class="date-chip active">Bugün</button><button type="button" data-day="1" class="date-chip">Yarın</button><button type="button" data-day="-1" class="date-chip">Dün</button></div><select id="stateFilter" aria-label="Maç durumuna göre filtrele"><option value="all">Tüm maçlar</option><option value="live">Canlı</option><option value="upcoming">Başlamamış</option><option value="finished">Biten</option></select>
  <input id="searchInput" type="search" aria-label="Takım veya lig ara" placeholder="Takım veya lig ara" style="height:31px;min-width:170px;padding:0 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text)">
- <span class="live-pill" id="liveCount" role="status" aria-live="polite">● 0 canlı</span><span class="status" id="feedStatus" role="status" aria-live="polite">Maçkolik verisi bekleniyor</span>
+ <span class="live-pill" id="liveCount" role="status" aria-live="polite">● 0 canlı</span><span class="status" id="feedStatus" role="status" aria-live="polite">İddaa.com verisi bekleniyor</span>
 </section>
 <div class="layout">
  <aside class="panel"><h2 class="panel-title">Ülkeler ve Ligler</h2><div class="country-list" id="leagueList"><div class="empty">Bülten yükleniyor…</div></div></aside>
  <main class="center">
   <div class="center-head"><h1>Maç Merkezi</h1><div class="filters"><select id="marketFilter" aria-label="Oran marketine göre filtrele"><option value="all">Tüm marketler</option><option value="1x2">Maç Sonucu 1-X-2</option><option value="ou25">2,5 Alt / Üst</option></select></div></div>
   <div class="market-labels"><span></span><span>Karşılaşma</span><span>1</span><span>X</span><span>2</span><span>2,5 Alt</span><span>2,5 Üst</span></div>
-  <div id="matchList"><div class="panel empty">Maçkolik bülteni yükleniyor…</div></div>
+  <div id="matchList"><div class="panel empty">İddaa.com bülteni yükleniyor…</div></div>
  </main>
  <aside class="slip" id="slipPanelDesktop" aria-hidden="true"></aside>
 </div>
@@ -336,44 +336,63 @@ function mackolikDate(v){const p=v.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
 function num(v){const n=Number(String(v??"").replace(",","."));return Number.isFinite(n)&&n>1?n.toFixed(2):""}
 function normalizeMatchDate(value){const s=String(value||"").trim();let m=s.match(/^(\d{1,2})[/.](\d{1,2})[/.](\d{4})$/);if(m)return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);return m?m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0"):""}
 function matchKickoffTimestamp(date,time){const d=String(date||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/),t=String(time||'').match(/^(\d{1,2}):(\d{2})$/);if(!d||!t)return NaN;return new Date(Number(d[3]),Number(d[2])-1,Number(d[1]),Number(t[1]),Number(t[2])).getTime()}
-function parseRow(r){
- if(!Array.isArray(r)||r.length<37||Number(r[23])!==1||!r[0]||!r[2]||!r[4])return null;
- const leagueRow=Array.isArray(r[36])?r[36]:[],country=String(leagueRow[1]||"Diğer"),league=String(leagueRow[3]||leagueRow[9]||"Diğer Lig");
- const code=Number(r[5]),label=String(r[6]||"").trim(),statusFinished=[4,11,13].includes(code)||["MS","Ert.","YrdK","Yarıda Kaldı","İpt.","Tatil","Hük."].includes(label);
- const statusLive=!statusFinished&&[1,2,3,5,6,8,20].includes(code),kickoff=matchKickoffTimestamp(r[35],r[16]),elapsed=Date.now()-kickoff,staleLive=statusLive&&Number.isFinite(kickoff)&&elapsed>4*60*60*1000,futureLive=statusLive&&Number.isFinite(kickoff)&&elapsed< -5*60*1000;
- const finished=statusFinished||staleLive;
- const live=statusLive&&!staleLive&&!futureLive;
- const homeScore=String(r[12]??"").trim(),awayScore=String(r[13]??"").trim();
- const score=(homeScore!==""||awayScore!=="")?((homeScore||"0")+"-"+(awayScore||"0")):"";
- return {id:String(r[0]),home:String(r[2]),away:String(r[4]),country,league,date:String(r[35]||""),time:String(r[16]||""),code,label,live,finished,score,odds:{one:num(r[18]),draw:num(r[19]),two:num(r[20]),under:num(r[21]),over:num(r[22])}};
+function iddaaCountryName(code){
+ const value=String(code||"").trim().toUpperCase();if(!value)return "";if(value==="INT")return "Uluslararası";if(value==="EUR")return "Avrupa";if(value==="WW")return "Dünya";
+ try{return new Intl.DisplayNames(["tr"],{type:"region"}).of(value)||value}catch{return value}
 }
-async function loadMatches(){
+function parseIddaaEvent(e,leagueMap){
+ if(!e||Number(e.sid)!==1||!e.i||!e.hn||!e.an)return null;
+ const ts=Number(e.d)*1000;if(!Number.isFinite(ts))return null;
+ const d=new Date(ts),date=[String(d.getDate()).padStart(2,"0"),String(d.getMonth()+1).padStart(2,"0"),d.getFullYear()].join("/");
+ const time=[String(d.getHours()).padStart(2,"0"),String(d.getMinutes()).padStart(2,"0")].join(":");
+ const odds={one:"",draw:"",two:"",under:"",over:""};
+ for(const market of (Array.isArray(e.m)?e.m:[])){
+  const t=Number(market.t),st=Number(market.st),line=String(market.sov||"").replace(/\.0$/,"");
+  for(const o of (Array.isArray(market.o)?market.o:[])){
+   const v=num(o.odd);if(!v)continue;
+   if(t===1&&st===1){if(o.n==="1")odds.one=v;else if(o.n==="0")odds.draw=v;else if(o.n==="2")odds.two=v}
+   if(t===2&&st===101&&line==="2.5"){if(o.n==="Alt")odds.under=v;else if(o.n==="Üst")odds.over=v}
+  }
+ }
+ const competition=leagueMap.get(Number(e.ci))||{};
+ return {id:String(e.i),home:String(e.hn),away:String(e.an),country:competition.country||"",league:competition.name||"Diğer Lig",date,time,timestamp:ts,code:Number(e.s)||0,label:"",live:Number(e.s)===1,finished:false,score:"",odds,markets:Array.isArray(e.m)?e.m:[],source:"iddaa.com"};
+}
+async function iddaaJson(path){
+ const response=await fetch("/iddaa-api?path="+encodeURIComponent(path),{headers:{Accept:"application/json"},cache:"no-store"});
+ if(!response.ok)throw new Error("İddaa API HTTP "+response.status);
+ const json=await response.json();if(!json||json.isSuccess!==true)throw new Error(json?.message||"İddaa API yanıtı geçersiz");
+ return json.data;
+}async function loadMatches(){
  if(loadingMatches)return;loadingMatches=true;
- const btn=$("refreshBtn");btn.disabled=true;btn.setAttribute("aria-busy","true");$("feedStatus").classList.remove("error");$("feedStatus").textContent="Maçkolik canlı bülteni alınıyor…";
+ const btn=$("refreshBtn");btn.disabled=true;btn.setAttribute("aria-busy","true");$("feedStatus").classList.remove("error");$("feedStatus").textContent="İddaa.com bülteni alınıyor…";
  try{
-  const date=$("matchDate").value||todayLocal();$("matchDate").value=date;
-  const url="https://vd.mackolik.com/livedata?date="+encodeURIComponent(mackolikDate(date));
-  const res=await fetch(PROXY+encodeURIComponent(url),{headers:{"Accept":"application/json, text/plain, */*"},cache:"no-store"});
-  if(!res.ok)throw new Error("Proxy HTTP "+res.status);
-  const data=await res.json();if(!data||!Array.isArray(data.m))throw new Error("Maçkolik yanıtı geçersiz");
-  const unique=new Map();for(const r of data.m){const m=parseRow(r);if(m)unique.set(m.id,m)}
+  const selectedDate=$("matchDate").value||todayLocal();$("matchDate").value=selectedDate;
+  const [prematchPayload,livePayload,competitions]=await Promise.all([
+   iddaaJson("/sportsbook/events?st=1&type=0&version=0"),
+   iddaaJson("/sportsbook/events?st=1&type=1&version=0"),
+   iddaaJson("/sportsbook/competitions")
+  ]);
+  const leagueMap=new Map((Array.isArray(competitions)?competitions:[]).map(c=>[Number(c.i),{name:String(c.n||c.sn||"Diğer Lig"),country:iddaaCountryName(c.cid)}]));
+  const events=[...(Array.isArray(prematchPayload?.events)?prematchPayload.events:[]),...(Array.isArray(livePayload?.events)?livePayload.events.filter(e=>Number(e.s)===1):[])];
+  const unique=new Map();
+  for(const event of events){
+   const m=parseIddaaEvent(event,leagueMap);if(!m||normalizeMatchDate(m.date)!==selectedDate)continue;
+   const previous=unique.get(m.id);if(!previous||m.live)unique.set(m.id,m);
+  }
   matches=[...unique.values()];
   const finishedIds=new Set(matches.filter(m=>m.finished).map(m=>m.id));
-  const previousSlipCount=slip.length;
-  slip=slip.filter(item=>!finishedIds.has(String(item.id)));
-  if(slip.length!==previousSlipCount)persistCoupon();
+  const previousSlipCount=slip.length;slip=slip.filter(item=>!finishedIds.has(String(item.id)));if(slip.length!==previousSlipCount)persistCoupon();
   lastUpdated=new Date();renderAll();
   const live=matches.filter(m=>m.live&&!m.finished).length;
   $("liveCount").textContent="● "+live.toLocaleString("tr-TR")+" canlı";
-  $("feedStatus").textContent=matches.length.toLocaleString("tr-TR")+" futbol maçı · Güncelleme "+lastUpdated.toLocaleTimeString("tr-TR");
- }catch(e){$("feedStatus").textContent="Maçkolik verisi alınamadı: "+e.message;$("feedStatus").classList.add("error");$("matchList").innerHTML='<div class="panel empty" role="alert">Canlı veri alınamadı. Biraz sonra yeniden deneyin.</div>'}
+  $("feedStatus").textContent=matches.length.toLocaleString("tr-TR")+" İddaa futbol maçı · Güncelleme "+lastUpdated.toLocaleTimeString("tr-TR");
+ }catch(e){$("feedStatus").textContent="İddaa.com verisi alınamadı: "+e.message;$("feedStatus").classList.add("error");$("matchList").innerHTML='<div class="panel empty" role="alert">İddaa verisi alınamadı. Biraz sonra yeniden deneyin.</div>'}
  finally{btn.disabled=false;btn.setAttribute("aria-busy","false");loadingMatches=false}
-}
-function stateText(m){if(m.finished)return "MS";if(m.live)return m.label&&m.label!=="-"?"Canlı · "+m.label:"Canlı";return m.time||"—"}
+}function stateText(m){if(m.finished)return "MS";if(m.live)return m.label&&m.label!=="-"?"Canlı · "+m.label:"Canlı";return m.time||"—"}
 function filtered(){
  const state=$("stateFilter").value,q=$("searchInput").value.trim().toLocaleLowerCase("tr-TR"),market=$("marketFilter").value;
  return matches.filter(m=>{
-  if(selectedLeague&&m.country+" · "+m.league!==selectedLeague)return false;
+  if(selectedLeague&&(m.country?m.country+" · "+m.league:m.league)!==selectedLeague)return false;
   if(state==="live"&&(!m.live||m.finished||normalizeMatchDate(m.date)!==($("matchDate").value||todayLocal())))return false;
   if(state==="upcoming"&&(m.live||m.finished))return false;
   if(state==="finished"&&!m.finished)return false;
@@ -384,7 +403,7 @@ function filtered(){
  }).sort((a,b)=>(Number(b.live&&!b.finished)-Number(a.live&&!a.finished))||a.league.localeCompare(b.league,"tr")||a.time.localeCompare(b.time,"tr"));
 }
 function renderLeagues(){
- const groups=new Map();matches.forEach(m=>{const key=m.country+" · "+m.league;groups.set(key,(groups.get(key)||0)+1)});
+ const groups=new Map();matches.forEach(m=>{const key=m.country?m.country+" · "+m.league:m.league;groups.set(key,(groups.get(key)||0)+1)});
  const root=$("leagueList");root.replaceChildren();
  const all=document.createElement("button");all.className="country"+(!selectedLeague?" active":"");all.innerHTML='<span>Tüm ligler</span><span class="count">'+matches.length+'</span>';all.setAttribute("aria-pressed",String(!selectedLeague));all.onclick=()=>{selectedLeague="";renderAll()};root.append(all);
  [...groups].sort((a,b)=>a[0].localeCompare(b[0],"tr")).forEach(([name,count])=>{const b=document.createElement("button");b.className="country"+(selectedLeague===name?" active":"");b.setAttribute("aria-pressed",String(selectedLeague===name));const a=document.createElement("span");a.textContent=name;const c=document.createElement("span");c.className="count";c.textContent=count;b.append(a,c);b.onclick=()=>{selectedLeague=name;renderAll()};root.append(b)});
@@ -398,7 +417,7 @@ function renderMatches(){
  const root=$("matchList"),list=filtered();root.replaceChildren();
  if(!list.length){root.innerHTML='<div class="panel empty">Bu filtrelerde maç bulunamadı.</div>';openAnalysisId="";const overlay=$("analysisOverlay");overlay.classList.remove("open");overlay.setAttribute("aria-hidden","true");if(!$("couponOverlay").classList.contains("open"))document.body.classList.remove("drawer-open");return}
  let activeAnalysisMatch=null;
- const groups=new Map();list.forEach(m=>{const key=m.country+" · "+m.league; if(!groups.has(key))groups.set(key,[]);groups.get(key).push(m)});
+ const groups=new Map();list.forEach(m=>{const key=m.country?m.country+" · "+m.league:m.league; if(!groups.has(key))groups.set(key,[]);groups.get(key).push(m)});
  groups.forEach((items,name)=>{
   const section=document.createElement("section");section.className="match-group";const head=document.createElement("div");head.className="league-head";head.textContent=name;const n=document.createElement("span");n.className="count";n.textContent=items.length+" maç";head.append(n);section.append(head);
   items.forEach(m=>{
@@ -476,30 +495,30 @@ function parseMatchOddsHtml(html,m){
 function slugifyMatch(value){
  return normalizeTeamName(value).replace(/\s+/g,"-");
 }
-async function loadMatchOdds(m,cols){
- const key=String(m.id);
- if(matchDetailCache.has(key)){renderMatchMarkets(matchDetailCache.get(key),cols,m);return}
- try{
-  const url="https://arsiv.mackolik.com/Match/Default.aspx?id="+encodeURIComponent(key);
-  const response=await fetch(PROXY+encodeURIComponent(url),{headers:{"Accept":"text/html,application/xhtml+xml,*/*"},cache:"force-cache"});
-  if(!response.ok)throw new Error("HTTP "+response.status);
-  let html=await response.text();
-  if(html.trim().startsWith("{")){try{const payload=JSON.parse(html);html=payload.html||payload.content||payload.body||html}catch(e){}}
-  if(!/<html|<body|iddaa-ms-h/i.test(html))throw new Error("Maçkolik oran tablosu bulunamadı");
-  const detail=parseMatchOddsHtml(html,m);
-  matchDetailCache.set(key,detail);
-  renderMatchMarkets(detail,cols,m);
- }catch(error){
-  const note=document.createElement("div");note.className="drawer-muted";note.style.cssText="font-size:10px;margin-top:9px";
-  note.textContent="Maçkolik bu maçın ek oran tablolarını şu anda vermedi. Kaynak sayfayı açarak kontrol edebilirsin.";
-  cols.col2.append(note);
- }
+function iddaaMarketName(market){
+ const t=Number(market.t),st=Number(market.st),line=String(market.sov??"").replace(/\.0$/,"");
+ if(t===1&&st===1)return "Maç Sonucu";
+ const known={"101":"Maç Toplam Gol","60":"İlk Yarı Toplam Gol","89":"Karşılıklı Gol","88":"İlk Yarı Sonucu","4":"Toplam Gol Aralığı","92":"Çifte Şans","91":"Tek/Çift","100":"Handikaplı Maç Sonucu"};
+ const base=known[String(st)]||("Market "+t+"/"+st);
+ return line?base+" ("+line+")":base;
 }
-function renderMatchMarkets(detail,cols,m){
+async function loadMatchOdds(m,cols){
+ const rows=[];
+ for(const market of (Array.isArray(m.markets)?m.markets:[])){
+  const name=iddaaMarketName(market);
+  for(const outcome of (Array.isArray(market.o)?market.o:[])){
+   const odd=num(outcome.odd);if(!odd)continue;
+   rows.push({name,selection:String(outcome.n||"Seçenek"),odd});
+  }
+ }
+ const detail={markets:rows,source:"https://www.iddaa.com/program"};
+ matchDetailCache.set(String(m.id),detail);
+ renderMatchMarkets(detail,cols,m);
+}function renderMatchMarkets(detail,cols,m){
  const {col2}=cols;
  if(!detail.markets.length){
   const note=document.createElement("div");note.className="drawer-muted";note.style.cssText="font-size:10px;margin:6px 0 10px";
-  note.textContent="Maçkolik sayfasında gösterilebilir market/oran bulunamadı.";
+  note.textContent="İddaa.com bülteninde gösterilebilir market/oran bulunamadı.";
   col2.append(note);
  }else{
   const grouped=new Map();
@@ -519,13 +538,13 @@ function renderMatchMarkets(detail,cols,m){
     const selection=document.createElement("span");selection.textContent=item.selection;
     const odd=document.createElement("strong");odd.textContent=item.odd;
     pick.append(odd);pick.title=m.finished?"Maç tamamlandı, kupona eklenemez":selection.textContent+" · Kupona ekle";pick.setAttribute("aria-label",name+" · "+selection.textContent+" · "+item.odd);pick.disabled=!!m.finished;
-    pick.onclick=()=>togglePick(m,"mackolik:"+name+":"+item.selection,name+" · "+item.selection,item.odd,name);
+    pick.onclick=()=>togglePick(m,"iddaa:"+name+":"+item.selection,name+" · "+item.selection,item.odd,name);
     options.append(pick);
    });
    group.append(options);col2.append(group);
   });
  }
- const link=document.createElement("a");link.href=detail.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Maçkolik oran sayfasını aç ↗";link.style.cssText="display:inline-block;margin-top:10px;color:var(--primary);font-size:10px;font-weight:700;text-decoration:none";col2.append(link);
+ const link=document.createElement("a");link.href=detail.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="İddaa.com bültenini aç ↗";link.style.cssText="display:inline-block;margin-top:10px;color:var(--primary);font-size:10px;font-weight:700;text-decoration:none";col2.append(link);
 }
 function createAnalysisDrawer(m){
  const drawer=document.createElement("div");drawer.className="drawer-inner";
@@ -543,8 +562,8 @@ function createAnalysisDrawer(m){
  heading(col1,"Bültendeki temel oranlar");
  [["MS 1",m.odds.one],["MS X",m.odds.draw],["MS 2",m.odds.two],["2,5 Alt",m.odds.under],["2,5 Üst",m.odds.over]].forEach(([label,value])=>line(col1,label,value||"Oran yok"));
  
- heading(col2,"Maçın açılmış diğer marketleri");
- const loadingDetail=document.createElement("div");loadingDetail.className="drawer-muted";loadingDetail.style.cssText="font-size:10px;margin:5px 0 10px";loadingDetail.textContent="Maçkolik oran marketleri yükleniyor…";col2.append(loadingDetail);
+ heading(col2,"İddaa.com bültenindeki diğer marketler");
+ const loadingDetail=document.createElement("div");loadingDetail.className="drawer-muted";loadingDetail.style.cssText="font-size:10px;margin:5px 0 10px";loadingDetail.textContent="İddaa.com oran marketleri yükleniyor…";col2.append(loadingDetail);
  heading(col3,"Marj arındırılmış piyasa dağılımı");
  const probs=probabilityRows([m.odds.one,m.odds.draw,m.odds.two],["MS 1","MS X","MS 2"]);
  probs.forEach(p=>{line(col3,p.label,p.value===null?"Veri yok":"%"+p.value.toFixed(1));if(p.value!==null){const bar=document.createElement("div");bar.className="drawer-bar";const fill=document.createElement("span");fill.style.width=p.value+"%";bar.append(fill);col3.append(bar)}});
@@ -586,7 +605,7 @@ function saveCouponImage(){
  const round=(x,y,w,h,r,color)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fillStyle=color;ctx.fill()};
  ctx.fillStyle="#0B0E14";ctx.fillRect(0,0,width,height);
  round(24,24,width-48,height-48,22,"#151A23");
- ctx.fillStyle="#007FFF";ctx.fillRect(54,55,8,54);
+ ctx.fillStyle="#059669";ctx.fillRect(54,55,8,54);
  ctx.fillStyle="#F8FAFC";ctx.font="800 34px Poppins,Arial";ctx.fillText("EXOR",82,82);
  ctx.fillStyle="#8A94A6";ctx.font="600 17px Poppins,Arial";ctx.fillText("KUPON ÖZETİ",82,111);
  ctx.textAlign="right";ctx.fillStyle="#8A94A6";ctx.font="500 16px Poppins,Arial";ctx.fillText(new Date().toLocaleString("tr-TR"),width-58,83);ctx.textAlign="left";
@@ -599,8 +618,8 @@ function saveCouponImage(){
   let match=item.match;const matchMaxWidth=Math.max(120,width-430);if(ctx.measureText(match).width>matchMaxWidth){while(match.length>5&&ctx.measureText(match+"…").width>matchMaxWidth)match=match.slice(0,-1);match+="…"}
   ctx.fillText(match,78,y+31);
   ctx.fillStyle="#8A94A6";ctx.font="500 14px Poppins,Arial";ctx.fillText(item.league+"  ·  "+item.market+"  ·  "+item.selection,78,y+59);
-  round(width-190,y+23,106,42,9,"#102B45");
-  ctx.fillStyle="#007FFF";ctx.font="800 20px Poppins,Arial";ctx.textAlign="center";ctx.fillText(item.odds.toFixed(2),width-137,y+51);ctx.textAlign="left";
+  round(width-190,y+23,106,42,9,"#064E3B");
+  ctx.fillStyle="#059669";ctx.font="800 20px Poppins,Arial";ctx.textAlign="center";ctx.fillText(item.odds.toFixed(2),width-137,y+51);ctx.textAlign="left";
   y+=rowH;
  });
  const summaryY=top+slip.length*rowH+8;

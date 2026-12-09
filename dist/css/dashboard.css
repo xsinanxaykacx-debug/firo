@@ -67,7 +67,7 @@
 .stat-chip.chip-yesil {
     background: rgba(5, 150, 105, 0.16);
     border-color: rgba(5, 150, 105, 0.55);
-    color: #0066CC;
+    color: #047857;
   }
 }
 
@@ -155,11 +155,11 @@
 }
 
 @layer r193 {
-.bar-fill.is-high { background:#007FFF; }
+.bar-fill.is-high { background:#059669; }
 }
 
 @layer r194 {
-.bar-fill.is-mid { background:#2563EB; }
+.bar-fill.is-mid { background:#10B981; }
 }
 
 @layer r195 {
@@ -292,16 +292,16 @@
     position:absolute;
     inset:0 auto 0 0;
     width:4px;
-    background:var(--overview-accent,#4389df);
+    background:var(--overview-accent,#059669);
   }
 }
 
 @layer r384 {
-#genelBakis .overview-card:nth-child(1) { --overview-accent:#4389df; }
+#genelBakis .overview-card:nth-child(1) { --overview-accent:#059669; }
 }
 
 @layer r385 {
-#genelBakis .overview-card:nth-child(2) { --overview-accent:#4BA5FF; }
+#genelBakis .overview-card:nth-child(2) { --overview-accent:#10B981; }
 }
 
 @layer r386 {
@@ -365,8 +365,8 @@
     height:7px;
     flex:0 0 7px;
     border-radius:50%;
-    background:#4389df;
-    box-shadow:0 0 0 4px rgba(67,137,223,.13);
+    background:#059669;
+    box-shadow:0 0 0 4px rgba(5,150,105,.13);
   }
 }
 
@@ -394,12 +394,12 @@
 @layer r397 {
 #genelBakis .bar-fill {
     border-radius:99px;
-    background:linear-gradient(90deg,#367bd4,#58a6f5);
+    background:linear-gradient(90deg,#059669,#34D399);
   }
 }
 
 @layer r398 {
-#genelBakis #ovSonucDagilim .bar-row:nth-child(1) .bar-fill { background:linear-gradient(90deg,#2875d2,#55a5fa); }
+#genelBakis #ovSonucDagilim .bar-row:nth-child(1) .bar-fill { background:linear-gradient(90deg,#047857,#34D399); }
 }
 
 @layer r399 {
@@ -411,11 +411,11 @@
 }
 
 @layer r401 {
-#genelBakis #ovGolDagilim .bar-fill, #genelBakis #ovKGBilgi .bar-fill { background:linear-gradient(90deg,#2996FF,#66BFFF); }
+#genelBakis #ovGolDagilim .bar-fill, #genelBakis #ovKGBilgi .bar-fill { background:linear-gradient(90deg,#34D399,#6EE7B7); }
 }
 
 @layer r402 {
-#genelBakis #ovIYDagilim .bar-fill { background:linear-gradient(90deg,#397fd4,#69b0f4); }
+#genelBakis #ovIYDagilim .bar-fill { background:linear-gradient(90deg,#059669,#34D399); }
 }
 
 @layer r403 {
@@ -470,7 +470,7 @@
 
 @layer r412 {
 #genelBakis .score-matrix td.matrix-hot {
-    background:linear-gradient(135deg,rgba(37,99,235,.18),rgba(16,185,129,.18));
+    background:linear-gradient(135deg,rgba(16,185,129,.18),rgba(16,185,129,.18));
     border-color:var(--primary);
   }
 }
@@ -576,8 +576,8 @@
     width:6px;
     height:6px;
     border-radius:50%;
-    background:#5599e8;
-    box-shadow:0 0 0 4px rgba(85,153,232,.13);
+    background:#10B981;
+    box-shadow:0 0 0 4px rgba(5,150,105,.13);
   }
 }
 
@@ -602,7 +602,7 @@
 #istatistikler .stat-chip.clickable:hover {
     transform:translateY(-1px);
     border-color:var(--primary);
-    box-shadow:0 4px 12px rgba(59,130,246,.12);
+    box-shadow:0 4px 12px rgba(16,185,129,.12);
   }
 }
 
@@ -626,11 +626,11 @@
 }
 
 @layer r439 {
-#istatistikler .stat-chip.chip-mavi { background:rgba(69,139,220,.13); border-color:rgba(69,139,220,.38); color:#6ba5e8; }
+#istatistikler .stat-chip.chip-mavi { background:rgba(16,185,129,.13); border-color:rgba(16,185,129,.38); color:#34D399; }
 }
 
 @layer r440 {
-#istatistikler .stat-chip.chip-yesil { background:rgba(42,170,119,.13); border-color:rgba(42,170,119,.38); color:#66BFFF; }
+#istatistikler .stat-chip.chip-yesil { background:rgba(42,170,119,.13); border-color:rgba(42,170,119,.38); color:#6EE7B7; }
 }
 
 @media (max-width:650px) {

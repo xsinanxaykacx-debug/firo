@@ -1,4 +1,4 @@
-﻿@layer r0 {
+@layer r0 {
 .backtest-card { min-width: 0; }
 .backtest-summary { margin: 10px 0; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .backtest-table-wrap { max-height: 430px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
@@ -27,7 +27,7 @@
 .forward-field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted,#8b93a1)}
 .forward-field select,.forward-field input{width:100%;min-width:0;min-height:36px;padding:7px 9px;border:1px solid var(--border,#d5d9e0);border-radius:8px;background:var(--surface,#fff);color:var(--text,#20242b);font:inherit}
 .forward-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
-.forward-actions progress{width:min(260px,45vw);height:10px;accent-color:var(--accent,#2878d0)}
+.forward-actions progress{width:min(260px,45vw);height:10px;accent-color:var(--accent,#059669)}
 .forward-status{font-size:12px;color:var(--muted,#8b93a1)}
 .forward-summary{font-weight:650;margin:14px 0 10px}
 .forward-metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}

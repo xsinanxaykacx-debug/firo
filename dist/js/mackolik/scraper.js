@@ -1,5 +1,6 @@
 import { showProgress, updateProgress, hideProgress } from "../ui/progress.js";
 import { h } from "../core/dom.js";
+import { fetchBulletin } from "../iddaa/provider.js";
 
 const PROXY = "/proxy?url=";
 
@@ -171,189 +172,57 @@ export function durumMesajiGoster(metin, sinif = "status-msg") {
 }
 
 export async function referansCek() {
-  const durum = document.getElementById("durum");
-  durumMesajiGoster("Çekiliyor...");
-  
-  const selectedChecks = Array.from(document.querySelectorAll('.market-fetch-check:checked'));
-  const selectedMarkets = selectedChecks.map(cb => cb.dataset.marketId);
-  const selectedMarketLabels = selectedChecks.map(cb => cb.dataset.marketLabel).filter(Boolean);
-  const checkAll = selectedChecks.length === 0;
-  window.EXOR_MACKOLIK_DYNAMIC_ODDS = {};
-  // Önceki maçtan kalan, seçilmeyen kategori oranları analize karışmasın.
-  window.ORAN_CEKIM_MARKETLERI.forEach(market => {
-    const alan = document.getElementById("ref" + market.id.replace("chk_", ""));
-    if (alan) alan.value = "";
-  });
-
-  showProgress("Maçkolik oranları çekiliyor...", 100);
   try {
-    const link = document.getElementById("url").value.trim();
-    const m = link.match(/[?&]id=(\d+)/) || link.match(/^(\d+)$/);
-    if (!m) throw new Error("Geçerli bir Mackolik maç URL’si veya sayısal maç ID’si girin.");
-    const macId = m[1];
-    const target = `https://arsiv.mackolik.com/Match/Default.aspx?id=${encodeURIComponent(macId)}`;
-    await updateProgress(15, 100, "Maç sayfası indiriliyor...");
-    const res = await fetch(PROXY + encodeURIComponent(target));
-    if (!res.ok) throw new Error("Proxy hatası: " + res.status);
-    const html = await res.text();
-    await updateProgress(45, 100, "Oranlar ayrıştırılıyor...");
-    const doc = new DOMParser().parseFromString(html, "text/html");
+    const link = document.getElementById("url")?.value.trim() || "";
+    const idMatch = link.match(/[?&](?:id|eventId|matchId)=(\d+)/i)
+      || link.match(/\/(?:event|match)\/(\d+)/i)
+      || link.match(/^(\d+)$/)
+      || link.match(/(\d{6,})/);
+    if (!idMatch) throw new Error("İddaa maç ID'si veya URL içinde sayısal maç ID'si bulunamadı. Aktif maçları Bülten sekmesinden de seçebilirsin.");
 
-    const takimlar = takimIsimleriniAyikla(doc, html);
-    const evInput = document.getElementById("refEvSahibi");
-    const depInput = document.getElementById("refDeplasman");
-    if (evInput) evInput.value = takimlar.ev;
-    if (depInput) depInput.value = takimlar.dep;
+    const matchId = idMatch[1];
+    durumMesajiGoster("İddaa bülteninde maç aranıyor...", "status-msg");
+    showProgress("İddaa.com bülteni kontrol ediliyor...", 100);
+    const matches = await fetchBulletin();
+    const match = matches.find(item => String(item.id) === String(matchId));
+    if (!match) throw new Error("Bu maç ID'si güncel İddaa bülteninde bulunamadı. Maç başlamış/eski olabilir; Bülten sekmesinden aktif maç seç.");
 
-    const ozet = referansMacOzetiAyikla(doc, html, takimlar);
-    referansOzetGoster(ozet);
+    const selectedChecks = Array.from(document.querySelectorAll(".market-fetch-check:checked"));
+    const selectedMarkets = selectedChecks.map(cb => cb.dataset.marketId);
+    const checkAll = selectedChecks.length === 0;
+    const inputKeys = [
+      "MS1","MSX","MS2","IY1","IYX","IY2","KGVar","KGYok",
+      "A05Alt","A05Ust","A15Alt","A15Ust","A25Alt","A25Ust","A35Alt","A35Ust",
+      "A45Alt","A45Ust","A55Alt","A55Ust","IY05Alt","IY05Ust","IY15Alt","IY15Ust",
+      "TGA01","TGA23","TGA45","TGA6",
+      "IYMS11","IYMS1X","IYMS12","IYMSX1","IYMSXX","IYMSX2","IYMS21","IYMS2X","IYMS22"
+    ];
 
-    const markets = {
-      "Maç Sonucu": {},
-      "Karşılıklı Gol": {},
-      "0,5 Alt/Üst": {},
-      "1,5 Alt/Üst": {},
-      "2,5 Alt/Üst": {},
-      "3,5 Alt/Üst": {},
-      "4,5 Alt/Üst": {},
-      "5,5 Alt/Üst": {},
-      "1. Yarı Sonucu": {},
-      "1. Yarı 0,5 Alt/Üst": {},
-      "1. Yarı 1,5 Alt/Üst": {},
-      "Toplam Gol Aralığı": {},
-      "İlk Yarı/Maç Sonucu": {},
-      "Maç Sonucu ve (2,5) Alt/Üst": {},
-      "Maç Sonucu ve (1,5) Alt/Üst": {}
-    };
-
-    doc.querySelectorAll("div.md").forEach(blok => {
-      const titleEl = blok.querySelector(".detail-title");
-      if (!titleEl) return;
-      let market = "";
-      for (const n of titleEl.childNodes) if (n.nodeType === 3) market += n.textContent;
-      market = market.replace(/\s+/g, " ").trim();
-      if (!markets.hasOwnProperty(market)) return;
-
-      const tablo = blok.querySelector("table#tblOdds");
-      if (tablo) {
-        tablo.querySelectorAll("td").forEach(td => {
-          const secEl = td.querySelector(".market"); if (!secEl) return;
-          const sec = secEl.textContent.trim();
-          let oran = "";
-          for (const d of td.querySelectorAll("div")) {
-            if (d.classList.contains("market")) continue;
-            const t = d.textContent.trim();
-            if (/^\d+[.,]\d+$/.test(t)) { oran = t; break; }
-          }
-          if(oran) markets[market][sec] = oran;
-        });      }
-      blok.querySelectorAll(".sgoutcome-name").forEach(isimEl => {
-        const sec = isimEl.textContent.trim();
-        const wrap = isimEl.parentElement;
-        const valEl = wrap?.querySelector(".sgoutcome-value a") || wrap?.querySelector(".sgoutcome-value");
-        if (!valEl) return;
-        const oran = valEl.textContent.trim();
-        if (/^\d+[.,]\d+$/.test(oran)) markets[market][sec] = oran;
-      });
-    });
-
-    // CSV arşivindeki bütün futbol market başlıklarını Maçkolik pazar adı + seçenek adıyla eşleştir.
-    const normMarketText = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/[^a-z0-9]+/g, " ").trim();
-    const dynamicOdds = {};
-    doc.querySelectorAll("div.md").forEach(blok => {
-      const titleEl = blok.querySelector(".detail-title");
-      if (!titleEl) return;
-      let marketTitle = "";
-      for (const node of titleEl.childNodes) if (node.nodeType === 3) marketTitle += node.textContent;
-      marketTitle = marketTitle.replace(/\\s+/g, " ").trim();
-      if (!marketTitle) return;
-      const outcomes = [];
-      const table = blok.querySelector("table#tblOdds");
-      if (table) table.querySelectorAll("td").forEach(td => {
-        const name = td.querySelector(".market")?.textContent.trim();
-        let odd = "";
-        for (const node of td.querySelectorAll("div")) {
-          if (node.classList.contains("market")) continue;
-          const value = node.textContent.trim();
-          if (/^\\d+[.,]\\d+$/.test(value)) { odd = value; break; }
-        }
-        if (name && odd) outcomes.push([name, odd]);
-      });
-      blok.querySelectorAll(".sgoutcome-name").forEach(nameEl => {
-        const name = nameEl.textContent.trim();
-        const valueEl = nameEl.parentElement?.querySelector(".sgoutcome-value a") || nameEl.parentElement?.querySelector(".sgoutcome-value");
-        const odd = valueEl?.textContent.trim() || "";
-        if (name && /^\\d+[.,]\\d+$/.test(odd)) outcomes.push([name, odd]);
-      });
-      outcomes.forEach(([outcome, odd]) => {
-        const normalized = normMarketText(marketTitle + " | " + outcome);
-        const csvHeader = window.FUTBOL_CSV_BASLIKLARI.find(header => normMarketText(header) === normalized);
-        if (!csvHeader || (!checkAll && !selectedMarketLabels.includes(csvHeader))) return;
-        dynamicOdds[csvHeader] = odd;
-      });
-    });
-    window.EXOR_MACKOLIK_DYNAMIC_ODDS = dynamicOdds;
-    await updateProgress(80, 100, "Oran alanları eşleştiriliyor...");
-    const dynamicMarketCount = Object.keys(dynamicOdds).length;
-    const cekilenOranlar = Object.values(markets).reduce((n, market) => n + Object.keys(market).length, 0) + dynamicMarketCount;
-    const cekilenPazarlar = Object.values(markets).filter(market => Object.keys(market).length > 0).length + dynamicMarketCount;
-    const fill = (id, val) => {
-      if (checkAll || selectedMarkets.includes(id)) {
-        const alan = document.getElementById("ref" + id);
-        if (alan) alan.value = val || "";
-      }
-    };
-
-    fill("MS1", markets["Maç Sonucu"]["1"]);
-    fill("MSX", markets["Maç Sonucu"]["X"]);
-    fill("MS2", markets["Maç Sonucu"]["2"]);
-    
-    fill("KGVar", markets["Karşılıklı Gol"]["Var"]);
-    fill("KGYok", markets["Karşılıklı Gol"]["Yok"]);
-
-    fill("A05Alt", markets["0,5 Alt/Üst"]["Alt"]);
-    fill("A05Ust", markets["0,5 Alt/Üst"]["Üst"]);
-    fill("A15Alt", markets["1,5 Alt/Üst"]["Alt"]);
-    fill("A15Ust", markets["1,5 Alt/Üst"]["Üst"]);
-    
-    fill("A25Alt", markets["2,5 Alt/Üst"]["Alt"]);
-    fill("A25Ust", markets["2,5 Alt/Üst"]["Üst"]);
-
-    fill("A35Alt", markets["3,5 Alt/Üst"]["Alt"]);
-    fill("A35Ust", markets["3,5 Alt/Üst"]["Üst"]);
-    fill("A45Alt", markets["4,5 Alt/Üst"]["Alt"]);
-    fill("A45Ust", markets["4,5 Alt/Üst"]["Üst"]);
-    fill("A55Alt", markets["5,5 Alt/Üst"]["Alt"]);
-    fill("A55Ust", markets["5,5 Alt/Üst"]["Üst"]);
-
-    fill("IY1", markets["1. Yarı Sonucu"]["1"]);
-    fill("IYX", markets["1. Yarı Sonucu"]["X"]);
-    fill("IY2", markets["1. Yarı Sonucu"]["2"]);
-
-    fill("IY05Alt", markets["1. Yarı 0,5 Alt/Üst"]["Alt"]);
-    fill("IY05Ust", markets["1. Yarı 0,5 Alt/Üst"]["Üst"]);
-
-    fill("IY15Alt", markets["1. Yarı 1,5 Alt/Üst"]["Alt"]);
-    fill("IY15Ust", markets["1. Yarı 1,5 Alt/Üst"]["Üst"]);
-
-    fill("TGA01", markets["Toplam Gol Aralığı"]["0-1 Gol"]);
-    fill("TGA23", markets["Toplam Gol Aralığı"]["2-3 Gol"]);
-    fill("TGA45", markets["Toplam Gol Aralığı"]["4-5 Gol"]);
-    fill("TGA6", markets["Toplam Gol Aralığı"]["6+ Gol"]);
-
-    for (const kod of ["1/1","1/X","1/2","X/1","X/X","X/2","2/1","2/X","2/2"]) {
-      fill("IYMS" + kod.replace("/", ""), markets["İlk Yarı/Maç Sonucu"][kod]);
-    }
-    for (const sec of ["1 ve Alt","X ve Alt","2 ve Alt","1 ve Üst","X ve Üst","2 ve Üst"]) {
-      const keySuffix = sec.replace(/\s+ve\s+/g, "").replace("Üst", "Ust").replace("Alt", "Alt");
-      fill("MS25_" + keySuffix, markets["Maç Sonucu ve (2,5) Alt/Üst"][sec]);
-      fill("MS15_" + keySuffix, markets["Maç Sonucu ve (1,5) Alt/Üst"][sec]);
+    window.EXOR_MACKOLIK_DYNAMIC_ODDS = {};
+    window.EXOR_IDDAA_DYNAMIC_ODDS = Array.isArray(match.markets) ? match.markets : [];
+    for (const key of inputKeys) {
+      const input = document.getElementById("ref" + key);
+      if (!input) continue;
+      input.value = "";
+      if (checkAll || selectedMarkets.includes(key)) input.value = match.odds?.[key] || "";
     }
 
-    durumMesajiGoster(cekilenOranlar > 0 ? cekilenPazarlar + " pazar / " + cekilenOranlar + " oran bulundu." : "Sayfa açıldı ancak okunabilir oran bulunamadı; Mackolik sayfa yapısı değişmiş olabilir.", cekilenOranlar > 0 ? "status-msg status-ok" : "status-msg status-warn");
-    await updateProgress(100, 100, "Oranlar alındı");
-  } catch (e) {
-    durumMesajiGoster("Hata: " + e.message, "status-msg status-err");
+    const home = document.getElementById("refEvSahibi");
+    const away = document.getElementById("refDeplasman");
+    if (home) home.value = match.home;
+    if (away) away.value = match.away;
+
+    const available = inputKeys.filter(key => {
+      const input = document.getElementById("ref" + key);
+      return input && input.value && Number(input.value.replace(",", ".")) > 1;
+    }).length;
+    durumMesajiGoster(available
+      ? "İddaa.com bülteninden " + available + " oran aktarıldı."
+      : "Maç bulundu ancak seçili marketlerde okunabilir oran yok.",
+      available ? "status-msg status-ok" : "status-msg status-warn");
+    await updateProgress(100, 100, "İddaa oranları alındı");
+  } catch (error) {
+    durumMesajiGoster("İddaa.com: " + error.message, "status-msg status-err");
   } finally {
     hideProgress();
   }

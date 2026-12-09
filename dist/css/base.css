@@ -296,15 +296,15 @@ td.oran {
 
 @layer r103 {
 .oran-mavi {
-    background: rgba(37, 99, 235, 0.16) !important;
-    color: #1d4ed8 !important;
+    background: rgba(5, 150, 105, 0.16) !important;
+    color: #047857 !important;
   }
 }
 
 @layer r104 {
 .oran-yesil {
     background: rgba(5, 150, 105, 0.16) !important;
-    color: #0066CC !important;
+    color: #047857 !important;
   }
 }
 
@@ -546,7 +546,7 @@ body { background:var(--bg); color:var(--text); }
 }
 
 @layer r491 {
-.brand-mark { background:linear-gradient(135deg,#007FFF 0%,#007FFF 100%); color:#FFFFFF; }
+.brand-mark { background:linear-gradient(135deg,#059669 0%,#059669 100%); color:#FFFFFF; }
 }
 
 @layer r492 {

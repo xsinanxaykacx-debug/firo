@@ -1,4 +1,5 @@
 import { showProgress, updateProgress, hideProgress, showSkeleton, hideSkeleton } from "../ui/progress.js";
+import { fetchBulletin } from "../iddaa/provider.js";
 import { referansCek, durumMesajiGoster, mackolikProxyJson, mackolikTarihFormatla, mackolikSayi } from "./scraper.js";
 import { applyBulkRefCheckSnapshot } from "../filters/bulk-selection.js";
 
@@ -126,7 +127,7 @@ export function mackolikTopluXlsxIndir() {
     ["Tercih sırası","Her maçta 5/5, 4/5, 3/5 gibi her eşleşme grubu ayrı analiz edilir; her grubun bütün marketlerinden en güçlü 5 tercih gösterilir."],
     ["Oran eşleşmesi","Seçili referans oranlarından kaçının geçmiş maçta eşleştiğini gösterir. Her eşleşme grubunun örneklemi ayrıdır."],
     ["Tarihsel gerçekleşme","Geçmiş eşleşmelerde tercih edilen sonucun görülme yüzdesidir; gelecek maç için garanti veya kesin olasılık değildir."],
-    ["Güncel oran","Maçkolik maç detay sayfasından okunabilen seçili market oranıdır. Sayfada bulunamazsa boş bırakılır."],
+    ["Güncel oran","İddaa.com bülteninden okunan seçili market oranıdır. Sağlanmayan market boş bırakılır."],
     ["Örneklem değerlendirmesi","1–29: Yetersiz veri; 30–99: Düşük güven; 100–299: Orta güven; 300–999: İyi örneklem; 1.000+: Güçlü örneklem. Bu sınıflar karar desteğidir, güven garantisi değildir."],
     ["Eşleşme türü","Tam: oran birebir eşleşti. Yakın: birebir eşleşme bulunmayınca yakın oran aralığı kullanıldı."],
     ["Güven aralığı","%95 Wilson güven aralığı, geçmiş örneklem yüzdesinin istatistiksel belirsizliğini gösterir. Tek başına gelecekteki başarı olasılığı değildir."],
@@ -309,7 +310,7 @@ export function mackolikBulteniniGoster() {
 
   const total = MACKOLIK_BULTEN_MACLARI.length.toLocaleString("tr-TR");
   const shown = visible.length.toLocaleString("tr-TR");
-  status.textContent = "Maçkolik bülteni alındı · " + total + " futbol maçı · Gösterilen " + shown;
+  status.textContent = "İddaa.com bülteni alındı · " + total + " futbol maçı · Gösterilen " + shown;
 }
 
 export async function mackolikBulteniniCek() {
@@ -318,7 +319,7 @@ export async function mackolikBulteniniCek() {
   const list = document.getElementById("bulletinList");
   const dateInput = document.getElementById("bulletinDate");
   if (button) button.disabled = true;
-  if (status) status.textContent = "Maçkolik bülteni alınıyor...";
+  if (status) status.textContent = "İddaa.com bülteni alınıyor...";
   if (list) { list.style.display = "grid"; list.replaceChildren(); }
   if (!dateInput || !list) { if (status) status.textContent = "Bülten alanları bulunamadı."; if (button) button.disabled = false; return; }
   MACKOLIK_SECILI_MACLAR.clear();
@@ -326,44 +327,27 @@ export async function mackolikBulteniniCek() {
   const bulkPanel = document.getElementById("bulkRecommendations");
   if (bulkToolbar) bulkToolbar.style.display = "none";
   if (bulkPanel) { bulkPanel.style.display = "none"; bulkPanel.replaceChildren(); }
-
   try {
     if (!dateInput.value) {
       const now = new Date();
       dateInput.value = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
     }
-    const dateText = mackolikTarihFormatla(dateInput.value);
-    const url = "https://vd.mackolik.com/livedata?date=" + encodeURIComponent(dateText);
-    const payload = await mackolikProxyJson(url);
-    const unique = new Map();
-
-    for (const row of payload.m) {
-      const match = mackolikSatirMaciniHazirla(row);
-      if (!match || match.finished) continue;
-      unique.set(match.id, match);
-    }
-
-    setMackolikBultenMaclari([...unique.values()].sort((a, b) => {
-      const leagueOrder = a.league.localeCompare(b.league, "tr");      if (leagueOrder) return leagueOrder;
-      return (a.time || "99:99").localeCompare(b.time || "99:99", "tr");
-    }));
-
+    const matches = await fetchBulletin();
+    const unique = new Map(matches.map(match => [String(match.id), match]));
+    setMackolikBultenMaclari([...unique.values()]);
     mackolikBultenFiltreleriniKur();
     mackolikBulteniniGoster();
-    if (!MACKOLIK_BULTEN_MACLARI.length) return;
-
-
+    if (status) status.textContent = "İddaa.com bülteni alındı · " + unique.size.toLocaleString("tr-TR") + " futbol maçı";
   } catch (error) {
     const empty = document.createElement("div");
     empty.className = "bulletin-empty";
-    empty.textContent = "Bülten alınamadı: " + error.message;
+    empty.textContent = "İddaa.com bülteni alınamadı: " + error.message;
     list.replaceChildren(empty);
-    if (status) status.textContent = "Bağlantı hatası";
+    if (status) status.textContent = "İddaa bağlantı hatası";
   } finally {
-    button.disabled = false;
+    if (button) button.disabled = false;
   }
 }
-
 export function mackolikBultenSecimDegistir(match, checkbox) {
   const id = String(match.id);
   if (checkbox.checked && !MACKOLIK_SECILI_MACLAR.has(id) && MACKOLIK_SECILI_MACLAR.size >= 25) {
@@ -662,12 +646,9 @@ export async function mackolikSecilenleriTopluAnalizEt() {
 
 export async function mackolikBultenMaciniSec(match, button, options = {}) {
   const status = document.getElementById("bulletinStatus");
-  const durum = document.getElementById("durum");
   if (button) button.disabled = true;
-  if (status) status.textContent = match.home + " - " + match.away + " Maçkolik detayları alınıyor...";
-
+  if (status) status.textContent = match.home + " - " + match.away + " İddaa.com oranları aktarılıyor...";
   try {
-    // Keep manual market selection; saved presets require an explicit user action.
     const refCheckboxes = Array.from(document.querySelectorAll(".ref-check"));
     if (window.FIRO_TOPLU_ANALIZ_AKTIF && Array.isArray(window.FIRO_TOPLU_REF_CHECK_IDS)) {
       applyBulkRefCheckSnapshot(refCheckboxes, window.FIRO_TOPLU_REF_CHECK_IDS);
@@ -677,50 +658,36 @@ export async function mackolikBultenMaciniSec(match, button, options = {}) {
     document.querySelectorAll('[id^="ref"]').forEach(input => {
       if (input && "value" in input && input.id !== "refEvSahibi" && input.id !== "refDeplasman") input.value = "";
     });
-
     document.getElementById("refEvSahibi").value = match.home;
     document.getElementById("refDeplasman").value = match.away;
-    document.getElementById("url").value = "https://arsiv.mackolik.com/Match/Default.aspx?id=" + encodeURIComponent(match.id);
-
-    // Maçkolik arşiv maç sayfasından tüm yayınlanan marketleri oku.
-    await referansCek();
-
-    // Arşiv detay sayfası bazı fikstürlerde oran döndürmezse, livedata'daki
-    // mevcut MS 1-X-2 ve 2,5 Alt/Üst değerlerini yedek olarak kullan.
-    const fallback = {
-      MS1: "MS1", MSX: "MSX", MS2: "MS2",
-      A25Alt: "A25Alt", A25Ust: "A25Ust"
-    };
-    if(window.FIRO_TOPLU_ANALIZ_AKTIF) {
-      const checked=Array.from(document.querySelectorAll(".ref-check:checked")).map(box=>box.id.replace(/^chk_/,""));
-      window.FIRO_TOPLU_FILTR_KEYS=null;
+    document.getElementById("url").value = "https://www.iddaa.com/program";
+    const inputKeys = [
+      "MS1","MSX","MS2","IY1","IYX","IY2","KGVar","KGYok",
+      "A05Alt","A05Ust","A15Alt","A15Ust","A25Alt","A25Ust","A35Alt","A35Ust","A45Alt","A45Ust","A55Alt","A55Ust",
+      "IY05Alt","IY05Ust","IY15Alt","IY15Ust","TGA01","TGA23","TGA45","TGA6"
+    ];
+    const odds = match.odds && typeof match.odds === "object" ? match.odds : {};
+    for (const key of inputKeys) {
+      const input = document.getElementById("ref" + key);
+      if (!input) continue;
+      const allowed = allowAllMarkets || selectedMarketKeys.has(key);
+      if (allowed && odds[key]) input.value = String(odds[key]);
     }
-    for (const [key, inputId] of Object.entries(fallback)) {
-      const check = document.getElementById("chk_" + inputId);
-      const input = document.getElementById("ref" + inputId);
-      const allowedBySelection = allowAllMarkets || selectedMarketKeys.has(inputId);
-      // Yedek oranlar da yalnızca seçili marketlere yazılır; seçim yoksa tüm marketler açıktır.
-      const fallbackOdds = match.odds && typeof match.odds === "object" ? match.odds : {};
-      if (input && allowedBySelection && !input.value && fallbackOdds[key]) input.value = fallbackOdds[key];
-      // Toplu analizde mevcut seçimleri değiştirme; bu oranlar sadece öneri havuzuna eklenir.
-      
-    }
-
+    if (window.FIRO_TOPLU_ANALIZ_AKTIF) window.FIRO_TOPLU_FILTR_KEYS = null;
+    const available = inputKeys.filter(key => {
+      const input = document.getElementById("ref" + key);
+      return input && input.value && Number(input.value.replace(",", ".")) > 1;
+    }).length;
+    if (!available) throw new Error("İddaa.com bülteninde bu maç için seçili market oranı bulunamadı.");
     document.getElementById("refEvSahibi").value = match.home;
     document.getElementById("refDeplasman").value = match.away;
-
-    const available = Array.from(document.querySelectorAll('[id^="ref"]'))
-      .filter(el => el.id !== "refEvSahibi" && el.id !== "refDeplasman" && el.value && Number(el.value.replace(",", ".")) > 1).length;
-
-    if (!available) throw new Error("Maçkolik maç sayfasında bu maç için okunabilir oran bulunamadı.");
-
-    durumMesajiGoster("Maçkolik bülteninden " + available + " oran aktarıldı. Tarihsel analiz başlatılıyor...", "status-msg status-ok");
-    if (status) status.textContent = "Oranlar aktarıldı · " + available + " oran · " + match.league;
+    durumMesajiGoster("İddaa.com bülteninden " + available + " oran aktarıldı. Tarihsel analiz başlatılıyor...", "status-msg status-ok");
+    if (status) status.textContent = "İddaa oranları aktarıldı · " + available + " oran · " + match.league;
     if (!options.silent) document.getElementById("refEvSahibi").scrollIntoView({ behavior: "smooth", block: "center" });
     await eslestir(match);
   } catch (error) {
     if (status) status.textContent = "Maç seçimi tamamlanamadı";
-    durumMesajiGoster("Maçkolik maç oranları alınamadı: " + error.message, "status-msg status-err");
+    durumMesajiGoster("İddaa.com maç oranları aktarılamadı: " + error.message, "status-msg status-err");
   } finally {
     if (button) button.disabled = false;
   }
