@@ -19,6 +19,7 @@ import * as uiCards from "./ui/render-cards.js";
 import * as uiTable from "./ui/render-table.js";
 import * as uiDashboard from "./ui/render-dashboard.js";
 import * as uiHistory from "./ui/render-history.js";
+import { enableSwipe } from "./ui/swipe.js";
 import * as uiTheme from "./ui/theme.js";
 import { eslestir } from "./analysis/eslestir.js?v=20261209-2";
 import { initForwardValidationPanel } from "./analysis/forward-validation-ui.js?v=20261209-7";
@@ -140,6 +141,7 @@ window.firoMarketTone = uiCards.firoMarketTone;
 window.firoProbabilityTone = uiCards.firoProbabilityTone;
 window.cizSayfa = uiTable.cizSayfa;
 window.sayfaDegistir = uiTable.sayfaDegistir;
+window.enableSwipe = enableSwipe;
 window.sutunSirala = uiTable.sutunSirala;
 window.kartFiltrele = uiTable.kartFiltrele;
 window.kartFiltreSifirla = uiTable.kartFiltreSifirla;
@@ -181,5 +183,11 @@ uiTheme.temaUygula(initialThemePreference === "dark");
 // Faz 7: e?le?tirme mod?l? i?in klasik onclick k?pr?s?.
 window.eslestir = eslestir;
 
+const resultTableSwipeTarget = document.querySelector("#sonucTablosu")?.closest(".table-wrap");
+if (resultTableSwipeTarget) enableSwipe(
+  resultTableSwipeTarget,
+  () => { const total = Math.ceil((window.GORUNEN_ESLESENLER?.length || 0) / (window.SAYFA_BASI || 25)) || 1; if (window.GUNCEL_SAYFA < total) uiTable.sayfaDegistir(1); },
+  () => { if (window.GUNCEL_SAYFA > 1) uiTable.sayfaDegistir(-1); }
+);
 initForwardValidationPanel(document.getElementById("ovForwardTest"));
 initArchiveTools();
