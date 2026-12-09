@@ -347,11 +347,16 @@ function parseIddaaEvent(e,leagueMap){
  const time=[String(d.getHours()).padStart(2,"0"),String(d.getMinutes()).padStart(2,"0")].join(":");
  const odds={one:"",draw:"",two:"",under:"",over:""};
  for(const market of (Array.isArray(e.m)?e.m:[])){
-  const t=Number(market.t),st=Number(market.st),line=String(market.sov||"").replace(/\.0$/,"");
-  for(const o of (Array.isArray(market.o)?market.o:[])){
+  const outcomes=Array.isArray(market.o)?market.o:[];
+  const line=String(market.sov??"").replace(/\.0$/,"");
+  const names=new Set(outcomes.map(o=>String(o.n||"").trim()));
+  const isMatchResult=names.has("1")&&names.has("2")&&(names.has("0")||names.has("X"));
+  const isGoals25=line==="2.5"&&names.has("Alt")&&(names.has("\u00dcst")||names.has("Ust"));
+  for(const o of outcomes){
    const v=num(o.odd);if(!v)continue;
-   if(t===1&&st===1){if(o.n==="1")odds.one=v;else if(o.n==="0")odds.draw=v;else if(o.n==="2")odds.two=v}
-   if(t===2&&st===101&&line==="2.5"){if(o.n==="Alt")odds.under=v;else if(o.n==="Üst")odds.over=v}
+   const name=String(o.n||"").trim();
+   if(isMatchResult){if(name==="1")odds.one=v;else if(name==="0"||name==="X")odds.draw=v;else if(name==="2")odds.two=v}
+   if(isGoals25){if(name==="Alt")odds.under=v;else if(name==="\u00dcst"||name==="Ust")odds.over=v}
   }
  }
  const competition=leagueMap.get(Number(e.ci))||{};
@@ -369,14 +374,15 @@ async function iddaaJson(path){
   const selectedDate=$("matchDate").value||todayLocal();$("matchDate").value=selectedDate;
   const [prematchPayload,livePayload,competitions]=await Promise.all([
    iddaaJson("/sportsbook/events?st=1&type=0&version=0"),
-   iddaaJson("/sportsbook/events?st=1&type=1&version=0"),
+   import("./js/iddaa/provider.js").then(provider=>provider.fetchLiveBulletin()),
    iddaaJson("/sportsbook/competitions")
   ]);
   const leagueMap=new Map((Array.isArray(competitions)?competitions:[]).map(c=>[Number(c.i),{name:String(c.n||c.sn||"Diğer Lig"),country:iddaaCountryName(c.cid)}]));
-  const events=[...(Array.isArray(prematchPayload?.events)?prematchPayload.events:[]),...(Array.isArray(livePayload?.events)?livePayload.events.filter(e=>Number(e.s)===1):[])];
+  const liveEvents=Array.isArray(livePayload)?livePayload:(Array.isArray(livePayload?.events)?livePayload.events:[]);
+  const events=[...(Array.isArray(prematchPayload?.events)?prematchPayload.events:[]),...liveEvents.filter(e=>Number(e.s)===1&&Number(e.sid)===1)];
   const unique=new Map();
   for(const event of events){
-   const m=parseIddaaEvent(event,leagueMap);if(!m||normalizeMatchDate(m.date)!==selectedDate)continue;
+   const m=parseIddaaEvent(event,leagueMap);if(!m||(!m.live&&normalizeMatchDate(m.date)!==selectedDate))continue;
    const previous=unique.get(m.id);if(!previous||m.live)unique.set(m.id,m);
   }
   matches=[...unique.values()];

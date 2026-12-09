@@ -109,6 +109,10 @@ function dateFilterText(value) {
   return match ? match[3] + "/" + match[2] + "/" + match[1] : text;
 }
 
+export async function fetchLiveBulletin() {
+  return request("/sportsbook/live-events-for-widget");
+}
+
 export async function fetchBulletin({ date } = {}) {
   const [leagueMap, prematchPayload, livePayload] = await Promise.all([
     competitions(),
