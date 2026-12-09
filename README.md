@@ -1,6 +1,7 @@
 # EXOR
 
 [![Test](https://github.com/xsinanxaykacx-debug/firo/actions/workflows/test.yml/badge.svg)](https://github.com/xsinanxaykacx-debug/firo/actions/workflows/test.yml)
+![Coverage](https://img.shields.io/badge/coverage-67.84%25-green)
 
 EXOR, futbol maçlarının geçmiş oran ve sonuç arşiviyle karşılaştırılmasını sağlayan yerel çalışan bir analiz uygulamasıdır. Kullanıcı tek maç için oranları elle girebilir veya güncel bültenden maç seçebilir; uygulama arşivde birebir ve toleranslı eşleşmeleri bulur, gerçekleşme dağılımlarını ve performans ölçümlerini gösterir.
 
