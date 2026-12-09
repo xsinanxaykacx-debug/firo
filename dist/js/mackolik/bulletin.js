@@ -32,6 +32,10 @@ export function mackolikTopluOranOku(market, choice) {
     "5,5 Alt / Üst": { "Alt":"A55Alt", "Üst":"A55Ust" },
     "İY 0,5 Alt / Üst": { "Alt":"IY05Alt", "Üst":"IY05Ust" },
     "İY 1,5 Alt / Üst": { "Alt":"IY15Alt", "Üst":"IY15Ust" },
+    "TG01 · 0-1 Gol": { "0-1 Gol":"TGA01" },
+    "TG23 · 2-3 Gol": { "2-3 Gol":"TGA23" },
+    "TG45 · 4-5 Gol": { "4-5 Gol":"TGA45" },
+    "TG6+ · 6+ Gol": { "6+ Gol":"TGA6" },
     "Toplam Gol Aralığı": { "0-1 Gol":"TGA01", "2-3 Gol":"TGA23", "4-5 Gol":"TGA45", "6+ Gol":"TGA6" }
   };
   let inputKey = keyMap[market]?.[secim] || "";
@@ -257,12 +261,13 @@ export function mackolikBulteniniGoster() {
       teams.textContent = match.home + " - " + match.away;
       teams.title = teams.textContent;
 
-      const hasOdds = [match.odds.MS1, match.odds.MSX, match.odds.MS2].some(Boolean);
+      const matchOdds = match.odds && typeof match.odds === "object" ? match.odds : {};
+      const hasOdds = [matchOdds.MS1, matchOdds.MSX, matchOdds.MS2].some(Boolean);
       let odds;
       if (hasOdds) {
         odds = document.createElement("div");
         odds.className = "bulletin-odds";
-        for (const value of [match.odds.MS1, match.odds.MSX, match.odds.MS2]) {
+        for (const value of [matchOdds.MS1, matchOdds.MSX, matchOdds.MS2]) {
           const item = document.createElement("div");
           item.className = "bulletin-odd";
           const itemValue = document.createElement("strong");
@@ -455,16 +460,17 @@ export async function mackolikSecilenleriTopluAnalizEt() {
           };
         };
         const valid=item=>Number.isFinite(Number(item.percent))&&Number.isFinite(Number(item.count))&&Number(item.count)>0;
+        const hasCurrentOdds=item=>Number.isFinite(Number(item.currentOdds))&&Number(item.currentOdds)>1;
         return {
           matchedCount:cohort.matchedCount,selectedCount:cohort.selectedCount,matchCount:cohort.matchCount,
           subset:Array.isArray(cohort.subset)?cohort.subset.slice():[],
           scope:cohort.scope||"market",marketId:cohort.marketId||"",marketTitle:cohort.marketTitle||"",marketChoice:cohort.marketChoice||"",
           jointEligible:cohort.jointEligible!==false,
           validCount:Number(cohort.validCount)||0,jointHits:Number(cohort.jointHits)||0,jointPercent:Number(cohort.jointPercent)||0,
-          recommendations:(Array.isArray(cohort.recommendations)?cohort.recommendations:[]).map(convert).filter(valid),
-          allRecommendations:(Array.isArray(cohort.allRecommendations)?cohort.allRecommendations:[]).map(convert).filter(valid)
+          recommendations:(Array.isArray(cohort.recommendations)?cohort.recommendations:[]).map(convert).filter(item=>valid(item)&&hasCurrentOdds(item)),
+          allRecommendations:(Array.isArray(cohort.allRecommendations)?cohort.allRecommendations:[]).map(convert).filter(item=>valid(item)&&hasCurrentOdds(item))
         };
-      });
+      }).filter(cohort=>cohort.recommendations.length>0);
       const recommendations=cohorts.flatMap(cohort=>cohort.recommendations);
       const allRecommendations=cohorts.flatMap(cohort=>cohort.allRecommendations);
       if(!recommendations.length) {
@@ -667,7 +673,8 @@ export async function mackolikBultenMaciniSec(match, button, options = {}) {
       const input = document.getElementById("ref" + inputId);
       const allowedBySelection = allowAllMarkets || selectedMarketKeys.has(inputId);
       // Yedek oranlar da yalnızca seçili marketlere yazılır; seçim yoksa tüm marketler açıktır.
-      if (input && allowedBySelection && !input.value && match.odds[key]) input.value = match.odds[key];
+      const fallbackOdds = match.odds && typeof match.odds === "object" ? match.odds : {};
+      if (input && allowedBySelection && !input.value && fallbackOdds[key]) input.value = fallbackOdds[key];
       // Toplu analizde mevcut seçimleri değiştirme; bu oranlar sadece öneri havuzuna eklenir.
       
     }

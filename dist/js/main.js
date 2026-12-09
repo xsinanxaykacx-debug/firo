@@ -14,6 +14,11 @@ import * as analysisGroups from "./analysis/groups.js";
 import * as analysisMatcher from "./analysis/matcher.js";
 import * as analysisStepped from "./analysis/stepped.js";
 import * as analysisRecommendations from "./analysis/recommendations.js";
+import * as uiCards from "./ui/render-cards.js";
+import * as uiTable from "./ui/render-table.js";
+import * as uiDashboard from "./ui/render-dashboard.js";
+import * as uiHistory from "./ui/render-history.js";
+import * as uiTheme from "./ui/theme.js";
 
 window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, scraper, bulletin, analysisGroups, analysisMatcher, analysisStepped, analysisRecommendations };
 
@@ -120,3 +125,45 @@ window.kesisim = analysisStepped.kesisim;
 window.kademeliMacKimligi = analysisStepped.kademeliMacKimligi;
 window.normMacKey = analysisStepped.normMacKey;
 window.taraMarketKombinasyonlari = analysisStepped.taraMarketKombinasyonlari;
+
+// Faz 6: UI render mod?lleri ve klasik inline onclick uyumluluk k?pr?leri.
+window.EXOR = { ...(window.EXOR || {}), uiCards, uiTable, uiDashboard, uiHistory, uiTheme };
+window.kartlariGoster = uiCards.kartlariGoster;
+window.firoMarketTone = uiCards.firoMarketTone;
+window.firoProbabilityTone = uiCards.firoProbabilityTone;
+window.cizSayfa = uiTable.cizSayfa;
+window.sayfaDegistir = uiTable.sayfaDegistir;
+window.sutunSirala = uiTable.sutunSirala;
+window.kartFiltrele = uiTable.kartFiltrele;
+window.kartFiltreSifirla = uiTable.kartFiltreSifirla;
+window.satirKartFiltreyeUygunMu = uiTable.satirKartFiltreyeUygunMu;
+window.istatistikKutulariniRenklendir = uiTable.istatistikKutulariniRenklendir;
+window.oranRenkSinifiBul = uiTable.oranRenkSinifiBul;
+window.temizle = uiTable.temizle;
+window.eslesenMaclariTemizle = uiTable.eslesenMaclariTemizle;
+window.indirCSV = uiTable.indirCSV;
+window.analizPaneliniGuncelle = uiDashboard.analizPaneliniGuncelle;
+window.hesaplaIstatistik = uiDashboard.hesaplaIstatistik;
+window.analizOzetiniTemizle = uiDashboard.analizOzetiniTemizle;
+window.exorPerformansRaporunuGuncelle = uiDashboard.exorPerformansRaporunuGuncelle;
+window.oranFrekansiniGoster = uiDashboard.oranFrekansiniGoster;
+window.drawBars = uiDashboard.drawBars;
+window.veriKapsaminiGoster = uiDashboard.veriKapsaminiGoster;
+window.exorAnalizGecmisiniOku = uiHistory.exorAnalizGecmisiniOku;
+window.exorAnalizGecmisiniDiskeYaz = uiHistory.exorAnalizGecmisiniDiskeYaz;
+window.exorAnalizGecmisiSil = uiHistory.exorAnalizGecmisiSil;
+window.exorAnalizDurumunuTopla = uiHistory.exorAnalizDurumunuTopla;
+window.exorAnalizGecmisiniDiskeYaz = uiHistory.exorAnalizGecmisiniDiskeYaz;
+window.exorAnalizGecmisiniCiz = uiHistory.exorAnalizGecmisiniCiz;
+window.exorAnalizTopluGecmisineEkle = uiHistory.exorAnalizTopluGecmisineEkle;
+window.exorAnalizGecmisineEkle = uiHistory.exorAnalizGecmisineEkle;
+window.exorAnalizGecmisiniTekrarla = uiHistory.exorAnalizGecmisiniTekrarla;
+window.exorAnalizGecmisiSil = uiHistory.exorAnalizGecmisiSil;
+window.exorAnalizGecmisiniTemizle = uiHistory.exorAnalizGecmisiniTemizle;
+window.exorAnalizDurumunuTopla = uiHistory.exorAnalizDurumunuTopla;
+Object.defineProperties(window,{EXOR_ANALIZ_GECMISI_KEY:{configurable:true,value:uiHistory.EXOR_ANALIZ_GECMISI_KEY},EXOR_ANALIZ_GECMISI_CACHE:{configurable:true,get:()=>uiHistory.EXOR_ANALIZ_GECMISI_CACHE,set:value=>{uiHistory.EXOR_ANALIZ_GECMISI_CACHE=value;}}});
+window.temaDegistir = uiTheme.temaDegistir;
+window.temaUygula = uiTheme.temaUygula;
+let initialThemePreference="light";
+try { initialThemePreference=localStorage.getItem("exor-theme") || localStorage.getItem("oranEsle?tiriciTema") || "light"; } catch (_) {}
+uiTheme.temaUygula(initialThemePreference === "dark");
