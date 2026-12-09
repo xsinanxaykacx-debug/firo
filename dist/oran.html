@@ -20,7 +20,6 @@
 <link rel="stylesheet" href="css/dark.css">
 <link rel="stylesheet" href="css/accessibility.css">
 <link rel="stylesheet" href="css/mobile.css">
-<link rel="stylesheet" href="css/presets.css">
 <link rel="stylesheet" href="css/compare.css">
 <style id="main-nav-scroll-fix">
   /* Keep the six-link page navigation visible while the document scrolls. */
@@ -90,24 +89,7 @@
     <div class="card-head">
       <h2 class="card-title">Filtreler · Arşiv Marketleri</h2>
     </div>
-
-    <div id="presetBar" class="preset-bar" aria-label="Hızlı filtre presetleri">
-  <div class="preset-buttons">
-    <button type="button" class="preset-pill" data-preset="weekend" aria-pressed="false">Hafta sonu</button>
-    <button type="button" class="preset-pill" data-preset="today" aria-pressed="false">Bugün</button>
-    <button type="button" class="preset-pill" data-preset="live" aria-pressed="false">Canlı maçlar</button>
-    <button type="button" class="preset-pill" data-preset="last7" aria-pressed="false">Son 7 gün</button>
-    <button type="button" class="preset-pill" data-preset="highOdds" aria-pressed="false">Yüksek oranlı</button>
-  </div>
-  <div class="preset-custom-tools">
-    <input type="text" id="presetCustomName" maxlength="48" placeholder="Özel preset adı" aria-label="Özel preset adı">
-    <button type="button" class="btn-primary btn-sm" id="presetSaveCustom">Preset Kaydet</button>
-    <select id="presetCustomSelect" aria-label="Özel preset seç"><option value="">Özel preset seç</option></select>
-    <button type="button" class="btn-secondary btn-sm" id="presetApplyCustom">Uygula</button>
-  </div>
-  <span id="presetStatus" class="preset-status" aria-live="polite">Hazır filtrelerden birini seç veya kendi presetini kaydet.</span>
-</div>
-<div class="filter-bulk-tools" role="group" aria-label="Market tikleri toplu işlemleri">
+    <div class="filter-bulk-tools" role="group" aria-label="Market tikleri toplu işlemleri">
       <button type="button" class="btn-primary btn-sm" onclick="tumMarketTikleriniSec()">Hepsini Seç</button>
       <button type="button" class="btn-secondary btn-sm" onclick="tumMarketTikleriniTemizle()">Hepsini Temizle</button>
       <button type="button" class="btn-secondary btn-sm" onclick="isaretliMarketleriTemizle()">İşaretlileri Temizle</button>
