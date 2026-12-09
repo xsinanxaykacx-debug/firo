@@ -9,7 +9,6 @@ import { buildIndexes, queryCandidates } from "./data/indexes.js";
 import * as archive from "./data/archive.js?v=20261209-5";
 import * as filterMatrix from "./filters/matrix.js";
 import * as filterSaved from "./filters/saved.js";
-import * as filterPresets from "./filters/presets.js";
 import * as scraper from "./mackolik/scraper.js";
 import * as bulletin from "./mackolik/bulletin.js";
 import * as analysisGroups from "./analysis/groups.js";
@@ -27,7 +26,7 @@ import { eslestir } from "./analysis/eslestir.js?v=20261209-2";
 import { initForwardValidationPanel } from "./analysis/forward-validation-ui.js?v=20261209-7";
 import { initArchiveTools } from "./data/archive-import.js?v=20261209-5";
 
-window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, filterPresets, scraper, bulletin, analysisGroups, analysisCompare, analysisMatcher, analysisStepped, analysisRecommendations };
+window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, scraper, bulletin, analysisGroups, analysisCompare, analysisMatcher, analysisStepped, analysisRecommendations };
 
 // Inline onclick ve klasik script uyumluluğu: Faz 6'ya kadar korunacak.
 window.parseCSV = csvParser.parseCSV;
@@ -60,11 +59,6 @@ window.kayitliFiltreyiBul = filterSaved.kayitliFiltreyiBul;
 window.kayitliFiltreDurumunuTopla = filterSaved.kayitliFiltreDurumunuTopla;
 window.kayitliFiltreListesiniGuncelle = filterSaved.kayitliFiltreListesiniGuncelle;
 window.kayitliFiltreKaydet = filterSaved.kayitliFiltreKaydet;
-window.PRESETS = filterPresets.PRESETS;
-window.applyPreset = filterPresets.applyPreset;
-window.saveCustomPreset = filterPresets.saveCustomPreset;
-window.applyCustomPreset = filterPresets.applyCustomPreset;
-window.initPresetBar = filterPresets.initPresetBar;
 window.kayitliFiltreUygula = filterSaved.kayitliFiltreUygula;
 window.kayitliFiltreSil = filterSaved.kayitliFiltreSil;
 Object.defineProperty(window, "AKTIF_KAYITLI_FILTR", { configurable: true, get: () => filterSaved.AKTIF_KAYITLI_FILTR, set: value => filterSaved.setAktifKayitliFiltre(value) });
@@ -200,4 +194,3 @@ if (resultTableSwipeTarget) enableSwipe(
 );
 initForwardValidationPanel(document.getElementById("ovForwardTest"));
 initArchiveTools();
-filterPresets.initPresetBar();
