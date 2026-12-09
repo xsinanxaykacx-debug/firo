@@ -2641,7 +2641,9 @@ const kademeliLimitAsildi=false;
     }
     if (!window.FIRO_TOPLU_ANALIZ_AKTIF) exorAnalizGecmisineEkle();
   } catch(e){
-    durumMesajiGoster("Hata: " + e.message, "status-msg status-err");
+    console.error("[FIRO eslestir]", e);
+    const errorFrame=String(e.stack||"").split("\n").slice(1,2).join("").trim();
+    durumMesajiGoster("Hata: " + e.message + (errorFrame ? " | " + errorFrame : ""), "status-msg status-err");
   }
 }
 
