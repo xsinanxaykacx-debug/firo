@@ -418,9 +418,18 @@ export function mackolikTopluAnalizTemizle() {
   if (status) status.textContent = "Toplu analiz sonu\u00e7lar\u0131 ve ma\u00e7 se\u00e7imleri temizlendi.";
 }
 
+export function formatMackolikTopluSure(startedAt, endedAt = performance.now()) {
+  const elapsedMs = Math.max(0, Number(endedAt) - Number(startedAt));
+  const totalSeconds = elapsedMs / 1000;
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = (totalSeconds % 60).toFixed(1).replace(".", ",").padStart(4, "0");
+  return minutes + " dk " + seconds + " sn";
+}
+
 export async function mackolikSecilenleriTopluAnalizEt() {
   const secilenler=MACKOLIK_BULTEN_MACLARI.filter(match=>MACKOLIK_SECILI_MACLAR.has(String(match.id)));
   if(!secilenler.length)return;
+  const analysisStartedAt = performance.now();
   const runButton=document.getElementById("bulkAnalyzeBtn");
   const status=document.getElementById("bulkStatus");
   const output=document.getElementById("bulkRecommendations");
@@ -595,7 +604,8 @@ export async function mackolikSecilenleriTopluAnalizEt() {
     output.appendChild(list);
     const completed=results.filter(group=>!group.failed).length;
     const summary=document.createElement("div");summary.className="recommendation-subtitle";summary.style.marginTop="12px";
-    summary.textContent=secilenler.length+" maç analiz edildi · "+completed+" maçta eşleşme grubu bulundu · "+totalCohorts+" ayrı eşleşme grubu · "+totalPicks+" tercih gösterildi. Her grubun örneklemi bağımsızdır.";
+    const durationText = formatMackolikTopluSure(analysisStartedAt);
+    summary.textContent=secilenler.length+" ma\u00e7 analiz edildi \u00b7 "+completed+" ma\u00e7ta e\u015fle\u015fme grubu bulundu \u00b7 "+totalCohorts+" ayr\u0131 e\u015fle\u015fme grubu \u00b7 "+totalPicks+" tercih g\u00f6sterildi \u00b7 S\u00fcre: "+durationText+". Her grubun \u00f6rneklemi ba\u011f\u0131ms\u0131zd\u0131r.";
     output.appendChild(summary);
 
     const recommendationPanel=document.getElementById("matchRecommendations");
@@ -626,10 +636,10 @@ export async function mackolikSecilenleriTopluAnalizEt() {
         recommendationPanel.appendChild(recList);
       }
     }
-    if(status)status.textContent="Toplu analiz tamamlandı · "+completed+"/"+secilenler.length+" maçta eşleşme grubu bulundu · "+totalCohorts+" eşleşme kartı · "+totalPicks+" tercih gösterildi.";
+    if(status)status.textContent="Toplu analiz tamamland\u0131 \u00b7 "+completed+"/"+secilenler.length+" ma\u00e7ta e\u015fle\u015fme grubu bulundu \u00b7 "+totalCohorts+" e\u015fle\u015fme kart\u0131 \u00b7 "+totalPicks+" tercih g\u00f6sterildi \u00b7 S\u00fcre: "+durationText;
     exorAnalizTopluGecmisineEkle(secilenler,{completed,cohorts:totalCohorts,picks:totalPicks},globalTopFive);
   } catch(error) {
-    if(status)status.textContent="Toplu analiz durdu: "+error.message;
+    if(status)status.textContent="Toplu analiz durdu: "+error.message+" \u00b7 Ge\u00e7en s\u00fcre: "+formatMackolikTopluSure(analysisStartedAt);
   } finally {
     window.FIRO_TOPLU_ANALIZ_AKTIF=false;
     window.FIRO_TOPLU_FILTR_KEYS=null;
