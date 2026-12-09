@@ -19,6 +19,7 @@ import * as uiTable from "./ui/render-table.js";
 import * as uiDashboard from "./ui/render-dashboard.js";
 import * as uiHistory from "./ui/render-history.js";
 import * as uiTheme from "./ui/theme.js";
+import { eslestir } from "./analysis/eslestir.js";
 
 window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, scraper, bulletin, analysisGroups, analysisMatcher, analysisStepped, analysisRecommendations };
 
@@ -167,3 +168,6 @@ window.temaUygula = uiTheme.temaUygula;
 let initialThemePreference="light";
 try { initialThemePreference=localStorage.getItem("exor-theme") || localStorage.getItem("oranEsle?tiriciTema") || "light"; } catch (_) {}
 uiTheme.temaUygula(initialThemePreference === "dark");
+
+// Faz 7: e?le?tirme mod?l? i?in klasik onclick k?pr?s?.
+window.eslestir = eslestir;
