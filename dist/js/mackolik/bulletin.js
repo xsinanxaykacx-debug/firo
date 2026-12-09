@@ -257,12 +257,13 @@ export function mackolikBulteniniGoster() {
       teams.textContent = match.home + " - " + match.away;
       teams.title = teams.textContent;
 
-      const hasOdds = [match.odds.MS1, match.odds.MSX, match.odds.MS2].some(Boolean);
+      const matchOdds = match.odds && typeof match.odds === "object" ? match.odds : {};
+      const hasOdds = [matchOdds.MS1, matchOdds.MSX, matchOdds.MS2].some(Boolean);
       let odds;
       if (hasOdds) {
         odds = document.createElement("div");
         odds.className = "bulletin-odds";
-        for (const value of [match.odds.MS1, match.odds.MSX, match.odds.MS2]) {
+        for (const value of [matchOdds.MS1, matchOdds.MSX, matchOdds.MS2]) {
           const item = document.createElement("div");
           item.className = "bulletin-odd";
           const itemValue = document.createElement("strong");
@@ -667,7 +668,8 @@ export async function mackolikBultenMaciniSec(match, button, options = {}) {
       const input = document.getElementById("ref" + inputId);
       const allowedBySelection = allowAllMarkets || selectedMarketKeys.has(inputId);
       // Yedek oranlar da yalnızca seçili marketlere yazılır; seçim yoksa tüm marketler açıktır.
-      if (input && allowedBySelection && !input.value && match.odds[key]) input.value = match.odds[key];
+      const fallbackOdds = match.odds && typeof match.odds === "object" ? match.odds : {};
+      if (input && allowedBySelection && !input.value && fallbackOdds[key]) input.value = fallbackOdds[key];
       // Toplu analizde mevcut seçimleri değiştirme; bu oranlar sadece öneri havuzuna eklenir.
       
     }
