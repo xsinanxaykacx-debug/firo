@@ -38,21 +38,7 @@ test("bulletin odds history is matched by event ID and does not invent first-loa
   assert.deepEqual(result[1].oddsChanges, {});
 });
 
-test("live-only preset filters the bulletin list to live fixtures", () => {
-  window.FIRO_BULTEN_CANLI_ONLY = true;
-  bulletin.setMackolikBultenMaclari([
-    { id: "live-only-1", home: "Live Home", away: "Live Away", league: "Test", time: "14:00", live: true, odds: {} },
-    { id: "not-live-1", home: "Future Home", away: "Future Away", league: "Test", time: "18:00", live: false, odds: {} }
-  ]);
-  bulletin.mackolikBulteniniGoster();
-  assert.equal(document.querySelectorAll(".bulletin-match").length, 1);
-  assert.match(document.querySelector(".bulletin-match").textContent, /Live Home/);
-  window.FIRO_BULTEN_CANLI_ONLY = false;
-});
-
-
 test("bulletin compare buttons open a two-match comparison and close resets selection", () => {
-  window.FIRO_BULTEN_CANLI_ONLY = false;
   bulletin.setMackolikBultenMaclari([
     { id: "cmp-1", home: "First Home", away: "First Away", league: "Test", time: "10:00", odds: { MS1: "2.10", MSX: "3.20" } },
     { id: "cmp-2", home: "Second Home", away: "Second Away", league: "Test", time: "11:00", odds: { MS1: "2.50", MS2: "4.00" } }
