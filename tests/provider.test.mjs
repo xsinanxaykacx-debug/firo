@@ -46,9 +46,12 @@ test("normalizeMarkets bütün desteklenen market tiplerini ve geçersiz oranlar
   {t:2,st:88,o:[{n:"1",odd:2},{n:"0",odd:2.8},{n:"2",odd:3.5}]},
   {t:2,st:90,o:[{n:"1 / 1",odd:5.5}]},
   {t:2,st:4,o:[{n:"0-1 gol",odd:3.2},{n:"2-3 gol",odd:2.1},{n:"4-5 gol",odd:4.2},{n:"6+ gol",odd:8}]},
-  {t:1,st:1,o:[{n:"1",odd:1},{n:"2",odd:10000},{n:"0",odd:"bad"}]}
+  {t:1,st:1,o:[{n:"1",odd:1},{n:"2",odd:10000},{n:"0",odd:"bad"}]},
+  {t:4,st:4,o:[{n:"1",odd:2.05},{n:"0",odd:3.15},{n:"2",odd:4.25}]},
+  {t:4,st:14,sov:"2.5",o:[{n:"Alt",odd:1.82},{n:"Üst",odd:2.02}]},
+  {t:4,st:131,o:[{n:"Var",odd:1.75},{n:"Yok",odd:2.15}]}
  ];
  globalThis.fetch=async url=>({ok:true,json:async()=>({isSuccess:true,data:{event:{sid:1,i:88,hn:"A",an:"B",ci:10,d:stamp,s:0,m:markets}}})});
  provider.clearCache();const result=await provider.fetchEvent(88);
- assert.deepEqual(result.odds,{MS1:"1.85",MSX:"3.20",MS2:"4.10",A25Alt:"1.75",A25Ust:"1.95",IY05Alt:"1.45",IY05Ust:"2.50",KGVar:"1.80",KGYok:"2.10",IY1:"2.00",IYX:"2.80",IY2:"3.50",IYMS11:"5.50",TGA01:"3.20",TGA23:"2.10",TGA45:"4.20",TGA6:"8.00"});
+ assert.deepEqual(result.odds,{MS1:"2.05",MSX:"3.15",MS2:"4.25",A25Alt:"1.82",A25Ust:"2.02",IY05Alt:"1.45",IY05Ust:"2.50",KGVar:"1.75",KGYok:"2.15",IY1:"2.00",IYX:"2.80",IY2:"3.50",IYMS11:"5.50",TGA01:"3.20",TGA23:"2.10",TGA45:"4.20",TGA6:"8.00"});
 });
