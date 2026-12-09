@@ -366,12 +366,12 @@
   #bulten .action-bar .single-analysis-actions { flex-wrap: wrap; }
 }
 
-/* Keep the primary navigation visible while scrolling. */
+/* Navigation follows normal document flow and scrolls away with the page. */
 .main-nav {
-  position: sticky !important;
-  top: 8px;
-  z-index: 100;
-  isolation: isolate;
+  position: static !important;
+  top: auto;
+  z-index: auto;
+  isolation: auto;
 }
 
 
