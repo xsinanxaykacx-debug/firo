@@ -26,6 +26,7 @@ async function arsivTablosunuYukle(){
     arsivDurumunuGeriYukle();
     arsivDurumunuKaydet();
     await csvYukle();
+    if(typeof window.exorArsivDenetiminiGuncelle==="function") window.exorArsivDenetiminiGuncelle();
     arsivFiltreSatiriniKur();
     arsivFiltreleVeCiz();
   }catch(e){

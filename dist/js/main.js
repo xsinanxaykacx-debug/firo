@@ -6,7 +6,7 @@ import * as storage from "./core/storage.js";
 import * as csvParser from "./data/csv-parser.js";
 import * as csvLoader from "./data/csv-loader.js";
 import { buildIndexes, queryCandidates } from "./data/indexes.js";
-import * as archive from "./data/archive.js";
+import * as archive from "./data/archive.js?v=20261209-5";
 import * as filterMatrix from "./filters/matrix.js";
 import * as filterSaved from "./filters/saved.js";
 import * as scraper from "./mackolik/scraper.js";
@@ -21,6 +21,8 @@ import * as uiDashboard from "./ui/render-dashboard.js";
 import * as uiHistory from "./ui/render-history.js";
 import * as uiTheme from "./ui/theme.js";
 import { eslestir } from "./analysis/eslestir.js?v=20261209-2";
+import { initForwardValidationPanel } from "./analysis/forward-validation-ui.js?v=20261209-7";
+import { initArchiveTools } from "./data/archive-import.js?v=20261209-5";
 
 window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, scraper, bulletin, analysisGroups, analysisMatcher, analysisStepped, analysisRecommendations };
 
@@ -177,3 +179,6 @@ uiTheme.temaUygula(initialThemePreference === "dark");
 
 // Faz 7: e?le?tirme mod?l? i?in klasik onclick k?pr?s?.
 window.eslestir = eslestir;
+
+initForwardValidationPanel(document.getElementById("ovForwardTest"));
+initArchiveTools();

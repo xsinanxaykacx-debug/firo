@@ -13,9 +13,9 @@
 <link rel="stylesheet" href="css/progress.css">
 <link rel="stylesheet" href="css/dashboard.css">
 <link rel="stylesheet" href="css/charts.css">
-<link rel="stylesheet" href="css/backtest.css">
+<link rel="stylesheet" href="css/backtest.css?v=20261209-4">
 <link rel="stylesheet" href="css/market-cards.css">
-<link rel="stylesheet" href="css/archive.css">
+<link rel="stylesheet" href="css/archive.css?v=20261209-4">
 <link rel="stylesheet" href="css/bulletin.css">
 <link rel="stylesheet" href="css/dark.css">
 <link rel="stylesheet" href="css/accessibility.css">
@@ -62,10 +62,14 @@
         <button type="button" class="btn-primary btn-sm" id="arsivYukleBtn" onclick="arsivTablosunuYukle()">Arşivi Aç</button>
         <button type="button" class="btn-secondary btn-sm" onclick="arsivFiltreleriniTemizle()">Filtreleri Temizle</button>
         <button type="button" class="btn-secondary btn-sm" onclick="arsivCSVIndir()">Filtrelenenleri Excel'e Aktar</button>
+        <button type="button" class="btn-secondary btn-sm" id="archiveImportButton">CSV ile Arşivi Genişlet</button>
+        <button type="button" class="btn-secondary btn-sm" id="archiveExportButton">Birleşik Arşivi İndir</button>
+        <input type="file" id="archiveCsvInput" accept=".csv,text/csv" hidden>
       </div>
     </div>
     <div class="archive-summary" id="arsivBilgi">Arşiv henüz yüklenmedi. “Arşivi Aç” düğmesine bas.</div>
-    <div class="archive-table-wrap" id="arsivTabloAlani">
+    <div id="archiveAudit" class="archive-audit"></div>
+<div class="archive-table-wrap" id="arsivTabloAlani">
       <div class="analysis-empty">Tarihsel arşiv tablosunu görüntülemek için arşivi aç.</div>
     </div>
     <div class="archive-pagination" id="arsivSayfalama" hidden>
@@ -211,6 +215,7 @@
         <button type="button" class="btn-secondary" onclick="temizle()">Tümünü Temizle</button>
       </div>
       <button type="button" class="btn-success" onclick="indirCSV()">CSV İndir</button>
+
     </div>
   </section>
 
@@ -242,6 +247,11 @@
     <section id="exorAnalysisHistory" class="exor-history" aria-label="Analiz geçmişi"><div class="exor-history-head"><div class="exor-history-title">Analiz Geçmişi</div><button type="button" class="btn-secondary btn-sm" onclick="exorAnalizGecmisiniTemizle()">Geçmişi Temizle</button></div><div id="exorAnalysisHistoryList" class="exor-history-list"><div class="analysis-empty">Henüz kaydedilmiş analiz yok. Başarılı analizler burada otomatik saklanır.</div></div></section>
     <section id="commonMarketMatches" class="recommendation-panel" style="display:none;" aria-live="polite"></section>
     <div id="marketAnalysisCards" class="market-analysis-grid" style="display:none;"></div>
+    <div class="analysis-detail-card forward-validation-card" style="margin-top:14px">
+  <h3>İleriye Dönük Oran Benzerliği Testi</h3>
+  <div class="analysis-detail-note">Her test maçının oranları yalnızca daha önce oynanmış maçlarla karşılaştırılır. Test maçının kendisi ve aynı takvim günündeki maçlar eğitim havuzuna alınmaz.</div>
+  <div id="ovForwardTest"></div>
+</div>
 
     <div class="stats-wrap" id="istatistikler">
       <div class="stats-row-group">
@@ -404,6 +414,7 @@
       <div class="analysis-detail-note">Mevcut analiz örneklemindeki tarihsel oranlar üzerinden tüm market seçimleri ayrı ayrı simüle edilir. Sabit bahis 1 birimdir.</div>
       <div id="ovBacktest"><div class="analysis-empty">Backtest için analiz çalıştırılması bekleniyor.</div></div>
     </div>
+
     <div class="analysis-detail-card" style="margin-top:14px">
       <h3>Aylık Performans Trendi</h3>
       <div class="analysis-detail-note">Tarih alanı bulunan eşleşmiş maçlar ay bazında gruplanır. Sonuç yüzdeleri yalnızca geçerli skorlar üzerinden hesaplanır.</div>
@@ -495,6 +506,6 @@ const CSV_URL = "birlesik.csv";
 
 
 </script>
-  <script type="module" src="js/main.js?v=20261209-2"></script>
+  <script type="module" src="js/main.js?v=20261209-7"></script>
 </body>
 </html>

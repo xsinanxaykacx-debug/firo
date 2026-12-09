@@ -72,3 +72,15 @@
 @layer r505 {
 #arsivTablosu .archive-table-wrap { border-color:var(--border); }
 }
+
+.archive-audit{margin:12px 0 16px}
+.archive-audit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+.archive-audit-card{display:flex;flex-direction:column;gap:5px;padding:10px;border:1px solid var(--border,#d5d9e0);border-radius:9px;background:var(--surface,#fff)}
+.archive-audit-label{font-size:10px;color:var(--muted,#8b93a1)}
+.archive-audit-value{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
+.archive-audit-heading{margin:14px 0 8px;font-size:13px}
+.archive-year-list{display:flex;flex-direction:column;gap:6px}
+.archive-year-row{display:grid;grid-template-columns:52px minmax(80px,1fr) 75px;align-items:center;gap:9px;font-size:11px;font-variant-numeric:tabular-nums}
+.archive-year-track{height:8px;border-radius:99px;background:var(--border,#e4e7ec);overflow:hidden}
+.archive-year-track span{display:block;height:100%;border-radius:inherit;background:var(--accent,#2878d0)}
+@media(max-width:600px){.archive-actions{display:flex;flex-wrap:wrap;gap:7px}.archive-actions button{flex:1 1 42%}}

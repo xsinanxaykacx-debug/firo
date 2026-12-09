@@ -241,34 +241,33 @@ const indexCriteria = {};
       quality.appendChild(qIntro);
       const qGrid=document.createElement("div");
       qGrid.style.display="grid";
-      qGrid.style.gridTemplateColumns="repeat(auto-fit,minmax(220px,1fr))";
-      qGrid.style.gap="8px";
+      qGrid.style.gridTemplateColumns="repeat(auto-fit,minmax(300px,1fr))";
+      qGrid.style.gap="5px";
       const sampleLevel=n=>n<10?"Çok sınırlı":n<50?"Sınırlı":n<200?"Orta":"Geniş";
       for(const market of marketSonuclari){
         const validRows=market.rows.filter(row=>Boolean(market.getOutcome(row)));
         const missingScore=Math.max(0,market.matched-validRows.length);
         const matchedOdds=market.diagnostics.filter(d=>d.rangeCount>0).length;
-        const exactOdds=market.diagnostics.filter(d=>d.exact>0).length;
         const item=document.createElement("div");
-        item.style.cssText="padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);min-width:0";
-        const name=document.createElement("div");
-        name.style.cssText="font-size:12px;margin-bottom:6px;color:var(--text)";
+        item.style.cssText="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:6px 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);min-width:0";
+        const name=document.createElement("strong");
+        name.style.cssText="font-size:11px;color:var(--text);font-weight:600";
         name.textContent=market.title;
-        const details=document.createElement("div");
-        details.style.cssText="font-size:11px;line-height:1.7;color:var(--muted)";
-        details.textContent=
-          "Eşleşme: "+market.matched.toLocaleString("tr-TR")+" maç · "+
-          (market.type==="Tam"?"Birebir":"Yuvarlanan ±0,05")+
-          " · Oran kapsamı: "+matchedOdds+"/"+market.aktifKeys.length+
-          " (birebir bulunan oran: "+exactOdds+") · Skorlu örneklem: "+
-          validRows.length.toLocaleString("tr-TR")+" · Skor eksik: "+
-          missingScore.toLocaleString("tr-TR")+" · Örneklem: "+sampleLevel(validRows.length);
-        item.append(name,details);
+        const details=document.createElement("span");
+        details.style.cssText="font-size:10px;line-height:1.4;color:var(--muted)";
+        details.textContent=market.matched.toLocaleString("tr-TR")+" maç · "+
+          (market.type==="Tam"?"Birebir":"±0,05 tolerans")+
+          " · Oran "+matchedOdds+"/"+market.aktifKeys.length+
+          " · Skorlu "+validRows.length.toLocaleString("tr-TR")+
+          (missingScore?" · Skor eksik "+missingScore.toLocaleString("tr-TR"):"");
+        const level=document.createElement("span");
+        level.style.cssText="font-size:10px;padding:2px 6px;border-radius:10px;background:var(--surface);color:var(--muted);white-space:nowrap";
+        level.textContent="Örneklem: "+sampleLevel(validRows.length);
+        item.append(name,details,level);
         if(sampleLevel(validRows.length)==="Geniş"&&market.type!=="Tam"){
-          const toleranceNote=document.createElement("div");
-          toleranceNote.className="market-analysis-note";
-          toleranceNote.style.marginTop="7px";
-          toleranceNote.textContent="Bu markette çok sayıda maç ±0,05 toleransla eşleşti. Geniş örneklem, ama toleransın etkisi büyük — birebir eşleşme tercih edilir.";
+          const toleranceNote=document.createElement("span");
+          toleranceNote.style.cssText="flex-basis:100%;font-size:10px;color:var(--muted)";
+          toleranceNote.textContent="Geniş örneklem, ancak ±0,05 tolerans etkili; birebir eşleşme daha güçlüdür.";
           item.appendChild(toleranceNote);
         }
         qGrid.appendChild(item);

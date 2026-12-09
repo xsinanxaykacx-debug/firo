@@ -18,7 +18,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 .topbar{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px}.mark{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--primary);color:#FFFFFF;font-weight:900;font-size:21px;border:2px solid rgba(255,255,255,.9);box-shadow:0 0 0 2px var(--primary-soft);line-height:1}.brand-title{font-weight:800;font-size:15px}.brand-sub{font-size:11px;color:var(--muted)}
 .actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.btn{height:31px;padding:0 11px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text);font-weight:600}.btn.primary{background:var(--primary);color:#FFFFFF;border-color:var(--primary)}.btn:disabled{opacity:.45;cursor:not-allowed}
-.nav,.main-nav{display:flex;gap:8px;align-items:center;justify-content:center;text-align:center;flex-wrap:wrap;padding:7px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}.nav{position:sticky;top:34px;z-index:1000}.nav a,.main-nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:var(--r-md);font-size:13px;font-weight:650;text-transform:uppercase;text-align:center;transition:background .15s,color .15s}.nav a.active,.nav a:hover,.main-nav a.active,.main-nav a:hover,.nav a:focus,.main-nav a:focus{color:var(--primary);background:var(--primary-soft);outline:none}
+.nav,.main-nav{display:flex;gap:8px;align-items:center;justify-content:center;text-align:center;flex-wrap:wrap;padding:7px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}.nav{position:static;top:auto;z-index:auto}.nav a,.main-nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:var(--r-md);font-size:13px;font-weight:650;text-transform:uppercase;text-align:center;transition:background .15s,color .15s}.nav a.active,.nav a:hover,.main-nav a.active,.main-nav a:hover,.nav a:focus,.main-nav a:focus{color:var(--primary);background:var(--primary-soft);outline:none}
 .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px}.toolbar input,.toolbar select,.stake{height:31px;padding:0 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text)}.status{color:var(--muted);margin-left:auto}.status.error{color:var(--danger)}
 .layout{display:grid;grid-template-columns:minmax(190px,18%) minmax(0,1fr);gap:12px;align-items:start}.layout>.slip{display:none}
 .panel{padding:12px;min-width:0}.panel-title{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:800;margin:0 0 11px}
@@ -82,7 +82,7 @@ body{padding:22px 28px 48px;font-size:var(--fs-base);line-height:var(--lh-base)}
 .odd.selected{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 2px 7px rgba(0,127,255,.18)}
 .odd.selected small{color:rgba(255,255,255,.78)}
 .odd strong{font-weight:750}
-.toolbar{position:sticky;top:8px;z-index:12;border-radius:var(--r-lg)}
+.toolbar{position:static;top:auto;z-index:auto;border-radius:var(--r-lg)}
 .btn,.filters select,.toolbar input,.toolbar select,.stake{border-radius:var(--r-sm)}
 .btn:hover{border-color:var(--primary)}
 .slip{border-radius:var(--r-lg);padding:15px}
@@ -271,15 +271,19 @@ body.drawer-open{overflow:hidden;overscroll-behavior:none}
 }
 
 
-/* Keep the match-center main navigation pinned while the page scrolls. */
-.nav {
-  position: sticky !important;
-  top: 8px !important;
-  z-index: 1000 !important;
-  isolation: isolate;
-}
+/* Navigation follows normal document flow. */
+.nav { position: static !important; top: auto !important; z-index: auto !important; }
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23007FFF%22 stroke=%22white%22 stroke-width=%223%22/%3E%3Cpath d=%22M20 19L44 45M44 19L20 45%22 stroke=%22white%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<style id="main-nav-scroll-fix">
+  /* Match the navigation behavior and spacing used on oran.html. */
+  nav.main-nav {
+    position: sticky !important;
+    top: 34px !important;
+    z-index: 1000 !important;
+    transform: none !important;
+  }
+</style>
 </head>
 <body>
 <div class="shell">
@@ -287,7 +291,14 @@ body.drawer-open{overflow:hidden;overscroll-behavior:none}
  <div class="brand"><div class="mark" aria-label="EXOR"><span>X</span></div><div><div class="brand-title">EXOR</div><div class="brand-sub">ORAN MERKEZİ · MAÇKOLİK</div></div></div>
  <div class="actions"><button class="btn" id="openCouponDesktop">Kupon <span id="desktopCount">0</span></button><button type="button" class="theme-icon-btn" id="themeBtn" aria-label="Koyu temaya geç" title="Koyu temaya geç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"></path></svg></button><button class="btn" id="refreshBtn" aria-label="Bülteni yenile" title="Yenile">↻</button></div>
 </header>
-<nav class="nav" aria-label="Ana gezinme"><a href="oran.html#arsivTablosu">Tüm Arşiv</a><a href="oran.html#bulten">Bülten</a><a href="oran.html#filtrePaneli">Filtreler</a><a href="oran.html#macSonuclari">Analiz</a><a class="active" href="oran-merkezi.html">Maç Merkezi</a><a href="kullanim-kilavuzu.html#sss">SSS</a></nav>
+<nav class="main-nav" aria-label="Ana gezinme">
+  <a href="oran.html#arsivTablosu">Tüm Arşiv</a>
+  <a href="oran.html#bulten">Bülten</a>
+  <a href="oran.html#filtrePaneli">Filtreler</a>
+  <a href="oran.html#macSonuclari">Analiz</a>
+  <a class="active" href="oran-merkezi.html">Maç Merkezi</a>
+  <a href="kullanim-kilavuzu.html#sss">SSS</a>
+</nav>
 <section class="panel toolbar">
  <input type="date" id="matchDate" aria-label="Maç tarihi"><div class="quick-dates" aria-label="Hızlı tarih seçimi"><button type="button" data-day="0" class="date-chip active">Bugün</button><button type="button" data-day="1" class="date-chip">Yarın</button><button type="button" data-day="-1" class="date-chip">Dün</button></div><select id="stateFilter" aria-label="Maç durumuna göre filtrele"><option value="all">Tüm maçlar</option><option value="live">Canlı</option><option value="upcoming">Başlamamış</option><option value="finished">Biten</option></select>
  <input id="searchInput" type="search" aria-label="Takım veya lig ara" placeholder="Takım veya lig ara" style="height:31px;min-width:170px;padding:0 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text)">
@@ -656,48 +667,5 @@ $("couponOverlay").addEventListener("click",e=>{if(e.target===$("couponOverlay")
 $("analysisOverlay").addEventListener("click",e=>{if(e.target===$("analysisOverlay")){openAnalysisId="";renderMatches()}});
 document.addEventListener("keydown",e=>{const coupon=$("couponOverlay"),analysis=$("analysisOverlay"),active=coupon.classList.contains("open")?coupon:analysis.classList.contains("open")?analysis:null;if(e.key==="Escape"){if(coupon.classList.contains("open"))closeCouponDrawer();if(analysis.classList.contains("open")){const id=openAnalysisId;openAnalysisId="";renderMatches();const m=matches.find(x=>x.id===id);[...document.querySelectorAll(".team-analysis")].find(b=>m&&b.getAttribute("aria-label")===m.home+" - "+m.away+" detaylı analiz")?.focus()}return}if(e.key==="Tab"&&active){const items=[...active.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetParent!==null);if(!items.length){e.preventDefault();return}const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 $("matchDate").value=todayLocal();syncDateChips();loadMatches();setInterval(loadMatches,60000);
-</script>
-<style>
-/* Scroll-following navigation: fixed only after its original position reaches the viewport top. */
-.nav.nav-fixed{position:fixed!important;top:var(--exor-nav-top,50px)!important;z-index:1000!important;transform:none!important;margin:0!important}
-</style>
-<script>
-(()=>{
- const nav=document.querySelector('nav.nav');
- const shell=nav&&nav.parentElement;
- if(!nav||!shell)return;
- const spacer=document.createElement('div');
- spacer.setAttribute('aria-hidden','true');
- spacer.style.display='none';
- nav.after(spacer);
- const topOffset=()=>{const bar=document.getElementById("exorDiskBar");return (bar&&getComputedStyle(bar).display!=="none"?bar.getBoundingClientRect().height:0)+8};let startY=nav.getBoundingClientRect().top+window.scrollY-topOffset();
- let fixed=false;
- const update=()=>{
-  nav.style.setProperty("--exor-nav-top",topOffset()+"px");const shouldFix=window.scrollY>=startY;
-  if(shouldFix&&!fixed){
-   spacer.style.height=nav.offsetHeight+'px';
-   spacer.style.display='block';
-   nav.classList.add('nav-fixed');
-   fixed=true;
-  }else if(!shouldFix&&fixed){
-   nav.classList.remove('nav-fixed');
-   nav.style.left='';nav.style.width='';
-   spacer.style.display='none';spacer.style.height='0px';
-   fixed=false;
-  }
-  if(fixed){
-   const rect=shell.getBoundingClientRect();
-   nav.style.left=rect.left+'px';
-   nav.style.width=rect.width+'px';
-   spacer.style.height=nav.offsetHeight+'px';
-  }
- };
- window.addEventListener('scroll',update,{passive:true});
- window.addEventListener('resize',()=>{
-  if(!fixed)startY=nav.getBoundingClientRect().top+window.scrollY-topOffset();
-  update();
- },{passive:true});
- update();
-})();
 </script></body>
 </html>
