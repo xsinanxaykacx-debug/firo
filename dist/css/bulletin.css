@@ -1,395 +1,369 @@
-@layer r231 {
-.bulletin-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin:0 0 12px; }
-}
-
-@layer r232 {
-.bulk-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:10px 0 14px; }
-}
-
-@layer r233 {
-.bulk-status { color:var(--muted); font-size:11px; }
-}
-
-@layer r234 {
-.bulletin-match { grid-template-columns:22px 58px minmax(220px,1fr) repeat(3,58px) 74px; }
-}
-
-@layer r235 {
-.bulletin-pick { width:16px; height:16px; margin:0 auto; accent-color:var(--primary); cursor:pointer; }
-}
-
-@layer r236 {
-.bulk-results { margin:16px 0 20px; padding:18px; }
-}
-
-@layer r237 {
-.bulk-results .recommendation-head { align-items:center; gap:16px; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid var(--border); }
-}
-
-@layer r238 {
-.bulk-results .recommendation-title { font-size:17px; letter-spacing:-.02em; }
-}
-
-@layer r239 {
-.bulk-results .recommendation-subtitle { max-width:760px; font-size:12px; line-height:1.6; }
-}
-
-@layer r240 {
-.bulk-results .recommendation-list { grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:12px; }
-}
-
-@layer r242 {
-.bulk-result-item { position:relative; display:grid; grid-template-columns:34px minmax(0,1fr) auto; gap:7px 12px; align-items:center; min-width:0; padding:15px 15px 13px; margin:0; overflow:hidden; border:1px solid var(--border); border-radius:13px; background:linear-gradient(145deg,var(--surface),var(--surface-2)); box-shadow:0 2px 8px rgba(0,0,0,.045); transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease; }
-}
-
-@layer r243 {
-.bulk-result-item::before { content:""; position:absolute; inset:0 auto 0 0; width:3px; background:var(--success); opacity:.85; }
-}
-
-@layer r244 {
-.bulk-result-item:hover { transform:translateY(-2px); border-color:var(--primary); box-shadow:0 7px 18px rgba(0,0,0,.08); }
-}
-
-@layer r245 {
-.bulk-result-rank { display:flex; align-items:center; justify-content:center; width:30px; height:30px; border:1px solid var(--border); border-radius:9px; background:var(--surface-2); color:var(--muted); font-size:12px; font-weight:800; font-variant-numeric:tabular-nums; }
-}
-
-@layer r246 {
-.bulk-result-match { min-width:0; overflow:hidden; color:var(--text); font-size:13px; font-weight:800; line-height:1.35; text-overflow:ellipsis; }
-}
-
-@layer r247 {
-.bulk-result-market { display:inline-flex; width:max-content; max-width:100%; margin-top:7px; padding:4px 8px; border:1px solid var(--border); border-radius:6px; background:var(--surface-2); color:var(--muted); font-size:10px; font-weight:700; line-height:1.2; }
-}
-
-@layer r248 {
-.bulk-result-choice { margin-top:7px; color:var(--text); font-size:14px; font-weight:800; line-height:1.3; }
-}
-
-@layer r249 {
-.bulk-result-percent { align-self:center; padding:7px 9px; border:1px solid color-mix(in srgb,var(--success) 28%,var(--border)); border-radius:9px; background:color-mix(in srgb,var(--success) 9%,var(--surface)); color:var(--success); font-size:21px; font-weight:850; font-variant-numeric:tabular-nums; white-space:nowrap; }
-}
-
-@layer r250 {
-.bulk-result-meta { grid-column:2 / -1; padding-top:9px; border-top:1px solid var(--border); color:var(--muted); font-size:10px; line-height:1.55; }
-}
-
-@layer r251 {
-.bulk-result-item.failed { opacity:.78; }
-}
-
-@layer r252 {
-.bulk-result-item.failed::before { background:var(--muted); }
-}
-
-@layer r253 {
-.bulk-result-item.failed .bulk-result-percent { border-color:var(--border); background:var(--surface-2); color:var(--muted); font-size:13px; }
-}
-
-@media (max-width:600px) {
-@layer r271 {
-.bulk-results { padding:12px; }
-}
-}
-
-@media (max-width:600px) {
-@layer r272 {
-.bulk-results .recommendation-head { align-items:flex-start; flex-direction:column; }
-}
-}
-
-@media (max-width:600px) {
-@layer r273 {
-.bulk-results .recommendation-list { grid-template-columns:minmax(0,1fr); }
-}
-}
-
-@media (max-width:600px) {
-@layer r274 {
-.bulk-result-item { grid-template-columns:28px minmax(0,1fr) auto; gap:7px 9px; padding:12px; }
-}
-}
-
-@media (max-width:600px) {
-@layer r275 {
-.bulk-result-rank { width:26px; height:26px; }
-}
-}
-
-@media (max-width:600px) {
-@layer r276 {
-.bulk-result-match { font-size:12px; }
-}
-}
-
-@media (max-width:600px) {
-@layer r277 {
-.bulk-result-percent { padding:6px 7px; font-size:17px; }
-}
-}
-
-@media (max-width:600px) {
-@layer r278 {
-.bulk-result-meta { font-size:10px; }
-}
-}
-
-@layer r321 {
-.bulletin-status-line { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; min-width:0; }
-}
-
-@layer r322 {
-.bulletin-status { font-weight:650; }
-}
-
-@layer r323 {
-.bulletin-filters { display:none; align-items:center; flex-wrap:wrap; gap:6px; }
-}
-
-@layer r324 {
-.bulletin-filters select { width:auto; min-width:190px; max-width:280px; }
-}
-
-@layer r325 {
-.bulletin-filters input[type="time"] { width:112px; }
-}
-
-@layer r326 {
-.bulletin-filter-label { color:var(--muted); font-size:10px; font-weight:700; }
-}
-
-@layer r327 {
-.bulletin-filter-reset { height:30px; padding:0 9px; font-size:11px; }
-}
-
-@media (max-width:700px) {
-@layer r328 {
-.bulletin-status-line { align-items:flex-start; flex-direction:column; }
-}
-}
-
-@media (max-width:700px) {
-@layer r329 {
-.bulletin-filters { width:100%; }
-}
-}
-
-@media (max-width:700px) {
-@layer r330 {
-.bulletin-filters select { flex:1 1 100%; max-width:none; }
-}
-}
-
-@layer r331 {
-.bulletin-toolbar .btn-primary { white-space:nowrap; }
-}
-
-@layer r332 {
-.bulletin-status { color:var(--muted); font-size:11px; }
-}
-
-@layer r333 {
-.bulletin-list { display:block; margin:10px 0 18px; overflow-x:auto; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
-}
-
-@layer r334 {
-.bulletin-group { min-width:650px; }
-}
-
-@layer r335 {
-.bulletin-group + .bulletin-group { border-top:1px solid var(--border-strong); }
-}
-
-@layer r336 {
-.bulletin-league { padding:7px 10px; color:var(--primary); background:var(--surface-2); font-size:12px; font-weight:400; border-bottom:1px solid var(--border); }
-}
-
-@layer r337 {
-.bulletin-match { display:grid; grid-template-columns:58px minmax(220px,1fr) repeat(3,58px) 74px; align-items:center; gap:7px; min-height:39px; padding:4px 9px; border-bottom:1px solid var(--border); background:var(--surface); min-width:650px; }
-}
-
-@layer r338 {
-.bulletin-match { grid-template-columns:58px minmax(220px,1fr) repeat(3,58px) 104px; }
-}
-
-@layer r339 {
-.bulletin-select-wrap { display:flex; align-items:center; justify-content:flex-end; gap:7px; }
-}
-
-@layer r340 {
-.bulletin-match .bulletin-pick { display:block !important; visibility:visible !important; opacity:1 !important; width:15px; height:15px; min-width:15px; margin:0; padding:0; accent-color:var(--primary); cursor:pointer; }
-}
-
-@layer r341 {
-.bulletin-match:last-child { border-bottom:0; }
-}
-
-@layer r342 {
-.bulletin-match:hover { background:var(--surface-2); }
-}
-
-@layer r343 {
-.bulletin-meta { color:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; white-space:nowrap; }
-}
-
-@layer r344 {
-.bulletin-teams { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:400; }
-}
-
-@layer r345 {
-.bulletin-odds { display:contents; }
-}
-
-@layer r346 {
-.bulletin-odd { min-width:0; text-align:center; padding:4px 3px; border:1px solid var(--border); border-radius:4px; background:var(--surface-2); font-size:12px; font-weight:400; font-variant-numeric:tabular-nums; }
-}
-
-@layer r347 {
-.bulletin-odd-label { display:none; }
-}
-
-@layer r348 {
-.bulletin-odd-value { display:block; font-size:12px; font-weight:400; }
-}
-
-@layer r349 {
-.bulletin-no-odds { grid-column:3 / 6; color:var(--muted); font-size:10px; text-align:center; }
-}
-
-@layer r350 {
-.bulletin-match button { width:74px; height:27px; padding:0 7px; margin:0; font-size:10px; }
-}
-
-@layer r351 {
-.bulletin-empty { color:var(--muted); font-size:12px; padding:12px; border:1px dashed var(--border); border-radius:9px; }
-}
-
-@media (max-width:700px) {
-@layer r352 {
-.bulletin-list { overflow-x:auto; }
-}
-}
-
-@layer r531 {
-#bulten .odds-section {display:none!important}
-}
-
-@layer r532 {
-.filter-bulk-tools {display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:8px}
-}
-
-@layer r533 {
-.filter-bulk-tools button {min-width:130px}
-}
-
-@media (max-width:560px) {
-@layer r534 {
-.filter-bulk-tools button {flex:1;min-width:0}
-}
-}
-
-
-/* Explicit bulletin layout: date, fetch button and status share one row. */
-#bulten .bulletin-toolbar {
+/* =========================================
+   EXOR BÜLTEN CSS (SIFIRDAN TEMİZ YAPI)
+   ========================================= */
+
+/* 1. ARAÇ ÇUBUĞU (Tek Satır Düzeni) */
+.bulletin-toolbar {
   display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 9px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
-#bulten #bulletinDate {
-  flex: 0 0 160px;
-  width: 160px;
-  max-width: 160px;
-}
-
-#bulten #bulletinLoadBtn {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-
-#bulten .bulletin-status-line {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: row !important;
-  align-items: center;
-  flex-wrap: nowrap;
-  min-width: 0;
-  white-space: nowrap;
-}
-
-#bulten #bulletinStatus {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 12px;
+#bulletinDate {
+  width: 150px;
+  height: 38px;
+  padding: 0 10px;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--surface);
   color: var(--text);
-  font-size: 12px;
-  font-weight: 650;
-  white-space: nowrap;
+  font-size: 13px;
 }
 
-#bulten .action-bar .single-analysis-actions {
+#bulletinLoadBtn {
+  height: 38px;
+  padding: 0 16px;
+  white-space: nowrap;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.bulletin-status-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+#bulletinStatus {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.bulletin-filters {
   display: flex;
   align-items: center;
-  flex-wrap: nowrap;
   gap: 8px;
 }
 
-#bulten .single-analysis-actions .analysis-section-label {
-  display: block;
-  margin: 0 8px 0 0;
+.bulletin-filters select {
+  height: 38px;
+  padding: 0 30px 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  width: auto;
+  min-width: 180px;
+}
+
+/* Canlı Rozet ve Durdur Butonu */
+.bulletin-live-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bulletin-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #059669;
   white-space: nowrap;
 }
 
-#bulten .action-bar { flex-wrap: nowrap; }
-
-@media (max-width: 700px) {
-  #bulten .bulletin-toolbar {
-    flex-wrap: wrap;
-  }
-  #bulten #bulletinDate {
-    flex-basis: 150px;
-    width: 150px;
-  }
-  #bulten .bulletin-status-line {
-    grid-column: 1 / -1;
-    flex-wrap: wrap;
-    white-space: normal;
-  }
-  #bulten #bulletinStatus { white-space: normal; }
-  #bulten .action-bar,
-  #bulten .action-bar .single-analysis-actions { flex-wrap: wrap; }
+.bulletin-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #059669;
+  box-shadow: 0 0 0 3px rgba(5,150,105,.14);
 }
 
-/* Navigation follows normal document flow and scrolls away with the page. */
-.main-nav {
-  position: static !important;
-  top: auto;
-  z-index: auto;
-  isolation: auto;
+.bulletin-live-badge.is-paused {
+  color: var(--muted);
+}
+.bulletin-live-badge.is-paused .bulletin-live-dot {
+  background: var(--muted);
+  box-shadow: none;
 }
 
+#btnToggleLive {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
 
-/* Daily bulletin is a real, clickable control beside the fetch button. */
-#bulten #bulletinStatus { cursor:pointer; font:inherit; font-size:12px; font-weight:650; }
-#bulten #bulletinStatus:hover { border-color:var(--primary); background:var(--surface-2); }
+.bulletin-last-updated {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
 
+/* 2. BÜLTEN LİSTESİ VE GRUPLAR */
+.bulletin-list {
+  display: block;
+  margin: 10px 0 18px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
 
-/* Faz 22: live bulletin state and odds movement */
-.bulletin-live-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.bulletin-live-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#238653}
-.bulletin-live-dot{width:8px;height:8px;border-radius:50%;background:#22a06b;box-shadow:0 0 0 3px rgba(34,160,107,.14)}
-.bulletin-live-badge.is-paused{color:var(--text-muted,#7b8490)}
-.bulletin-live-badge.is-paused .bulletin-live-dot{background:#8b929c;box-shadow:none}
-.bulletin-last-updated{font-size:12px;color:var(--text-muted,#7b8490)}
-.bulletin-odds-change{display:block;margin-top:3px;font-size:10px;font-weight:700;white-space:nowrap}
-.bulletin-odds-change.odds-up{color:#238653}
-.bulletin-odds-change.odds-down{color:#c34242}
-.bulletin-match.is-live{background:var(--primary-soft,rgba(50,120,210,.07));border-color:rgba(220,65,65,.2)}
-.bulletin-match-live{display:inline-flex;align-items:center;gap:5px;margin-left:7px;color:#d34b4b;font-size:10px;font-weight:800}
-.bulletin-match-live:before{content:"";width:6px;height:6px;border-radius:50%;background:#df4444;display:inline-block}
+.bulletin-group {
+  min-width: 650px;
+}
+
+.bulletin-group + .bulletin-group {
+  border-top: 1px solid var(--border-strong);
+}
+
+.bulletin-league {
+  padding: 8px 12px;
+  color: var(--primary);
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 400;
+  border-bottom: 1px solid var(--border);
+}
+
+/* 3. MAÇ SATIRI GRID YAPISI */
+.bulletin-match {
+  display: grid;
+  /* Sütunlar: Saat | Takımlar | 1 | X | 2 | Seç | Karşılaştır | Checkbox */
+  grid-template-columns: 60px minmax(220px, 1fr) 55px 55px 55px 65px 95px 30px;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  min-width: 650px;
+  box-sizing: border-box;
+}
+
+.bulletin-match:hover {
+  background: var(--surface-2);
+}
+
+.bulletin-match:last-child {
+  border-bottom: 0;
+}
+
+.bulletin-match.is-live {
+  background: rgba(220, 38, 38, 0.05);
+  border-left: 3px solid var(--danger);
+  padding-left: 9px; /* Sol kenarlık çıkınca içeriği kaydır */
+}
+
+/* 4. HÜCRE İÇERİKLERİ */
+.bulletin-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bulletin-meta .bulletin-match-live,
+.bulletin-meta .canli-rozet {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+  color: var(--danger);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.bulletin-meta .bulletin-match-live::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.bulletin-teams {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* 5. ORANLAR VE BUTONLAR */
+.bulletin-odds,
+.bulletin-select-wrap {
+  display: contents;
+}
+
+.bulletin-odd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 32px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.bulletin-odd-value {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bulletin-odds-change {
+  display: block;
+  margin-top: 2px;
+  font-size: 9px;
+  font-weight: 700;
+}
+.bulletin-odds-change.odds-up { color: #059669; }
+.bulletin-odds-change.odds-down { color: var(--danger); }
+
+/* Seç Butonu */
+.bulletin-select-wrap > button:first-child {
+  width: 65px;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Karşılaştır Butonu */
+.bulletin-match .compare-match-button {
+  width: 95px;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bulletin-match .compare-match-button.is-selected {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Checkbox */
+.bulletin-pick {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 16px;
+  height: 16px;
+  margin: 0 auto;
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+
+.bulletin-no-odds {
+  grid-column: 3 / 6;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.bulletin-empty {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 9px;
+}
+
+/* 6. MOBİL GÖRÜNÜM */
+@media (max-width: 850px) {
+  .bulletin-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .bulletin-status-line {
+    margin-left: 0;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  #bulletinStatus, #bulletinDate, #bulletinLoadBtn, .bulletin-filters select {
+    width: 100%;
+  }
+
+  .bulletin-group {
+    min-width: 0;
+  }
+  
+  .bulletin-match {
+    grid-template-columns: 40px minmax(120px, 1fr) repeat(3, 40px) 50px 30px;
+    grid-template-areas:
+      "meta teams teams teams teams teams teams"
+      "meta odd1 oddX odd2 select pick ."
+      ". . . . compare compare compare";
+    gap: 6px;
+    padding: 10px;
+  }
+  
+  .bulletin-meta { grid-area: meta; }
+  .bulletin-teams { grid-area: teams; }
+  .bulletin-match .bulletin-odd:nth-child(1) { grid-area: odd1; }
+  .bulletin-match .bulletin-odd:nth-child(2) { grid-area: oddX; }
+  .bulletin-match .bulletin-odd:nth-child(3) { grid-area: odd2; }
+  .bulletin-select-wrap > button:first-child { grid-area: select; width: 50px; }
+  .bulletin-pick { grid-area: pick; justify-self: center; }
+  .bulletin-match .compare-match-button { grid-area: compare; justify-self: end; width: 90px; }
+  .bulletin-no-odds { grid-column: 1 / -1; grid-row: 2; }
+}
