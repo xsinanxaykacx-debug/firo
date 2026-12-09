@@ -291,15 +291,27 @@
 
 /* Explicit bulletin layout: date, fetch button and status share one row. */
 #bulten .bulletin-toolbar {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: center;
+  display: flex;
+  flex-direction: row;
   flex-wrap: nowrap;
+  align-items: center;
   gap: 9px;
+}
+
+#bulten #bulletinDate {
+  flex: 0 0 160px;
+  width: 160px;
+  max-width: 160px;
+}
+
+#bulten #bulletinLoadBtn {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 #bulten .bulletin-status-line {
   display: flex;
+  flex: 0 0 auto;
   flex-direction: row !important;
   align-items: center;
   flex-wrap: nowrap;
@@ -307,7 +319,19 @@
   white-space: nowrap;
 }
 
-#bulten #bulletinStatus { white-space: nowrap; }
+#bulten #bulletinStatus {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
 
 #bulten .action-bar .single-analysis-actions {
   display: flex;
@@ -326,7 +350,11 @@
 
 @media (max-width: 700px) {
   #bulten .bulletin-toolbar {
-    grid-template-columns: auto minmax(0, 1fr);
+    flex-wrap: wrap;
+  }
+  #bulten #bulletinDate {
+    flex-basis: 150px;
+    width: 150px;
   }
   #bulten .bulletin-status-line {
     grid-column: 1 / -1;
