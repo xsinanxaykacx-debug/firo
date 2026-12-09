@@ -678,7 +678,7 @@ window.addEventListener("pagehide",()=>{try{localStorage.setItem(EXOR_COUPON_CAC
 function renderAll(){renderLeagues();renderMatches();renderSlip()}
 // SADECE TEST: konsoldan import edilen mock maçları Maç Merkezi render akışına verir.
 window.__EXOR_TEST_RENDER_MOCK_LIVE_MATCHES=function(mockMatches){
- if(!Array.isArray(mockMatches))throw new TypeError("Mock maç listesi dizi olmalı.");
+ if(!Array.isArray(mockMatches))throw new TypeError("Mock maç listesi dizi olmalı."); window.__EXOR_TEST_MOCK_ACTIVE=true;
  matches=mockMatches.map(m=>({id:String(m.id),home:String(m.home),away:String(m.away),country:"Türkiye",league:String(m.league||"Diğer Lig"),date:String(m.date||"10.12.2026").replaceAll(".","/"),time:String(m.time||"20:00"),timestamp:new Date(2026,11,10,20,0).getTime(),live:m.isLive===true,finished:false,score:"",odds:{one:num(m.odds?.MS1),draw:num(m.odds?.MSX),two:num(m.odds?.MS2),under:num(m.odds?.A25Alt),over:num(m.odds?.A25Ust)},markets:[],source:"mock-test"}));
  $("stateFilter").value="live";$("marketFilter").value="all";$("searchInput").value="";selectedLeague="";renderAll();
  return {count:matches.length,visible:document.querySelectorAll("#matchList .match-row").length,odds:matches[0]?.odds};
@@ -710,6 +710,6 @@ $("openSlip").onclick=openCouponDrawer;$("openCouponDesktop").onclick=openCoupon
 $("couponOverlay").addEventListener("click",e=>{if(e.target===$("couponOverlay"))closeCouponDrawer()});
 $("analysisOverlay").addEventListener("click",e=>{if(e.target===$("analysisOverlay")){openAnalysisId="";renderMatches()}});
 document.addEventListener("keydown",e=>{const coupon=$("couponOverlay"),analysis=$("analysisOverlay"),active=coupon.classList.contains("open")?coupon:analysis.classList.contains("open")?analysis:null;if(e.key==="Escape"){if(coupon.classList.contains("open"))closeCouponDrawer();if(analysis.classList.contains("open")){const id=openAnalysisId;openAnalysisId="";renderMatches();const m=matches.find(x=>x.id===id);[...document.querySelectorAll(".team-analysis")].find(b=>m&&b.getAttribute("aria-label")===m.home+" - "+m.away+" detaylı analiz")?.focus()}return}if(e.key==="Tab"&&active){const items=[...active.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetParent!==null);if(!items.length){e.preventDefault();return}const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
-$("matchDate").value=todayLocal();syncDateChips();loadMatches();setInterval(loadMatches,60000);
+$("matchDate").value=todayLocal();syncDateChips();loadMatches();setInterval(()=>{if(!window.__EXOR_TEST_MOCK_ACTIVE)loadMatches()},60000);
 </script></body>
 </html>
