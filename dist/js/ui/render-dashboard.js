@@ -1,7 +1,7 @@
 // Faz 6: dashboard ve istatistik render katman?.
 import { veriKapsaminiGoster } from "../data/csv-loader.js";
 import { h } from "../core/dom.js";
-import { renderHeatmap, renderLineChart, renderHistogram, buildOddsHistogram } from "./charts.js";
+import { renderHeatmap, renderLineChart, renderHistogram, buildOddsHistogram, buildScoreMatrix } from "./charts.js";
 export function drawBars(id,items,denominator,emptyText){
     const fmt=n=>Number(n).toLocaleString("tr-TR");
     const target=document.getElementById(id); target.replaceChildren();
@@ -155,6 +155,19 @@ export function analizOzetiniTemizle() {
   // Yalnızca Analiz Özeti kartını gizle; eşleşen maçlara ve oran girişlerine dokunma.
   const panel = document.getElementById("genelBakis");
   if (panel) panel.hidden = true;
+}
+
+export function eslesenSkorIsiHaritasiniGuncelle(rows) {
+  const panel = document.getElementById("scoreHeatmapPanel");
+  const host = document.getElementById("scoreHeatmap");
+  if (!panel || !host) return;
+  const liste = Array.isArray(rows) ? rows : [];
+  const matrix = buildScoreMatrix(liste, window.EXOR.score.skorParcala);
+  const scored = matrix.reduce((sum, row) => sum + row.reduce((n, value) => n + value, 0), 0);
+  panel.style.display = liste.length ? "block" : "none";
+  renderHeatmap(host, matrix);
+  const note = document.getElementById("scoreHeatmapNote");
+  if (note) note.textContent = scored.toLocaleString("tr-TR") + " geçerli skor · 0–4 ev/deplasman golleri. 5 ve üzeri goller hücrelere dahil edilmez.";
 }
 
 export function analizPaneliniGuncelle(rows) {

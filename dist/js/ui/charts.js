@@ -22,6 +22,18 @@ const appendText = (svg, x, y, value, className, anchor = "middle") => {
 };
 const fmt = value => Number(value).toLocaleString("tr-TR", { maximumFractionDigits: 1 });
 
+export function buildScoreMatrix(rows, parseScore) {
+  const matrix = Array.from({ length: 5 }, () => Array(5).fill(0));
+  if (typeof parseScore !== "function") return matrix;
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const score = parseScore(row?.["Skor"]);
+    if (!Array.isArray(score) || score.length < 2) continue;
+    const home = Number(score[0]), away = Number(score[1]);
+    if (Number.isInteger(home) && Number.isInteger(away) && home >= 0 && home < 5 && away >= 0 && away < 5) matrix[home][away]++;
+  }
+  return matrix;
+}
+
 export function renderHeatmap(container, matrix) {
   if (!container) return;
   container.replaceChildren();

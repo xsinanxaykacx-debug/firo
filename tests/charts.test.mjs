@@ -9,7 +9,7 @@ class FakeNode {
 }
 globalThis.document = { createElement: tag => new FakeNode(tag), createElementNS: (_namespace, tag) => new FakeNode(tag) };
 globalThis.window = {};
-const { renderHeatmap, renderLineChart, renderHistogram, buildOddsHistogram } = await import("../dist/js/ui/charts.js");
+const { renderHeatmap, renderLineChart, renderHistogram, buildOddsHistogram, buildScoreMatrix } = await import("../dist/js/ui/charts.js");
 const { cols } = await import("../dist/js/analysis/groups.js");
 const classOf = node => node.className || node.attributes.class || "";
 const collect = (node, predicate, result = []) => {
@@ -17,6 +17,24 @@ const collect = (node, predicate, result = []) => {
   for (const child of node.children || []) collect(child, predicate, result);
   return result;
 };
+
+test("skor matrisi ev/deplasman gollerini doğru hücrelerde sayar", () => {
+  const parse = value => {
+    const match = /^(\d+)-(\d+)$/.exec(String(value || ""));
+    return match ? [Number(match[1]), Number(match[2])] : null;
+  };
+  const matrix = buildScoreMatrix([{ Skor: "2-1" }, { Skor: "2-1" }, { Skor: "0-0" }, { Skor: "4-3" }, { Skor: "5-0" }, { Skor: "-" }], parse);
+  assert.equal(matrix[2][1], 2);
+  assert.equal(matrix[0][0], 1);
+  assert.equal(matrix[4][3], 1);
+  assert.equal(matrix.flat().reduce((sum, value) => sum + value, 0), 4);
+});
+
+test("skor matrisi boş ve geçersiz skorları güvenle atlar", () => {
+  const parse = value => value === "1-0" ? [1, 0] : null;
+  assert.deepEqual(buildScoreMatrix([{ Skor: "x" }, {}], parse), Array.from({ length: 5 }, () => Array(5).fill(0)));
+  assert.equal(buildScoreMatrix([{ Skor: "1-0" }], null).flat().reduce((sum, value) => sum + value, 0), 0);
+});
 
 test("oran histogramı tüm market sütunlarını kapsar", () => {
   assert.equal(Object.keys(cols).length, 49);
