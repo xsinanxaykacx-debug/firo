@@ -1,5 +1,12 @@
 // Faz 6: sonu? tablosu, filtre ve d??a aktarma render katman?.
 let SINIR_CACHE_LISTE=null, SINIR_CACHE_BASLIKLAR="", SINIR_CACHE={};
+function statChipDurumunuGuncelle(aktifChip = null) {
+  document.querySelectorAll(".stat-chip.clickable").forEach(chip => {
+    const aktif = chip === aktifChip;
+    chip.classList.toggle("active", aktif);
+    chip.setAttribute("aria-pressed", String(aktif));
+  });
+}
 export function satirKartFiltreyeUygunMu(row, filtre) {
   if (!filtre) return true;
   const [tip, deger] = filtre.split(":");
@@ -32,8 +39,7 @@ export function kartFiltrele(filtre, el) {
     return;
   }
   window.AKTIF_KART_FILTRE = filtre;
-  document.querySelectorAll(".stat-chip.clickable").forEach(k => k.classList.remove("active"));
-  if (el) el.classList.add("active");
+  statChipDurumunuGuncelle(el);
   const btn = document.getElementById("btnKartTemizle");
   if (btn) btn.style.display = "inline-flex";
   window.GORUNEN_ESLESENLER = window.TUM_ESLESENLER.filter(r => satirKartFiltreyeUygunMu(r, window.AKTIF_KART_FILTRE));
@@ -63,7 +69,7 @@ export function eslesenMaclariTemizle() {
   const sayac = document.getElementById("sayac");
   if (sayac) sayac.textContent = "";
 
-  document.querySelectorAll(".stat-chip.clickable").forEach(k => k.classList.remove("active"));
+  statChipDurumunuGuncelle();
   const filtreBtn = document.getElementById("btnKartTemizle");
   if (filtreBtn) filtreBtn.style.display = "none";
 
@@ -86,7 +92,7 @@ export function eslesenMaclariTemizle() {
 
 export function kartFiltreSifirla() {
   window.AKTIF_KART_FILTRE = "";
-  document.querySelectorAll(".stat-chip.clickable").forEach(k => k.classList.remove("active"));
+  statChipDurumunuGuncelle();
   const btn = document.getElementById("btnKartTemizle");
   if (btn) btn.style.display = "none";
   window.GORUNEN_ESLESENLER = [...window.TUM_ESLESENLER];
@@ -247,7 +253,8 @@ export function temizle() {
   document.querySelectorAll('input[type="date"]').forEach(el => el.value = "");
   document.querySelectorAll('select').forEach(el => el.value = "");
   document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
-  document.querySelectorAll(".stat-chip.clickable").forEach(k => k.classList.remove("active", "chip-kirmizi", "chip-turuncu", "chip-yesil"));
+  statChipDurumunuGuncelle();
+  document.querySelectorAll(".stat-chip.clickable").forEach(k => k.classList.remove("chip-kirmizi", "chip-turuncu", "chip-yesil"));
   const btnKartTemizle = document.getElementById("btnKartTemizle");
   if (btnKartTemizle) btnKartTemizle.style.display = "none";
   const ozetBar = document.getElementById("refOzetBar");

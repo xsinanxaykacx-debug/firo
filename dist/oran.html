@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/archive.css">
 <link rel="stylesheet" href="css/bulletin.css">
 <link rel="stylesheet" href="css/dark.css">
+<link rel="stylesheet" href="css/accessibility.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23007FFF%22 stroke=%22white%22 stroke-width=%223%22/%3E%3Cpath d=%22M20 19L44 45M44 19L20 45%22 stroke=%22white%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 </head>
 <body>
@@ -237,33 +238,33 @@
       <div class="stats-row-group">
         <div class="stats-row-title">İlk Yarı Sonucu</div>
         <div class="stats-chips">
-          <div class="stat-chip clickable" data-filtre="iy:1" onclick="kartFiltrele('iy:1', this)">İY 1: <span id="sayiIY1">0</span> <span class="pct" id="yuzdeIY1"></span></div>
-          <div class="stat-chip clickable" data-filtre="iy:X" onclick="kartFiltrele('iy:X', this)">İY X: <span id="sayiIYX">0</span> <span class="pct" id="yuzdeIYX"></span></div>
-          <div class="stat-chip clickable" data-filtre="iy:2" onclick="kartFiltrele('iy:2', this)">İY 2: <span id="sayiIY2">0</span> <span class="pct" id="yuzdeIY2"></span></div>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iy:1" onclick="kartFiltrele('iy:1', this)">İY 1: <span id="sayiIY1">0</span> <span class="pct" id="yuzdeIY1"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iy:X" onclick="kartFiltrele('iy:X', this)">İY X: <span id="sayiIYX">0</span> <span class="pct" id="yuzdeIYX"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iy:2" onclick="kartFiltrele('iy:2', this)">İY 2: <span id="sayiIY2">0</span> <span class="pct" id="yuzdeIY2"></span></button>
         </div>
       </div>
 
       <div class="stats-row-group">
         <div class="stats-row-title">Maç Sonucu, Alt/Üst ve Karşılıklı Gol</div>
         <div class="stats-chips">
-          <div class="stat-chip clickable" data-filtre="ms:1" onclick="kartFiltrele('ms:1', this)">MS 1: <span id="sayi1">0</span> <span class="pct" id="yuzde1"></span></div>
-          <div class="stat-chip clickable" data-filtre="ms:X" onclick="kartFiltrele('ms:X', this)">MS X: <span id="sayiX">0</span> <span class="pct" id="yuzdeX"></span></div>
-          <div class="stat-chip clickable" data-filtre="ms:2" onclick="kartFiltrele('ms:2', this)">MS 2: <span id="sayi2">0</span> <span class="pct" id="yuzde2"></span></div>
-          <div class="stat-chip clickable" data-filtre="au25:Alt" onclick="kartFiltrele('au25:Alt', this)">2.5 Alt: <span id="sayiAlt">0</span> <span class="pct" id="yuzdeAlt"></span></div>
-          <div class="stat-chip clickable" data-filtre="au25:Ust" onclick="kartFiltrele('au25:Ust', this)">2.5 Üst: <span id="sayiUst">0</span> <span class="pct" id="yuzdeUst"></span></div>
-          <div class="stat-chip clickable" data-filtre="kg:Var" onclick="kartFiltrele('kg:Var', this)">KG Var: <span id="sayiKGVar">0</span> <span class="pct" id="yuzdeKGVar"></span></div>
-          <div class="stat-chip clickable" data-filtre="kg:Yok" onclick="kartFiltrele('kg:Yok', this)">KG Yok: <span id="sayiKGYok">0</span> <span class="pct" id="yuzdeKGYok"></span></div>
-          <div class="stat-chip clickable" data-filtre="kg25ust:1" onclick="kartFiltrele('kg25ust:1', this)">KG Var &amp; 2.5 Üst: <span id="sayiKG25Ust">0</span> <span class="pct" id="yuzdeKG25Ust"></span></div>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms:1" onclick="kartFiltrele('ms:1', this)">MS 1: <span id="sayi1">0</span> <span class="pct" id="yuzde1"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms:X" onclick="kartFiltrele('ms:X', this)">MS X: <span id="sayiX">0</span> <span class="pct" id="yuzdeX"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms:2" onclick="kartFiltrele('ms:2', this)">MS 2: <span id="sayi2">0</span> <span class="pct" id="yuzde2"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="au25:Alt" onclick="kartFiltrele('au25:Alt', this)">2.5 Alt: <span id="sayiAlt">0</span> <span class="pct" id="yuzdeAlt"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="au25:Ust" onclick="kartFiltrele('au25:Ust', this)">2.5 Üst: <span id="sayiUst">0</span> <span class="pct" id="yuzdeUst"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="kg:Var" onclick="kartFiltrele('kg:Var', this)">KG Var: <span id="sayiKGVar">0</span> <span class="pct" id="yuzdeKGVar"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="kg:Yok" onclick="kartFiltrele('kg:Yok', this)">KG Yok: <span id="sayiKGYok">0</span> <span class="pct" id="yuzdeKGYok"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="kg25ust:1" onclick="kartFiltrele('kg25ust:1', this)">KG Var &amp; 2.5 Üst: <span id="sayiKG25Ust">0</span> <span class="pct" id="yuzdeKG25Ust"></span></button>
         </div>
       </div>
 
       <div class="stats-row-group">
         <div class="stats-row-title">Toplam Gol Aralığı ve Gol Ortalaması</div>
         <div class="stats-chips">
-          <div class="stat-chip clickable" data-filtre="tga:0-1" onclick="kartFiltrele('tga:0-1', this)">0-1 Gol: <span id="sayiTGA01">0</span> <span class="pct" id="yuzdeTGA01"></span></div>
-          <div class="stat-chip clickable" data-filtre="tga:2-3" onclick="kartFiltrele('tga:2-3', this)">2-3 Gol: <span id="sayiTGA23">0</span> <span class="pct" id="yuzdeTGA23"></span></div>
-          <div class="stat-chip clickable" data-filtre="tga:4-5" onclick="kartFiltrele('tga:4-5', this)">4-5 Gol: <span id="sayiTGA45">0</span> <span class="pct" id="yuzdeTGA45"></span></div>
-          <div class="stat-chip clickable" data-filtre="tga:6+" onclick="kartFiltrele('tga:6+', this)">6+ Gol: <span id="sayiTGA6">0</span> <span class="pct" id="yuzdeTGA6"></span></div>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="tga:0-1" onclick="kartFiltrele('tga:0-1', this)">0-1 Gol: <span id="sayiTGA01">0</span> <span class="pct" id="yuzdeTGA01"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="tga:2-3" onclick="kartFiltrele('tga:2-3', this)">2-3 Gol: <span id="sayiTGA23">0</span> <span class="pct" id="yuzdeTGA23"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="tga:4-5" onclick="kartFiltrele('tga:4-5', this)">4-5 Gol: <span id="sayiTGA45">0</span> <span class="pct" id="yuzdeTGA45"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="tga:6+" onclick="kartFiltrele('tga:6+', this)">6+ Gol: <span id="sayiTGA6">0</span> <span class="pct" id="yuzdeTGA6"></span></button>
           <div class="stat-chip">Ort. MS Gol: <span id="ortMSGol">0.00</span></div>
           <div class="stat-chip">Ort. İY Gol: <span id="ortIYGol">0.00</span></div>
         </div>
@@ -272,39 +273,39 @@
       <div class="stats-row-group">
         <div class="stats-row-title">İlk Yarı / Maç Sonucu (İY/MS)</div>
         <div class="stats-chips">
-          <div class="stat-chip clickable" data-filtre="iyms:11" onclick="kartFiltrele('iyms:11', this)">1/1: <span id="sayiIYMS11">0</span> <span class="pct" id="yuzdeIYMS11"></span></div>
-          <div class="stat-chip clickable" data-filtre="iyms:1X" onclick="kartFiltrele('iyms:1X', this)">1/X: <span id="sayiIYMS1X">0</span> <span class="pct" id="yuzdeIYMS1X"></span></div>
-          <div class="stat-chip clickable" data-filtre="iyms:12" onclick="kartFiltrele('iyms:12', this)">1/2: <span id="sayiIYMS12">0</span> <span class="pct" id="yuzdeIYMS12"></span></div>
-          <div class="stat-chip clickable" data-filtre="iyms:X1" onclick="kartFiltrele('iyms:X1', this)">X/1: <span id="sayiIYMSX1">0</span> <span class="pct" id="yuzdeIYMSX1"></span></div>
-          <div class="stat-chip clickable" data-filtre="iyms:XX" onclick="kartFiltrele('iyms:XX', this)">X/X: <span id="sayiIYMSXX">0</span> <span class="pct" id="yuzdeIYMSXX"></span></div>
-          <div class="stat-chip clickable" data-filtre="iyms:X2" onclick="kartFiltrele('iyms:X2', this)">X/2: <span id="sayiIYMSX2">0</span> <span class="pct" id="yuzdeIYMSX2"></span></div>
-          <div class="stat-chip clickable" data-filtre="iyms:21" onclick="kartFiltrele('iyms:21', this)">2/1: <span id="sayiIYMS21">0</span> <span class="pct" id="yuzdeIYMS21"></span></div>
-          <div class="stat-chip clickable" data-filtre="iyms:2X" onclick="kartFiltrele('iyms:2X', this)">2/X: <span id="sayiIYMS2X">0</span> <span class="pct" id="yuzdeIYMS2X"></span></div>
-          <div class="stat-chip clickable" data-filtre="iyms:22" onclick="kartFiltrele('iyms:22', this)">2/2: <span id="sayiIYMS22">0</span> <span class="pct" id="yuzdeIYMS22"></span></div>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:11" onclick="kartFiltrele('iyms:11', this)">1/1: <span id="sayiIYMS11">0</span> <span class="pct" id="yuzdeIYMS11"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:1X" onclick="kartFiltrele('iyms:1X', this)">1/X: <span id="sayiIYMS1X">0</span> <span class="pct" id="yuzdeIYMS1X"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:12" onclick="kartFiltrele('iyms:12', this)">1/2: <span id="sayiIYMS12">0</span> <span class="pct" id="yuzdeIYMS12"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:X1" onclick="kartFiltrele('iyms:X1', this)">X/1: <span id="sayiIYMSX1">0</span> <span class="pct" id="yuzdeIYMSX1"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:XX" onclick="kartFiltrele('iyms:XX', this)">X/X: <span id="sayiIYMSXX">0</span> <span class="pct" id="yuzdeIYMSXX"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:X2" onclick="kartFiltrele('iyms:X2', this)">X/2: <span id="sayiIYMSX2">0</span> <span class="pct" id="yuzdeIYMSX2"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:21" onclick="kartFiltrele('iyms:21', this)">2/1: <span id="sayiIYMS21">0</span> <span class="pct" id="yuzdeIYMS21"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:2X" onclick="kartFiltrele('iyms:2X', this)">2/X: <span id="sayiIYMS2X">0</span> <span class="pct" id="yuzdeIYMS2X"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:22" onclick="kartFiltrele('iyms:22', this)">2/2: <span id="sayiIYMS22">0</span> <span class="pct" id="yuzdeIYMS22"></span></button>
         </div>
       </div>
 
       <div class="stats-row-group">
         <div class="stats-row-title">MS ve 2.5 Alt / Üst</div>
         <div class="stats-chips">
-          <div class="stat-chip clickable" data-filtre="ms25:1Alt" onclick="kartFiltrele('ms25:1Alt', this)">1 &amp; 2.5 Alt: <span id="sayiMS25_1Alt">0</span> <span class="pct" id="yuzdeMS25_1Alt"></span></div>
-          <div class="stat-chip clickable" data-filtre="ms25:XAlt" onclick="kartFiltrele('ms25:XAlt', this)">X &amp; 2.5 Alt: <span id="sayiMS25_XAlt">0</span> <span class="pct" id="yuzdeMS25_XAlt"></span></div>
-          <div class="stat-chip clickable" data-filtre="ms25:2Alt" onclick="kartFiltrele('ms25:2Alt', this)">2 &amp; 2.5 Alt: <span id="sayiMS25_2Alt">0</span> <span class="pct" id="yuzdeMS25_2Alt"></span></div>
-          <div class="stat-chip clickable" data-filtre="ms25:1Ust" onclick="kartFiltrele('ms25:1Ust', this)">1 &amp; 2.5 Üst: <span id="sayiMS25_1Ust">0</span> <span class="pct" id="yuzdeMS25_1Ust"></span></div>
-          <div class="stat-chip clickable" data-filtre="ms25:XUst" onclick="kartFiltrele('ms25:XUst', this)">X &amp; 2.5 Üst: <span id="sayiMS25_XUst">0</span> <span class="pct" id="yuzdeMS25_XUst"></span></div>
-          <div class="stat-chip clickable" data-filtre="ms25:2Ust" onclick="kartFiltrele('ms25:2Ust', this)">2 &amp; 2.5 Üst: <span id="sayiMS25_2Ust">0</span> <span class="pct" id="yuzdeMS25_2Ust"></span></div>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:1Alt" onclick="kartFiltrele('ms25:1Alt', this)">1 &amp; 2.5 Alt: <span id="sayiMS25_1Alt">0</span> <span class="pct" id="yuzdeMS25_1Alt"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:XAlt" onclick="kartFiltrele('ms25:XAlt', this)">X &amp; 2.5 Alt: <span id="sayiMS25_XAlt">0</span> <span class="pct" id="yuzdeMS25_XAlt"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:2Alt" onclick="kartFiltrele('ms25:2Alt', this)">2 &amp; 2.5 Alt: <span id="sayiMS25_2Alt">0</span> <span class="pct" id="yuzdeMS25_2Alt"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:1Ust" onclick="kartFiltrele('ms25:1Ust', this)">1 &amp; 2.5 Üst: <span id="sayiMS25_1Ust">0</span> <span class="pct" id="yuzdeMS25_1Ust"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:XUst" onclick="kartFiltrele('ms25:XUst', this)">X &amp; 2.5 Üst: <span id="sayiMS25_XUst">0</span> <span class="pct" id="yuzdeMS25_XUst"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:2Ust" onclick="kartFiltrele('ms25:2Ust', this)">2 &amp; 2.5 Üst: <span id="sayiMS25_2Ust">0</span> <span class="pct" id="yuzdeMS25_2Ust"></span></button>
         </div>
       </div>
 
       <div class="stats-row-group">
         <div class="stats-row-title">MS ve 1.5 Alt / Üst</div>
         <div class="stats-chips">
-          <div class="stat-chip clickable" data-filtre="ms15:1Alt" onclick="kartFiltrele('ms15:1Alt', this)">1 &amp; 1.5 Alt: <span id="sayiMS15_1Alt">0</span> <span class="pct" id="yuzdeMS15_1Alt"></span></div>
-          <div class="stat-chip clickable" data-filtre="ms15:XAlt" onclick="kartFiltrele('ms15:XAlt', this)">X &amp; 1.5 Alt: <span id="sayiMS15_XAlt">0</span> <span class="pct" id="yuzdeMS15_XAlt"></span></div>
-          <div class="stat-chip clickable" data-filtre="ms15:2Alt" onclick="kartFiltrele('ms15:2Alt', this)">2 &amp; 1.5 Alt: <span id="sayiMS15_2Alt">0</span> <span class="pct" id="yuzdeMS15_2Alt"></span></div>
-          <div class="stat-chip clickable" data-filtre="ms15:1Ust" onclick="kartFiltrele('ms15:1Ust', this)">1 &amp; 1.5 Üst: <span id="sayiMS15_1Ust">0</span> <span class="pct" id="yuzdeMS15_1Ust"></span></div>
-          <div class="stat-chip clickable" data-filtre="ms15:XUst" onclick="kartFiltrele('ms15:XUst', this)">X &amp; 1.5 Üst: <span id="sayiMS15_XUst">0</span> <span class="pct" id="yuzdeMS15_XUst"></span></div>
-          <div class="stat-chip clickable" data-filtre="ms15:2Ust" onclick="kartFiltrele('ms15:2Ust', this)">2 &amp; 1.5 Üst: <span id="sayiMS15_2Ust">0</span> <span class="pct" id="yuzdeMS15_2Ust"></span></div>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:1Alt" onclick="kartFiltrele('ms15:1Alt', this)">1 &amp; 1.5 Alt: <span id="sayiMS15_1Alt">0</span> <span class="pct" id="yuzdeMS15_1Alt"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:XAlt" onclick="kartFiltrele('ms15:XAlt', this)">X &amp; 1.5 Alt: <span id="sayiMS15_XAlt">0</span> <span class="pct" id="yuzdeMS15_XAlt"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:2Alt" onclick="kartFiltrele('ms15:2Alt', this)">2 &amp; 1.5 Alt: <span id="sayiMS15_2Alt">0</span> <span class="pct" id="yuzdeMS15_2Alt"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:1Ust" onclick="kartFiltrele('ms15:1Ust', this)">1 &amp; 1.5 Üst: <span id="sayiMS15_1Ust">0</span> <span class="pct" id="yuzdeMS15_1Ust"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:XUst" onclick="kartFiltrele('ms15:XUst', this)">X &amp; 1.5 Üst: <span id="sayiMS15_XUst">0</span> <span class="pct" id="yuzdeMS15_XUst"></span></button>
+          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:2Ust" onclick="kartFiltrele('ms15:2Ust', this)">2 &amp; 1.5 Üst: <span id="sayiMS15_2Ust">0</span> <span class="pct" id="yuzdeMS15_2Ust"></span></button>
         </div>
       </div>
     </div>

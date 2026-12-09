@@ -28,7 +28,10 @@ function kategoriSiniflandir(baslik) {
 function kategoriToggle(key) {
   KATEGORI_ACIK_DURUM[key] = !KATEGORI_ACIK_DURUM[key];
   const item = document.querySelector(`.acc-item[data-kat="${key}"]`);
-  if (item) item.classList.toggle("open", Boolean(KATEGORI_ACIK_DURUM[key]));
+  if (!item) return;
+  const acik = Boolean(KATEGORI_ACIK_DURUM[key]);
+  item.classList.toggle("open", acik);
+  item.querySelector(".acc-header")?.setAttribute("aria-expanded", String(acik));
 }
 
 function tumKategorileriAcKapat(acik) {
@@ -36,6 +39,7 @@ function tumKategorileriAcKapat(acik) {
     const key = item.getAttribute("data-kat");
     KATEGORI_ACIK_DURUM[key] = acik;
     item.classList.toggle("open", acik);
+    item.querySelector(".acc-header")?.setAttribute("aria-expanded", String(acik));
   });
 }
 
@@ -190,12 +194,12 @@ function filtreMatrisiniKur(ekBasliklar = []) {
     });
     return h("div", { className: `acc-item ${isOpen ? "open" : ""}`, "data-kat": kat.key },
       h("div", { className: "acc-header-row" },
-        h("button", { type: "button", className: "acc-header", onClick: () => kategoriToggle(kat.key) },
+        h("button", { type: "button", className: "acc-header", "aria-expanded": String(isOpen), "aria-controls": `acc-body-${kat.key}`, onClick: () => kategoriToggle(kat.key) },
           h("span", { className: "acc-left" }, h("span", { className: "acc-arrow" }, ">"), h("span", {}, kat.baslik)),
           h("span", { className: "acc-meta" }, `${kat.kutular.length} kutu`)
         )
       ),
-      h("div", { className: "acc-body" }, h("div", { className: "filter-grid-10" }, cells))
+      h("div", { className: "acc-body", id: `acc-body-${kat.key}` }, h("div", { className: "filter-grid-10" }, cells))
     );
   });
   container.replaceChildren(...kategoriDugumleri);
