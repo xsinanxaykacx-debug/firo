@@ -21,7 +21,7 @@ export function firoProbabilityTone(percent) {
 }
 
 export function kartlariGoster(sourceRows=null,selectedKdoLabel="",context={}) {
-  const {marketSonuclari=[],gruplar=defaultGroups,marketCardsEl}=context;
+  const {marketSonuclari=[],gruplar=defaultGroups,marketCardsEl,marjdanArindirilmisOlasiliklar}=context;
   if(!marketCardsEl) return;
   marketCardsEl.replaceChildren();
   const visibleMarkets=sourceRows
@@ -46,7 +46,7 @@ export function kartlariGoster(sourceRows=null,selectedKdoLabel="",context={}) {
     const title=document.createElement("div");title.className="market-analysis-title";title.textContent=market.title;
     const count=document.createElement("span");count.className="market-analysis-count";count.textContent=fmt(market.matched)+" eşleşme";
     head.append(title,count);card.appendChild(head);
-    const noVig=sourceRows?null:window.marjdanArindirilmisOlasiliklar(market);
+    const noVig=sourceRows?null:(typeof marjdanArindirilmisOlasiliklar==="function"?marjdanArindirilmisOlasiliklar(market):null);
     const counts=new Map(market.outcomes.map(outcome=>[outcome,0]));
     let valid=0;
     for(const row of market.rows){const outcome=market.getOutcome(row);if(!outcome)continue;valid++;if(counts.has(outcome))counts.set(outcome,counts.get(outcome)+1);}
