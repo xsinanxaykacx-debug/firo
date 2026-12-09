@@ -8,8 +8,10 @@ import * as csvLoader from "./data/csv-loader.js";
 import * as archive from "./data/archive.js";
 import * as filterMatrix from "./filters/matrix.js";
 import * as filterSaved from "./filters/saved.js";
+import * as scraper from "./mackolik/scraper.js";
+import * as bulletin from "./mackolik/bulletin.js";
 
-window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved };
+window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, scraper, bulletin };
 
 // Inline onclick ve klasik script uyumluluğu: Faz 6'ya kadar korunacak.
 window.parseCSV = csvParser.parseCSV;
@@ -43,6 +45,27 @@ window.kayitliFiltreKaydet = filterSaved.kayitliFiltreKaydet;
 window.kayitliFiltreUygula = filterSaved.kayitliFiltreUygula;
 window.kayitliFiltreSil = filterSaved.kayitliFiltreSil;
 Object.defineProperty(window, "AKTIF_KAYITLI_FILTR", { configurable: true, get: () => filterSaved.AKTIF_KAYITLI_FILTR, set: value => filterSaved.setAktifKayitliFiltre(value) });
+window.referansCek = scraper.referansCek;
+window.durumMesajiGoster = scraper.durumMesajiGoster;
+window.takimAdiTemizle = scraper.takimAdiTemizle;
+window.takimIsimleriniAyikla = scraper.takimIsimleriniAyikla;
+window.referansMacOzetiAyikla = scraper.referansMacOzetiAyikla;
+window.referansOzetGoster = scraper.referansOzetGoster;
+window.mackolikProxyJson = scraper.mackolikProxyJson;
+window.mackolikTarihFormatla = scraper.mackolikTarihFormatla;
+window.mackolikSayi = scraper.mackolikSayi;
+window.mackolikTopluOranOku = bulletin.mackolikTopluOranOku;
+window.mackolikTopluXlsxIndir = bulletin.mackolikTopluXlsxIndir;
+window.mackolikSatirMaciniHazirla = bulletin.mackolikSatirMaciniHazirla;
+window.mackolikSaatNormalize = bulletin.mackolikSaatNormalize;
+window.mackolikBultenFiltreleriniKur = bulletin.mackolikBultenFiltreleriniKur;
+window.mackolikBulteniniGoster = bulletin.mackolikBulteniniGoster;
+window.mackolikBulteniniCek = bulletin.mackolikBulteniniCek;
+window.mackolikBultenSecimDegistir = bulletin.mackolikBultenSecimDegistir;
+window.mackolikBultenMaciniSec = bulletin.mackolikBultenMaciniSec;
+window.mackolikSecilenleriTopluAnalizEt = bulletin.mackolikSecilenleriTopluAnalizEt;
+window.mackolikTopluAnalizTemizle = bulletin.mackolikTopluAnalizTemizle;
+
 window.arsivTablosunuYukle = archive.arsivTablosunuYukle;
 window.arsivFiltreleriniTemizle = archive.arsivFiltreleriniTemizle;
 window.arsivCSVIndir = archive.arsivCSVIndir;
