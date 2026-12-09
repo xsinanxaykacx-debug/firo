@@ -9,6 +9,7 @@ import { analizPaneliniGuncelle, hesaplaIstatistik, oranFrekansiniGoster } from 
 import { exorAnalizGecmisineEkle } from "../ui/render-history.js";
 import { durumMesajiGoster } from "../mackolik/scraper.js";
 import { h } from "../core/dom.js";
+import { renderBacktest } from "./backtest.js";
 
 export let TUM_ESLESENLER = [];
 export let GORUNEN_ESLESENLER = [];
@@ -592,6 +593,7 @@ const kademeliLimitAsildi=false;
       hesaplaIstatistik(TUM_ESLESENLER);
       analizPaneliniGuncelle(TUM_ESLESENLER);
       oranFrekansiniGoster(TUM_ESLESENLER,aktifKeys,cols);
+      renderBacktest(document.getElementById("ovBacktest"), TUM_ESLESENLER);
     } else {
       document.getElementById("istatistikler").style.display="none";
       document.getElementById("genelBakis").style.display="none";
