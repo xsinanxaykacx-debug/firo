@@ -204,15 +204,7 @@ const indexCriteria = {};
       enriched.sort((a,b)=>(a.__oranFarki||0)-(b.__oranFarki||0));
       marketSonuclari.push({...group,rows:enriched,type,matched:enriched.length,tolerance:0,ranges,diagnostics});
       for(const row of enriched){
-        const matchId=String(row["Maç ID"]||row["Maç Id"]||"").trim();
-        const normKey=value=>{
-          let v=String(value??"").normalize("NFD").toLocaleLowerCase("tr-TR"),temiz="";
-          for(const ch of v){const code=ch.charCodeAt(0);if(code<768||code>879)temiz+=ch;}
-          return temiz.trim().split(" ").filter(Boolean).join(" ");
-        };
-        const identity=matchId
-          ?"id:"+normKey(matchId)
-          :"match:"+[row["Tarih"],row["Saat"],row["Lig/Sezon"],row["Ev Sahibi"],row["Deplasman"],row["İY Skor"],row["Skor"]].map(normKey).join("|");
+        const identity=window.EXOR.analysisMatcher.macKimligi(row);
         const marketLabel=group.title+" · "+type;
         if(!tekilMap.has(identity)){
           tekilMap.set(identity,{...row,__marketler:[marketLabel],__farkToplam:Number.isFinite(row.__oranFarki)?row.__oranFarki:0,__farkAdet:Number.isFinite(row.__oranFarki)?1:0});
@@ -335,16 +327,14 @@ const indexCriteria = {};
     kademeliPanel.id="steppedOddsAnalysis";
     kademeliPanel.className="recommendation-panel";
     const arsivSatirlari=window.EXOR.analysisStepped.setArsivSatirlari(CSV_ROWS);
-const arsivTekil=window.EXOR.analysisStepped.arsivTekil;
 const grupByKey=window.EXOR.analysisStepped.setGrupByKey(gruplar);
-const beklenenSonuc=key=>window.EXOR.analysisStepped.beklenenSonuc(key,grupByKey);
 const oranIndeksleri=window.EXOR.analysisStepped.hazirlaOranIndeksleri({aktifKeys,targets,cols,sayiAl,oranUygunMu,altSinir,ustSinir});
-const kesisim=window.EXOR.analysisStepped.kesisim;
 const kademeliSonuclar=window.EXOR.analysisStepped.resetKademeliSonuclar();
 const steppedContext={aktifKeys,targets,cols,gruplar,grupByKey,oranIndeksleri};
-const kayitSonucuOlustur=(subset,exactSet,nearSet)=>window.EXOR.analysisStepped.kayitSonucuOlustur(subset,exactSet,nearSet,steppedContext);
 const altKombinasyonlariTara=(start,subset,exactSet,nearSet)=>window.EXOR.analysisStepped.altKombinasyonlariTara(start,subset,exactSet,nearSet,steppedContext);
-const kademeliLimitAsildi=false;
+const MAX_KADEMELI_ORAN=10;
+    let kademeliLimitAsildi=false;
+    const limitAsilanMarketler=[];
     if(window.FIRO_TOPLU_ANALIZ_AKTIF){
       // Toplu analizde her market kendi içinde taranır.
       // Önce marketteki seçili oranların tamamı, ardından bir eksik, sonra iki eksik... kombinasyonları aranır.
@@ -352,6 +342,7 @@ const kademeliLimitAsildi=false;
       for(const market of gruplar){
         const marketKeys=aktifKeys.filter(key=>grupByKey.get(key)?.id===market.id);
         if(!marketKeys.length)continue;
+        if(marketKeys.length>MAX_KADEMELI_ORAN){kademeliLimitAsildi=true;limitAsilanMarketler.push(market.title+" ("+marketKeys.length+" oran)");continue;}
         const marketSonuclari=[];
         const taraMarketKombinasyonlari=(start,subset,exactSet,nearSet)=>window.EXOR.analysisStepped.taraMarketKombinasyonlari(start,subset,exactSet,nearSet,marketKeys,steppedContext,marketSonuclari);
         taraMarketKombinasyonlari(0,[],null,null);
@@ -361,6 +352,8 @@ const kademeliLimitAsildi=false;
       }
       // Toplu analizde farklı marketleri tek bir dev kesişimde birleştirmiyoruz.
       // Her marketin tüm kombinasyonları kendi örneklemiyle ve kendi Wilson hesabıyla değerlendirilir.
+    }else if(aktifKeys.length>MAX_KADEMELI_ORAN){
+      kademeliLimitAsildi=true;
     }else{
       // Tekli analizde mevcut kademeli tüm alt kombinasyon mantığı aynen devam eder.
       altKombinasyonlariTara(0,[],null,null);
@@ -388,9 +381,7 @@ const kademeliLimitAsildi=false;
       heading.appendChild(title);record.appendChild(heading);kademeliPanel.appendChild(record);
       const recordBody=document.createElement("div");recordBody.className="kademeli-record-body";record.appendChild(recordBody);
       const subtitle=document.createElement("div");subtitle.className="recommendation-subtitle";
-      subtitle.textContent=kademeliLimitAsildi
-        ?"Çok sayıda oran seçildiği için performans sınırı nedeniyle bu çalıştırmada her oran için ayrı eşleşme kartı gösteriliyor. Aynı marketin alternatif sonuçları birlikte eşleşebilir; sonuç dağılımları market bazında ayrıdır. Daha az oranla yeniden analiz edildiğinde farklı marketlerin çapraz kombinasyonları da üretilir."
-        :"Farklı marketlerin çapraz kombinasyonları aranır. Aynı marketin alternatif sonuçları birlikte eşleşebilir; sonuç dağılımları market bazında ayrıdır. Her kombinasyonda önce birebir, eşleşme yoksa ±0,05 tolerans kullanılır.";
+      subtitle.textContent=(kademeliLimitAsildi?"Performans sınırı: en fazla "+MAX_KADEMELI_ORAN+" oranlı kombinasyonlar taranır. ":"")+"Farklı marketlerin çapraz kombinasyonları aranır. Aynı marketin alternatif sonuçları birlikte eşleşebilir; sonuç dağılımları market bazında ayrıdır. Her kombinasyonda önce tüm oranlarda birebir eşleşme aranır; yoksa her oran için ±0,05 tolerans uygulanır."+(limitAsilanMarketler.length?" Taranmayan marketler: "+limitAsilanMarketler.join(", ")+".":"");
       recordBody.appendChild(subtitle);
       const meta=document.createElement("div");meta.className="recommendation-meta";meta.textContent="Analiz havuzu: "+arsivSatirlari.length.toLocaleString("tr-TR")+" tekil tarihsel maç · Kayıt: "+new Date(now).toLocaleString("tr-TR");recordBody.appendChild(meta);
       let ilkSeviyeAcildi=false;
@@ -451,7 +442,7 @@ const kademeliLimitAsildi=false;
           }
           const body=document.createElement("div");body.className="market-analysis-body";card.appendChild(body);
           const total=document.createElement("div");total.className="recommendation-choice";
-          total.textContent="Eşleşme: "+market.matchCount.toLocaleString("tr-TR")+" / "+arsivSatirlari.length.toLocaleString("tr-TR")+" maç · "+market.validCount.toLocaleString("tr-TR")+" ortak geçerli skor · "+market.method;
+          total.textContent="Eşleşme: "+market.matchCount.toLocaleString("tr-TR")+" / "+arsivSatirlari.length.toLocaleString("tr-TR")+" maç · "+market.validCount.toLocaleString("tr-TR")+" ortak geçerli skor · "+market.method+(market.method==="Birebir"?"":" · Ortalama oran sapması: "+market.meanOddsDeviation.toFixed(3).replace(".",",")+" (maks. "+market.maxOddsDeviation.toFixed(3).replace(".",",")+")");
           body.appendChild(total);
           const outcomes=document.createElement("div");outcomes.className="market-analysis-outcomes";
           for(const marketStat of (market.marketStats||[])){
@@ -540,7 +531,7 @@ const kademeliLimitAsildi=false;
       const emptyNote=document.createElement("div");
       emptyNote.className="recommendation-subtitle";
       if(kademeliLimitAsildi){
-        emptyNote.textContent="Kademeli tarama başlatılmadı: "+aktifKeys.length+" oran seçilmiş. Mevcut sürümde tüm alt kombinasyonlar eksiksiz taranabildiği için üst sınır 10 oran. 10 veya daha az oran seçerek yeniden analiz edin.";
+        emptyNote.textContent="Kademeli tarama başlatılmadı: "+aktifKeys.length+" oran seçilmiş. Performans sınırı "+MAX_KADEMELI_ORAN+" oran. "+MAX_KADEMELI_ORAN+" veya daha az oran seçerek yeniden analiz edin.";
       }else if(!aktifKeys.length){
         emptyNote.textContent="Kademeli eşleşme için en az bir market oranı girilmelidir.";
       }else{
@@ -558,7 +549,7 @@ const kademeliLimitAsildi=false;
           const exactCount=index?.exact.size||0;
           const nearCount=index?.near.size||0;
           const line=document.createElement("div");
-          line.textContent=(grupByKey.get(key)?.title||"Market")+" · "+beklenenSonuc(key)+" · "+targets[key]+" oranı: birebir "+exactCount.toLocaleString("tr-TR")+" maç / ±0,05 "+nearCount.toLocaleString("tr-TR")+" maç";
+          line.textContent=(grupByKey.get(key)?.title||"Market")+" · "+window.EXOR.analysisStepped.beklenenSonuc(key,grupByKey)+" · "+targets[key]+" oranı: birebir "+exactCount.toLocaleString("tr-TR")+" maç / ±0,05 "+nearCount.toLocaleString("tr-TR")+" maç";
           diagnostic.appendChild(line);
         }
         emptyPanel.appendChild(diagnostic);
@@ -604,7 +595,6 @@ const kademeliLimitAsildi=false;
     }
     cizSayfa();
 
-    const sayacEl = document.getElementById("sayac");
   if (sayacEl) sayacEl.textContent = "— " + TUM_ESLESENLER.length + " tekil maç" + (aktifGruplar.length ? " · tam market eşleşmelerinin birleşimi" : "");
     const tekilAciklamaEl=document.getElementById("tekilMacAciklama");
     if(tekilAciklamaEl)tekilAciklamaEl.textContent=aktifGruplar.length
@@ -632,7 +622,7 @@ export function onerileriOlustur(context) {
       tercihPanel.replaceChildren();
       tercihPanel.style.display="none";
       if(!window.FIRO_TOPLU_ANALIZ_AKTIF&&(!aktifGruplar.length||!eslesenler.length))return;
-      const MIN_ORNEKLEM = window.FIRO_TOPLU_ANALIZ_AKTIF ? 1 : 30;
+      const MIN_ORNEKLEM = 30;
       const wilsonAraligi = window.EXOR.stats.wilsonInterval;
       // Bu fonksiyon onerileriOlustur kapsaminda tanımlanır; toplu analizdeki
       // market kombinasyonlarının sıralaması için ayrıca yerel Wilson hesabı gerekir.
@@ -643,11 +633,15 @@ export function onerileriOlustur(context) {
         const cohortCandidates=bulkCohorts.map(cohort=>{
           const marketSelectedCount=selectedKeys.filter(key=>grupByKey.get(key)?.id===cohort.marketId).length;
           const allRecommendations=[];
+          const sourceMarket=gruplar.find(item=>item.id===cohort.marketId);
+          const noVig=sourceMarket?window.EXOR.analysisMatcher.marjdanArindirilmisOlasiliklar(sourceMarket,targets):null;
           for(const market of (cohort.marketStats||[]))for(const outcome of market.outcomes){
-            allRecommendations.push({market:market.title,choice:outcome.outcome,percent:outcome.percent,count:outcome.valid,hits:outcome.hits,
+            const noVigPercent=noVig instanceof Map&&noVig.has(outcome.outcome)?noVig.get(outcome.outcome):null;
+            const percent=outcome.percent;
+            allRecommendations.push({market:market.title,choice:outcome.outcome,percent,count:outcome.valid,hits:outcome.hits,noVigPercent,edgePercent:Number.isFinite(noVigPercent)?percent-noVigPercent:null,
               currentOdds:mackolikTopluOranOku(market.title,outcome.outcome),
               method:(cohort.marketTitle||"Market")+" · "+cohort.subset.length+"/"+marketSelectedCount+" oran eşleşmesi · "+cohort.method,
-              type:"Market bazlı",matchLevel:cohort.subset.length,selectedCount:marketSelectedCount,cohortMatchCount:cohort.matchCount,noVigPercent:null});
+              type:"Market bazlı",matchLevel:cohort.subset.length,selectedCount:marketSelectedCount,cohortMatchCount:cohort.matchCount});
           }
           const best=allRecommendations.reduce((winner,item)=>{
             const score=wilsonAltSiniri(item);
@@ -694,7 +688,7 @@ export function onerileriOlustur(context) {
       // Tekli analizde mevcut davranış korunur.
       const oneriler=[];
       const tekilMarketEslestirmeleri=(market,key)=>window.EXOR.analysisRecommendations.tekilMarketEslestirmeleri(market,key,{targets,adaylar,cols});
-      const onerileriHavuzaEkle=(market,rows,method,onlyOutcome=null)=>window.EXOR.analysisRecommendations.onerileriHavuzaEkle(market,rows,method,onlyOutcome,oneriler);
+      const onerileriHavuzaEkle=(market,rows,method,onlyOutcome=null)=>window.EXOR.analysisRecommendations.onerileriHavuzaEkle({...market,noVig:window.EXOR.analysisMatcher.marjdanArindirilmisOlasiliklar(market,targets)},rows,method,onlyOutcome,oneriler);
       for(const market of aktifGruplar){
         const combined=marketSonuclari.find(item=>item.id===market.id);
         if(combined&&combined.rows.length){
@@ -719,17 +713,16 @@ export function onerileriOlustur(context) {
       // tercihleri gerçekleşme yüzdesi; eşitlikte örneklem ve isabet sayısıyla karşılaştır.
       const marketinEnGucluTercihi = new Map();
       for (const item of oneriler) {
-        const key = String(item.market || "").trim().toLocaleLowerCase("tr-TR");
-        const previous = marketinEnGucluTercihi.get(key);
-        if (!previous ||
-            item.percent > previous.percent ||
-            (item.percent === previous.percent && item.count > previous.count) ||
-            (item.percent === previous.percent && item.count === previous.count && item.hits > previous.hits)) {
-          marketinEnGucluTercihi.set(key, item);
-        }
-      }
-      oneriler.splice(0, oneriler.length, ...marketinEnGucluTercihi.values());
-      oneriler.sort((a,b)=>b.percent-a.percent||b.count-a.count||b.hits-a.hits);
+         item.wilsonLower=wilsonAltSiniri(item);
+         item.sampleLimited=item.count<MIN_ORNEKLEM;
+         const key = String(item.market || "").trim().toLocaleLowerCase("tr-TR");
+         const previous = marketinEnGucluTercihi.get(key);
+         if (!previous || item.wilsonLower > previous.wilsonLower ||
+             (item.wilsonLower === previous.wilsonLower && item.count > previous.count) ||
+             (item.wilsonLower === previous.wilsonLower && item.count === previous.count && item.hits > previous.hits)) marketinEnGucluTercihi.set(key,item);
+       }
+       oneriler.splice(0, oneriler.length, ...marketinEnGucluTercihi.values());
+       oneriler.sort((a,b)=>wilsonAltSiniri(b)-wilsonAltSiniri(a)||b.count-a.count||b.percent-a.percent);
       tercihPanel._bulkOneriler = oneriler.slice();
       const head=document.createElement("div");head.className="recommendation-head";
       const intro=document.createElement("div");
@@ -744,18 +737,20 @@ export function onerileriOlustur(context) {
           const card=document.createElement("article");
           const orneklemDuzeyi=item.count>=300?"Geniş":item.count>=100?"Orta":"Sınırlı";
           card.className="recommendation-item rank-"+(rank+1)+" "+firoMarketTone(item.market);
+          if(item.count<MIN_ORNEKLEM)card.classList.add("sample-limited");
           const marketName=document.createElement("div");marketName.className="recommendation-market";marketName.textContent=item.market;
           const choice=document.createElement("div");choice.className="recommendation-choice";choice.textContent=item.choice;
           const percent=document.createElement("div");percent.className="recommendation-percent";percent.textContent="%"+item.percent.toFixed(1).replace(".",",");
           const meta=document.createElement("div");meta.className="recommendation-meta";meta.textContent=item.hits.toLocaleString("tr-TR")+" isabet / "+item.count.toLocaleString("tr-TR")+" geçerli maç · "+item.method;
           const aralik=wilsonAraligi(item.hits,item.count);
           const guven=document.createElement("div");guven.className="recommendation-meta";
-          guven.textContent="Örneklem düzeyi: "+orneklemDuzeyi+" · %95 güven aralığı: %"+aralik[0].toFixed(1).replace(".",",")+"–%"+aralik[1].toFixed(1).replace(".",",");
-          card.append(marketName,choice,percent,meta,guven);list.appendChild(card);
+          guven.textContent="Örneklem düzeyi: "+orneklemDuzeyi+" · %95 güven aralığı: %"+aralik[0].toFixed(1).replace(".",",")+"–%"+aralik[1].toFixed(1).replace(".",",")+(item.sampleLimited?" · Düşük örneklem: en az "+MIN_ORNEKLEM+" sonuç eşiğinin altında":"");
+          const marketEdge=document.createElement("div");marketEdge.className="recommendation-meta";marketEdge.textContent=Number.isFinite(item.noVigPercent)?"Marjsız piyasa: %"+item.noVigPercent.toFixed(1).replace(".",",")+" · Tarihsel fark: "+(item.edgePercent>0?"+":"")+item.edgePercent.toFixed(1).replace(".",",")+" yüzde puan":"Marjsız piyasa karşılaştırması için marketin tüm karşılıklı oranları gerekli.";
+          card.append(marketName,choice,percent,meta,guven,marketEdge);list.appendChild(card);
         }
         tercihPanel.appendChild(list);
       }
-      const foot=document.createElement("div");foot.className="recommendation-subtitle";foot.style.marginTop="12px";foot.textContent="Sıralama tüm marketlerin gerçekleşme yüzdelerine göre yapılır; oranı işaretlenmemiş marketler de değerlendirilir. Her market kendi geçerli sonuç sayısını payda alır. Eşleşme bulunan tüm marketler, örneklem büyüklüğüne bakılmaksızın gösterilir; düşük örneklem sayıları ayrıca belirtilir. Yüzdeler tarihsel frekanstır, tahmin veya garanti değildir.";
+      const foot=document.createElement("div");foot.className="recommendation-subtitle";foot.style.marginTop="12px";foot.textContent="Sıralama %95 Wilson alt sınırına göre yapılır; ham gerçekleşme yüzdesi de gösterilir. En az "+MIN_ORNEKLEM+" geçerli sonuç eşiği altında kalan tercihler gizlenmez, düşük örneklem olarak işaretlenir. Marjsız piyasa farkı yalnızca marketin tüm karşılıklı oranları mevcutsa hesaplanır. Yüzdeler tarihsel frekanstır, tahmin veya garanti değildir.";
       tercihPanel.appendChild(foot);
       tercihPanel.style.display="block";
 }

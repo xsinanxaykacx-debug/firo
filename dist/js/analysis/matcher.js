@@ -3,9 +3,11 @@ import { skorParcala, skorSonucKodu, skorNormalize, skorGolBilgisi, trLower } fr
 export { aktifCsvKutulariniAl };
 export const oranUygunMu=(v,h)=>Number.isFinite(v)&&h!==null&&Number.isFinite(h)&&Math.abs(v-h)<1e-9;
 export const sayiAl=v=>{const n=Number(String(v??"").trim().replace(",","."));return String(v??"").trim()!==""&&Number.isFinite(n)?n:null;};
+export function normMacKey(value){let normalized=String(value??"").normalize("NFD").toLocaleLowerCase("tr-TR").replace(/ı/g,"i"),plain="";for(const character of normalized){const code=character.charCodeAt(0);if(code<768||code>879)plain+=character;}return plain.trim().replace(/\s+/g," ");}
+export function macKimligi(row){const id=String(row?.["Maç ID"]||row?.["Maç Id"]||"").trim();return id?"id:"+normMacKey(id):"match:"+[row?.["Tarih"],row?.["Saat"],row?.["Lig/Sezon"],row?.["Ev Sahibi"],row?.["Deplasman"],row?.["İY Skor"],row?.["Skor"]].map(normMacKey).join("|");}
 export const skorAl=skorParcala, sonucKodu=skorSonucKodu;
 export const golAraligi=t=>t<=1?"0-1":t<=3?"2-3":t<=5?"4-5":"6+";
-export const altSinir=o=>Math.floor((o+1e-9)*20)/20,ustSinir=o=>Math.ceil((o-1e-9)*20)/20;
+export const altSinir=o=>Number((o-0.05).toFixed(2)),ustSinir=o=>Number((o+0.05).toFixed(2));
 export function alanEslesiyorMu(row,cols,value,getValue){if(!value)return true;for(const c of cols){const v=skorNormalize(getValue(row,c));if(v&&v===value)return true;}return false;}
 export function temelUygun(row,c){
 const {dynamicOddsEntries,dateStart,dateEnd,filterLig,filterEvSahibi,filterDeplasman,filterIYSKor,filterMSSkor,filterIYSonuc,filterMSSonuc,filterIYKorner,filterMSKorner,filterSariKart,filterKirmiziKart,filter25AU,filterKG,filterToplamGol,aktifCsvKutular,satirSutunDegeriAl}=c;
@@ -26,13 +28,12 @@ if(filter25AU||filterKG||filterToplamGol){const g=skorGolBilgisi(row["Skor"]);if
 for(const k of aktifCsvKutular){const raw=String(row[k.baslik]??"").trim().replace(",",".");if(!isNaN(k.sayi)&&raw!==""){const n=parseFloat(raw);if(!isNaN(n)&&oranUygunMu(n,k.sayi))continue;}if(!trLower(raw).includes(k.deger))return false;}
 return true;}
 export const oranFarki=(row,keys,cols,targets)=>{let sum=0;for(const k of keys){const v=sayiAl(row[cols[k]]);if(v===null)return null;sum+=Math.abs(v-targets[k]);}return sum/keys.length;};
-export const marjdanArindirilmisOlasiliklar=(group,targets)=>{if(!group||!group.keys.length)return null;const odds=group.keys.map(k=>targets[k]);if(odds.some(o=>!Number.isFinite(o)||o<=1))return null;const implied=odds.map(o=>1/o),total=implied.reduce((a,b)=>a+b,0);if(!Number.isFinite(total)||total<=0)return null;return new Map(group.outcomes.map((o,i)=>[o,implied[i]/total*100]));};
+export const marjdanArindirilmisOlasiliklar=(group,targets)=>{if(!group||!group.keys.length)return null;const isTotalGoalRange=["tga01","tga23","tga45","tga6"].includes(group.id);const keys=isTotalGoalRange?["TGA01","TGA23","TGA45","TGA6"]:group.keys;const outcomes=isTotalGoalRange?["0-1 Gol","2-3 Gol","4-5 Gol","6+ Gol"]:group.outcomes;if(keys.length<2)return null;const odds=keys.map(k=>targets[k]);if(odds.some(o=>!Number.isFinite(o)||o<=1))return null;const implied=odds.map(o=>1/o),total=implied.reduce((a,b)=>a+b,0);if(!Number.isFinite(total)||total<=0)return null;return new Map(outcomes.map((o,i)=>[o,implied[i]/total*100]));};
 export function ortakOranAnalizi(c){
 const {aktifKeys,targets,adaylar,cols,aktifGruplar,gruplar}=c;if(aktifKeys.length<2)return null;
 const ranges={},modes={};for(const k of aktifKeys){const min=altSinir(targets[k]),max=ustSinir(targets[k]);ranges[k]={min,max};modes[k]=adaylar.some(r=>oranUygunMu(sayiAl(r[cols[k]]),targets[k]))?"Tam":"Yakın";}
 const distribution=new Map(),rows=[],seen=new Set();let unique=0;
-const norm=v=>{let s=String(v??"").normalize("NFD").toLocaleLowerCase("tr-TR"),o="";for(const ch of s){const n=ch.charCodeAt(0);if(n<768||n>879)o+=ch;}return o.trim().split(" ").filter(Boolean).join(" ");};
-const identity=r=>{const id=String(r["Maç ID"]||r["Maç Id"]||"").trim();return id?"id:"+norm(id):"match:"+[r["Tarih"],r["Saat"],r["Lig/Sezon"],r["Ev Sahibi"],r["Deplasman"],r["İY Skor"],r["Skor"]].map(norm).join("|");};
+const identity=macKimligi;
 for(const row of adaylar){const id=identity(row);if(seen.has(id))continue;seen.add(id);unique++;const hits=[];for(const k of aktifKeys){const v=sayiAl(row[cols[k]]),ok=modes[k]==="Tam"?oranUygunMu(v,targets[k]):v!==null&&v>=ranges[k].min-1e-9&&v<=ranges[k].max+1e-9;if(ok)hits.push(k);}distribution.set(hits.length,(distribution.get(hits.length)||0)+1);if(hits.length)rows.push({row,tutan:hits});}
 if(!rows.length)return {dagilim:distribution,max:0,topRows:[],conflict:aktifGruplar.some(g=>g.aktifKeys.length>1),compatible:false,candidateCount:unique,matchedAny:0};
 const max=Math.max(...rows.map(x=>x.tutan.length)),topRows=rows.filter(x=>x.tutan.length===max),conflict=aktifGruplar.some(g=>g.aktifKeys.length>1),byKey=new Map();for(const g of gruplar)for(const k of g.keys)byKey.set(k,g);
