@@ -287,3 +287,15 @@
 .filter-bulk-tools button {flex:1;min-width:0}
 }
 }
+
+
+/* Keep bulletin and single-match controls aligned on desktop. */
+.bulletin-toolbar { flex-wrap: nowrap; }
+.bulletin-status-line { flex-wrap: nowrap; white-space: nowrap; }
+.single-analysis-actions { align-items: center; flex-wrap: nowrap; gap: 8px; }
+.single-analysis-actions .analysis-section-label { margin: 0 8px 0 0; white-space: nowrap; }
+@media (max-width: 700px) {
+  .bulletin-toolbar { flex-wrap: wrap; }
+  .bulletin-status-line { flex-wrap: wrap; white-space: normal; }
+  .single-analysis-actions { flex-wrap: wrap; }
+}
