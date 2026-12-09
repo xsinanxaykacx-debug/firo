@@ -2,8 +2,30 @@ import { showProgress, updateProgress, hideProgress, showSkeleton, hideSkeleton 
 import { fetchBulletin } from "../iddaa/provider.js";
 import { referansCek, durumMesajiGoster, mackolikProxyJson, mackolikTarihFormatla, mackolikSayi } from "./scraper.js";
 import { applyBulkRefCheckSnapshot } from "../filters/bulk-selection.js";
+import { startLiveUpdate, stopLiveUpdate, isLiveUpdateActive, compareOddsChanges } from "./live-update.js";
 
 export let MACKOLIK_BULTEN_MACLARI = [];
+export function mackolikOranDegisimleriniHesapla(previousMatches, nextMatches) {
+  const previous = new Map((Array.isArray(previousMatches) ? previousMatches : []).map(match => [String(match.id), match.odds || {}]));
+  return (Array.isArray(nextMatches) ? nextMatches : []).map(match => {
+    const oldOdds = previous.get(String(match.id)) || {};
+    const newOdds = match.odds && typeof match.odds === "object" ? match.odds : {};
+    return { ...match, oddsChanges: compareOddsChanges(oldOdds, newOdds) };
+  });
+}
+function mackolikCanliDurumunuGuncelle() {
+  const button = document.getElementById("bulletinLiveToggle");
+  const badge = document.getElementById("bulletinLiveBadge");
+  if (button) button.textContent = isLiveUpdateActive() ? "Durdur" : "Ba\u015flat";
+  if (badge) { badge.classList.toggle("is-paused", !isLiveUpdateActive()); const label = badge.querySelector(".bulletin-live-label"); if (label) label.textContent = isLiveUpdateActive() ? "Canl\u0131" : "Duraklat\u0131ld\u0131"; }
+}
+export function mackolikCanliGuncellemeyiDurdur() { stopLiveUpdate(); mackolikCanliDurumunuGuncelle(); }
+export function mackolikCanliGuncellemeyiBaslat() {
+  if (!MACKOLIK_BULTEN_MACLARI.length) { mackolikBulteniniCek(); return; }
+  startLiveUpdate(() => mackolikBulteniniCek({ silent: true }), 60000);
+  mackolikCanliDurumunuGuncelle();
+}
+export function mackolikCanliGuncellemeyiDegistir() { if (isLiveUpdateActive()) mackolikCanliGuncellemeyiDurdur(); else mackolikCanliGuncellemeyiBaslat(); }
 
 export let MACKOLIK_SECILI_MACLAR = new Set();
 
@@ -258,6 +280,7 @@ export function mackolikBulteniniGoster() {
       const meta = document.createElement("div");
       meta.className = "bulletin-meta";
       meta.textContent = match.time || "—";
+      if (match.live === true) { row.classList.add("is-live"); const live = document.createElement("span"); live.className = "bulletin-match-live"; live.textContent = "Canl\u0131"; meta.appendChild(live); }
 
       const teams = document.createElement("div");
       teams.className = "bulletin-teams";
@@ -270,13 +293,16 @@ export function mackolikBulteniniGoster() {
       if (hasOdds) {
         odds = document.createElement("div");
         odds.className = "bulletin-odds";
-        for (const value of [matchOdds.MS1, matchOdds.MSX, matchOdds.MS2]) {
+        for (const [index, value] of [matchOdds.MS1, matchOdds.MSX, matchOdds.MS2].entries()) {
+          const key = ["MS1", "MSX", "MS2"][index];
           const item = document.createElement("div");
           item.className = "bulletin-odd";
           const itemValue = document.createElement("strong");
           itemValue.className = "bulletin-odd-value";
           itemValue.textContent = value || "—";
           item.appendChild(itemValue);
+          const change = match.oddsChanges?.[key];
+          if (change) { const indicator = document.createElement("span"); indicator.className = "bulletin-odds-change odds-" + change.direction; indicator.textContent = (change.direction === "up" ? "\u2191 " : "\u2193 ") + change.from + " \u2192 " + change.to; item.appendChild(indicator); }
           odds.appendChild(item);
         }
       } else {
@@ -313,20 +339,22 @@ export function mackolikBulteniniGoster() {
   status.textContent = "İddaa.com bülteni alındı · " + total + " futbol maçı · Gösterilen " + shown;
 }
 
-export async function mackolikBulteniniCek() {
+export async function mackolikBulteniniCek({ silent = false } = {}) {
   const button = document.getElementById("bulletinLoadBtn");
   const status = document.getElementById("bulletinStatus");
   const list = document.getElementById("bulletinList");
   const dateInput = document.getElementById("bulletinDate");
   if (button) button.disabled = true;
-  if (status) status.textContent = "İddaa.com bülteni alınıyor...";
-  if (list) { list.style.display = "grid"; list.replaceChildren(); }
+  if (status && !silent) status.textContent = "İddaa.com bülteni alınıyor...";
+  if (list) { list.style.display = "grid"; if (!silent) list.replaceChildren(); }
   if (!dateInput || !list) { if (status) status.textContent = "Bülten alanları bulunamadı."; if (button) button.disabled = false; return; }
-  MACKOLIK_SECILI_MACLAR.clear();
-  const bulkToolbar = document.getElementById("bulkToolbar");
-  const bulkPanel = document.getElementById("bulkRecommendations");
-  if (bulkToolbar) bulkToolbar.style.display = "none";
-  if (bulkPanel) { bulkPanel.style.display = "none"; bulkPanel.replaceChildren(); }
+  if (!silent) {
+    MACKOLIK_SECILI_MACLAR.clear();
+    const bulkToolbar = document.getElementById("bulkToolbar");
+    const bulkPanel = document.getElementById("bulkRecommendations");
+    if (bulkToolbar) bulkToolbar.style.display = "none";
+    if (bulkPanel) { bulkPanel.style.display = "none"; bulkPanel.replaceChildren(); }
+  }
   try {
     if (!dateInput.value) {
       const now = new Date();
@@ -334,16 +362,21 @@ export async function mackolikBulteniniCek() {
     }
     const matches = await fetchBulletin();
     const unique = new Map(matches.map(match => [String(match.id), match]));
-    setMackolikBultenMaclari([...unique.values()]);
-    mackolikBultenFiltreleriniKur();
+    const updatedMatches = mackolikOranDegisimleriniHesapla(MACKOLIK_BULTEN_MACLARI, [...unique.values()]);
+    setMackolikBultenMaclari(updatedMatches);
+    if (!silent) mackolikBultenFiltreleriniKur();
     mackolikBulteniniGoster();
+    const updatedAt = document.getElementById("bulletinLastUpdated");
+    if (updatedAt) updatedAt.textContent = "Son g\u00fcncelleme: " + new Date().toLocaleTimeString("tr-TR", { hour12: false });
+    if (!isLiveUpdateActive()) startLiveUpdate(() => mackolikBulteniniCek({ silent: true }), 60000);
+    mackolikCanliDurumunuGuncelle();
     if (status) status.textContent = "İddaa.com bülteni alındı · " + unique.size.toLocaleString("tr-TR") + " futbol maçı";
   } catch (error) {
     const empty = document.createElement("div");
     empty.className = "bulletin-empty";
     empty.textContent = "İddaa.com bülteni alınamadı: " + error.message;
-    list.replaceChildren(empty);
-    if (status) status.textContent = "İddaa bağlantı hatası";
+    if (!silent) list.replaceChildren(empty);
+    if (status) status.textContent = silent ? "Otomatik yenileme başarısız · Son veri korunuyor" : "İddaa bağlantı hatası";
   } finally {
     if (button) button.disabled = false;
   }

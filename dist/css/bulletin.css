@@ -378,3 +378,18 @@
 /* Daily bulletin is a real, clickable control beside the fetch button. */
 #bulten #bulletinStatus { cursor:pointer; font:inherit; font-size:12px; font-weight:650; }
 #bulten #bulletinStatus:hover { border-color:var(--primary); background:var(--surface-2); }
+
+
+/* Faz 22: live bulletin state and odds movement */
+.bulletin-live-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bulletin-live-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#238653}
+.bulletin-live-dot{width:8px;height:8px;border-radius:50%;background:#22a06b;box-shadow:0 0 0 3px rgba(34,160,107,.14)}
+.bulletin-live-badge.is-paused{color:var(--text-muted,#7b8490)}
+.bulletin-live-badge.is-paused .bulletin-live-dot{background:#8b929c;box-shadow:none}
+.bulletin-last-updated{font-size:12px;color:var(--text-muted,#7b8490)}
+.bulletin-odds-change{display:block;margin-top:3px;font-size:10px;font-weight:700;white-space:nowrap}
+.bulletin-odds-change.odds-up{color:#238653}
+.bulletin-odds-change.odds-down{color:#c34242}
+.bulletin-match.is-live{background:var(--primary-soft,rgba(50,120,210,.07));border-color:rgba(220,65,65,.2)}
+.bulletin-match-live{display:inline-flex;align-items:center;gap:5px;margin-left:7px;color:#d34b4b;font-size:10px;font-weight:800}
+.bulletin-match-live:before{content:"";width:6px;height:6px;border-radius:50%;background:#df4444;display:inline-block}
