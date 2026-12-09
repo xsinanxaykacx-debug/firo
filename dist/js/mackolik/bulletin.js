@@ -667,19 +667,10 @@ export async function mackolikBultenMaciniSec(match, button, options = {}) {
   if (status) status.textContent = match.home + " - " + match.away + " Maçkolik detayları alınıyor...";
 
   try {
-    // Kayıtlı filtre aktif değilse önceki maçtan kalan market seçimlerini temizle.
-    // Aktif kayıtlı filtre varsa seçilmiş marketler tekli ve çoklu analiz boyunca korunur.
-    const matchPreset = window.AKTIF_KAYITLI_FILTR ? window.kayitliFiltreyiBul(window.AKTIF_KAYITLI_FILTR) : null;
+    // Keep manual market selection; saved presets require an explicit user action.
     const refCheckboxes = Array.from(document.querySelectorAll(".ref-check"));
-    const manuallyChecked = new Set(refCheckboxes.filter(box=>box.checked).map(box=>box.id));
     if (window.FIRO_TOPLU_ANALIZ_AKTIF && Array.isArray(window.FIRO_TOPLU_REF_CHECK_IDS)) {
-      // During bulk analysis, keep the initial manual selection instead of reapplying a saved preset.
       applyBulkRefCheckSnapshot(refCheckboxes, window.FIRO_TOPLU_REF_CHECK_IDS);
-    } else if (matchPreset) {
-      const wantedChecks = new Set(Array.isArray(matchPreset.refChecks) ? matchPreset.refChecks : []);
-      refCheckboxes.forEach(box => { box.checked = wantedChecks.has(box.id); });
-    } else {
-      refCheckboxes.forEach(box => { box.checked = manuallyChecked.has(box.id); });
     }
     const selectedMarketKeys = new Set(Array.from(document.querySelectorAll(".market-fetch-check:checked")).map(box => box.dataset.marketId));
     const allowAllMarkets = selectedMarketKeys.size === 0;
@@ -700,15 +691,12 @@ export async function mackolikBultenMaciniSec(match, button, options = {}) {
       MS1: "MS1", MSX: "MSX", MS2: "MS2",
       A25Alt: "A25Alt", A25Ust: "A25Ust"
     };
-    const activePreset = window.AKTIF_KAYITLI_FILTR ? window.kayitliFiltreyiBul(window.AKTIF_KAYITLI_FILTR) : null;
-    const activeRefChecks = new Set(activePreset && Array.isArray(activePreset.refChecks) ? activePreset.refChecks : []);
     if(window.FIRO_TOPLU_ANALIZ_AKTIF) {
       const checked=Array.from(document.querySelectorAll(".ref-check:checked")).map(box=>box.id.replace(/^chk_/,""));
       window.FIRO_TOPLU_FILTR_KEYS=null;
     }
     for (const [key, inputId] of Object.entries(fallback)) {
       const check = document.getElementById("chk_" + inputId);
-      const allowedByPreset = !activePreset || !activePreset.refChecks || !activePreset.refChecks.length || activeRefChecks.has("chk_" + inputId);
       const input = document.getElementById("ref" + inputId);
       const allowedBySelection = allowAllMarkets || selectedMarketKeys.has(inputId);
       // Yedek oranlar da yalnızca seçili marketlere yazılır; seçim yoksa tüm marketler açıktır.

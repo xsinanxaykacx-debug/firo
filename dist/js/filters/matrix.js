@@ -203,7 +203,7 @@ function filtreMatrisiniKur(ekBasliklar = []) {
     );
   });
   container.replaceChildren(...kategoriDugumleri);
-  if (window.AKTIF_KAYITLI_FILTR) window.kayitliFiltreUygula(window.AKTIF_KAYITLI_FILTR);
+  // Saved filters are applied only by explicit user action, never during matrix rendering.
 }
 
 
