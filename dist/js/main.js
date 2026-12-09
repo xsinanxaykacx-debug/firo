@@ -12,15 +12,15 @@ import * as filterSaved from "./filters/saved.js";
 import * as scraper from "./mackolik/scraper.js";
 import * as bulletin from "./mackolik/bulletin.js";
 import * as analysisGroups from "./analysis/groups.js";
-import * as analysisMatcher from "./analysis/matcher.js";
-import * as analysisStepped from "./analysis/stepped.js";
+import * as analysisMatcher from "./analysis/matcher.js?v=20261209-1";
+import * as analysisStepped from "./analysis/stepped.js?v=20261209-2";
 import * as analysisRecommendations from "./analysis/recommendations.js";
 import * as uiCards from "./ui/render-cards.js";
 import * as uiTable from "./ui/render-table.js";
 import * as uiDashboard from "./ui/render-dashboard.js";
 import * as uiHistory from "./ui/render-history.js";
 import * as uiTheme from "./ui/theme.js";
-import { eslestir } from "./analysis/eslestir.js";
+import { eslestir } from "./analysis/eslestir.js?v=20261209-2";
 
 window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, scraper, bulletin, analysisGroups, analysisMatcher, analysisStepped, analysisRecommendations };
 

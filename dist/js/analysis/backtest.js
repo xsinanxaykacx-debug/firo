@@ -109,6 +109,24 @@ export function backtest(rows, market, outcome) {
   return { bets, wins, roi, kelly, maxDrawdown, monthly, profit };
 }
 
+/** Leakage-free chronological evaluation on successive out-of-sample windows. */
+export function forwardWindowBacktest(rows, market, outcome, options = {}) {
+  if (!Array.isArray(rows)) throw new TypeError("Backtest satırları dizi olmalıdır.");
+  const initialTrainSize = Math.max(1, Math.floor(Number(options.initialTrainSize ?? 100)));
+  const testWindowSize = Math.max(1, Math.floor(Number(options.testWindowSize ?? 50)));
+  if (!Number.isFinite(initialTrainSize) || !Number.isFinite(testWindowSize)) throw new TypeError("İleri test pencere boyutları geçerli sayılar olmalıdır.");
+  const chronological = rows.map((row, index) => ({ row, index, order: parseDateOrder(row?.["Tarih"], index) })).sort((a,b)=>a.order-b.order||a.index-b.index);
+  const folds=[],outOfSampleRows=[];
+  for(let start=initialTrainSize;start<chronological.length;start+=testWindowSize){
+    const testRows=chronological.slice(start,Math.min(chronological.length,start+testWindowSize)).map(item=>item.row);
+    outOfSampleRows.push(...testRows);
+    const result=backtest(testRows,market,outcome);
+    folds.push({fold:folds.length+1,trainCount:start,testCount:testRows.length,testStart:String(testRows[0]?.["Tarih"]??""),testEnd:String(testRows[testRows.length-1]?.["Tarih"]??""),...result});
+  }
+  const aggregate=backtest(outOfSampleRows,market,outcome);
+  return {initialTrainSize,testWindowSize,folds,...aggregate};
+}
+
 function svgElement(name, attributes = {}) {
   const element = document.createElementNS("http://www.w3.org/2000/svg", name);
   for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, String(value));
