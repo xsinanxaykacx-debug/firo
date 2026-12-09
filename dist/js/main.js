@@ -10,8 +10,12 @@ import * as filterMatrix from "./filters/matrix.js";
 import * as filterSaved from "./filters/saved.js";
 import * as scraper from "./mackolik/scraper.js";
 import * as bulletin from "./mackolik/bulletin.js";
+import * as analysisGroups from "./analysis/groups.js";
+import * as analysisMatcher from "./analysis/matcher.js";
+import * as analysisStepped from "./analysis/stepped.js";
+import * as analysisRecommendations from "./analysis/recommendations.js";
 
-window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, scraper, bulletin };
+window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, scraper, bulletin, analysisGroups, analysisMatcher, analysisStepped, analysisRecommendations };
 
 // Inline onclick ve klasik script uyumluluğu: Faz 6'ya kadar korunacak.
 window.parseCSV = csvParser.parseCSV;
@@ -83,3 +87,36 @@ window.wilsonAltSiniri = stats.wilsonLower;
 window.wilsonAraligi = stats.wilsonInterval;
 
 console.info("[EXOR] core modülleri yüklendi");
+
+// Faz 5: analiz mod�lleri ve klasik inline onclick uyumluluk k�pr�leri.
+window.cols = analysisGroups.cols;
+window.gruplar = analysisGroups.gruplar;
+window.ORAN_SUTUNLARI = analysisGroups.ORAN_SUTUNLARI;
+window.FUTBOL_TANIMA_SUTUNLARI = analysisGroups.FUTBOL_TANIMA_SUTUNLARI;
+Object.defineProperty(window, "aktifGruplar", { configurable: true, get: () => analysisGroups.aktifGruplar });
+window.ortakOranAnalizi = analysisMatcher.ortakOranAnalizi;
+window.aktifCsvKutulariniAl = analysisMatcher.aktifCsvKutulariniAl;
+window.temelUygun = analysisMatcher.temelUygun;
+window.alanEslesiyorMu = analysisMatcher.alanEslesiyorMu;
+window.oranUygunMu = analysisMatcher.oranUygunMu;
+window.sayiAl = analysisMatcher.sayiAl;
+window.skorAl = analysisMatcher.skorAl;
+window.golAraligi = analysisMatcher.golAraligi;
+window.altSinir = analysisMatcher.altSinir;
+window.ustSinir = analysisMatcher.ustSinir;
+window.marjdanArindirilmisOlasiliklar = analysisMatcher.marjdanArindirilmisOlasiliklar;
+window.oranFarki = analysisMatcher.oranFarki;
+window.altKombinasyonlariTara = analysisStepped.altKombinasyonlariTara;
+window.kayitSonucuOlustur = analysisStepped.kayitSonucuOlustur;
+Object.defineProperty(window, "kademeliSonuclar", { configurable: true, get: () => analysisStepped.kademeliSonuclar });
+Object.defineProperty(window, "arsivSatirlari", { configurable: true, get: () => analysisStepped.arsivSatirlari });
+Object.defineProperty(window, "arsivTekil", { configurable: true, get: () => analysisStepped.arsivTekil });
+window.tekilMarketEslestirmeleri = analysisRecommendations.tekilMarketEslestirmeleri;
+window.onerileriHavuzaEkle = analysisRecommendations.onerileriHavuzaEkle;
+Object.defineProperty(window, "grupByKey", { configurable: true, get: () => analysisStepped.grupByKey });
+Object.defineProperty(window, "oranIndeksleri", { configurable: true, get: () => analysisStepped.oranIndeksleri });
+window.beklenenSonuc = analysisStepped.beklenenSonuc;
+window.kesisim = analysisStepped.kesisim;
+window.kademeliMacKimligi = analysisStepped.kademeliMacKimligi;
+window.normMacKey = analysisStepped.normMacKey;
+window.taraMarketKombinasyonlari = analysisStepped.taraMarketKombinasyonlari;
