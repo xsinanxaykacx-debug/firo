@@ -1,3 +1,4 @@
+import { showProgress, updateProgress, hideProgress } from "../ui/progress.js";
 import { queryCandidates } from "../data/indexes.js";
 // Faz 7: analiz e?le?tirme ak??? ve ?neri ?reticisi.
 import { CSV_ROWS, CSV_COLS, CSV_META, veriKapsaminiGoster, csvYukle, satirSutunDegeriAl } from "../data/csv-loader.js";
@@ -118,9 +119,11 @@ export async function eslestir(matchContext = null) {
   }
   const aktifKeys=Object.keys(targets).filter(k=>Number.isFinite(targets[k]));
 
+  showProgress("Maç analizi başlıyor...", 100);
   try {
     durumMesajiGoster("CSV yükleniyor...");
     await csvYukle();
+    await updateProgress(20, 100, "Adaylar filtreleniyor...");
 
     const {oranUygunMu,sayiAl,skorAl,sonucKodu,golAraligi,alanEslesiyorMu,altSinir,ustSinir}=window.EXOR.analysisMatcher;
     const oranFarki=(row,keys)=>window.EXOR.analysisMatcher.oranFarki(row,keys,cols,targets);
@@ -157,6 +160,7 @@ const indexCriteria = {};
       if (!same) console.error("[FIRO index] Candidate list differs from the legacy scan.");
     }
     const adaylar = indexedCandidates;
+    await updateProgress(50, 100, "Market eşleşmeleri taranıyor...");
 
     const aktifGruplar=setAktifGruplar(targets);
     SON_ARAMA_ORAN_ESLESTIRMESI = aktifGruplar.length > 0;
@@ -563,6 +567,7 @@ const kademeliLimitAsildi=false;
       if(insertionPoint&&insertionPoint.parentNode)insertionPoint.parentNode.insertBefore(emptyPanel,insertionPoint.nextSibling);
     }
 
+    await updateProgress(80, 100, "Öneriler oluşturuluyor...");
     const tercihPanel=document.getElementById("matchRecommendations");
     onerileriOlustur({ tercihPanel, aktifGruplar, eslesenler, aktifKeys, kademeliSonuclar, grupByKey, marketSonuclari, targets, adaylar, cols, mackolikTopluOranOku: window.mackolikTopluOranOku, firoMarketTone });
 
@@ -608,10 +613,13 @@ const kademeliLimitAsildi=false;
       durumMesajiGoster("Filtre eşleşmesi tamamlandı. " + TUM_ESLESENLER.length + " maç bulundu.", "status-msg status-ok");
     }
     if (!window.FIRO_TOPLU_ANALIZ_AKTIF) exorAnalizGecmisineEkle();
+    await updateProgress(100, 100, "Analiz tamamlandı");
   } catch(e){
     console.error("[FIRO eslestir]", e);
     const errorFrame=String(e.stack||"").split("\n").slice(1,2).join("").trim();
     durumMesajiGoster("Hata: " + e.message + (errorFrame ? " | " + errorFrame : ""), "status-msg status-err");
+  } finally {
+    hideProgress();
   }
 }
 

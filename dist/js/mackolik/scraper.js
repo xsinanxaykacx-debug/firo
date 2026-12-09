@@ -1,3 +1,4 @@
+import { showProgress, updateProgress, hideProgress } from "../ui/progress.js";
 import { h } from "../core/dom.js";
 
 const PROXY = "/proxy?url=";
@@ -184,15 +185,18 @@ export async function referansCek() {
     if (alan) alan.value = "";
   });
 
+  showProgress("Maçkolik oranları çekiliyor...", 100);
   try {
     const link = document.getElementById("url").value.trim();
     const m = link.match(/[?&]id=(\d+)/) || link.match(/^(\d+)$/);
     if (!m) throw new Error("Geçerli bir Mackolik maç URL’si veya sayısal maç ID’si girin.");
     const macId = m[1];
     const target = `https://arsiv.mackolik.com/Match/Default.aspx?id=${encodeURIComponent(macId)}`;
+    await updateProgress(15, 100, "Maç sayfası indiriliyor...");
     const res = await fetch(PROXY + encodeURIComponent(target));
     if (!res.ok) throw new Error("Proxy hatası: " + res.status);
     const html = await res.text();
+    await updateProgress(45, 100, "Oranlar ayrıştırılıyor...");
     const doc = new DOMParser().parseFromString(html, "text/html");
 
     const takimlar = takimIsimleriniAyikla(doc, html);
@@ -289,6 +293,7 @@ export async function referansCek() {
       });
     });
     window.EXOR_MACKOLIK_DYNAMIC_ODDS = dynamicOdds;
+    await updateProgress(80, 100, "Oran alanları eşleştiriliyor...");
     const dynamicMarketCount = Object.keys(dynamicOdds).length;
     const cekilenOranlar = Object.values(markets).reduce((n, market) => n + Object.keys(market).length, 0) + dynamicMarketCount;
     const cekilenPazarlar = Object.values(markets).filter(market => Object.keys(market).length > 0).length + dynamicMarketCount;
@@ -346,7 +351,10 @@ export async function referansCek() {
     }
 
     durumMesajiGoster(cekilenOranlar > 0 ? cekilenPazarlar + " pazar / " + cekilenOranlar + " oran bulundu." : "Sayfa açıldı ancak okunabilir oran bulunamadı; Mackolik sayfa yapısı değişmiş olabilir.", cekilenOranlar > 0 ? "status-msg status-ok" : "status-msg status-warn");
+    await updateProgress(100, 100, "Oranlar alındı");
   } catch (e) {
     durumMesajiGoster("Hata: " + e.message, "status-msg status-err");
+  } finally {
+    hideProgress();
   }
 }
