@@ -1,5 +1,7 @@
 # EXOR
 
+[![Test](https://github.com/xsinanxaykacx-debug/firo/actions/workflows/test.yml/badge.svg)](https://github.com/xsinanxaykacx-debug/firo/actions/workflows/test.yml)
+
 EXOR, futbol maçlarının geçmiş oran ve sonuç arşiviyle karşılaştırılmasını sağlayan yerel çalışan bir analiz uygulamasıdır. Kullanıcı tek maç için oranları elle girebilir veya güncel bültenden maç seçebilir; uygulama arşivde birebir ve toleranslı eşleşmeleri bulur, gerçekleşme dağılımlarını ve performans ölçümlerini gösterir.
 
 Uygulama tarayıcıda çalışır. Yerel Python sunucusu statik dosyaları sunar ve İddaa/Maçkolik istekleri için gerekli proxy uçlarını sağlar. Analiz ve arşiv işlemleri için ücretli bir servis zorunlu değildir.
