@@ -393,3 +393,43 @@
 .bulletin-match.is-live{background:var(--primary-soft,rgba(50,120,210,.07));border-color:rgba(220,65,65,.2)}
 .bulletin-match-live{display:inline-flex;align-items:center;gap:5px;margin-left:7px;color:#d34b4b;font-size:10px;font-weight:800}
 .bulletin-match-live:before{content:"";width:6px;height:6px;border-radius:50%;background:#df4444;display:inline-block}
+/* Faz 26: reserve an explicit action column so odds never collide with controls. */
+.bulletin-match {
+  grid-template-columns: 58px minmax(220px, 1fr) repeat(3, 58px) minmax(190px, 210px);
+  column-gap: 10px;
+  min-width: 760px;
+}
+.bulletin-match .bulletin-select-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.bulletin-match .bulletin-select-wrap .btn-sm {
+  flex: 0 0 auto;
+  min-width: 58px;
+  padding-left: 8px;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+.bulletin-match .bulletin-select-wrap .compare-match-button {
+  min-width: 94px;
+}
+.bulletin-match .bulletin-select-wrap .bulletin-pick {
+  flex: 0 0 16px;
+  margin-left: 2px;
+}
+@media (max-width: 700px) {
+  .bulletin-match {
+    grid-template-columns: 48px minmax(150px, 1fr) repeat(3, 50px) minmax(174px, 184px);
+    column-gap: 7px;
+    min-width: 650px;
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+  .bulletin-match .bulletin-select-wrap { gap: 6px; }
+  .bulletin-match .bulletin-select-wrap .btn-sm { min-width: 52px; padding-left: 6px; padding-right: 6px; }
+  .bulletin-match .bulletin-select-wrap .compare-match-button { min-width: 88px; }
+}
