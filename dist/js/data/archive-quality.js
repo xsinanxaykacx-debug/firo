@@ -15,11 +15,18 @@ const HEADER_ALIASES = {
 };
 
 function value(row, aliases) {
+  if (!row) return "";
+  // Compact CSV rows expose columns through prototype getters, not own properties.
   for (const key of aliases) {
-    if (Object.prototype.hasOwnProperty.call(row || {}, key)) return String(row[key] ?? "").trim();
+    const direct = row[key];
+    if (direct !== undefined && direct !== null) return String(direct).trim();
   }
+  // Use the canonical CSV header list for normalized/alias matching.
+  const csvColumns = typeof window !== "undefined" && Array.isArray(window.CSV_COLS) ? window.CSV_COLS : [];
   const wanted = new Set(aliases.map(normalize));
-  for (const key of Object.keys(row || {})) if (wanted.has(normalize(key))) return String(row[key] ?? "").trim();
+  for (const key of csvColumns) {
+    if (wanted.has(normalize(key))) return String(row[key] ?? "").trim();
+  }
   return "";
 }
 function normalize(input) {
@@ -64,8 +71,11 @@ function isMissingOddsRow(row) {
     !validOdds(value(row, HEADER_ALIASES.kgYes)) ||
     !validOdds(value(row, HEADER_ALIASES.kgNo));
 }
-export function analyzeArchiveQuality(rows, columns = Object.keys(rows?.[0] || {})) {
+export function analyzeArchiveQuality(rows, columns) {
   const source = Array.isArray(rows) ? rows : [];
+  const reportColumns = Array.isArray(columns) && columns.length
+    ? columns
+    : (typeof window !== "undefined" && Array.isArray(window.CSV_COLS) ? window.CSV_COLS : []);
   const idSeen = new Set(), tupleSeen = new Set();
   let duplicateById = 0, duplicateByMatch = 0, duplicateRows = 0;
   const scoreCounts = { valid: 0, missing: 0, invalid: 0, high: 0 };
@@ -111,7 +121,7 @@ export function analyzeArchiveQuality(rows, columns = Object.keys(rows?.[0] || {
   });
   duplicateRows = duplicateIndexes.size;
   const populated = {};
-  for (const col of columns || []) {
+  for (const col of reportColumns) {
     let count = 0;
     for (const row of source) if (String(row?.[col] ?? "").trim() !== "") count++;
     populated[col] = { count, percent: source.length ? count / source.length * 100 : 0 };
