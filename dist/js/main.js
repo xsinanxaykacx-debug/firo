@@ -201,3 +201,47 @@ if (resultTableSwipeTarget) enableSwipe(
 initForwardValidationPanel(document.getElementById("ovForwardTest"));
 initArchiveTools();
 filterPresets.initPresetBar();
+
+// A dedicated copy of this page owns long-running bulk analysis so navigation
+// in the original tab cannot tear down the analysis loop.
+if (new URLSearchParams(window.location.search).get("bulkRunner") === "1") {
+  document.title = "EXOR | Arka Plan Toplu Analiz";
+  requestAnimationFrame(async () => {
+    const jobKey = "exor_bulk_analysis_job_v1";
+    const status = document.getElementById("bulkStatus");
+    try {
+      const rawJob = localStorage.getItem(jobKey);
+      if (!rawJob) throw new Error("Başlatılmış toplu analiz işi bulunamadı.");
+      const job = JSON.parse(rawJob);
+      if (job.version !== 1 || !Array.isArray(job.matches) || !job.matches.length) {
+        throw new Error("Toplu analiz işi geçersiz veya boş.");
+      }
+
+      bulletin.setMackolikBultenMaclari(job.matches);
+      bulletin.setMackolikSeciliMaclar(new Set((job.matchIds || []).map(String)));
+      const refIds = new Set(job.refCheckIds || []);
+      document.querySelectorAll(".ref-check").forEach(box => {
+        box.checked = refIds.has(box.id);
+      });
+      const marketKeys = new Set(job.marketKeys || []);
+      document.querySelectorAll(".market-fetch-check").forEach(box => {
+        box.checked = marketKeys.has(box.dataset.marketId);
+      });
+
+      const banner = document.createElement("div");
+      banner.className = "card";
+      banner.setAttribute("role", "status");
+      banner.style.margin = "12px auto";
+      banner.style.maxWidth = "1200px";
+      banner.textContent = "Arka plan toplu analiz sekmesi · " + job.matches.length +
+        " maç sırayla analiz edilecek. Bu sekmeyi kapatmayın; diğer sekmelerde gezinmeye devam edebilirsiniz.";
+      document.querySelector(".app-shell")?.prepend(banner);
+
+      if (status) status.textContent = "Arka plan toplu analiz başlatılıyor · " + job.matches.length + " maç";
+      await bulletin.mackolikSecilenleriTopluAnalizEt();
+    } catch (error) {
+      if (status) status.textContent = "Arka plan toplu analiz başlatılamadı: " + error.message;
+      console.error("[EXOR] Arka plan toplu analiz hatası:", error);
+    }
+  });
+}
