@@ -23,7 +23,7 @@ import * as uiDashboard from "./ui/render-dashboard.js";
 import * as uiHistory from "./ui/render-history.js";
 import { enableSwipe } from "./ui/swipe.js";
 import * as uiTheme from "./ui/theme.js";
-import { eslestir } from "./analysis/eslestir.js?v=20261209-2";
+import { eslestir } from "./analysis/eslestir.js?v=20261210-1";
 import { initForwardValidationPanel } from "./analysis/forward-validation-ui.js?v=20261209-7";
 import { initArchiveTools } from "./data/archive-import.js?v=20261209-5";
 
