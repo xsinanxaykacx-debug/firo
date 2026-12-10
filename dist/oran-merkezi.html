@@ -412,7 +412,53 @@ async function iddaaMarketNames(){
   $("feedStatus").textContent=matches.length.toLocaleString("tr-TR")+" İddaa futbol maçı · Güncelleme "+lastUpdated.toLocaleTimeString("tr-TR");
  }catch(e){$("feedStatus").textContent="İddaa.com verisi alınamadı: "+e.message;$("feedStatus").classList.add("error");$("matchList").innerHTML='<div class="panel empty" role="alert">İddaa verisi alınamadı. Biraz sonra yeniden deneyin.</div>'}
  finally{btn.disabled=false;btn.setAttribute("aria-busy","false");loadingMatches=false}
-}function stateText(m){if(m.finished)return "MS";if(m.live)return m.label&&m.label!=="-"?"Canlı · "+m.label:"Canlı";return m.time||"—"}
+}
+let refreshingLive=false;
+async function refreshLiveData(){
+ if(refreshingLive||loadingMatches||!matches.length)return;
+ refreshingLive=true;
+ try{
+  const provider=await import("./js/iddaa/provider.js");
+  const [scoreEvents,marketEvents]=await Promise.all([provider.fetchLiveScoreboard(),provider.fetchLiveMarkets()]);
+  const liveById=new Map();
+  for(const event of marketEvents)liveById.set(String(event.i),event);
+  for(const event of scoreEvents){
+   const previous=liveById.get(String(event.i));
+   const scoreMarkets=Array.isArray(event.m)?event.m:[];
+   const marketMarkets=Array.isArray(previous?.m)?previous.m:[];
+   liveById.set(String(event.i),{...previous,...event,m:scoreMarkets.length>=marketMarkets.length?scoreMarkets:marketMarkets});
+  }
+  let changed=false;
+  const matchesById=new Map(matches.map(item=>[String(item.id),item]));
+  for(const event of liveById.values()){
+   const current=matchesById.get(String(event.i));
+   if(!current)continue;
+   const fresh=parseIddaaEvent(event,new Map());
+   if(!fresh)continue;
+   current.live=true;current.code=1;
+   const scoreData=event.sc||{};
+   const homeScore=scoreData.ht?.r??scoreData.ht?.c;
+   const awayScore=scoreData.at?.r??scoreData.at?.c;
+   if(homeScore!==null&&homeScore!==undefined&&awayScore!==null&&awayScore!==undefined&&homeScore!==''&&awayScore!==''){
+    const hs=Number(homeScore),as=Number(awayScore);
+    if(Number.isFinite(hs)&&Number.isFinite(as)&&hs>=0&&as>=0)current.score=hs+'-'+as;
+   }
+   const minute=Number(scoreData.min);
+   if(Number.isFinite(minute)&&minute>=0)current.label=minute+"'";
+   else if(fresh.label)current.label=fresh.label;
+   current.odds={...current.odds,...Object.fromEntries(Object.entries(fresh.odds).filter(([,value])=>!!value))};
+   if(fresh.markets.length)current.markets=fresh.markets;
+   changed=true;
+  }
+  if(changed){
+   renderAll();
+   const live=matches.filter(item=>item.live&&!item.finished).length;
+   $("liveCount").textContent="● "+live.toLocaleString("tr-TR")+" canlı";
+  }
+ }catch(error){console.warn("[EXOR] Canlı skor/oran yenilemesi başarısız:",error)}
+ finally{refreshingLive=false}
+}
+function stateText(m){if(m.finished)return "MS";if(m.live)return m.label&&m.label!=="-"?"Canlı · "+m.label:"Canlı";return m.time||"—"}
 function filtered(){
  const state=$("stateFilter").value,q=$("searchInput").value.trim().toLocaleLowerCase("tr-TR"),market=$("marketFilter").value;
  return matches.filter(m=>{
@@ -728,5 +774,6 @@ $("couponOverlay").addEventListener("click",e=>{if(e.target===$("couponOverlay")
 $("analysisOverlay").addEventListener("click",e=>{if(e.target===$("analysisOverlay")){openAnalysisId="";renderMatches()}});
 document.addEventListener("keydown",e=>{const coupon=$("couponOverlay"),analysis=$("analysisOverlay"),active=coupon.classList.contains("open")?coupon:analysis.classList.contains("open")?analysis:null;if(e.key==="Escape"){if(coupon.classList.contains("open"))closeCouponDrawer();if(analysis.classList.contains("open")){const id=openAnalysisId;openAnalysisId="";renderMatches();const m=matches.find(x=>x.id===id);[...document.querySelectorAll(".team-analysis")].find(b=>m&&b.getAttribute("aria-label")===m.home+" - "+m.away+" detaylı analiz")?.focus()}return}if(e.key==="Tab"&&active){const items=[...active.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetParent!==null);if(!items.length){e.preventDefault();return}const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 $("matchDate").value=todayLocal();syncDateChips();loadMatches();setInterval(loadMatches,60000);
+setInterval(()=>{if(!window.__EXOR_TEST_MOCK_ACTIVE)refreshLiveData()},15000);
 </script></body>
 </html>
