@@ -1,4 +1,5 @@
 import { CSV_ROWS, CSV_COLS, csvYukle } from "./csv-loader.js";
+import { isMissingOddsRow } from "./archive-quality.js";
 
 let ARSIV_FILTRI = {};
 let ARSIV_SIRALAMA = "";
@@ -78,7 +79,8 @@ function arsivFiltreSatiriniKur(){
 function arsivFiltreleVeCiz(){
   if(!CSV_ROWS||!CSV_COLS)return;
   const filters=Object.entries(ARSIV_FILTRI).filter(([,v])=>String(v||"").trim());
-  let rows=CSV_ROWS.filter(row=>filters.every(([col,raw])=>{
+  const missingOnly = Boolean(document.getElementById("archiveMissingOddsOnly")?.checked);
+  let rows=CSV_ROWS.filter(row=>(!missingOnly || isMissingOddsRow(row)) && filters.every(([col,raw])=>{
     const value=String(row[col]??"").toLocaleLowerCase("tr-TR");
     const q=String(raw).trim().toLocaleLowerCase("tr-TR");
     const numeric=q.match(/^(>=|<=|>|<|=)\s*(-?\d+(?:[.,]\d+)?)$/);
@@ -137,6 +139,7 @@ function arsivSayfaDegistir(dir){ARSIV_SAYFA+=dir;arsivDurumunuKaydet();arsivFil
 function arsivFiltreleriniTemizle(){
   ARSIV_FILTRI={};ARSIV_SAYFA=1;arsivDurumunuKaydet();
   document.querySelectorAll("#arsivTablosu .archive-filter").forEach(input=>input.value="");
+  const missingOnly=document.getElementById("archiveMissingOddsOnly");if(missingOnly)missingOnly.checked=false;
   if(CSV_ROWS)arsivFiltreleVeCiz();
 }
 
