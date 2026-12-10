@@ -149,7 +149,7 @@ export function renderArchiveQuality(host, rows, columns) {
   section.appendChild(el("h3", "archive-audit-heading", "Genişletilmiş veri kalitesi raporu"));
   const cards = [
     ["Yinelenen kayıt", report.duplicateRows],
-    ["Skoru hatalı", report.scoreCounts.missing + report.scoreCounts.invalid + report.scoreCounts.high],
+    ["Skoru hatalı", report.scoreCounts.invalid],
     ["Oranı eksik maç", report.missingOdds.any],
     ["Tarih aralığı", report.oldestDate + " – " + report.newestDate]
   ];
