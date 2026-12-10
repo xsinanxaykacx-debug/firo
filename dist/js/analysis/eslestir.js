@@ -1,4 +1,4 @@
-import { showProgress, updateProgress, hideProgress } from "../ui/progress.js?v=20261210-1";
+import { showProgress, updateProgress, hideProgress } from "../ui/progress.js?v=20261210-2";
 import { queryCandidates } from "../data/indexes.js";
 // Faz 7: analiz e?le?tirme ak??? ve ?neri ?reticisi.
 import { CSV_ROWS, CSV_COLS, CSV_META, veriKapsaminiGoster, csvYukle, satirSutunDegeriAl } from "../data/csv-loader.js";
