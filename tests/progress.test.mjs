@@ -76,3 +76,11 @@ test("progress can render an indeterminate state without a total", async () => {
   progress.hideProgress();
 });
 
+
+test("visible progress has a timeout fallback when animation frames are unavailable", async () => {
+  visibility("visible");
+  delete globalThis.requestAnimationFrame;
+  delete globalThis.cancelAnimationFrame;
+  await progress.updateProgress(1, 1, "Zaman aşımı yedeği");
+  assert.equal(document.getElementById("exor-progress-text").textContent, "100% · Zaman aşımı yedeği");
+});
