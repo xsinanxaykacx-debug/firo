@@ -67,11 +67,13 @@
         <button type="button" class="btn-secondary btn-sm" onclick="arsivCSVIndir()">Filtrelenenleri Excel'e Aktar</button>
         <button type="button" class="btn-secondary btn-sm" id="archiveImportButton">CSV ile Arşivi Genişlet</button>
         <button type="button" class="btn-secondary btn-sm" id="archiveExportButton">Birleşik Arşivi İndir</button>
+        <button type="button" class="btn-secondary btn-sm" id="archiveSqliteBuild">SQLite Motorunu Hazırla</button>
         <input type="file" id="archiveCsvInput" accept=".csv,text/csv" hidden>
       </div>
     </div>
     <div class="archive-summary" id="arsivBilgi">Arşiv henüz yüklenmedi. “Arşivi Aç” düğmesine bas.</div>
     <div id="archiveAudit" class="archive-audit"></div>
+    <div class="archive-sqlite-panel"><label><input type="checkbox" id="archiveMissingOddsOnly"> Sadece eksik oranı olan maçları göster</label><div id="archiveSqliteStatus" class="archive-summary" role="status">SQLite henüz oluşturulmadı. Büyük arşiv nedeniyle hazırlama işlemi isteğe bağlıdır.</div></div>
 <div class="archive-table-wrap" id="arsivTabloAlani">
       <div class="analysis-empty">Tarihsel arşiv tablosunu görüntülemek için arşivi aç.</div>
     </div>
@@ -462,6 +464,7 @@
 
 <script src="exor-storage.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.2/dist/sql-wasm.js"></script>
 <script>
 
 ;
@@ -531,6 +534,6 @@ const CSV_URL = "birlesik.csv";
 
 
 </script>
-  <script type="module" src="js/main.js?v=20261210-1"></script>
+  <script type="module" src="js/main.js?v=20261210-27"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 import { parseCSVAsync } from "./csv-parser.js";
 import { CSV_ROWS, CSV_COLS, setCSVRows, setCSVCols, setCSVMeta, futbolMacimiMi } from "./csv-loader.js";
 import { buildIndexes } from "./indexes.js";
+import { renderArchiveQuality } from "./archive-quality.js";
 
 function parseDelimitedSync(source, delimiter) {
   const rows = [];
@@ -191,6 +192,7 @@ export function renderArchiveAudit(container, rows) {
     list.appendChild(line);
   });
   container.appendChild(list);
+  renderArchiveQuality(container, rows, Object.keys(rows[0] || {}));
 }
 
 async function readCsvFile(file) {
