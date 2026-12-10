@@ -360,7 +360,7 @@ function parseIddaaEvent(e,leagueMap,marketNames=new Map()){
   const direct=[market?.name,market?.n,market?.sn,market?.mn].find(value=>typeof value==="string"&&value.trim()&&!/^market\s*\d+(?:\/\d+)?$/i.test(value.trim()));
   return {...market,marketName:direct||marketNames.get(key)||""};
  });
- return {id:String(e.i),home:String(e.hn),away:String(e.an),country:competition.country||"",league:competition.name||"Diğer Lig",date,time,timestamp:ts,code:Number(e.s)||0,label:"",live:Number(e.s)===1,finished:false,score,odds,markets,source:"iddaa.com"};
+ return {id:String(e.i),home:String(e.hn),away:String(e.an),country:competition.country||"",league:competition.name||"Diğer Lig",date,time,timestamp:ts,code:Number(e.s)||0,label:"",live:Number(e.s)===1,finished:false,score:"",odds,markets,source:"iddaa.com"};
 }
 async function iddaaJson(path){
  const response=await fetch("/iddaa-api?path="+encodeURIComponent(path),{headers:{Accept:"application/json"},cache:"no-store"});
