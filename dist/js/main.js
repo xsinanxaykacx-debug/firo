@@ -6,7 +6,7 @@ import * as storage from "./core/storage.js";
 import * as csvParser from "./data/csv-parser.js";
 import * as csvLoader from "./data/csv-loader.js";
 import { buildIndexes, queryCandidates } from "./data/indexes.js";
-import * as archive from "./data/archive.js?v=20261209-5";
+import * as archive from "./data/archive.js?v=20261210-27";
 import * as filterMatrix from "./filters/matrix.js";
 import * as filterSaved from "./filters/saved.js";
 import * as scraper from "./mackolik/scraper.js";
@@ -24,7 +24,9 @@ import { enableSwipe } from "./ui/swipe.js";
 import * as uiTheme from "./ui/theme.js";
 import { eslestir } from "./analysis/eslestir.js?v=20261210-2";
 import { initForwardValidationPanel } from "./analysis/forward-validation-ui.js?v=20261209-7";
-import { initArchiveTools } from "./data/archive-import.js?v=20261209-5";
+import { initArchiveTools } from "./data/archive-import.js?v=20261210-27";
+import { createArchiveDatabase, compareArchiveQuery, getArchiveDatabaseMeta, queryArchiveSql, queryArchiveByFilters } from "./data/sqlite.js";
+import { analyzeArchiveQuality, isMissingOddsRow } from "./data/archive-quality.js";
 
 window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, scraper, bulletin, analysisGroups, analysisCompare, analysisMatcher, analysisStepped, analysisRecommendations };
 
@@ -88,6 +90,11 @@ window.arsivTablosunuYukle = archive.arsivTablosunuYukle;
 window.arsivFiltreleriniTemizle = archive.arsivFiltreleriniTemizle;
 window.arsivCSVIndir = archive.arsivCSVIndir;
 window.arsivSayfaDegistir = archive.arsivSayfaDegistir;
+window.exorArchiveQuality = analyzeArchiveQuality;
+window.exorIsMissingOddsRow = isMissingOddsRow;
+window.exorSQLiteMeta = getArchiveDatabaseMeta;
+window.exorQueryArchiveSql = queryArchiveSql;
+window.exorQueryArchiveByFilters = queryArchiveByFilters;
 
 window.skorNormalize = score.skorNormalize;
 window.skorSonucKodu = score.skorSonucKodu;
@@ -194,6 +201,23 @@ if (resultTableSwipeTarget) enableSwipe(
 );
 initForwardValidationPanel(document.getElementById("ovForwardTest"));
 initArchiveTools();
+const sqliteBuildButton = document.getElementById("archiveSqliteBuild");
+const sqliteStatus = document.getElementById("archiveSqliteStatus");
+sqliteBuildButton?.addEventListener("click", async () => {
+  if (!Array.isArray(csvLoader.CSV_ROWS) || !Array.isArray(csvLoader.CSV_COLS)) { if (sqliteStatus) sqliteStatus.textContent = "Önce arşivi yükleyin."; return; }
+  sqliteBuildButton.disabled = true;
+  if (sqliteStatus) sqliteStatus.textContent = "SQLite hazırlanıyor: " + csvLoader.CSV_ROWS.length.toLocaleString("tr-TR") + " maç aktarılacak. Bu işlem bellek kullanır.";
+  try {
+    const meta = await createArchiveDatabase(csvLoader.CSV_ROWS, csvLoader.CSV_COLS, (done,total) => { if (sqliteStatus && (done === total || done % 10000 === 0)) sqliteStatus.textContent = "SQLite aktarımı: " + done.toLocaleString("tr-TR") + " / " + total.toLocaleString("tr-TR"); });
+    const sampleLeague = csvLoader.CSV_ROWS.find(row => row["Lig/Sezon"]?.trim())?.["Lig/Sezon"] || "";
+    const benchmark = compareArchiveQuery(csvLoader.CSV_ROWS, sampleLeague ? { league: sampleLeague } : {});
+    if (sqliteStatus) sqliteStatus.textContent = "SQLite hazır · " + meta.rowCount.toLocaleString("tr-TR") + " maç · " + meta.columnCount + " kolon · " + meta.durationMs.toFixed(0) + " ms kurulum. Kontrol: CSV " + benchmark.csvCount + " / SQLite " + benchmark.sqliteCount + " (" + (benchmark.equal ? "eşleşiyor" : "FARK VAR") + "). Sorgu süresi: CSV " + benchmark.csvDurationMs.toFixed(2) + " ms / SQLite " + benchmark.sqliteDurationMs.toFixed(2) + " ms.";
+  } catch (error) {
+    if (sqliteStatus) sqliteStatus.textContent = "SQLite oluşturulamadı: " + (error?.message || error);
+  } finally { sqliteBuildButton.disabled = false; }
+});
+document.getElementById("archiveMissingOddsOnly")?.addEventListener("change", () => archive.arsivFiltreleVeCiz());
+filterPresets.initPresetBar();
 
 // A dedicated copy of this page owns long-running bulk analysis so navigation
 // in the original tab cannot tear down the analysis loop.

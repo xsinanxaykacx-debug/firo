@@ -796,7 +796,7 @@ $("openSlip").onclick=openCouponDrawer;$("openCouponDesktop").onclick=openCoupon
 $("couponOverlay").addEventListener("click",e=>{if(e.target===$("couponOverlay"))closeCouponDrawer()});
 $("analysisOverlay").addEventListener("click",e=>{if(e.target===$("analysisOverlay")){openAnalysisId="";renderMatches()}});
 document.addEventListener("keydown",e=>{const coupon=$("couponOverlay"),analysis=$("analysisOverlay"),active=coupon.classList.contains("open")?coupon:analysis.classList.contains("open")?analysis:null;if(e.key==="Escape"){if(coupon.classList.contains("open"))closeCouponDrawer();if(analysis.classList.contains("open")){const id=openAnalysisId;openAnalysisId="";renderMatches();const m=matches.find(x=>x.id===id);[...document.querySelectorAll(".team-analysis")].find(b=>m&&b.getAttribute("aria-label")===m.home+" - "+m.away+" detaylı analiz")?.focus()}return}if(e.key==="Tab"&&active){const items=[...active.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetParent!==null);if(!items.length){e.preventDefault();return}const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
-$("matchDate").value=todayLocal();syncDateChips();loadMatches();setInterval(()=>{if(!window.__EXOR_TEST_MOCK_ACTIVE)loadMatches()},60000);
+$("matchDate").value=todayLocal();syncDateChips();loadMatches();setInterval(loadMatches,60000);
 setInterval(()=>{if(!window.__EXOR_TEST_MOCK_ACTIVE)refreshLiveData()},15000);
 </script></body>
 </html>

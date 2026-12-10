@@ -136,10 +136,6 @@ export async function fetchLiveMarkets() {
   return events.filter(event => Number(event?.sid) === 1 && Number(event?.s) === 1 && event?.i);
 }
 
-export async function fetchLiveBulletin() {
-  return request("/sportsbook/live-events-for-widget");
-}
-
 export async function fetchBulletin({ date } = {}) {
   const [leagueMap, prematchPayload, livePayload] = await Promise.all([
     competitions(),
