@@ -340,7 +340,7 @@ function iddaaCountryName(code){
  const value=String(code||"").trim().toUpperCase();if(!value)return "";if(value==="INT")return "Uluslararası";if(value==="EUR")return "Avrupa";if(value==="WW")return "Dünya";
  try{return new Intl.DisplayNames(["tr"],{type:"region"}).of(value)||value}catch{return value}
 }
-function parseIddaaEvent(e,leagueMap){
+function parseIddaaEvent(e,leagueMap,marketNames=new Map()){
  if(!e||Number(e.sid)!==1||!e.i||!e.hn||!e.an)return null;
  const ts=Number(e.d)*1000;if(!Number.isFinite(ts))return null;
  const d=new Date(ts),date=[String(d.getDate()).padStart(2,"0"),String(d.getMonth()+1).padStart(2,"0"),d.getFullYear()].join("/");
@@ -367,29 +367,54 @@ function parseIddaaEvent(e,leagueMap){
  const minute=scoreValue(scoreData.min);
  const label=Number(e.s)===1&&minute!==null&&minute>0?minute+"'":"";
  const competition=leagueMap.get(Number(e.ci))||{};
- return {id:String(e.i),home:String(e.hn),away:String(e.an),country:competition.country||"",league:competition.name||"Diğer Lig",date,time,timestamp:ts,code:Number(e.s)||0,label,live:Number(e.s)===1,finished:false,score,odds,markets:Array.isArray(e.m)?e.m:[],source:"iddaa.com"};
+ const markets=(Array.isArray(e.m)?e.m:[]).map(market=>{
+  const key=Number(market?.t)+"/"+Number(market?.st);
+  const direct=[market?.name,market?.n,market?.sn,market?.mn].find(value=>typeof value==="string"&&value.trim()&&!/^market\s*\d+(?:\/\d+)?$/i.test(value.trim()));
+  return {...market,marketName:direct||marketNames.get(key)||""};
+ });
+ return {id:String(e.i),home:String(e.hn),away:String(e.an),country:competition.country||"",league:competition.name||"Di?er Lig",date,time,timestamp:ts,code:Number(e.s)||0,label,live:Number(e.s)===1,finished:false,score,odds,markets,source:"iddaa.com"};
 }
 async function iddaaJson(path){
  const response=await fetch("/iddaa-api?path="+encodeURIComponent(path),{headers:{Accept:"application/json"},cache:"no-store"});
  if(!response.ok)throw new Error("İddaa API HTTP "+response.status);
  const json=await response.json();if(!json||json.isSuccess!==true)throw new Error(json?.message||"İddaa API yanıtı geçersiz");
  return json.data;
-}async function loadMatches(){
+}
+let iddaaMarketNamesPromise=null;
+async function iddaaMarketNames(){
+ if(!iddaaMarketNamesPromise){
+  iddaaMarketNamesPromise=iddaaJson("/sportsbook/get_market_config").then(config=>{
+   const labels=new Map(),groups=config?.dmsg||{};
+   for(const group of Object.values(groups)){
+    const name=String(group?.n||"").trim();
+    if(!name)continue;
+    for(const entry of Array.isArray(group?.m)?group.m:[]){
+     const match=String(entry).match(/^(\d+)_(\d+)$/);
+     if(match)labels.set(match[1]+"/"+match[2],name);
+    }
+   }
+   return labels;
+  }).catch(error=>{iddaaMarketNamesPromise=null;throw error;});
+ }
+ return iddaaMarketNamesPromise;
+}
+async function loadMatches(){
  if(loadingMatches)return;loadingMatches=true;
  const btn=$("refreshBtn");btn.disabled=true;btn.setAttribute("aria-busy","true");$("feedStatus").classList.remove("error");$("feedStatus").textContent="İddaa.com bülteni alınıyor…";
  try{
   const selectedDate=$("matchDate").value||todayLocal();$("matchDate").value=selectedDate;
-  const [prematchPayload,livePayload,competitions]=await Promise.all([
+  const [prematchPayload,livePayload,competitions,marketNames]=await Promise.all([
    iddaaJson("/sportsbook/events?st=1&type=0&version=0"),
    import("./js/iddaa/provider.js").then(provider=>provider.fetchLiveBulletin()),
-   iddaaJson("/sportsbook/competitions")
+   iddaaJson("/sportsbook/competitions"),
+   iddaaMarketNames().catch(error=>{console.warn("[EXOR] ?ddaa market s?zl??? al?namad?:",error);return new Map();})
   ]);
   const leagueMap=new Map((Array.isArray(competitions)?competitions:[]).map(c=>[Number(c.i),{name:String(c.n||c.sn||"Diğer Lig"),country:iddaaCountryName(c.cid)}]));
   const liveEvents=Array.isArray(livePayload)?livePayload:(Array.isArray(livePayload?.events)?livePayload.events:[]);
   const events=[...(Array.isArray(prematchPayload?.events)?prematchPayload.events:[]),...liveEvents.filter(e=>Number(e.s)===1&&Number(e.sid)===1)];
   const unique=new Map();
   for(const event of events){
-   const m=parseIddaaEvent(event,leagueMap);if(!m||(!m.live&&normalizeMatchDate(m.date)!==selectedDate))continue;
+   const m=parseIddaaEvent(event,leagueMap,marketNames);if(!m||(!m.live&&normalizeMatchDate(m.date)!==selectedDate))continue;
    const previous=unique.get(m.id);if(!previous||m.live)unique.set(m.id,m);
   }
   matches=[...unique.values()];
@@ -509,11 +534,17 @@ function slugifyMatch(value){
  return normalizeTeamName(value).replace(/\s+/g,"-");
 }
 function iddaaMarketName(market){
- const t=Number(market.t),st=Number(market.st),line=String(market.sov??"").replace(/\.0$/,"");
- if(t===1&&st===1)return "Maç Sonucu";
- const known={"101":"Maç Toplam Gol","60":"İlk Yarı Toplam Gol","89":"Karşılıklı Gol","88":"İlk Yarı Sonucu","4":"Toplam Gol Aralığı","92":"Çifte Şans","91":"Tek/Çift","100":"Handikaplı Maç Sonucu"};
- const base=known[String(st)]||("Market "+t+"/"+st);
- return line?base+" ("+line+")":base;
+ const line=String(market?.sov??"").replace(/\.0$/,"").replace(".",",");
+ const direct=[market?.marketName,market?.name,market?.mn,market?.n,market?.sn,market?.title]
+  .find(value=>typeof value==="string"&&value.trim()&&!/^market\s*\d+(?:\/\d+)?$/i.test(value.trim()));
+ if(direct)return direct.trim()+(line&&!direct.includes(line)?" ("+line+")":"");
+ const outcomes=(Array.isArray(market?.o)?market.o:[]).map(item=>String(item?.n||"").trim());
+ if(outcomes.length===2&&(outcomes.includes("Alt")||outcomes.includes("Üst")))return "Alt/Üst"+(line?" ("+line+")":"");
+ if(outcomes.length===2&&(outcomes.includes("Var")||outcomes.includes("Yok")))return "Karşılıklı Gol";
+ if(outcomes.length===3&&["1","0","2"].every(value=>outcomes.includes(value)))return "Sonuç Bahsi";
+ if(outcomes.length===4&&outcomes.some(value=>/\d+\s*[-–]\s*\d+/.test(value)))return "Toplam Gol Aralığı";
+ if(outcomes.length===6&&outcomes.some(value=>value.includes("/")))return "Kombine Bahis";
+ return "Diğer bahis marketi";
 }
 async function loadMatchOdds(m,cols){
  const rows=[];
