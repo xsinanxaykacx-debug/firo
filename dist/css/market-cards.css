@@ -724,3 +724,34 @@
 .bulk-pick-row { padding:8px; }
 }
 }
+
+@layer reliability {
+  .market-analysis-card { position: relative; }
+  .reliability-indicator {
+    position: absolute;
+    top: 8px;
+    right: 9px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: calc(100% - 18px);
+    padding: 3px 7px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .reliability-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: currentColor; }
+  .reliability-high { color: #267A50; }
+  .reliability-medium { color: #A87816; }
+  .reliability-low { color: #A94343; }
+  .market-analysis-head { padding-right: 120px; }
+  @media (max-width: 480px) {
+    .reliability-indicator { top: 6px; right: 6px; font-size: 9px; }
+    .market-analysis-head { padding-right: 105px; }
+  }
+}

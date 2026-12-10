@@ -1,5 +1,6 @@
 // Faz 6: UI market card rendering (logic preserved)
 import { gruplar as defaultGroups } from "../analysis/groups.js";
+import { calculateReliability, reliabilityLevel } from "../analysis/reliability.js";
 export function firoMarketTone(market) {
   const name = String(market || "").toLocaleLowerCase("tr-TR");
   if (/korner|corner/.test(name)) return "tone-corner";
@@ -21,7 +22,7 @@ export function firoProbabilityTone(percent) {
 }
 
 export function kartlariGoster(sourceRows=null,selectedKdoLabel="",context={}) {
-  const {marketSonuclari=[],gruplar=defaultGroups,marketCardsEl,marjdanArindirilmisOlasiliklar}=context;
+  const {marketSonuclari=[],gruplar=defaultGroups,marketCardsEl,marjdanArindirilmisOlasiliklar,targets={}}=context;
   if(!marketCardsEl) return;
   marketCardsEl.replaceChildren();
   const visibleMarkets=sourceRows
@@ -50,6 +51,24 @@ export function kartlariGoster(sourceRows=null,selectedKdoLabel="",context={}) {
     const counts=new Map(market.outcomes.map(outcome=>[outcome,0]));
     let valid=0;
     for(const row of market.rows){const outcome=market.getOutcome(row);if(!outcome)continue;valid++;if(counts.has(outcome))counts.set(outcome,counts.get(outcome)+1);}
+    if(valid){
+      const bestIndex=market.outcomes.reduce((best,outcome,index)=>!best||counts.get(outcome)>best.count?{index,count:counts.get(outcome)}:best,null)?.index??0;
+      const bestCount=counts.get(market.outcomes[bestIndex])||0;
+      const hitRate=bestCount/valid;
+      const marketKey=(market.keys||market.aktifKeys||[])[bestIndex];
+      const currentOdds=Number(targets?.[marketKey]);
+      const reliability=calculateReliability(valid,hitRate, currentOdds, hitRate*(1-hitRate));
+      const level=reliabilityLevel(reliability);
+      const indicator=document.createElement("span");
+      indicator.className="reliability-indicator reliability-"+level.tone;
+      indicator.dataset.reliabilityScore=String(reliability);
+      indicator.setAttribute("aria-label",level.label+" · "+reliability+"/100");
+      indicator.title=level.label+" · "+reliability+"/100";
+      const dot=document.createElement("span");dot.className="reliability-dot";dot.setAttribute("aria-hidden","true");
+      const label=document.createElement("span");label.textContent=level.label+" · "+reliability;
+      indicator.append(dot,label);
+      card.appendChild(indicator);
+    }
     if(!valid){
   const empty=document.createElement("div");empty.className="analysis-empty";empty.textContent=sourceRows?"Seçilen KDO eşleşmelerinde bu marketin sonucu hesaplanabilecek skor verisi bulunamadı.":(market.matched?"Eşleşme bulundu ancak sonuç skoru okunamadı.":(market.aktifKeys.length===1?"Bu markette seçilen oran için eşleşme bulunamadı.":"Seçilen "+market.aktifKeys.length+" oranın tamamı aynı maçta eşleşmedi."));card.appendChild(empty);
   if(!market.matched&&market.diagnostics?.length){

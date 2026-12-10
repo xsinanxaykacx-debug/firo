@@ -3,7 +3,7 @@ import { queryCandidates } from "../data/indexes.js";
 // Faz 7: analiz e?le?tirme ak??? ve ?neri ?reticisi.
 import { CSV_ROWS, CSV_COLS, CSV_META, veriKapsaminiGoster, csvYukle, satirSutunDegeriAl } from "../data/csv-loader.js";
 import { gruplar, cols, ORAN_SUTUNLARI, setAktifGruplar } from "./groups.js";
-import { kartlariGoster, firoMarketTone } from "../ui/render-cards.js";
+import { kartlariGoster, firoMarketTone } from "../ui/render-cards.js?v=20261211-30";
 import { cizSayfa } from "../ui/render-table.js";
 import { analizPaneliniGuncelle, hesaplaIstatistik, oranFrekansiniGoster, eslesenSkorIsiHaritasiniGuncelle } from "../ui/render-dashboard.js";
 import { exorAnalizGecmisineEkle } from "../ui/render-history.js";
@@ -222,7 +222,7 @@ const indexCriteria = {};
       ?Array.from(tekilMap.values()).map(row=>({...row,__eslesmeEtiketi:row.__marketler.join(" / "),__oranFarki:row.__farkAdet?row.__farkToplam/row.__farkAdet:0}))
       :adaylar.map(row=>({...row}));
 
-    window.kartlariGoster(null,"",{marketSonuclari,gruplar:window.gruplar,marketCardsEl,marjdanArindirilmisOlasiliklar});
+    window.kartlariGoster(null,"",{marketSonuclari,gruplar:window.gruplar,marketCardsEl,marjdanArindirilmisOlasiliklar,targets});
 
     // Eşleşme kalitesi: market başına oran kapsamı, eşleşme tipi ve skor örneklemi.
     // Düşük örneklem gizlenmez; yalnızca güvenilirlik seviyesi açıkça belirtilir.
@@ -415,7 +415,7 @@ const MAX_KADEMELI_ORAN=10;
             if(!rows.length)return;
             const cards=document.getElementById("marketAnalysisCards");
             if(!cards)return;
-            window.kartlariGoster(rows,market.labels.join(" + ")+" · "+market.subset.length+"/"+aktifKeys.length,{marketSonuclari,gruplar:window.gruplar,marketCardsEl,marjdanArindirilmisOlasiliklar});
+            window.kartlariGoster(rows,market.labels.join(" + ")+" · "+market.subset.length+"/"+aktifKeys.length,{marketSonuclari,gruplar:window.gruplar,marketCardsEl,marjdanArindirilmisOlasiliklar,targets});
             document.querySelectorAll("#steppedOddsAnalysis .market-analysis-card[data-kdo-selectable='true']").forEach(item=>{
               item.classList.remove("kdo-selected");
               item.setAttribute("aria-pressed","false");
@@ -473,7 +473,7 @@ const MAX_KADEMELI_ORAN=10;
               if(!details.open)return;
               const rows=Array.isArray(market.matchedRows)?market.matchedRows:[];
               if(!rows.length)return;
-              window.kartlariGoster(rows,market.labels.join(" + ")+" · "+market.subset.length+"/"+aktifKeys.length,{marketSonuclari,gruplar:window.gruplar,marketCardsEl,marjdanArindirilmisOlasiliklar});
+              window.kartlariGoster(rows,market.labels.join(" + ")+" · "+market.subset.length+"/"+aktifKeys.length,{marketSonuclari,gruplar:window.gruplar,marketCardsEl,marjdanArindirilmisOlasiliklar,targets});
               document.querySelectorAll("#steppedOddsAnalysis .market-analysis-card[data-kdo-selectable='true']").forEach(item=>{
                 item.classList.remove("kdo-selected");
                 item.setAttribute("aria-pressed","false");

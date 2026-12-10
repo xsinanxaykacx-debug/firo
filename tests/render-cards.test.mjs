@@ -26,3 +26,22 @@ test("market eşleşme yokken tanılama satırlarını gösterir",()=>{
  const host=document.getElementById("cards");const market={title:"KG",matched:0,rows:[],outcomes:["Var","Yok"],getOutcome:()=>null,aktifKeys:["KGVar"],diagnostics:[{label:"KG Var",target:2,min:1.9,max:2.1,rangeCount:4,exact:1,valid:3}]};
  kartlariGoster(null,"",{marketSonuclari:[market],marketCardsEl:host});assert.match(host.textContent,/Oran bazında kontrol/);
 });
+test("reliability indicator renders score and correct high/medium/low colors",()=> {
+ const host=document.getElementById("cards");
+ const makeMarket=(result,n=120)=>({
+  title:"Maç Sonucu",matched:n,keys:["MS1","MSX","MS2"],aktifKeys:["MS1"],
+  rows:Array.from({length:n},(_,i)=>({result:i<Math.round(n*result)?"1":"X"})),
+  outcomes:["1","X","2"],getOutcome:r=>r.result,type:"Tam"
+ });
+ kartlariGoster(null,"",{marketSonuclari:[makeMarket(0.9,600)],marketCardsEl:host,targets:{MS1:1.11}});
+ const high=host.querySelector(".reliability-indicator");
+ assert.ok(high);
+ assert.match(high.className,/reliability-high/);
+ assert.equal(high.getAttribute("aria-label").split(" · ")[0],"Yüksek Güven");
+
+ kartlariGoster(null,"",{marketSonuclari:[makeMarket(0.55,120)],marketCardsEl:host,targets:{MS1:1.82}});
+ assert.match(host.querySelector(".reliability-indicator").className,/reliability-medium/);
+
+ kartlariGoster(null,"",{marketSonuclari:[makeMarket(0.1,10)],marketCardsEl:host,targets:{MS1:9}});
+ assert.match(host.querySelector(".reliability-indicator").className,/reliability-low/);
+});
