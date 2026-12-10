@@ -489,51 +489,7 @@ export function formatMackolikTopluSure(startedAt, endedAt = performance.now()) 
 }
 
 export async function mackolikSecilenleriTopluAnalizEt() {
-  const isBackgroundRunner = new URLSearchParams(window.location.search).get("bulkRunner") === "1";
-  if (!isBackgroundRunner) {
-    const selectedMatches = MACKOLIK_BULTEN_MACLARI.filter(match => MACKOLIK_SECILI_MACLAR.has(String(match.id)));
-    if (!selectedMatches.length) return;
-    const job = {
-      version: 1,
-      createdAt: new Date().toISOString(),
-      matches: selectedMatches,
-      matchIds: selectedMatches.map(match => String(match.id)),
-      refCheckIds: Array.from(document.querySelectorAll(".ref-check:checked")).map(box => box.id),
-      marketKeys: Array.from(document.querySelectorAll(".market-fetch-check:checked")).map(box => box.dataset.marketId)
-    };
-    const jobKey = "exor_bulk_analysis_job_v1";
-    try {
-      localStorage.setItem(jobKey, JSON.stringify(job));
-    } catch (error) {
-      const status = document.getElementById("bulkStatus");
-      if (status) status.textContent = "Arka plan analizi başlatılamadı: seçilen maç verileri tarayıcı depolamasına yazılamadı.";
-      return;
-    }
-    const runnerUrl = new URL(window.location.href);
-    runnerUrl.searchParams.set("bulkRunner", "1");
-    const runnerWindow = window.open(runnerUrl.href, "exor-bulk-analysis-" + Date.now());
-    if (!runnerWindow) {
-      localStorage.removeItem(jobKey);
-      const status = document.getElementById("bulkStatus");
-      if (status) status.textContent = "Arka plan sekmesi açılamadı. Bu site için açılır pencerelere izin verip yeniden deneyin.";
-      return;
-    }
-    const runButton = document.getElementById("bulkAnalyzeBtn");
-    if (runButton) runButton.disabled = true;
-    const status = document.getElementById("bulkStatus");
-    if (status) status.textContent = "Toplu analiz ayrı sekmede başlatıldı · Bu sekmede başka sayfalara geçebilirsiniz. Analiz sekmesini kapatmayın.";
-    const output = document.getElementById("bulkRecommendations");
-    if (output) {
-      output.replaceChildren();
-      const notice = document.createElement("div");
-      notice.className = "recommendation-subtitle";
-      notice.textContent = "Toplu analiz ayrı sekmede çalışıyor. Bu sekmede gezinmeye devam edebilirsiniz; analiz sekmesini kapatmayın.";
-      output.appendChild(notice);
-      output.style.display = "block";
-    }
-    return;
-  }
-
+  // Analiz, seçimin yapıldığı aynı sayfada yürütülür; yeni sekme veya localStorage iş kuyruğu açılmaz.
   const secilenler=MACKOLIK_BULTEN_MACLARI.filter(match=>MACKOLIK_SECILI_MACLAR.has(String(match.id)));
   if(!secilenler.length)return;
   const analysisStartedAt = performance.now();
@@ -751,7 +707,7 @@ export async function mackolikSecilenleriTopluAnalizEt() {
       }
     }
     if(status)status.textContent="Toplu analiz tamamland\u0131 \u00b7 "+completed+"/"+secilenler.length+" ma\u00e7ta e\u015fle\u015fme grubu bulundu \u00b7 "+totalCohorts+" e\u015fle\u015fme kart\u0131 \u00b7 "+totalPicks+" tercih g\u00f6sterildi \u00b7 S\u00fcre: "+durationText;
-    exorAnalizTopluGecmisineEkle(secilenler,{completed,cohorts:totalCohorts,picks:totalPicks},globalTopFive);
+    await exorAnalizTopluGecmisineEkle(secilenler,{completed,cohorts:totalCohorts,picks:totalPicks},globalTopFive);
   } catch(error) {
     hideSkeleton(output);
     if(status)status.textContent="Toplu analiz durdu: "+error.message+" \u00b7 Ge\u00e7en s\u00fcre: "+formatMackolikTopluSure(analysisStartedAt);
