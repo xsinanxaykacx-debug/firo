@@ -11,7 +11,7 @@ import * as filterMatrix from "./filters/matrix.js";
 import * as filterSaved from "./filters/saved.js";
 import * as filterPresets from "./filters/presets.js";
 import * as scraper from "./mackolik/scraper.js";
-import * as bulletin from "./mackolik/bulletin.js";
+import * as bulletin from "./mackolik/bulletin.js?v=20261210-1";
 import * as analysisGroups from "./analysis/groups.js";
 import * as analysisCompare from "./analysis/compare.js";
 import * as analysisMatcher from "./analysis/matcher.js?v=20261209-1";
