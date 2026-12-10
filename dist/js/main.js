@@ -206,7 +206,7 @@ filterPresets.initPresetBar();
 // in the original tab cannot tear down the analysis loop.
 if (new URLSearchParams(window.location.search).get("bulkRunner") === "1") {
   document.title = "EXOR | Arka Plan Toplu Analiz";
-  requestAnimationFrame(async () => {
+  (async () => {
     const jobKey = "exor_bulk_analysis_job_v1";
     const status = document.getElementById("bulkStatus");
     try {
@@ -243,5 +243,5 @@ if (new URLSearchParams(window.location.search).get("bulkRunner") === "1") {
       if (status) status.textContent = "Arka plan toplu analiz başlatılamadı: " + error.message;
       console.error("[EXOR] Arka plan toplu analiz hatası:", error);
     }
-  });
+  })();
 }
