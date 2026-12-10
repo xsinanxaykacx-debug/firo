@@ -60,19 +60,27 @@ export function updateProgress(current, total, label = "") {
   return new Promise(resolve => {
     let settled = false;
     let fallbackTimer = null;
+    let frameId = null;
     const finish = () => {
       if (settled) return;
       settled = true;
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       if (fallbackTimer !== null) clearTimeout(fallbackTimer);
+      if (frameId !== null && typeof cancelAnimationFrame === "function") cancelAnimationFrame(frameId);
       resolve();
     };
-    // Background tabs can suspend requestAnimationFrame. Never let a progress
-    // repaint pause the analysis loop when the runner tab is not visible.
-    if (document.visibilityState === "hidden") {
+    // A tab can become hidden AFTER requestAnimationFrame was queued. Chrome
+    // may then suspend both rAF and timers; resolve immediately on visibility
+    // change so the bulk-analysis loop never waits for a throttled timer.
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== "visible") finish();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    if (document.visibilityState !== "visible") {
       finish();
       return;
     }
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(finish);
+    if (typeof requestAnimationFrame === "function") frameId = requestAnimationFrame(finish);
     fallbackTimer = setTimeout(finish, 80);
   });
 }
