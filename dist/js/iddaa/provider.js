@@ -109,6 +109,33 @@ function dateFilterText(value) {
   return match ? match[3] + "/" + match[2] + "/" + match[1] : text;
 }
 
+export async function fetchLiveScoreboard() {
+  const [payload, marketPayload] = await Promise.all([
+    request("/sportsbook/live-events-for-widget"),
+    request(BASE + "/events", { st: 1, type: 1, version: 0 })
+  ]);
+  const events = Array.isArray(payload) ? payload : (Array.isArray(payload?.events) ? payload.events : []);
+  const liveEvents = events.filter(event => Number(event?.sid) === 1 && Number(event?.s) === 1 && event?.i);
+  const byId = new Map(liveEvents.map(event => [String(event.i), event]));
+  const marketEvents = Array.isArray(marketPayload?.events) ? marketPayload.events : [];
+  const missing = marketEvents.filter(event => Number(event?.sid) === 1 && Number(event?.s) === 1 && event?.i && !byId.get(String(event.i))?.sc);
+  const details = await Promise.all(missing.map(async event => {
+    try {
+      const payload = await request(BASE + "/event/" + encodeURIComponent(String(event.i)));
+      const detail = payload?.event || payload;
+      return detail?.sc ? { ...event, ...detail } : null;
+    } catch { return null; }
+  }));
+  for (const detail of details) if (detail?.i) byId.set(String(detail.i), detail);
+  return [...byId.values()];
+}
+
+export async function fetchLiveMarkets() {
+  const payload = await request(BASE + "/events", { st: 1, type: 1, version: 0 });
+  const events = Array.isArray(payload?.events) ? payload.events : [];
+  return events.filter(event => Number(event?.sid) === 1 && Number(event?.s) === 1 && event?.i);
+}
+
 export async function fetchLiveBulletin() {
   return request("/sportsbook/live-events-for-widget");
 }
