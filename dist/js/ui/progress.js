@@ -58,8 +58,22 @@ export function updateProgress(current, total, label = "") {
   text.textContent = [percentText, String(label || "").trim()].filter(Boolean).join(" · ") || "İşlem sürüyor...";
   text.dataset.percent = percentText;
   return new Promise(resolve => {
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => resolve());
-    else resolve();
+    let settled = false;
+    let fallbackTimer = null;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (fallbackTimer !== null) clearTimeout(fallbackTimer);
+      resolve();
+    };
+    // Background tabs can suspend requestAnimationFrame. Never let a progress
+    // repaint pause the analysis loop when the runner tab is not visible.
+    if (document.visibilityState === "hidden") {
+      finish();
+      return;
+    }
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(finish);
+    fallbackTimer = setTimeout(finish, 80);
   });
 }
 
