@@ -58,8 +58,30 @@ export function updateProgress(current, total, label = "") {
   text.textContent = [percentText, String(label || "").trim()].filter(Boolean).join(" · ") || "İşlem sürüyor...";
   text.dataset.percent = percentText;
   return new Promise(resolve => {
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => resolve());
-    else resolve();
+    let settled = false;
+    let fallbackTimer = null;
+    let frameId = null;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      document.removeEventListener?.("visibilitychange", onVisibilityChange);
+      if (fallbackTimer !== null) clearTimeout(fallbackTimer);
+      if (frameId !== null && typeof cancelAnimationFrame === "function") cancelAnimationFrame(frameId);
+      resolve();
+    };
+    // A tab can become hidden AFTER requestAnimationFrame was queued. Chrome
+    // may then suspend both rAF and timers; resolve immediately on visibility
+    // change so the bulk-analysis loop never waits for a throttled timer.
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== "visible") finish();
+    };
+    document.addEventListener?.("visibilitychange", onVisibilityChange);
+    if (document.visibilityState !== "visible") {
+      finish();
+      return;
+    }
+    if (typeof requestAnimationFrame === "function") frameId = requestAnimationFrame(finish);
+    fallbackTimer = setTimeout(finish, 80);
   });
 }
 

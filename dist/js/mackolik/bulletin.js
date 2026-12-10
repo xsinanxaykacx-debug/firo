@@ -1,4 +1,4 @@
-import { showProgress, updateProgress, hideProgress, showSkeleton, hideSkeleton } from "../ui/progress.js";
+import { showProgress, updateProgress, hideProgress, showSkeleton, hideSkeleton } from "../ui/progress.js?v=20261210-2";
 import { fetchBulletin } from "../iddaa/provider.js";
 import { referansCek, durumMesajiGoster, mackolikProxyJson, mackolikTarihFormatla, mackolikSayi } from "./scraper.js";
 import { applyBulkRefCheckSnapshot } from "../filters/bulk-selection.js";
@@ -489,6 +489,51 @@ export function formatMackolikTopluSure(startedAt, endedAt = performance.now()) 
 }
 
 export async function mackolikSecilenleriTopluAnalizEt() {
+  const isBackgroundRunner = new URLSearchParams(window.location.search).get("bulkRunner") === "1";
+  if (!isBackgroundRunner) {
+    const selectedMatches = MACKOLIK_BULTEN_MACLARI.filter(match => MACKOLIK_SECILI_MACLAR.has(String(match.id)));
+    if (!selectedMatches.length) return;
+    const job = {
+      version: 1,
+      createdAt: new Date().toISOString(),
+      matches: selectedMatches,
+      matchIds: selectedMatches.map(match => String(match.id)),
+      refCheckIds: Array.from(document.querySelectorAll(".ref-check:checked")).map(box => box.id),
+      marketKeys: Array.from(document.querySelectorAll(".market-fetch-check:checked")).map(box => box.dataset.marketId)
+    };
+    const jobKey = "exor_bulk_analysis_job_v1";
+    try {
+      localStorage.setItem(jobKey, JSON.stringify(job));
+    } catch (error) {
+      const status = document.getElementById("bulkStatus");
+      if (status) status.textContent = "Arka plan analizi başlatılamadı: seçilen maç verileri tarayıcı depolamasına yazılamadı.";
+      return;
+    }
+    const runnerUrl = new URL(window.location.href);
+    runnerUrl.searchParams.set("bulkRunner", "1");
+    const runnerWindow = window.open(runnerUrl.href, "exor-bulk-analysis-" + Date.now());
+    if (!runnerWindow) {
+      localStorage.removeItem(jobKey);
+      const status = document.getElementById("bulkStatus");
+      if (status) status.textContent = "Arka plan sekmesi açılamadı. Bu site için açılır pencerelere izin verip yeniden deneyin.";
+      return;
+    }
+    const runButton = document.getElementById("bulkAnalyzeBtn");
+    if (runButton) runButton.disabled = true;
+    const status = document.getElementById("bulkStatus");
+    if (status) status.textContent = "Toplu analiz ayrı sekmede başlatıldı · Bu sekmede başka sayfalara geçebilirsiniz. Analiz sekmesini kapatmayın.";
+    const output = document.getElementById("bulkRecommendations");
+    if (output) {
+      output.replaceChildren();
+      const notice = document.createElement("div");
+      notice.className = "recommendation-subtitle";
+      notice.textContent = "Toplu analiz ayrı sekmede çalışıyor. Bu sekmede gezinmeye devam edebilirsiniz; analiz sekmesini kapatmayın.";
+      output.appendChild(notice);
+      output.style.display = "block";
+    }
+    return;
+  }
+
   const secilenler=MACKOLIK_BULTEN_MACLARI.filter(match=>MACKOLIK_SECILI_MACLAR.has(String(match.id)));
   if(!secilenler.length)return;
   const analysisStartedAt = performance.now();
