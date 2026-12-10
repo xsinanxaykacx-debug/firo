@@ -64,7 +64,7 @@ export function updateProgress(current, total, label = "") {
     const finish = () => {
       if (settled) return;
       settled = true;
-      document.removeEventListener("visibilitychange", onVisibilityChange);
+      document.removeEventListener?.("visibilitychange", onVisibilityChange);
       if (fallbackTimer !== null) clearTimeout(fallbackTimer);
       if (frameId !== null && typeof cancelAnimationFrame === "function") cancelAnimationFrame(frameId);
       resolve();
@@ -75,7 +75,7 @@ export function updateProgress(current, total, label = "") {
     const onVisibilityChange = () => {
       if (document.visibilityState !== "visible") finish();
     };
-    document.addEventListener("visibilitychange", onVisibilityChange);
+    document.addEventListener?.("visibilitychange", onVisibilityChange);
     if (document.visibilityState !== "visible") {
       finish();
       return;
