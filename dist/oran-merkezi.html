@@ -496,10 +496,36 @@ function slugifyMatch(value){
  return normalizeTeamName(value).replace(/\s+/g,"-");
 }
 function iddaaMarketName(market){
- const t=Number(market.t),st=Number(market.st),line=String(market.sov??"").replace(/\.0$/,"");
+ const t=Number(market?.t),st=Number(market?.st);
+ const line=String(market?.sov??"").replace(/\.0$/,"").replace(".",",");
+ // API bazı sürümlerde market adını doğrudan döndürüyor; varsa kod eşlemesinden önce kullan.
+ const direct=[market?.marketName,market?.name,market?.mn,market?.n,market?.title]
+  .find(value=>typeof value==="string"&&value.trim()&&!/^market\s*\d+/i.test(value.trim()));
+ if(direct)return direct.trim()+(line&&!direct.includes(line)?" ("+line+")":"");
  if(t===1&&st===1)return "Maç Sonucu";
- const known={"101":"Maç Toplam Gol","60":"İlk Yarı Toplam Gol","89":"Karşılıklı Gol","88":"İlk Yarı Sonucu","4":"Toplam Gol Aralığı","92":"Çifte Şans","91":"Tek/Çift","100":"Handikaplı Maç Sonucu"};
- const base=known[String(st)]||("Market "+t+"/"+st);
+ const known={
+  "101":"Maç Toplam Gol",
+  "60":"İlk Yarı Toplam Gol",
+  "89":"Karşılıklı Gol",
+  "88":"İlk Yarı Sonucu",
+  "4":"Toplam Gol Sayısı",
+  "92":"Çifte Şans",
+  "91":"Tek/Çift",
+  "100":"Handikaplı Maç Sonucu",
+  "90":"İlk Yarı / Maç Sonucu",
+  "720":"İlk Yarı Karşılıklı Gol",
+  "717":"Doğru Skor",
+  "718":"İlk Yarı / Maç Sonucu Skorları"
+ };
+ let base=known[String(st)];
+ if(!base){
+  const outcomes=(Array.isArray(market?.o)?market.o:[]).map(item=>String(item?.n||"").trim());
+  if(outcomes.includes("Alt")||outcomes.includes("Üst"))base=t===2?"Gol Alt/Üst":"Alt/Üst";
+  else if(outcomes.includes("Var")||outcomes.includes("Yok"))base="Karşılıklı Gol";
+  else if(["1","0","2"].every(value=>outcomes.includes(value)))base="Sonuç Bahsi";
+  else if(outcomes.some(value=>value.includes("/")))base="Kombine Sonuç";
+  else base="Diğer bahis marketi";
+ }
  return line?base+" ("+line+")":base;
 }
 async function loadMatchOdds(m,cols){
