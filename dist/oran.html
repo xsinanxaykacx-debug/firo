@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/progress.css">
 <link rel="stylesheet" href="css/dashboard.css">
 <link rel="stylesheet" href="css/charts.css">
-<link rel="stylesheet" href="css/backtest.css?v=20261209-4">
+<link rel="stylesheet" href="css/backtest.css?v=20261211-29">
 <link rel="stylesheet" href="css/market-cards.css">
 <link rel="stylesheet" href="css/archive.css?v=20261209-4">
 <link rel="stylesheet" href="css/bulletin.css">
@@ -227,6 +227,40 @@
       <button type="button" class="btn-success" onclick="indirCSV()">CSV İndir</button>
 
     </div>
+  </section>
+
+  <section class="card backtest-panel" id="backtestPanel">
+    <div class="card-head">
+      <h2 class="card-title">Backtesting · Performans Merkezi</h2>
+    </div>
+    <div class="backtest-controls">
+      <label class="backtest-field">Market
+        <select id="backtestMarket">
+          <option value="MS1">MS 1</option>
+          <option value="MSX">MS X</option>
+          <option value="MS2">MS 2</option>
+          <option value="A25Alt">2,5 Alt</option>
+          <option value="A25Ust">2,5 Üst</option>
+          <option value="KGVar">KG Var</option>
+          <option value="KGYok">KG Yok</option>
+        </select>
+      </label>
+      <label class="backtest-field">Örneklem
+        <input type="number" id="backtestSample" value="10000" min="1000" max="50000" step="1000">
+      </label>
+      <label class="backtest-field">Minimum oran
+        <input type="number" id="backtestMinOdds" value="1.5" min="1.01" max="100" step="0.05">
+      </label>
+      <label class="backtest-field">Maksimum oran
+        <input type="number" id="backtestMaxOdds" value="10" min="1.01" max="100" step="0.1">
+      </label>
+      <div class="backtest-actions">
+        <button type="button" class="btn-primary" id="runBacktestBtn">Backtest Başlat</button>
+        <progress id="backtestProgress" max="100" value="0" hidden></progress>
+      </div>
+    </div>
+    <div id="backtestStatus" class="backtest-status" role="status" aria-live="polite">10.000 maçlık kronolojik simülasyon için hazır.</div>
+    <div id="backtestResults"></div>
   </section>
 
   <section class="card" id="macSonuclari">
@@ -517,6 +551,6 @@ const CSV_URL = "birlesik.csv";
 
 
 </script>
-  <script type="module" src="js/main.js?v=20261210-27"></script>
+  <script type="module" src="js/main.js?v=20261211-29"></script>
 </body>
 </html>

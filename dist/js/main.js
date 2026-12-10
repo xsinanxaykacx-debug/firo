@@ -24,6 +24,7 @@ import { enableSwipe } from "./ui/swipe.js";
 import * as uiTheme from "./ui/theme.js";
 import { eslestir } from "./analysis/eslestir.js?v=20261210-2";
 import { initForwardValidationPanel } from "./analysis/forward-validation-ui.js?v=20261209-7";
+import { initBacktestPanel } from "./ui/render-backtest.js?v=20261211-29";
 import { initArchiveTools } from "./data/archive-import.js?v=20261210-27";
 import { createArchiveDatabase, compareArchiveQuery, getArchiveDatabaseMeta, queryArchiveSql, queryArchiveByFilters } from "./data/sqlite.js";
 import { analyzeArchiveQuality, isMissingOddsRow } from "./data/archive-quality.js";
@@ -200,6 +201,7 @@ if (resultTableSwipeTarget) enableSwipe(
   () => { if (window.GUNCEL_SAYFA > 1) uiTable.sayfaDegistir(-1); }
 );
 initForwardValidationPanel(document.getElementById("ovForwardTest"));
+initBacktestPanel();
 initArchiveTools();
 const sqliteBuildButton = document.getElementById("archiveSqliteBuild");
 const sqliteStatus = document.getElementById("archiveSqliteStatus");

@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 class FakeDatabase {
+  static lastSql = "";
   constructor() { this.rows = []; this.closed = false; }
   run() {}
   prepare(sql) {
+    FakeDatabase.lastSql = sql;
     const db = this;
     let stepped = false, params = [];
     return {
@@ -43,7 +45,13 @@ test("SQLite import batches rows, creates metadata and verifies row count", asyn
   assert.equal(comparison.csvCount, 1);
   assert.equal(comparison.sqliteCount, 1);
   assert.equal(comparison.equal, true);
+  const candidates = sqlite.queryCandidates({ marketColumn: "Maç Sonucu | 1", columns: ["Tarih", "Skor"] });
+  assert.equal(candidates.length, 1);
+  assert.match(FakeDatabase.lastSql, /"Maç Sonucu \| 1"/);
+  assert.match(FakeDatabase.lastSql, /"Tarih"/);
+  assert.match(FakeDatabase.lastSql, /"Skor"/);
   assert.equal(sqlite.getArchiveDatabaseMeta().rowCount, 2);
   sqlite.closeArchiveDatabase();
   assert.equal(sqlite.getArchiveDatabaseMeta(), null);
+  assert.throws(() => sqlite.queryCandidates({ marketColumn: "Maç Sonucu | 1" }), /henüz oluşturulmadı/);
 });

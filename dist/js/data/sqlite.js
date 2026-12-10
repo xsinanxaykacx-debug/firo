@@ -56,6 +56,22 @@ export function queryArchiveSql(sql, params = []) {
     return rows;
   } finally { statement.free(); }
 }
+export function queryCandidates({ marketColumn, columns = [] } = {}) {
+  if (!database) throw new Error("SQLite veritabanı henüz oluşturulmadı.");
+  const market = String(marketColumn || "").trim();
+  if (!market) throw new TypeError("Aday sorgusu için market kolonu gerekli.");
+  const selectedColumns = [...new Set(["Tarih", "Saat", "Lig/Sezon", "Ev Sahibi", "Deplasman", "Skor", "Maç ID", ...columns, market])];
+  const where = [
+    sqlIdentifier(market) + " IS NOT NULL",
+    "TRIM(" + sqlIdentifier(market) + ") <> ''",
+    sqlIdentifier("Tarih") + " IS NOT NULL",
+    "TRIM(" + sqlIdentifier("Tarih") + ") <> ''",
+    sqlIdentifier("Skor") + " IS NOT NULL",
+    "TRIM(" + sqlIdentifier("Skor") + ") <> ''"
+  ].join(" AND ");
+  return queryArchiveSql("SELECT " + selectedColumns.map(sqlIdentifier).join(",") + " FROM archive WHERE " + where);
+}
+
 export function queryArchiveByFilters(filters = {}) {
   const clauses = [], params = [];
   if (filters.dateStart) { clauses.push(sqlIdentifier("Tarih") + " >= ?"); params.push(filters.dateStart); }
