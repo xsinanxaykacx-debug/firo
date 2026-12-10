@@ -6,9 +6,9 @@ let competitionsPromise = null;
 function countryName(code) {
   const value = String(code || "").trim().toUpperCase();
   if (!value) return "";
-  if (value === "INT") return "Uluslararası";
+  if (value === "INT") return "Uluslaras\u0131";
   if (value === "EUR") return "Avrupa";
-  if (value === "WW") return "Dünya";
+  if (value === "WW") return "D\u00fcnya";
   try { return new Intl.DisplayNames(["tr"], { type: "region" }).of(value) || value; }
   catch { return value; }
 }
@@ -17,9 +17,9 @@ async function request(path, params = {}) {
   const query = new URLSearchParams(params);
   const url = API + encodeURIComponent(path + (query.size ? "?" + query.toString() : ""));
   const response = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" });
-  if (!response.ok) throw new Error("İddaa API HTTP " + response.status);
+  if (!response.ok) throw new Error("\u0130ddaa API HTTP " + response.status);
   const json = await response.json();
-  if (!json || json.isSuccess !== true) throw new Error(json?.message || "İddaa API geçersiz yanıt verdi.");
+  if (!json || json.isSuccess !== true) throw new Error(json?.message || "\u0130ddaa API ge\u00e7ersiz yan\u0131t verdi.");
   return json.data;
 }
 
@@ -29,7 +29,7 @@ async function competitions() {
       const map = new Map();
       for (const item of Array.isArray(rows) ? rows : []) {
         map.set(Number(item.i), {
-          name: String(item.n || item.sn || "Diğer Lig"),
+          name: String(item.n || item.sn || "Di\u011fer Lig"),
           country: countryName(item.cid)
         });
       }
@@ -49,22 +49,21 @@ function normalizeMarkets(markets) {
   const put = (key, value) => { const n = validOdd(value); if (n) odds[key] = n; };
   for (const market of Array.isArray(markets) ? markets : []) {
     const t = Number(market.t), st = Number(market.st);
-    const line = String(market.sov ?? "").replace(/\.0$/, "").replace(".", ",");
+    const line = String(market.sov ?? "").replace(/\.0$/, "");
     for (const outcome of Array.isArray(market.o) ? market.o : []) {
       const name = String(outcome.n || "").trim();
+      const normalizedName = name.replace(/\uFFFD/g, "\u00dc");
       if (t === 1 && st === 1) {
         const key = ({ "1": "MS1", "0": "MSX", "2": "MS2" })[name];
         if (key) put(key, outcome.odd);
       }
-      if (t === 2 && st === 101) {
-        const prefix = "A" + line.replace(",", "");
-        if (name === "Alt") put(prefix + "Alt", outcome.odd);
-        if (name === "Üst") put(prefix + "Ust", outcome.odd);
+      if (t === 2 && st === 101 && line === "2.5") {
+        if (name === "Alt") put("A25Alt", outcome.odd);
+        if (normalizedName === "\u00dcst" || normalizedName === "Ust") put("A25Ust", outcome.odd);
       }
-      if (t === 2 && st === 60) {
-        const prefix = "IY" + line.replace(",", "");
-        if (name === "Alt") put(prefix + "Alt", outcome.odd);
-        if (name === "Üst") put(prefix + "Ust", outcome.odd);
+      if (t === 2 && st === 60 && line === "0.5") {
+        if (name === "Alt") put("IY05Alt", outcome.odd);
+        if (normalizedName === "\u00dcst" || normalizedName === "Ust") put("IY05Ust", outcome.odd);
       }
       if (t === 2 && st === 89) {
         if (name === "Var") put("KGVar", outcome.odd);
@@ -83,7 +82,6 @@ function normalizeMarkets(markets) {
   }
   return odds;
 }
-
 function normalizeEvent(event, leagueMap) {
   if (!event || Number(event.sid) !== 1 || !event.i || !event.hn || !event.an) return null;
   const timestamp = Number(event.d) * 1000;
@@ -95,9 +93,9 @@ function normalizeEvent(event, leagueMap) {
   const live = Number(event.s) === 1;
   return {
     id: String(event.i), home: String(event.hn), away: String(event.an),
-    league: competition.name || "Diğer Lig", country: competition.country || "",
+    league: competition.name || "Di\u011fer Lig", country: competition.country || "",
     date: dateText, time, timestamp, live, finished: false,
-    state: live ? "Canlı" : "Başlamadı", score: "",
+    state: live ? "Canl\u0131" : "Ba\u015flamad\u0131", score: "",
     odds: normalizeMarkets(event.m), markets: Array.isArray(event.m) ? event.m : [],
     source: "iddaa.com", mbs: Number(event.mbc) || null
   };
@@ -136,6 +134,20 @@ export async function fetchLiveMarkets() {
   return events.filter(event => Number(event?.sid) === 1 && Number(event?.s) === 1 && event?.i);
 }
 
+export async function fetchLiveBulletin() {
+  const [scoreEvents, marketEvents] = await Promise.all([fetchLiveScoreboard(), fetchLiveMarkets()]);
+  const merged = new Map();
+  for (const event of marketEvents) merged.set(String(event.i), event);
+  for (const event of scoreEvents) {
+    const previous = merged.get(String(event.i));
+    const scoreMarkets = Array.isArray(event.m) ? event.m : [];
+    const marketMarkets = Array.isArray(previous?.m) ? previous.m : [];
+    const preferredMarkets = scoreMarkets.length >= marketMarkets.length ? scoreMarkets : marketMarkets;
+    merged.set(String(event.i), { ...previous, ...event, m: preferredMarkets });
+  }
+  return [...merged.values()];
+}
+
 export async function fetchBulletin({ date } = {}) {
   const [leagueMap, prematchPayload, livePayload] = await Promise.all([
     competitions(),
@@ -168,16 +180,16 @@ export async function fetchEvent(id) {
   ]);
   const event = data?.event || data;
   const match = normalizeEvent(event, leagueMap);
-  if (!match) throw new Error("İddaa maç detayı bulunamadı.");
+  if (!match) throw new Error("\u0130ddaa ma\u00e7 detay\u0131 bulunamad\u0131.");
   cache.set(key, match);
   return match;
 }
 
 export function clearCache() { cache.clear(); }
-// SADECE TEST İÇİN. Canlı maç verisi geldiğinde bu fonksiyon kullanılmaz.
+// SADECE TEST \u0130\u00c7\u0130N. Canl\u0131 ma\u00e7 verisi geldi\u011finde bu fonksiyon kullan\u0131lmaz.
 export async function fetchMockLiveMatch() {
   return [{
-    id: "mock-1", home: "Galatasaray", away: "Fenerbahçe", league: "Süper Lig",
+    id: "mock-1", home: "Galatasaray", away: "Fenerbah\u00e7e", league: "S\u00fcper Lig",
     date: "10.12.2026", time: "20:00", isLive: true,
     odds: { MS1: "2.10", MSX: "3.20", MS2: "2.80", A25Alt: "1.85", A25Ust: "1.95" }
   }];
