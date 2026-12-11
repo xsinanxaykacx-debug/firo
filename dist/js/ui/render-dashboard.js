@@ -1,5 +1,5 @@
 // Faz 6: dashboard ve istatistik render katman?.
-import { veriKapsaminiGoster } from "../data/csv-loader.js";
+import { veriKapsaminiGoster } from "../data/csv-loader.js?v=20261211-12";
 import { h } from "../core/dom.js";
 import { renderHeatmap, renderLineChart, renderHistogram, buildOddsHistogram, buildScoreMatrix } from "./charts.js";
 export function drawBars(id,items,denominator,emptyText){
@@ -17,6 +17,10 @@ export function drawBars(id,items,denominator,emptyText){
     }
 }
 export function hesaplaIstatistik(rows) {
+  const setTextIfPresent = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+  };
   let sayiIY1 = 0, sayiIYX = 0, sayiIY2 = 0;
   let sayi1 = 0, sayiX = 0, sayi2 = 0, sayiAlt = 0, sayiUst = 0, sayiKGVar = 0, sayiKGYok = 0, sayiKG25Ust = 0;
   let sayiTGA01 = 0, sayiTGA23 = 0, sayiTGA45 = 0, sayiTGA6 = 0;
@@ -98,43 +102,46 @@ export function hesaplaIstatistik(rows) {
 
   const yuzde = (s, payda) => payda === 0 ? "%0" : `(%${Math.round((s / payda) * 100)})`;
 
-  document.getElementById("sayiIY1").textContent = sayiIY1; document.getElementById("yuzdeIY1").textContent = yuzde(sayiIY1, gecerliIY);
-  document.getElementById("sayiIYX").textContent = sayiIYX; document.getElementById("yuzdeIYX").textContent = yuzde(sayiIYX, gecerliIY);
-  document.getElementById("sayiIY2").textContent = sayiIY2; document.getElementById("yuzdeIY2").textContent = yuzde(sayiIY2, gecerliIY);
+  setTextIfPresent("sayiIY1", sayiIY1); setTextIfPresent("yuzdeIY1", yuzde(sayiIY1, gecerliIY));
+  setTextIfPresent("sayiIYX", sayiIYX); setTextIfPresent("yuzdeIYX", yuzde(sayiIYX, gecerliIY));
+  setTextIfPresent("sayiIY2", sayiIY2); setTextIfPresent("yuzdeIY2", yuzde(sayiIY2, gecerliIY));
 
-  document.getElementById("sayi1").textContent = sayi1; document.getElementById("yuzde1").textContent = yuzde(sayi1, gecerliMac);
-  document.getElementById("sayiX").textContent = sayiX; document.getElementById("yuzdeX").textContent = yuzde(sayiX, gecerliMac);
-  document.getElementById("sayi2").textContent = sayi2; document.getElementById("yuzde2").textContent = yuzde(sayi2, gecerliMac);
-  document.getElementById("sayiAlt").textContent = sayiAlt; document.getElementById("yuzdeAlt").textContent = yuzde(sayiAlt, gecerliMac);
-  document.getElementById("sayiUst").textContent = sayiUst; document.getElementById("yuzdeUst").textContent = yuzde(sayiUst, gecerliMac);
-  document.getElementById("sayiKGVar").textContent = sayiKGVar; document.getElementById("yuzdeKGVar").textContent = yuzde(sayiKGVar, gecerliMac);
-  document.getElementById("sayiKGYok").textContent = sayiKGYok; document.getElementById("yuzdeKGYok").textContent = yuzde(sayiKGYok, gecerliMac);
-  document.getElementById("sayiKG25Ust").textContent = sayiKG25Ust; document.getElementById("yuzdeKG25Ust").textContent = yuzde(sayiKG25Ust, gecerliMac);
+  setTextIfPresent("sayi1", sayi1); setTextIfPresent("yuzde1", yuzde(sayi1, gecerliMac));
+  setTextIfPresent("sayiX", sayiX); setTextIfPresent("yuzdeX", yuzde(sayiX, gecerliMac));
+  setTextIfPresent("sayi2", sayi2); setTextIfPresent("yuzde2", yuzde(sayi2, gecerliMac));
+  setTextIfPresent("sayiAlt", sayiAlt); setTextIfPresent("yuzdeAlt", yuzde(sayiAlt, gecerliMac));
+  setTextIfPresent("sayiUst", sayiUst); setTextIfPresent("yuzdeUst", yuzde(sayiUst, gecerliMac));
+  setTextIfPresent("sayiKGVar", sayiKGVar); setTextIfPresent("yuzdeKGVar", yuzde(sayiKGVar, gecerliMac));
+  setTextIfPresent("sayiKGYok", sayiKGYok); setTextIfPresent("yuzdeKGYok", yuzde(sayiKGYok, gecerliMac));
+  setTextIfPresent("sayiKG25Ust", sayiKG25Ust); setTextIfPresent("yuzdeKG25Ust", yuzde(sayiKG25Ust, gecerliMac));
 
-  document.getElementById("sayiTGA01").textContent = sayiTGA01; document.getElementById("yuzdeTGA01").textContent = yuzde(sayiTGA01, gecerliMac);
-  document.getElementById("sayiTGA23").textContent = sayiTGA23; document.getElementById("yuzdeTGA23").textContent = yuzde(sayiTGA23, gecerliMac);
-  document.getElementById("sayiTGA45").textContent = sayiTGA45; document.getElementById("yuzdeTGA45").textContent = yuzde(sayiTGA45, gecerliMac);
-  document.getElementById("sayiTGA6").textContent = sayiTGA6; document.getElementById("yuzdeTGA6").textContent = yuzde(sayiTGA6, gecerliMac);
+  setTextIfPresent("sayiTGA01", sayiTGA01); setTextIfPresent("yuzdeTGA01", yuzde(sayiTGA01, gecerliMac));
+  setTextIfPresent("sayiTGA23", sayiTGA23); setTextIfPresent("yuzdeTGA23", yuzde(sayiTGA23, gecerliMac));
+  setTextIfPresent("sayiTGA45", sayiTGA45); setTextIfPresent("yuzdeTGA45", yuzde(sayiTGA45, gecerliMac));
+  setTextIfPresent("sayiTGA6", sayiTGA6); setTextIfPresent("yuzdeTGA6", yuzde(sayiTGA6, gecerliMac));
 
-  document.getElementById("ortMSGol").textContent = gecerliMac > 0 ? (toplamMSGol / gecerliMac).toFixed(2) : "0.00";
-  document.getElementById("ortIYGol").textContent = gecerliIY > 0 ? (toplamIYGol / gecerliIY).toFixed(2) : "0.00";
+  setTextIfPresent("ortMSGol", gecerliMac > 0 ? (toplamMSGol / gecerliMac).toFixed(2) : "0.00");
+  setTextIfPresent("ortIYGol", gecerliIY > 0 ? (toplamIYGol / gecerliIY).toFixed(2) : "0.00");
 
   for (const kod of Object.keys(iymsSayilar)) {
-    document.getElementById("sayiIYMS" + kod).textContent = iymsSayilar[kod];
-    document.getElementById("yuzdeIYMS" + kod).textContent = yuzde(iymsSayilar[kod], gecerliIYMS);
+    setTextIfPresent("sayiIYMS" + kod, iymsSayilar[kod]);
+    setTextIfPresent("yuzdeIYMS" + kod, yuzde(iymsSayilar[kod], gecerliIYMS));
   }
 
   for (const kod of Object.keys(ms25Sayilar)) {
-    document.getElementById("sayiMS25_" + kod).textContent = ms25Sayilar[kod];
-    document.getElementById("yuzdeMS25_" + kod).textContent = yuzde(ms25Sayilar[kod], gecerliMac);
+    setTextIfPresent("sayiMS25_" + kod, ms25Sayilar[kod]);
+    setTextIfPresent("yuzdeMS25_" + kod, yuzde(ms25Sayilar[kod], gecerliMac));
   }
 
   for (const kod of Object.keys(ms15Sayilar)) {
-    document.getElementById("sayiMS15_" + kod).textContent = ms15Sayilar[kod];
-    document.getElementById("yuzdeMS15_" + kod).textContent = yuzde(ms15Sayilar[kod], gecerliMac);  }
+    setTextIfPresent("sayiMS15_" + kod, ms15Sayilar[kod]);
+    setTextIfPresent("yuzdeMS15_" + kod, yuzde(ms15Sayilar[kod], gecerliMac));  }
 
-  window.istatistikKutulariniRenklendir();
-  document.getElementById("istatistikler").style.display = "flex";
+  if (typeof window.istatistikKutulariniRenklendir === "function") {
+    window.istatistikKutulariniRenklendir();
+  }
+  const statsPanel = document.getElementById("istatistikler");
+  if (statsPanel) statsPanel.style.display = "flex";
 }
 export function oranFrekansiniGoster(rows, aktifKeys, cols) {
   const el = document.getElementById("oranFrekans");

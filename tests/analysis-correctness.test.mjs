@@ -34,6 +34,11 @@ test("no-vig probabilities normalize complete opposing market odds", () => {
   const tgaProbabilities = matcher.marjdanArindirilmisOlasiliklar(tga, { TGA01: 2, TGA23: 3, TGA45: 4, TGA6: 5 });
   assert.ok(Math.abs(Array.from(tgaProbabilities.values()).reduce((sum, value) => sum + value, 0) - 100) < 1e-9);
   assert.ok(tgaProbabilities.get("0-1 Gol") > 0);
+  assert.deepEqual(tga.keys, ["TGA01", "TGA23", "TGA45", "TGA6"]);
+  assert.deepEqual(tga.outcomes, ["0-1 Gol", "2-3 Gol", "4-5 Gol", "6+ Gol"]);
+  assert.equal(tga.getOutcome({ Skor: "2-1" }), "2-3 Gol");
+  assert.equal(tga.getOutcome({ Skor: "3-2" }), "4-5 Gol");
+  assert.equal(tga.getOutcome({ Skor: "4-2" }), "6+ Gol");
 });
 
 test("forward-window backtest uses only later chronological, non-overlapping test windows", () => {

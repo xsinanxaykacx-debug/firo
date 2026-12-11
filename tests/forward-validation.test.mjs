@@ -106,9 +106,9 @@ test("walk-forward reports probability metrics and market-relative ROI", async (
   assert.equal(result.years[0].name, "2025");
 });
 
-test("walk-forward rejects groups without a complete multi-outcome market", async () => {
+test("walk-forward does not treat legacy individual TG result IDs as separate markets", async () => {
   await assert.rejects(
-    runForwardSimilarityTest([], { groupId: "tga01" }),
+    runForwardSimilarityTest([], { groupId: "tga23" }),
     /desteklenmiyor/
   );
 });

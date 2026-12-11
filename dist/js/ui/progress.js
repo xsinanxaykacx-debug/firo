@@ -7,6 +7,8 @@ let progressDepth = 0;
 let root = null;
 let bar = null;
 let text = null;
+let cancelButton = null;
+let cancelHandler = null;
 
 function ensureProgress() {
   if (root && root.isConnected) return;
@@ -25,15 +27,28 @@ function ensureProgress() {
   details.className = "exor-progress-details";
   text = document.createElement("span");
   text.id = "exor-progress-text";
+  cancelButton = document.createElement("button");
+  cancelButton.type = "button";
+  cancelButton.className = "exor-progress-cancel";
+  cancelButton.textContent = "İptal";
+  cancelButton.hidden = true;
+  cancelButton.addEventListener("click", () => cancelHandler?.());
+
   const close = document.createElement("button");
   close.type = "button";
   close.className = "exor-progress-close";
   close.textContent = "Kapat";
   close.setAttribute("aria-label", "İlerleme çubuğunu gizle");
   close.addEventListener("click", () => { if (root) root.classList.add("is-dismissed"); });
-  details.append(text, close);
+  details.append(text, cancelButton, close);
   root.append(line, details);
   document.body.appendChild(root);
+}
+
+export function setProgressCancelHandler(handler) {
+  ensureProgress();
+  cancelHandler = typeof handler === "function" ? handler : null;
+  cancelButton.hidden = !cancelHandler;
 }
 
 export function showProgress(message, total = 0) {

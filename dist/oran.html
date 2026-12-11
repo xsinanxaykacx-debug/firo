@@ -11,25 +11,15 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/progress.css">
-<link rel="stylesheet" href="css/dashboard.css">
 <link rel="stylesheet" href="css/charts.css">
-<link rel="stylesheet" href="css/backtest.css?v=20261211-29">
+<link rel="stylesheet" href="css/backtest.css?v=20261211-30">
 <link rel="stylesheet" href="css/market-cards.css?v=20261211-30">
-<link rel="stylesheet" href="css/archive.css?v=20261209-4">
-<link rel="stylesheet" href="css/bulletin.css">
+<link rel="stylesheet" href="css/archive.css?v=20261211-41">
+<link rel="stylesheet" href="css/bulletin.css?v=20261211-37">
 <link rel="stylesheet" href="css/dark.css">
 <link rel="stylesheet" href="css/accessibility.css">
 <link rel="stylesheet" href="css/mobile.css">
 <link rel="stylesheet" href="css/compare.css">
-<style id="main-nav-scroll-fix">
-  /* Keep the six-link page navigation visible while the document scrolls. */
-  nav.main-nav {
-    position: sticky !important;
-    top: 34px !important;
-    z-index: 1000 !important;
-    transform: none !important;
-  }
-</style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23007FFF%22 stroke=%22white%22 stroke-width=%223%22/%3E%3Cpath d=%22M20 19L44 45M44 19L20 45%22 stroke=%22white%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 </head>
 <body>
@@ -49,37 +39,51 @@
   </header>
 
   <nav class="main-nav" aria-label="Ana gezinme">
-    <a href="#arsivTablosu">Tüm Arşiv</a>
-    <a href="#bulten">Bülten</a>
-    <a href="#filtrePaneli">Filtreler</a>
-    <a href="#macSonuclari">Analiz</a>
-    <a href="oran-merkezi.html">MAÇ MERKEZİ</a>
-    <a href="kullanim-kilavuzu.html#sss">SSS</a>
+    <a class="active" href="#arsivTablosu" title="Tüm Arşiv">Tüm Arşiv</a>
+    <a href="#bulten" title="Bülten">Bülten</a>
+    <a href="#filtrePaneli" title="Filtreler">Filtreler</a>
+    <a href="#macSonuclari" title="Analiz">Analiz</a>
+    <a href="#backtestPanel" title="Backtesting">Backtesting</a>
+    <a href="#forwardValidationPanel" title="İleriye Dönük Test">İleriye Dönük Test</a>
+    <a href="#exorAnalysisHistory" title="Analiz Geçmişi">Analiz Geçmişi</a>
+    <a href="oran-merkezi.html" target="_blank" rel="noopener" title="Maç Merkezi">Maç Merkezi</a>
+    <a href="kullanim-kilavuzu.html#sss" title="Sık Sorulan Sorular">SSS</a>
   </nav>
 
   <section class="card" id="arsivTablosu">
     <div class="card-head">
-      <h2 class="card-title">Tüm Tarihsel Maç Arşivi</h2>
+      <h2 class="card-title archive-title">
+        <button type="button" class="archive-title-toggle" id="archiveSectionToggle" aria-expanded="true" aria-controls="archiveSectionContent">
+          <span>ARŞİV</span>
+          <span class="archive-title-chevron" aria-hidden="true">›</span>
+        </button>
+      </h2>
       <div class="archive-actions">
-        <button type="button" class="btn-primary btn-sm" id="arsivYukleBtn" onclick="arsivTablosunuYukle()">Arşivi Aç</button>
-        <button type="button" class="btn-secondary btn-sm" onclick="arsivFiltreleriniTemizle()">Filtreleri Temizle</button>
-        <button type="button" class="btn-secondary btn-sm" onclick="arsivCSVIndir()">Filtrelenenleri Excel'e Aktar</button>
-        <button type="button" class="btn-secondary btn-sm" id="archiveImportButton">CSV ile Arşivi Genişlet</button>
-        <button type="button" class="btn-secondary btn-sm" id="archiveExportButton">Birleşik Arşivi İndir</button>
-        <button type="button" class="btn-secondary btn-sm" id="archiveSqliteBuild">SQLite Motorunu Hazırla</button>
+        <button type="button" class="archive-menu-toggle" id="archiveActionsToggle" aria-label="Arşiv işlemleri" aria-expanded="false" aria-controls="archiveActionsMenu" title="Arşiv işlemleri">
+          <span class="archive-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+        <div class="archive-actions-menu" id="archiveActionsMenu" role="menu" hidden>
+          <button type="button" class="archive-menu-item archive-menu-primary" role="menuitem" id="arsivYukleBtn" onclick="arsivTablosunuYukle()">Arşivi Aç</button>
+          <button type="button" class="archive-menu-item" role="menuitem" onclick="arsivFiltreleriniTemizle()">Filtreleri Temizle</button>
+          <button type="button" class="archive-menu-item" role="menuitem" onclick="arsivCSVIndir()">Filtrelenenleri Excel'e Aktar</button>
+          <button type="button" class="archive-menu-item" role="menuitem" id="archiveImportButton">CSV ile Arşivi Genişlet</button>
+          <button type="button" class="archive-menu-item" role="menuitem" id="archiveExportButton">Birleşik Arşivi İndir</button>
+          <button type="button" class="archive-menu-item" role="menuitem" id="archiveSqliteBuild">SQLite Motorunu Hazırla</button>
+        </div>
         <input type="file" id="archiveCsvInput" accept=".csv,text/csv" hidden>
       </div>
     </div>
-    <div class="archive-summary" id="arsivBilgi">Arşiv henüz yüklenmedi. “Arşivi Aç” düğmesine bas.</div>
-    <div id="archiveAudit" class="archive-audit"></div>
-    <div class="archive-sqlite-panel"><label><input type="checkbox" id="archiveMissingOddsOnly"> Sadece eksik oranı olan maçları göster</label><div id="archiveSqliteStatus" class="archive-summary" role="status">SQLite henüz oluşturulmadı. Büyük arşiv nedeniyle hazırlama işlemi isteğe bağlıdır.</div></div>
-<div class="archive-table-wrap" id="arsivTabloAlani">
-      <div class="analysis-empty">Tarihsel arşiv tablosunu görüntülemek için arşivi aç.</div>
-    </div>
-    <div class="archive-pagination" id="arsivSayfalama" hidden>
-      <button type="button" class="btn-secondary btn-sm" onclick="arsivSayfaDegistir(-1)">Önceki</button>
-      <span id="arsivSayfaBilgi">Sayfa 1 / 1</span>
-      <button type="button" class="btn-secondary btn-sm" onclick="arsivSayfaDegistir(1)">Sonraki</button>
+    <div class="archive-section-content" id="archiveSectionContent">
+      <div class="archive-summary" id="arsivBilgi">Arşiv henüz yüklenmedi. “Arşivi Aç” düğmesine bas.</div>
+      <div id="archiveAudit" class="archive-audit"></div>
+      <div class="archive-table-wrap" id="arsivTabloAlani">
+        <div class="analysis-empty">Tarihsel arşiv tablosunu görüntülemek için arşivi aç.</div>
+      </div>
+      <div class="archive-pagination" id="arsivSayfalama" hidden>
+        <button type="button" class="btn-secondary btn-sm" onclick="arsivSayfaDegistir(-1)">Önceki</button>
+        <span id="arsivSayfaBilgi">Sayfa 1 / 1</span>
+        <button type="button" class="btn-secondary btn-sm" onclick="arsivSayfaDegistir(1)">Sonraki</button>
+      </div>
     </div>
   </section>
 
@@ -119,13 +123,37 @@
     </div>
 
     <div class="bulletin-toolbar">
-      <input type="date" id="bulletinDate" aria-label="Bülten tarihi">
-      <button type="button" class="btn-primary" id="bulletinLoadBtn" onclick="mackolikBulteniniCek()">iDDAA Bültenini Çek</button>
-      <div class="bulletin-status-line">
+      <div class="bulletin-control bulletin-date-control">
+        <label for="bulletinDate">Bülten tarihi</label>
+        <input type="date" id="bulletinDate" aria-label="Bülten tarihi">
+      </div>
+      <div class="bulletin-control bulletin-load-control">
+        <span class="bulletin-control-label" aria-hidden="true">Bülten işlemi</span>
+        <button type="button" class="btn-primary" id="bulletinLoadBtn" onclick="mackolikBulteniniCek()">iDDAA Bültenini Çek</button>
+      </div>
+      <div class="bulletin-control bulletin-status-control">
+        <span class="bulletin-control-label">Durum</span>
         <button type="button" class="bulletin-status bulletin-daily-btn" id="bulletinStatus" onclick="mackolikBulteniniCek()">iDDAA günlük futbol bülteni</button>
+      </div>
+      <div class="bulletin-control bulletin-filter-control">
+        <span class="bulletin-filter-label">Lig filtresi</span>
         <div class="bulletin-filters" id="bulletinFilters">
-          <label class="bulletin-filter-label" for="bulletinLeagueFilter">Lig</label>
-          <select id="bulletinLeagueFilter" aria-label="Lig filtresi">
+          <label class="bulletin-filter-label visually-hidden" for="bulletinLeagueToggle">Lig</label>
+          <div class="bulletin-league-picker">
+            <button type="button" class="bulletin-league-toggle" id="bulletinLeagueToggle" aria-expanded="false" aria-controls="bulletinLeagueMenu">
+              <span id="bulletinLeagueLabel">Tüm ligler</span>
+              <span aria-hidden="true">▾</span>
+            </button>
+            <div class="bulletin-league-menu" id="bulletinLeagueMenu" hidden>
+              <input type="search" id="bulletinLeagueSearch" class="bulletin-league-search" placeholder="Lig ara..." aria-label="Lig ara">
+              <div class="bulletin-league-actions">
+                <button type="button" id="bulletinLeagueSelectAll" class="bulletin-league-action">Hepsini seç</button>
+                <button type="button" id="bulletinLeagueClear" class="bulletin-league-action">Tüm ligleri göster</button>
+              </div>
+              <div class="bulletin-league-options" id="bulletinLeagueOptions" role="group" aria-label="Ligler"></div>
+            </div>
+          </div>
+          <select id="bulletinLeagueFilter" aria-label="Lig filtresi" hidden>
             <option value="">Tüm ligler</option>
           </select>
         </div>
@@ -134,25 +162,30 @@
     <div id="bulletinList" class="bulletin-list" style="display:none"></div>
     <section id="comparePanel" class="compare-panel" hidden></section>
     <div id="bulkToolbar" class="bulk-toolbar" style="display:none">
-      <button type="button" class="btn-primary" id="bulkAnalyzeBtn" onclick="mackolikSecilenleriTopluAnalizEt()" disabled>Seçilenleri Toplu Analiz Et</button>
+      <div class="bulk-toolbar-actions">
+        <button type="button" class="btn-primary" id="bulkAnalyzeBtn" onclick="mackolikSecilenleriTopluAnalizEt()" disabled>Seçilenleri Toplu Analiz Et</button>
+        <button type="button" class="btn-secondary" id="bulkClearBtn" onclick="mackolikTopluAnalizTemizle()">Seçimi Temizle</button>
+      </div>
       <span class="bulk-status" id="bulkStatus">0 maç seçildi · En fazla 25 maç</span>
+      <div class="bulk-progress" id="bulkProgress" hidden>
+        <div class="bulk-progress-head">
+          <span id="bulkProgressText">Toplu analiz hazırlanıyor...</span>
+          <strong id="bulkProgressPercent">0%</strong>
+        </div>
+        <div class="bulk-progress-track" role="progressbar" aria-label="Toplu analiz ilerleme durumu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="bulk-progress-bar" id="bulkProgressBar"></div>
+        </div>
+      </div>
     </div>
-    <div id="tekliAnaliz" class="section-anchor" aria-hidden="true"></div>
-    <div class="ref-toolbar">
-      <input type="text" id="url" placeholder="İddaa maç numarası veya ID içeren bağlantı">
-      <button type="button" class="btn-primary" onclick="referansCek()">İddaa'dan Çek</button>
-      <input type="text" id="refEvSahibi" placeholder="Ev Sahibi">
-      <input type="text" id="refDeplasman" placeholder="Deplasman">
+    <div hidden aria-hidden="true">
+      <input type="text" id="url" value="https://www.iddaa.com/program">
+      <input type="text" id="refEvSahibi">
+      <input type="text" id="refDeplasman">
+      <span id="durum"></span>
+      <div id="refOzetBar"></div>
     </div>
-
-    <div class="ref-status-row">
-      <div class="ref-badges" id="refOzetBar"></div>
-      <span id="durum" class="status-msg"></span>
-    </div>
-
-    <div class="odds-section">
-      <div class="odds-group-label">İlk Yarı, Maç Sonucu, Toplam Gol, Alt/Üst ve KG</div>
-      <div class="odds-grid-11">
+    <div id="tekliAnaliz" class="section-anchor" aria-hidden="true" hidden></div>
+    <div class="odds-section" hidden>
         <div class="odd-cell"><div class="odd-cell-top"><small>İY 1</small></div><input type="text" id="refIY1"></div>
         <div class="odd-cell"><div class="odd-cell-top"><small>İY X</small></div><input type="text" id="refIYX"></div>
         <div class="odd-cell"><div class="odd-cell-top"><small>İY 2</small></div><input type="text" id="refIY2"></div>
@@ -184,49 +217,8 @@
         <div class="odd-cell"><div class="odd-cell-top"><small>KG Yok</small></div><input type="text" id="refKGYok"></div>
       </div>
 
-      <div class="odds-group-label">İlk Yarı / Maç Sonucu (İY/MS)</div>
-      <div class="odds-grid-9">
-        <div class="odd-cell"><div class="odd-cell-top"><small>1/1</small></div><input type="text" id="refIYMS11"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>1/X</small></div><input type="text" id="refIYMS1X"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>1/2</small></div><input type="text" id="refIYMS12"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>X/1</small></div><input type="text" id="refIYMSX1"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>X/X</small></div><input type="text" id="refIYMSXX"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>X/2</small></div><input type="text" id="refIYMSX2"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>2/1</small></div><input type="text" id="refIYMS21"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>2/X</small></div><input type="text" id="refIYMS2X"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>2/2</small></div><input type="text" id="refIYMS22"></div>
-      </div>
-
-      <div class="odds-group-label">MS ve 2.5 Alt/Üst</div>
-      <div class="odds-grid-6">
-        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 2.5 Alt</small></div><input type="text" id="refMS25_1Alt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 2.5 Alt</small></div><input type="text" id="refMS25_XAlt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 2.5 Alt</small></div><input type="text" id="refMS25_2Alt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 2.5 Üst</small></div><input type="text" id="refMS25_1Ust"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 2.5 Üst</small></div><input type="text" id="refMS25_XUst"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 2.5 Üst</small></div><input type="text" id="refMS25_2Ust"></div>
-      </div>
-
-      <div class="odds-group-label">MS ve 1.5 Alt/Üst</div>
-      <div class="odds-grid-6">
-        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 1.5 Alt</small></div><input type="text" id="refMS15_1Alt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 1.5 Alt</small></div><input type="text" id="refMS15_XAlt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 1.5 Alt</small></div><input type="text" id="refMS15_2Alt"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>1 &amp; 1.5 Üst</small></div><input type="text" id="refMS15_1Ust"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>X &amp; 1.5 Üst</small></div><input type="text" id="refMS15_XUst"></div>
-        <div class="odd-cell"><div class="odd-cell-top"><small>2 &amp; 1.5 Üst</small></div><input type="text" id="refMS15_2Ust"></div>
-      </div>
     </div>
 
-    <div class="action-bar">
-      <div class="action-left single-analysis-actions">
-        <div class="analysis-section-label">Tek Maç Analizi</div>
-        <button type="button" class="btn-primary" onclick="window.eslestir()">Analiz Eşleştir</button>
-        <button type="button" class="btn-secondary" onclick="temizle()">Tümünü Temizle</button>
-      </div>
-      <button type="button" class="btn-success" onclick="indirCSV()">CSV İndir</button>
-
-    </div>
   </section>
 
   <section class="card backtest-panel" id="backtestPanel">
@@ -261,6 +253,11 @@
     </div>
     <div id="backtestStatus" class="backtest-status" role="status" aria-live="polite">10.000 maçlık kronolojik simülasyon için hazır.</div>
     <div id="backtestResults"></div>
+    <div class="analysis-detail-card forward-validation-card" id="forwardValidationPanel" style="margin-top:14px">
+      <h3>İleriye Dönük Oran Benzerliği Testi</h3>
+      <div class="analysis-detail-note">Her test maçının oranları yalnızca daha önce oynanmış maçlarla karşılaştırılır. Test maçının kendisi ve aynı takvim günündeki maçlar eğitim havuzuna alınmaz.</div>
+      <div id="ovForwardTest"></div>
+    </div>
   </section>
 
   <section class="card" id="macSonuclari">
@@ -291,12 +288,6 @@
     <section id="exorAnalysisHistory" class="exor-history" aria-label="Analiz geçmişi"><div class="exor-history-head"><div class="exor-history-title">Analiz Geçmişi</div><button type="button" class="btn-secondary btn-sm" onclick="exorAnalizGecmisiniTemizle()">Geçmişi Temizle</button></div><div id="exorAnalysisHistoryList" class="exor-history-list"><div class="analysis-empty">Henüz kaydedilmiş analiz yok. Başarılı analizler burada otomatik saklanır.</div></div></section>
     <section id="commonMarketMatches" class="recommendation-panel" style="display:none;" aria-live="polite"></section>
     <div id="marketAnalysisCards" class="market-analysis-grid" style="display:none;"></div>
-    <div class="analysis-detail-card forward-validation-card" style="margin-top:14px">
-  <h3>İleriye Dönük Oran Benzerliği Testi</h3>
-  <div class="analysis-detail-note">Her test maçının oranları yalnızca daha önce oynanmış maçlarla karşılaştırılır. Test maçının kendisi ve aynı takvim günündeki maçlar eğitim havuzuna alınmaz.</div>
-  <div id="ovForwardTest"></div>
-</div>
-
     <div class="stats-wrap" id="istatistikler">
       <div class="stats-row-group">
         <div class="stats-row-title">İlk Yarı Sonucu</div>
@@ -336,41 +327,42 @@
       <div class="stats-row-group">
         <div class="stats-row-title">İlk Yarı / Maç Sonucu (İY/MS)</div>
         <div class="stats-chips">
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:11" onclick="kartFiltrele('iyms:11', this)">1/1: <span id="sayiIYMS11">0</span> <span class="pct" id="yuzdeIYMS11"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:1X" onclick="kartFiltrele('iyms:1X', this)">1/X: <span id="sayiIYMS1X">0</span> <span class="pct" id="yuzdeIYMS1X"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:12" onclick="kartFiltrele('iyms:12', this)">1/2: <span id="sayiIYMS12">0</span> <span class="pct" id="yuzdeIYMS12"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:X1" onclick="kartFiltrele('iyms:X1', this)">X/1: <span id="sayiIYMSX1">0</span> <span class="pct" id="yuzdeIYMSX1"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:XX" onclick="kartFiltrele('iyms:XX', this)">X/X: <span id="sayiIYMSXX">0</span> <span class="pct" id="yuzdeIYMSXX"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:X2" onclick="kartFiltrele('iyms:X2', this)">X/2: <span id="sayiIYMSX2">0</span> <span class="pct" id="yuzdeIYMSX2"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:21" onclick="kartFiltrele('iyms:21', this)">2/1: <span id="sayiIYMS21">0</span> <span class="pct" id="yuzdeIYMS21"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:2X" onclick="kartFiltrele('iyms:2X', this)">2/X: <span id="sayiIYMS2X">0</span> <span class="pct" id="yuzdeIYMS2X"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="iyms:22" onclick="kartFiltrele('iyms:22', this)">2/2: <span id="sayiIYMS22">0</span> <span class="pct" id="yuzdeIYMS22"></span></button>
+          <div class="stat-chip">İY/MS 1/1: <span id="sayiIYMS11">0</span> <span class="pct" id="yuzdeIYMS11"></span></div>
+          <div class="stat-chip">İY/MS 1/X: <span id="sayiIYMS1X">0</span> <span class="pct" id="yuzdeIYMS1X"></span></div>
+          <div class="stat-chip">İY/MS 1/2: <span id="sayiIYMS12">0</span> <span class="pct" id="yuzdeIYMS12"></span></div>
+          <div class="stat-chip">İY/MS X/1: <span id="sayiIYMSX1">0</span> <span class="pct" id="yuzdeIYMSX1"></span></div>
+          <div class="stat-chip">İY/MS X/X: <span id="sayiIYMSXX">0</span> <span class="pct" id="yuzdeIYMSXX"></span></div>
+          <div class="stat-chip">İY/MS X/2: <span id="sayiIYMSX2">0</span> <span class="pct" id="yuzdeIYMSX2"></span></div>
+          <div class="stat-chip">İY/MS 2/1: <span id="sayiIYMS21">0</span> <span class="pct" id="yuzdeIYMS21"></span></div>
+          <div class="stat-chip">İY/MS 2/X: <span id="sayiIYMS2X">0</span> <span class="pct" id="yuzdeIYMS2X"></span></div>
+          <div class="stat-chip">İY/MS 2/2: <span id="sayiIYMS22">0</span> <span class="pct" id="yuzdeIYMS22"></span></div>
         </div>
       </div>
 
       <div class="stats-row-group">
-        <div class="stats-row-title">MS ve 2.5 Alt / Üst</div>
+        <div class="stats-row-title">MS ve 2,5 Alt / Üst</div>
         <div class="stats-chips">
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:1Alt" onclick="kartFiltrele('ms25:1Alt', this)">1 &amp; 2.5 Alt: <span id="sayiMS25_1Alt">0</span> <span class="pct" id="yuzdeMS25_1Alt"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:XAlt" onclick="kartFiltrele('ms25:XAlt', this)">X &amp; 2.5 Alt: <span id="sayiMS25_XAlt">0</span> <span class="pct" id="yuzdeMS25_XAlt"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:2Alt" onclick="kartFiltrele('ms25:2Alt', this)">2 &amp; 2.5 Alt: <span id="sayiMS25_2Alt">0</span> <span class="pct" id="yuzdeMS25_2Alt"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:1Ust" onclick="kartFiltrele('ms25:1Ust', this)">1 &amp; 2.5 Üst: <span id="sayiMS25_1Ust">0</span> <span class="pct" id="yuzdeMS25_1Ust"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:XUst" onclick="kartFiltrele('ms25:XUst', this)">X &amp; 2.5 Üst: <span id="sayiMS25_XUst">0</span> <span class="pct" id="yuzdeMS25_XUst"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms25:2Ust" onclick="kartFiltrele('ms25:2Ust', this)">2 &amp; 2.5 Üst: <span id="sayiMS25_2Ust">0</span> <span class="pct" id="yuzdeMS25_2Ust"></span></button>
+          <div class="stat-chip">MS 1 + 2,5 Alt: <span id="sayiMS25_1Alt">0</span> <span class="pct" id="yuzdeMS25_1Alt"></span></div>
+          <div class="stat-chip">MS X + 2,5 Alt: <span id="sayiMS25_XAlt">0</span> <span class="pct" id="yuzdeMS25_XAlt"></span></div>
+          <div class="stat-chip">MS 2 + 2,5 Alt: <span id="sayiMS25_2Alt">0</span> <span class="pct" id="yuzdeMS25_2Alt"></span></div>
+          <div class="stat-chip">MS 1 + 2,5 Üst: <span id="sayiMS25_1Ust">0</span> <span class="pct" id="yuzdeMS25_1Ust"></span></div>
+          <div class="stat-chip">MS X + 2,5 Üst: <span id="sayiMS25_XUst">0</span> <span class="pct" id="yuzdeMS25_XUst"></span></div>
+          <div class="stat-chip">MS 2 + 2,5 Üst: <span id="sayiMS25_2Ust">0</span> <span class="pct" id="yuzdeMS25_2Ust"></span></div>
         </div>
       </div>
 
       <div class="stats-row-group">
-        <div class="stats-row-title">MS ve 1.5 Alt / Üst</div>
+        <div class="stats-row-title">MS ve 1,5 Alt / Üst</div>
         <div class="stats-chips">
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:1Alt" onclick="kartFiltrele('ms15:1Alt', this)">1 &amp; 1.5 Alt: <span id="sayiMS15_1Alt">0</span> <span class="pct" id="yuzdeMS15_1Alt"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:XAlt" onclick="kartFiltrele('ms15:XAlt', this)">X &amp; 1.5 Alt: <span id="sayiMS15_XAlt">0</span> <span class="pct" id="yuzdeMS15_XAlt"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:2Alt" onclick="kartFiltrele('ms15:2Alt', this)">2 &amp; 1.5 Alt: <span id="sayiMS15_2Alt">0</span> <span class="pct" id="yuzdeMS15_2Alt"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:1Ust" onclick="kartFiltrele('ms15:1Ust', this)">1 &amp; 1.5 Üst: <span id="sayiMS15_1Ust">0</span> <span class="pct" id="yuzdeMS15_1Ust"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:XUst" onclick="kartFiltrele('ms15:XUst', this)">X &amp; 1.5 Üst: <span id="sayiMS15_XUst">0</span> <span class="pct" id="yuzdeMS15_XUst"></span></button>
-          <button type="button" class="stat-chip clickable" aria-pressed="false" data-filtre="ms15:2Ust" onclick="kartFiltrele('ms15:2Ust', this)">2 &amp; 1.5 Üst: <span id="sayiMS15_2Ust">0</span> <span class="pct" id="yuzdeMS15_2Ust"></span></button>
+          <div class="stat-chip">MS 1 + 1,5 Alt: <span id="sayiMS15_1Alt">0</span> <span class="pct" id="yuzdeMS15_1Alt"></span></div>
+          <div class="stat-chip">MS X + 1,5 Alt: <span id="sayiMS15_XAlt">0</span> <span class="pct" id="yuzdeMS15_XAlt"></span></div>
+          <div class="stat-chip">MS 2 + 1,5 Alt: <span id="sayiMS15_2Alt">0</span> <span class="pct" id="yuzdeMS15_2Alt"></span></div>
+          <div class="stat-chip">MS 1 + 1,5 Üst: <span id="sayiMS15_1Ust">0</span> <span class="pct" id="yuzdeMS15_1Ust"></span></div>
+          <div class="stat-chip">MS X + 1,5 Üst: <span id="sayiMS15_XUst">0</span> <span class="pct" id="yuzdeMS15_XUst"></span></div>
+          <div class="stat-chip">MS 2 + 1,5 Üst: <span id="sayiMS15_2Ust">0</span> <span class="pct" id="yuzdeMS15_2Ust"></span></div>
         </div>
       </div>
+
     </div>
 
     <div class="table-wrap">
@@ -551,6 +543,6 @@ const CSV_URL = "birlesik.csv";
 
 
 </script>
-  <script type="module" src="js/main.js?v=20261211-34"></script>
+  <script type="module" src="js/main.js?v=20261211-62"></script>
 </body>
 </html>

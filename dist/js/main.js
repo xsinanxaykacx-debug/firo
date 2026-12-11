@@ -4,29 +4,29 @@ import * as score from "./core/score.js";
 import * as dom from "./core/dom.js";
 import * as storage from "./core/storage.js";
 import * as csvParser from "./data/csv-parser.js";
-import * as csvLoader from "./data/csv-loader.js";
+import * as csvLoader from "./data/csv-loader.js?v=20261211-12";
 import { buildIndexes, queryCandidates } from "./data/indexes.js";
-import * as archive from "./data/archive.js?v=20261210-27";
-import * as filterMatrix from "./filters/matrix.js";
+import * as archive from "./data/archive.js?v=20261211-45";
+import * as filterMatrix from "./filters/matrix.js?v=20261211-1";
 import * as filterSaved from "./filters/saved.js";
 import * as scraper from "./mackolik/scraper.js";
-import * as bulletin from "./mackolik/bulletin.js?v=20261211-34";
-import * as analysisGroups from "./analysis/groups.js";
+import * as bulletin from "./mackolik/bulletin.js?v=20261211-35";
+import * as analysisGroups from "./analysis/groups.js?v=20261211-1";
 import * as analysisCompare from "./analysis/compare.js";
-import * as analysisMatcher from "./analysis/matcher.js?v=20261209-1";
+import * as analysisMatcher from "./analysis/matcher.js?v=20261211-3";
 import * as analysisStepped from "./analysis/stepped.js?v=20261209-2";
 import * as analysisRecommendations from "./analysis/recommendations.js";
 import * as uiCards from "./ui/render-cards.js?v=20261211-30";
 import * as uiTable from "./ui/render-table.js";
-import * as uiDashboard from "./ui/render-dashboard.js";
+import * as uiDashboard from "./ui/render-dashboard.js?v=20261211-1";
 import * as uiHistory from "./ui/render-history.js?v=20261211-33";
 import { enableSwipe } from "./ui/swipe.js";
 import * as uiTheme from "./ui/theme.js";
-import { eslestir } from "./analysis/eslestir.js?v=20261211-30";
+import { eslestir } from "./analysis/eslestir.js?v=20261211-31";
 import { initForwardValidationPanel } from "./analysis/forward-validation-ui.js?v=20261209-7";
-import { initBacktestPanel } from "./ui/render-backtest.js?v=20261211-29";
-import { initArchiveTools } from "./data/archive-import.js?v=20261210-27";
-import { createArchiveDatabase, compareArchiveQuery, getArchiveDatabaseMeta, queryArchiveSql, queryArchiveByFilters } from "./data/sqlite.js";
+import { initBacktestPanel } from "./ui/render-backtest.js?v=20261211-30";
+import { initArchiveTools } from "./data/archive-import.js?v=20261211-41";
+import { createArchiveDatabase, cancelArchiveDatabaseCreation, compareArchiveQuery, getArchiveDatabaseMeta, queryArchiveSql, queryArchiveByFilters, queryArchivePage, readArchiveRows } from "./data/sqlite.js?v=20261211-11";
 import { analyzeArchiveQuality, isMissingOddsRow } from "./data/archive-quality.js";
 
 window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, scraper, bulletin, analysisGroups, analysisCompare, analysisMatcher, analysisStepped, analysisRecommendations };
@@ -95,7 +95,9 @@ window.exorArchiveQuality = analyzeArchiveQuality;
 window.exorIsMissingOddsRow = isMissingOddsRow;
 window.exorSQLiteMeta = getArchiveDatabaseMeta;
 window.exorQueryArchiveSql = queryArchiveSql;
+window.exorReadArchiveRows = readArchiveRows;
 window.exorQueryArchiveByFilters = queryArchiveByFilters;
+window.exorQueryArchivePage = queryArchivePage;
 
 window.skorNormalize = score.skorNormalize;
 window.skorSonucKodu = score.skorSonucKodu;
@@ -203,20 +205,97 @@ if (resultTableSwipeTarget) enableSwipe(
 initForwardValidationPanel(document.getElementById("ovForwardTest"));
 initBacktestPanel();
 initArchiveTools();
+
+const dashboardSectionMap = [
+  ["arsivTablosu", "Tüm Arşiv"],
+  ["bulten", "Bülten"],
+  ["filtrePaneli", "Filtreler"],
+  ["macSonuclari", "Analiz"],
+  ["backtestPanel", "Backtesting"],
+  ["forwardValidationPanel", "İleriye Dönük Test"],
+  ["exorAnalysisHistory", "Analiz Geçmişi"]
+];
+if ("IntersectionObserver" in window) {
+  const navLinks = [...document.querySelectorAll(".main-nav a[href^='#']")];
+  const observer = new IntersectionObserver(entries => {
+    const visible = entries
+      .filter(entry => entry.isIntersecting)
+      .sort((a,b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (!visible) return;
+    navLinks.forEach(link => link.classList.toggle("active", link.getAttribute("href") === "#" + visible.target.id));
+  }, { rootMargin:"-18% 0px -68% 0px", threshold:[0.05, 0.25, 0.5] });
+  dashboardSectionMap.forEach(([id]) => {
+    const section = document.getElementById(id);
+    if (section) observer.observe(section);
+  });
+}
+
+const archiveActionsToggle = document.getElementById("archiveActionsToggle");
+const archiveActionsMenu = document.getElementById("archiveActionsMenu");
+const archiveSectionToggle = document.getElementById("archiveSectionToggle");
+const archiveSectionContent = document.getElementById("archiveSectionContent");
+
+function setArchiveMenuOpen(open) {
+  if (!archiveActionsToggle || !archiveActionsMenu) return;
+  archiveActionsMenu.hidden = !open;
+  archiveActionsToggle.setAttribute("aria-expanded", String(open));
+  if (open) archiveActionsMenu.querySelector("[role='menuitem']")?.focus();
+}
+function setArchiveSectionOpen(open) {
+  if (!archiveSectionToggle || !archiveSectionContent) return;
+  archiveSectionToggle.setAttribute("aria-expanded", String(open));
+  archiveSectionContent.hidden = !open;
+}
+archiveActionsToggle?.addEventListener("click", () => {
+  setArchiveMenuOpen(Boolean(archiveActionsMenu?.hidden));
+});
+archiveSectionToggle?.addEventListener("click", () => {
+  setArchiveSectionOpen(archiveSectionContent?.hidden !== false);
+});
+document.getElementById("arsivYukleBtn")?.addEventListener("click", () => {
+  setArchiveSectionOpen(true);
+});
+archiveActionsMenu?.addEventListener("click", event => {
+  if (event.target.closest("[role='menuitem']")) setArchiveMenuOpen(false);
+});
+document.addEventListener("click", event => {
+  if (!event.target.closest(".archive-actions")) setArchiveMenuOpen(false);
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && archiveActionsMenu && !archiveActionsMenu.hidden) {
+    setArchiveMenuOpen(false);
+    archiveActionsToggle?.focus();
+  }
+});
+
 const sqliteBuildButton = document.getElementById("archiveSqliteBuild");
 const sqliteStatus = document.getElementById("archiveSqliteStatus");
+const sqliteCancelButton = document.getElementById("archiveSqliteCancel");
+sqliteCancelButton?.addEventListener("click", () => {
+  const requested = cancelArchiveDatabaseCreation();
+  if (sqliteStatus) sqliteStatus.textContent = requested
+    ? "İptal isteği alındı; işlem güvenli noktada durdurulacak ve önceki arşiv korunacak."
+    : "İptal edilecek etkin SQLite hazırlama işlemi yok.";
+});
 sqliteBuildButton?.addEventListener("click", async () => {
   if (!Array.isArray(csvLoader.CSV_ROWS) || !Array.isArray(csvLoader.CSV_COLS)) { if (sqliteStatus) sqliteStatus.textContent = "Önce arşivi yükleyin."; return; }
   sqliteBuildButton.disabled = true;
+  if (sqliteCancelButton) sqliteCancelButton.hidden = false;
   if (sqliteStatus) sqliteStatus.textContent = "SQLite hazırlanıyor: " + csvLoader.CSV_ROWS.length.toLocaleString("tr-TR") + " maç aktarılacak. Bu işlem bellek kullanır.";
   try {
-    const meta = await createArchiveDatabase(csvLoader.CSV_ROWS, csvLoader.CSV_COLS, (done,total) => { if (sqliteStatus && (done === total || done % 10000 === 0)) sqliteStatus.textContent = "SQLite aktarımı: " + done.toLocaleString("tr-TR") + " / " + total.toLocaleString("tr-TR"); });
+    const meta = await createArchiveDatabase(csvLoader.CSV_ROWS, csvLoader.CSV_COLS, (done,total) => { if (sqliteStatus && (done === total || done % 5000 === 0)) sqliteStatus.textContent = "SQLite aktarımı: " + done.toLocaleString("tr-TR") + " / " + total.toLocaleString("tr-TR"); }, csvLoader.CSV_META, { rowStore: csvLoader.getCSVRowStore() });
     const sampleLeague = csvLoader.CSV_ROWS.find(row => row["Lig/Sezon"]?.trim())?.["Lig/Sezon"] || "";
     const benchmark = compareArchiveQuery(csvLoader.CSV_ROWS, sampleLeague ? { league: sampleLeague } : {});
-    if (sqliteStatus) sqliteStatus.textContent = "SQLite hazır · " + meta.rowCount.toLocaleString("tr-TR") + " maç · " + meta.columnCount + " kolon · " + meta.durationMs.toFixed(0) + " ms kurulum. Kontrol: CSV " + benchmark.csvCount + " / SQLite " + benchmark.sqliteCount + " (" + (benchmark.equal ? "eşleşiyor" : "FARK VAR") + "). Sorgu süresi: CSV " + benchmark.csvDurationMs.toFixed(2) + " ms / SQLite " + benchmark.sqliteDurationMs.toFixed(2) + " ms.";
+    if (sqliteStatus) sqliteStatus.textContent = "SQLite hazır · " + meta.rowCount.toLocaleString("tr-TR") + " maç · " + meta.columnCount + " kolon · " + meta.durationMs.toFixed(0) + " ms kurulum. " + (meta.cachePersisted ? "Kalıcı önbelleğe kaydedildi; sonraki açılışta hazır olacak." : "Kalıcı önbellek kaydedilemedi; bu oturumda kullanılacak.") + " Kontrol: CSV " + benchmark.csvCount + " / SQLite " + benchmark.sqliteCount + " (" + (benchmark.equal ? "eşleşiyor" : "FARK VAR") + "). Sorgu süresi: CSV " + benchmark.csvDurationMs.toFixed(2) + " ms / SQLite " + benchmark.sqliteDurationMs.toFixed(2) + " ms.";
   } catch (error) {
-    if (sqliteStatus) sqliteStatus.textContent = "SQLite oluşturulamadı: " + (error?.message || error);
-  } finally { sqliteBuildButton.disabled = false; }
+    if (sqliteStatus) sqliteStatus.textContent = error?.name === "AbortError"
+      ? "SQLite hazırlama işlemi iptal edildi; önceki arşiv korundu."
+      : "SQLite oluşturulamadı: " + (error?.message || error);
+  } finally {
+    if (sqliteCancelButton) sqliteCancelButton.hidden = true;
+    sqliteBuildButton.disabled = false;
+  }
 });
-document.getElementById("archiveMissingOddsOnly")?.addEventListener("change", () => archive.arsivFiltreleVeCiz());
-filterPresets.initPresetBar();
+// Önceden SQLite'a kaydedilmiş arşiv varsa sayfa açılırken otomatik geri yükle.
+// Önbellek yoksa CSV indirilmez; ilk yükleme kullanıcı isteğiyle yapılır.
+archive.arsivKayitliOnbellektenAc();

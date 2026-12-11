@@ -69,3 +69,23 @@ test("Wilson lower bound ranks a larger reliable sample above a higher raw perce
   assert.equal(panel._bulkOneriGruplari[0].recommendations[0].hits, 30);
   assert.deepEqual(panel._bulkOneriGruplari[0].subset, ["MS1"]);
 });
+
+
+test("TG01/TG23/TG45/TG6+ are rendered as one market recommendation", () => {
+  resetDom(); window.FIRO_TOPLU_ANALIZ_AKTIF = true;
+  const panel = makePanel();
+  const tg = marketGroups.find(group => group.id === "tga01");
+  const keys = ["TGA01", "TGA23", "TGA45", "TGA6"];
+  const outcomes = [
+    { outcome: "0-1 Gol", percent: 15, valid: 20, hits: 3 },
+    { outcome: "2-3 Gol", percent: 38.5, valid: 109, hits: 42 },
+    { outcome: "4-5 Gol", percent: 30.2, valid: 265, hits: 80 },
+    { outcome: "6+ Gol", percent: 30.8, valid: 13, hits: 4 }
+  ];
+  const cohort = { scope: "market", marketId: tg.id, marketTitle: tg.title, subset: keys, matchCount: 459, validCount: 459, method: "Birebir", marketStats: [{ title: tg.title, outcomes }] };
+  buildRecommendations({ tercihPanel: panel, aktifGruplar: [], eslesenler: [], aktifKeys: keys, kademeliSonuclar: [cohort], grupByKey: new Map(keys.map(key => [key, tg])), marketSonuclari: [], targets: { TGA01: 3.2, TGA23: 2.1, TGA45: 4.2, TGA6: 8 }, adaylar: [], cols, mackolikTopluOranOku: () => null, firoMarketTone: () => "tone" });
+  assert.equal(panel._bulkOneriGruplari.length, 1);
+  assert.equal(panel._bulkOneriGruplari[0].allRecommendations.length, 4);
+  assert.equal(panel._bulkOneriGruplari[0].recommendations.length, 1);
+  assert.equal(panel._bulkOneriGruplari[0].recommendations[0].choice, "2-3 Gol");
+});

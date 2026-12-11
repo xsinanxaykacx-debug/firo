@@ -1,12 +1,16 @@
-import { CSV_ROWS, CSV_COLS, csvYukle } from "./csv-loader.js";
-import { isMissingOddsRow } from "./archive-quality.js";
+import { CSV_ROWS, CSV_COLS, csvYukle, getCSVRowStore } from "./csv-loader.js?v=20261211-12";
+import { createArchiveDatabase, getArchiveDatabaseMeta, queryArchivePage } from "./sqlite.js?v=20261211-11";
 
 let ARSIV_FILTRI = {};
 let ARSIV_SIRALAMA = "";
 let ARSIV_SIRALAMA_YON = 1;
 let ARSIV_SAYFA = 1;
-const ARSIV_SAYFA_BOYUTU = 500;
+// 394 kolonlu arşivde 500 satır aynı anda yaklaşık 197 bin hücre üretip tarayıcıyı kilitliyordu.
+// Sayfalama 25 satırla sınırlandırılır; tüm kayıtlar ve kolonlar korunur.
+const ARSIV_SAYFA_BOYUTU = 25;
 let ARSIV_GORUNEN = [];
+let ARSIV_TOPLAM = 0;
+let ARSIV_QUERY_SEQ = 0;
 let ARSIV_FILTER_TIMER = null;
 const EXOR_ARCHIVE_STATE_KEY = "exor_archive_view_v1";
 
@@ -22,17 +26,26 @@ function arsivDurumunuGeriYukle(){
 async function arsivTablosunuYukle(){
   const btn=document.getElementById("arsivYukleBtn");
   const info=document.getElementById("arsivBilgi");
+  const cancelButton=document.getElementById("archiveSqliteCancel");
   if(btn){btn.disabled=true;btn.textContent="Arşiv yükleniyor…";}
   try{
     arsivDurumunuGeriYukle();
     arsivDurumunuKaydet();
     await csvYukle();
+    if(!getArchiveDatabaseMeta()){
+      if(info)info.textContent="SQLite hazırlanıyor · "+CSV_ROWS.length.toLocaleString("tr-TR")+" maç.";
+      if(cancelButton)cancelButton.hidden=false;
+      await createArchiveDatabase(CSV_ROWS,CSV_COLS,(done,total)=>{
+        if(info&&(done===total||done%5000===0))info.textContent="SQLite hazırlanıyor · "+done.toLocaleString("tr-TR")+" / "+total.toLocaleString("tr-TR");
+      },null,{rowStore:getCSVRowStore()});
+    }
     if(typeof window.exorArsivDenetiminiGuncelle==="function") window.exorArsivDenetiminiGuncelle();
     arsivFiltreSatiriniKur();
     arsivFiltreleVeCiz();
   }catch(e){
-    info.textContent="Arşiv yüklenemedi: "+(e?.message||e);
+    if(info)info.textContent=e?.name==="AbortError"?"SQLite hazırlama işlemi iptal edildi; önceki veritabanı korundu.":"Arşiv yüklenemedi: "+(e?.message||e);
   }finally{
+    if(cancelButton)cancelButton.hidden=true;
     if(btn){btn.disabled=false;btn.textContent="Arşivi Yenile";}
   }
 }
@@ -77,54 +90,52 @@ function arsivFiltreSatiriniKur(){
 }
 
 function arsivFiltreleVeCiz(){
-  if(!CSV_ROWS||!CSV_COLS)return;
-  const filters=Object.entries(ARSIV_FILTRI).filter(([,v])=>String(v||"").trim());
-  const missingOnly = Boolean(document.getElementById("archiveMissingOddsOnly")?.checked);
-  let rows=CSV_ROWS.filter(row=>(!missingOnly || isMissingOddsRow(row)) && filters.every(([col,raw])=>{
-    const value=String(row[col]??"").toLocaleLowerCase("tr-TR");
-    const q=String(raw).trim().toLocaleLowerCase("tr-TR");
-    const numeric=q.match(/^(>=|<=|>|<|=)\s*(-?\d+(?:[.,]\d+)?)$/);
-    if(numeric){
-      const n=Number(value.replace(",","."));
-      const target=Number(numeric[2].replace(",","."));
-      if(!Number.isFinite(n))return false;
-      if(numeric[1]===">")return n>target;
-      if(numeric[1]===">=")return n>=target;
-      if(numeric[1]==="<")return n<target;
-      if(numeric[1]==="<=")return n<=target;
-      return n===target;
-    }
-    return value.includes(q);
-  }));
-  if(ARSIV_SIRALAMA){
-    const col=ARSIV_SIRALAMA,dir=ARSIV_SIRALAMA_YON;
-    rows=rows.slice().sort((a,b)=>{
-      const av=String(a[col]??""),bv=String(b[col]??"");
-      const an=Number(av.replace(",",".")),bn=Number(bv.replace(",","."));
-      if(av.trim()&&bv.trim()&&Number.isFinite(an)&&Number.isFinite(bn))return (an-bn)*dir;
-      return av.localeCompare(bv,"tr-TR",{numeric:true,sensitivity:"base"})*dir;
+  if(!CSV_ROWS||!CSV_COLS||!getArchiveDatabaseMeta())return;
+  const sequence=++ARSIV_QUERY_SEQ;
+  const filters={...ARSIV_FILTRI};
+  let result;
+  try{
+    result=queryArchivePage({
+      columns:CSV_COLS,
+      filters,
+      sort:ARSIV_SIRALAMA,
+      direction:ARSIV_SIRALAMA_YON<0?"DESC":"ASC",
+      page:ARSIV_SAYFA,
+      pageSize:ARSIV_SAYFA_BOYUTU
     });
+  }catch(error){
+    const info=document.getElementById("arsivBilgi");
+    if(info)info.textContent="Arşiv sorgusu başarısız: "+(error?.message||error);
+    return;
   }
-  ARSIV_GORUNEN=rows;
-  const total=rows.length,pages=Math.max(1,Math.ceil(total/ARSIV_SAYFA_BOYUTU));
-  ARSIV_SAYFA=Math.min(ARSIV_SAYFA,pages);
-  const start=(ARSIV_SAYFA-1)*ARSIV_SAYFA_BOYUTU;
+  if(sequence!==ARSIV_QUERY_SEQ)return;
+  ARSIV_SAYFA=Math.min(ARSIV_SAYFA,result.pageCount);
+  if(ARSIV_SAYFA!==result.page){
+    return arsivFiltreleVeCiz();
+  }
+  ARSIV_GORUNEN=result.rows;
+  ARSIV_TOPLAM=result.total;
   const tbody=document.querySelector("#arsivVeriTablosu tbody");
   if(!tbody)return;
   const frag=document.createDocumentFragment();
-  rows.slice(start,start+ARSIV_SAYFA_BOYUTU).forEach(row=>{
+  result.rows.forEach(row=>{
     const tr=document.createElement("tr");
     CSV_COLS.forEach(col=>{const td=document.createElement("td");td.textContent=row[col]??"";tr.appendChild(td);});
     frag.appendChild(tr);
   });
   tbody.replaceChildren(frag);
-  document.getElementById("arsivBilgi").textContent=
-    "Tüm arşiv: "+CSV_ROWS.length.toLocaleString("tr-TR")+" maç · Filtre sonucu: "+total.toLocaleString("tr-TR")+" maç · "+CSV_COLS.length+" kolon · Sayfada "+Math.min(ARSIV_SAYFA_BOYUTU,total)+" satır";
+  const info=document.getElementById("arsivBilgi");
+  if(info)info.textContent=
+    "Tüm arşiv: "+CSV_ROWS.length.toLocaleString("tr-TR")+" maç · Filtre sonucu: "+result.total.toLocaleString("tr-TR")+" maç · "+CSV_COLS.length+" kolon · Sayfada "+result.rows.length+" satır";
   const pager=document.getElementById("arsivSayfalama");
-  pager.hidden=total<=ARSIV_SAYFA_BOYUTU;
-  document.getElementById("arsivSayfaBilgi").textContent="Sayfa "+ARSIV_SAYFA+" / "+pages;
-  pager.querySelector("button:first-child").disabled=ARSIV_SAYFA===1;
-  pager.querySelector("button:last-child").disabled=ARSIV_SAYFA===pages;
+  if(pager){
+    pager.hidden=result.total<=ARSIV_SAYFA_BOYUTU;
+    const pageInfo=document.getElementById("arsivSayfaBilgi");
+    if(pageInfo)pageInfo.textContent="Sayfa "+ARSIV_SAYFA+" / "+result.pageCount;
+    const buttons=pager.querySelectorAll("button");
+    if(buttons[0])buttons[0].disabled=ARSIV_SAYFA===1;
+    if(buttons[1])buttons[1].disabled=ARSIV_SAYFA===result.pageCount;
+  }
 }
 
 function arsivSirala(col){
@@ -136,23 +147,53 @@ function arsivSirala(col){
 
 function arsivSayfaDegistir(dir){ARSIV_SAYFA+=dir;arsivDurumunuKaydet();arsivFiltreleVeCiz();}
 
+async function arsivKayitliOnbellektenAc(){
+  try{
+    await csvYukle({cacheOnly:true});
+    if(!CSV_ROWS||!CSV_COLS)return false;
+    arsivDurumunuGeriYukle();
+    if(typeof window.exorArsivDenetiminiGuncelle==="function")window.exorArsivDenetiminiGuncelle();
+    arsivFiltreSatiriniKur();
+    arsivFiltreleVeCiz();
+    const btn=document.getElementById("arsivYukleBtn");
+    if(btn)btn.textContent="Arşivi Yenile";
+    return true;
+  }catch(error){
+    const status=document.getElementById("archiveSqliteStatus");
+    if(status)status.textContent="Kayıtlı SQLite geri yüklenemedi: "+(error?.message||error)+". Arşivi Aç düğmesiyle CSV'den yeniden yükleyebilirsin.";
+    console.warn("[EXOR] Açılışta kayıtlı arşiv geri yüklenemedi:",error);
+    return false;
+  }
+}
+
 function arsivFiltreleriniTemizle(){
   ARSIV_FILTRI={};ARSIV_SAYFA=1;arsivDurumunuKaydet();
   document.querySelectorAll("#arsivTablosu .archive-filter").forEach(input=>input.value="");
-  const missingOnly=document.getElementById("archiveMissingOddsOnly");if(missingOnly)missingOnly.checked=false;
   if(CSV_ROWS)arsivFiltreleVeCiz();
 }
 
-function arsivCSVIndir(){
-  if(!ARSIV_GORUNEN.length){alert("Aktarılacak maç yok.");return;}
+async function arsivCSVIndir(){
+  if(!getArchiveDatabaseMeta()||!ARSIV_TOPLAM){alert("Aktarılacak maç yok.");return;}
+  const filters={...ARSIV_FILTRI};
+  const first=queryArchivePage({columns:CSV_COLS,filters,sort:ARSIV_SIRALAMA,direction:ARSIV_SIRALAMA_YON<0?"DESC":"ASC",page:1,pageSize:200});
+  if(!first.rows.length){alert("Aktarılacak maç yok.");return;}
   const esc=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const lines=[CSV_COLS.map(esc).join(";")];
-  for(const row of ARSIV_GORUNEN)lines.push(CSV_COLS.map(col=>esc(row[col])).join(";"));
-  const blob=new Blob(["\uFEFF"+lines.join("\n")],{type:"text/csv;charset=utf-8;"});
+  const chunks=["\uFEFF"+CSV_COLS.map(esc).join(";")];
+  let rowBuffer=[];
+  const flushRows=()=>{if(!rowBuffer.length)return;chunks.push("\n",rowBuffer.join("\n"));rowBuffer=[];};
+  const appendRows=pageRows=>{for(const row of pageRows){rowBuffer.push(CSV_COLS.map(col=>esc(row[col])).join(";"));if(rowBuffer.length>=1000)flushRows();}};
+  appendRows(first.rows);
+  for(let page=2;page<=first.pageCount;page++){
+    const part=queryArchivePage({columns:CSV_COLS,filters,sort:ARSIV_SIRALAMA,direction:ARSIV_SIRALAMA_YON<0?"DESC":"ASC",page,pageSize:200});
+    appendRows(part.rows);
+    if(page%20===0){flushRows();await new Promise(resolve=>setTimeout(resolve,0));}
+  }
+  flushRows();
+  const blob=new Blob(chunks,{type:"text/csv;charset=utf-8;"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download="firo_tarihsel_arsiv_filtrelenmis.csv";a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-export { arsivTablosunuYukle, arsivFiltreleriniTemizle, arsivCSVIndir, arsivSayfaDegistir, arsivDurumunuKaydet, arsivDurumunuGeriYukle, arsivFiltreSatiriniKur, arsivFiltreleVeCiz, arsivSirala };
-try { const savedArchive = JSON.parse(localStorage.getItem(EXOR_ARCHIVE_STATE_KEY) || "null"); if (savedArchive && savedArchive.open) setTimeout(() => arsivTablosunuYukle(), 0); } catch (_) {}
+export { arsivTablosunuYukle, arsivFiltreleriniTemizle, arsivCSVIndir, arsivSayfaDegistir, arsivDurumunuKaydet, arsivDurumunuGeriYukle, arsivFiltreSatiriniKur, arsivFiltreleVeCiz, arsivSirala, arsivKayitliOnbellektenAc };
+// Sayfa açılışında yalnızca mevcut SQLite önbelleği geri yüklenir; CSV ilk kez kullanıcı isteğiyle yüklenir.

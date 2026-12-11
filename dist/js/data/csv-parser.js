@@ -120,4 +120,77 @@ function parseCSVAsync(source) {
   });
 }
 
-export { parseCSV, parseCSVAsync, futbolBaslikMi, HARIC_TUTULAN_SUTUNLAR, FUTBOL_CSV_BASLIKLARI };
+export { parseCSV, parseCSVAsync, parseCSVStream, futbolBaslikMi, HARIC_TUTULAN_SUTUNLAR, FUTBOL_CSV_BASLIKLARI };
+
+
+// Büyük arşivleri tüm metin ve hücre dizisini bellekte tutmadan satır satır işler.
+async function parseCSVStream(response, onRow) {
+  if (!response?.body?.getReader || typeof TextDecoder === "undefined") {
+    const source = await response.text();
+    const rows = await parseCSVAsync(source);
+    for (const row of rows) onRow(row);
+    return rows.length;
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let field = "";
+  let row = [];
+  let inQuotes = false;
+  let quotePending = false;
+  let firstCharacter = true;
+  let rowCount = 0;
+
+  const consume = chunk => {
+    for (let i = 0; i < chunk.length; i++) {
+      const c = chunk[i];
+      if (quotePending) {
+        quotePending = false;
+        if (c === '"') { field += '"'; continue; }
+        inQuotes = false;
+      }
+      if (firstCharacter) {
+        firstCharacter = false;
+        if (c === "\uFEFF") continue;
+      }
+      if (inQuotes) {
+        if (c === '"') {
+          if (i + 1 < chunk.length) {
+            if (chunk[i + 1] === '"') { field += '"'; i++; }
+            else inQuotes = false;
+          } else quotePending = true;
+        } else field += c;
+      } else if (c === '"') inQuotes = true;
+      else if (c === ",") { row.push(field); field = ""; }
+      else if (c === "\n") {
+        row.push(field);
+        onRow(row);
+        rowCount++;
+        row = [];
+        field = "";
+      } else if (c !== "\r") field += c;
+    }
+  };;
+
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (value?.length) consume(decoder.decode(value, { stream: true }));
+    }
+    const tail = decoder.decode();
+    if (tail) consume(tail);
+    if (quotePending) { quotePending = false; inQuotes = false; }
+    if (field.length || row.length) {
+      row.push(field);
+      onRow(row);
+      rowCount++;
+    }
+    return rowCount;
+  } catch (error) {
+    try { await reader.cancel(); } catch (_) {}
+    throw error;
+  } finally {
+    reader.releaseLock?.();
+  }
+}

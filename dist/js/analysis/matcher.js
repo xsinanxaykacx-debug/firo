@@ -1,4 +1,4 @@
-import { aktifCsvKutulariniAl } from "../data/csv-loader.js";
+import { aktifCsvKutulariniAl, CSV_COLS } from "../data/csv-loader.js?v=20261211-12";
 import { skorParcala, skorSonucKodu, skorNormalize, skorGolBilgisi, trLower } from "../core/score.js";
 export { aktifCsvKutulariniAl };
 export const oranUygunMu=(v,h)=>Number.isFinite(v)&&h!==null&&Number.isFinite(h)&&Math.abs(v-h)<1e-9;
@@ -14,7 +14,7 @@ const {dynamicOddsEntries,dateStart,dateEnd,filterLig,filterEvSahibi,filterDepla
 for(const [h,o] of dynamicOddsEntries){const a=sayiAl(row[h]),b=sayiAl(o);if(a===null||b===null||Math.abs(a-b)>1e-9)return false;}
 const date=row["Tarih"]||"";if(dateStart&&date<dateStart)return false;if(dateEnd&&date>dateEnd)return false;
 if(filterLig&&!trLower(row["Lig/Sezon"]||"").includes(filterLig))return false;
-if(filterMinOdds){const minimum=sayiAl(filterMinOdds);if(minimum!==null&&minimum>1){const hasHighOdds=Object.entries(row).some(([header,value])=>header.includes("|")&&sayiAl(value)!==null&&sayiAl(value)>=minimum&&sayiAl(value)<10000);if(!hasHighOdds)return false;}}
+if(filterMinOdds){const minimum=sayiAl(filterMinOdds);if(minimum!==null&&minimum>1){const headers=row?.__exorCompact?(CSV_COLS||[]):Object.keys(row);const hasHighOdds=headers.some(header=>header.includes("|")&&sayiAl(row[header])!==null&&sayiAl(row[header])>=minimum&&sayiAl(row[header])<10000);if(!hasHighOdds)return false;}}
 if(filterEvSahibi&&!trLower(row["Ev Sahibi"]||"").includes(filterEvSahibi))return false;
 if(filterDeplasman&&!trLower(row["Deplasman"]||"").includes(filterDeplasman))return false;
 if(filterIYSKor&&skorNormalize(row["İY Skor"])!==filterIYSKor)return false;

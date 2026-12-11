@@ -53,6 +53,7 @@ function compareMacSeciminiDegistir(match) {
 }
 
 export let MACKOLIK_SECILI_MACLAR = new Set();
+let MACKOLIK_SECILI_LIGLER = new Set();
 
 export let MACKOLIK_TOPLU_ANALIZ_SONUCLARI = [];
 
@@ -248,6 +249,7 @@ export function mackolikBultenFiltreleriniKur() {
 
   const leagues = [...new Set(MACKOLIK_BULTEN_MACLARI.map(match => match.league).filter(Boolean))]
     .sort((a,b) => a.localeCompare(b,"tr"));
+  MACKOLIK_SECILI_LIGLER = new Set([...MACKOLIK_SECILI_LIGLER].filter(league => leagues.includes(league)));
   leagueSelect.replaceChildren();
 
   const allOption = document.createElement("option");
@@ -263,8 +265,86 @@ export function mackolikBultenFiltreleriniKur() {
 
   leagueSelect.value = "";
   wrap.style.display = "flex";
+
+  const toggle = document.getElementById("bulletinLeagueToggle");
+  const menu = document.getElementById("bulletinLeagueMenu");
+  const search = document.getElementById("bulletinLeagueSearch");
+  const options = document.getElementById("bulletinLeagueOptions");
+  const label = document.getElementById("bulletinLeagueLabel");
+  if (toggle && menu && search && options && label) {
+    const updateLabel = () => {
+      if (!MACKOLIK_SECILI_LIGLER.size) label.textContent = "Tüm ligler (" + leagues.length + ")";
+      else if (MACKOLIK_SECILI_LIGLER.size === 1) label.textContent = [...MACKOLIK_SECILI_LIGLER][0];
+      else label.textContent = MACKOLIK_SECILI_LIGLER.size + " lig seçildi";
+    };
+    const renderOptions = () => {
+      const query = search.value.trim().toLocaleLowerCase("tr");
+      options.replaceChildren();
+      for (const leagueName of leagues) {
+        if (query && !leagueName.toLocaleLowerCase("tr").includes(query)) continue;
+        const option = document.createElement("label");
+        option.className = "bulletin-league-option";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = leagueName;
+        checkbox.checked = MACKOLIK_SECILI_LIGLER.has(leagueName);
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) MACKOLIK_SECILI_LIGLER.add(leagueName);
+          else MACKOLIK_SECILI_LIGLER.delete(leagueName);
+          updateLabel();
+          mackolikBulteniniGoster();
+        });
+        const text = document.createElement("span");
+        text.textContent = leagueName;
+        option.append(checkbox, text);
+        options.appendChild(option);
+      }
+    };
+    renderOptions();
+    updateLabel();
+
+    toggle.onclick = null;
+    toggle.onclick = () => {
+      const open = menu.hidden;
+      menu.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      if (open) { search.value = ""; renderOptions(); search.focus(); }
+    };
+    search.oninput = renderOptions;
+    const selectAll = document.getElementById("bulletinLeagueSelectAll");
+    const clear = document.getElementById("bulletinLeagueClear");
+    if (selectAll) selectAll.onclick = () => {
+      MACKOLIK_SECILI_LIGLER = new Set(leagues);
+      renderOptions();
+      updateLabel();
+      mackolikBulteniniGoster();
+    };
+    if (clear) clear.onclick = () => {
+      MACKOLIK_SECILI_LIGLER.clear();
+      renderOptions();
+      updateLabel();
+      mackolikBulteniniGoster();
+    };
+  }
   if (!wrap.dataset.bound) {
-    leagueSelect.addEventListener("change", mackolikBulteniniGoster);
+    leagueSelect.addEventListener("change", () => {
+      MACKOLIK_SECILI_LIGLER = leagueSelect.value ? new Set([leagueSelect.value]) : new Set();
+      mackolikBulteniniGoster();
+    });
+    document.addEventListener("click", event => {
+      const picker = event.target.closest(".bulletin-league-picker");
+      if (!picker) {
+        const menu = document.getElementById("bulletinLeagueMenu");
+        const toggle = document.getElementById("bulletinLeagueToggle");
+        if (menu && toggle && !menu.hidden) { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); }
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      const menu = document.getElementById("bulletinLeagueMenu");
+      const toggle = document.getElementById("bulletinLeagueToggle");
+      if (menu && toggle && !menu.hidden) { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); toggle.focus(); }
+    });
     wrap.dataset.bound = "1";
   }
 }
@@ -276,7 +356,9 @@ export function mackolikBulteniniGoster() {
   if (!list || !status) return;
 
   const selectedLeague = leagueSelect?.value || "";
+  const hasLeaguePicker = Boolean(document.getElementById("bulletinLeagueOptions"));
   const visible = MACKOLIK_BULTEN_MACLARI.filter(match => {
+    if (hasLeaguePicker) return !MACKOLIK_SECILI_LIGLER.size || MACKOLIK_SECILI_LIGLER.has(match.league);
     return !selectedLeague || match.league === selectedLeague;
   }).slice().sort((a,b) => {
     const leagueOrder = String(a.league || "").localeCompare(String(b.league || ""), "tr");
@@ -348,14 +430,15 @@ export function mackolikBulteniniGoster() {
       pick.type = "checkbox";
       pick.className = "bulletin-pick";
       pick.setAttribute("aria-label", match.home + " - " + match.away + " maçını toplu analize ekle");
+      pick.title = "Toplu analize ekle";
       pick.checked = MACKOLIK_SECILI_MACLAR.has(String(match.id));
       pick.addEventListener("change", () => mackolikBultenSecimDegistir(match, pick));
 
       const select = document.createElement("button");
       select.type = "button";
-      select.className = "btn-secondary btn-sm";
-      select.textContent = "Seç";
-      select.title = "Maçı seç ve oranları aktar";
+      select.className = "btn-primary btn-sm bulletin-single-analyze";
+      select.textContent = "Tekli Analiz";
+      select.title = "Bu maçın oranlarını analiz et";
       select.addEventListener("click", () => mackolikBultenMaciniSec(match, select));
 
       const compare = document.createElement("button");
@@ -403,7 +486,8 @@ export async function mackolikBulteniniCek({ silent = false } = {}) {
       const now = new Date();
       dateInput.value = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
     }
-    const matches = await fetchBulletin();
+    const selectedDate = dateInput.value;
+    const matches = await fetchBulletin({ date: selectedDate });
     const unique = new Map(matches.map(match => [String(match.id), match]));
     const updatedMatches = mackolikOranDegisimleriniHesapla(MACKOLIK_BULTEN_MACLARI, [...unique.values()]);
     setMackolikBultenMaclari(updatedMatches);
@@ -463,6 +547,8 @@ export function mackolikBultenSecimleriniTemizle({ clearResults = true } = {}) {
     runButton.textContent = "Se\u00e7ilenleri Toplu Analiz Et (0)";
   }
   if (status) status.textContent = "0 ma\u00e7 se\u00e7ildi \u00b7 En fazla 25 ma\u00e7";
+  const progress = document.getElementById("bulkProgress");
+  if (progress) progress.hidden = true;
 
   if (clearResults) {
     const output = document.getElementById("bulkRecommendations");
@@ -486,6 +572,22 @@ export function formatMackolikTopluSure(startedAt, endedAt = performance.now()) 
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = (totalSeconds % 60).toFixed(1).replace(".", ",").padStart(4, "0");
   return minutes + " dk " + seconds + " sn";
+}
+
+function bulkIlerlemeGuncelle(completed, total, label = "") {
+  const progress = document.getElementById("bulkProgress");
+  const track = progress?.querySelector(".bulk-progress-track");
+  const bar = document.getElementById("bulkProgressBar");
+  const text = document.getElementById("bulkProgressText");
+  const percentText = document.getElementById("bulkProgressPercent");
+  const safeTotal = Math.max(1, Number(total) || 1);
+  const safeCompleted = Math.max(0, Math.min(safeTotal, Number(completed) || 0));
+  const percent = Math.round((safeCompleted / safeTotal) * 100);
+  if (progress) progress.hidden = false;
+  if (bar) bar.style.width = percent + "%";
+  if (track) track.setAttribute("aria-valuenow", String(percent));
+  if (percentText) percentText.textContent = percent + "%";
+  if (text) text.textContent = label || safeCompleted + " / " + safeTotal + " maç tamamlandı";
 }
 
 export async function mackolikSecilenleriTopluAnalizEt() {
@@ -520,16 +622,19 @@ export async function mackolikSecilenleriTopluAnalizEt() {
 
   window.FIRO_TOPLU_ANALIZ_AKTIF=true;
   showProgress("Toplu analiz başlıyor...", secilenler.length);
+  bulkIlerlemeGuncelle(0, secilenler.length, "Toplu analiz hazırlanıyor...");
   try {
     for(let i=0;i<secilenler.length;i++) {
       const match=secilenler[i];
       await updateProgress(i, secilenler.length, "Hazırlanıyor: " + match.home + " - " + match.away);
       if(status)status.textContent=(i+1)+"/"+secilenler.length+" analiz ediliyor · "+match.home+" - "+match.away;
+      bulkIlerlemeGuncelle(i, secilenler.length, (i + 1) + " / " + secilenler.length + " maç analiz ediliyor · " + match.home + " - " + match.away);
       const panel=document.getElementById("matchRecommendations");
       if(panel){panel.replaceChildren();panel.style.display="none";panel._bulkOneriler=[];panel._bulkOneriGruplari=[];}
       await mackolikBultenMaciniSec(match,{disabled:false},{silent:true});
       const panelAfter=document.getElementById("matchRecommendations");
       await updateProgress(i + 1, secilenler.length, "Tamamlandı: " + match.home + " - " + match.away);
+      bulkIlerlemeGuncelle(i + 1, secilenler.length, (i + 1) + " / " + secilenler.length + " maç tamamlandı");
       const rawCohorts=panelAfter&&Array.isArray(panelAfter._bulkOneriGruplari)?panelAfter._bulkOneriGruplari:[];
       const cohorts=rawCohorts.map(cohort=>{
         const convert=item=>{
@@ -714,6 +819,8 @@ export async function mackolikSecilenleriTopluAnalizEt() {
   } finally {
     hideSkeleton(output);
     hideProgress();
+    const completedLabel = document.getElementById("bulkProgressText");
+    if (completedLabel) completedLabel.textContent = "Toplu analiz tamamlandı";
     window.FIRO_TOPLU_ANALIZ_AKTIF=false;
     window.FIRO_TOPLU_FILTR_KEYS=null;
     window.FIRO_TOPLU_REF_CHECK_IDS=null;
@@ -735,9 +842,12 @@ export async function mackolikBultenMaciniSec(match, button, options = {}) {
     document.querySelectorAll('[id^="ref"]').forEach(input => {
       if (input && "value" in input && input.id !== "refEvSahibi" && input.id !== "refDeplasman") input.value = "";
     });
-    document.getElementById("refEvSahibi").value = match.home;
-    document.getElementById("refDeplasman").value = match.away;
-    document.getElementById("url").value = "https://www.iddaa.com/program";
+    const evInput = document.getElementById("refEvSahibi");
+    const depInput = document.getElementById("refDeplasman");
+    const urlInput = document.getElementById("url");
+    if (evInput) evInput.value = match.home;
+    if (depInput) depInput.value = match.away;
+    if (urlInput) urlInput.value = "https://www.iddaa.com/program";
     const inputKeys = [
       "MS1","MSX","MS2","IY1","IYX","IY2","KGVar","KGYok",
       "A05Alt","A05Ust","A15Alt","A15Ust","A25Alt","A25Ust","A35Alt","A35Ust","A45Alt","A45Ust","A55Alt","A55Ust",
@@ -756,11 +866,11 @@ export async function mackolikBultenMaciniSec(match, button, options = {}) {
       return input && input.value && Number(input.value.replace(",", ".")) > 1;
     }).length;
     if (!available) throw new Error("İddaa.com bülteninde bu maç için seçili market oranı bulunamadı.");
-    document.getElementById("refEvSahibi").value = match.home;
-    document.getElementById("refDeplasman").value = match.away;
+    if (evInput) evInput.value = match.home;
+    if (depInput) depInput.value = match.away;
     durumMesajiGoster("İddaa.com bülteninden " + available + " oran aktarıldı. Tarihsel analiz başlatılıyor...", "status-msg status-ok");
     if (status) status.textContent = "İddaa oranları aktarıldı · " + available + " oran · " + match.league;
-    if (!options.silent) document.getElementById("refEvSahibi").scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!options.silent) document.getElementById("macSonuclari")?.scrollIntoView({ behavior: "smooth", block: "start" });
     await eslestir(match);
   } catch (error) {
     if (status) status.textContent = "Maç seçimi tamamlanamadı";

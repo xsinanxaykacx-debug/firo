@@ -8,8 +8,8 @@ const bulletin = await readFile(new URL("dist/js/mackolik/bulletin.js", root), "
 const html = await readFile(new URL("dist/oran.html", root), "utf8");
 
 test("bulk analysis runs in the current page without opening a runner tab", () => {
-  assert.ok(main.includes('mackolik/bulletin.js?v=20261211-34'));
-  assert.ok(html.includes('js/main.js?v=20261211-34'));
+  assert.match(main, /mackolik\/bulletin\.js\?v=/);
+  assert.match(html, /js\/main\.js\?v=/);
   assert.ok(bulletin.includes("export async function mackolikSecilenleriTopluAnalizEt()"));
   assert.ok(bulletin.includes("const secilenler=MACKOLIK_BULTEN_MACLARI.filter"));
   assert.ok(bulletin.includes("runButton.disabled=true"));

@@ -52,3 +52,23 @@ test("normalizeMarkets bütün desteklenen market tiplerini ve geçersiz oranlar
  provider.clearCache();const result=await provider.fetchEvent(88);
  assert.deepEqual(result.odds,{MS1:"1.85",MSX:"3.20",MS2:"4.10",A25Alt:"1.75",A25Ust:"1.95",IY05Alt:"1.45",IY05Ust:"2.50",KGVar:"1.80",KGYok:"2.10",IY1:"2.00",IYX:"2.80",IY2:"3.50",IYMS11:"5.50",TGA01:"3.20",TGA23:"2.10",TGA45:"4.20",TGA6:"8.00"});
 });
+test("seçilen 11 Aralık bülteninde 13 Aralık maçları bulunmaz",async()=>{
+ const day11=Math.floor(Date.UTC(2026,11,11,12,0)/1000);
+ const day13=Math.floor(Date.UTC(2026,11,13,12,0)/1000);
+ const originalFetch=globalThis.fetch;
+ globalThis.fetch=async url=>{
+  const path=new URL(String(url),"http://localhost").searchParams.get("path")||"";
+  let data;
+  if(path.includes("/competitions")) data=[{i:10,n:"Süper Lig",cid:"TR"}];
+  else if(path.includes("/events?st=1&type=0")) data={events:[event(11,{d:day11}),event(13,{d:day13})]};
+  else if(path.includes("/events?st=1&type=1")) data={events:[]};
+  else return {ok:false,status:404,json:async()=>({})};
+  return {ok:true,json:async()=>({isSuccess:true,data})};
+ };
+ try {
+  provider.clearCache();
+  const rows=await provider.fetchBulletin({date:"2026-12-11"});
+  assert.deepEqual(rows.map(row=>row.id),["11"]);
+  assert.equal(rows[0].date,"11/12/2026");
+ } finally { globalThis.fetch=originalFetch; provider.clearCache(); }
+});

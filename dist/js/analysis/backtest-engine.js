@@ -1,5 +1,5 @@
-import { CSV_ROWS, CSV_COLS, csvYukle } from "../data/csv-loader.js";
-import { createArchiveDatabase, getArchiveDatabaseMeta, queryCandidates } from "../data/sqlite.js";
+import { CSV_ROWS, CSV_COLS, csvYukle, getCSVRowStore } from "../data/csv-loader.js?v=20261211-12";
+import { createArchiveDatabase, getArchiveDatabaseMeta, queryCandidates } from "../data/sqlite.js?v=20261211-11";
 import { cols, gruplar } from "./groups.js";
 import { wilsonInterval } from "../core/stats.js";
 
@@ -83,7 +83,7 @@ async function getSourceRows(group, market, options, onProgress) {
       const buildStarted = performance.now();
       await createArchiveDatabase(csvRows, CSV_COLS, (done, total) => {
         if (typeof onProgress === "function" && (done === total || done % 10000 === 0)) onProgress({ stage: "sqlite", processed: done, total, message: "SQLite hazırlanıyor: " + done.toLocaleString("tr-TR") + " / " + total.toLocaleString("tr-TR") });
-      });
+      },null,{rowStore:getCSVRowStore()});
       buildMs = performance.now() - buildStarted;
     }
 

@@ -1,7 +1,8 @@
 import { parseCSVAsync } from "./csv-parser.js";
-import { CSV_ROWS, CSV_COLS, setCSVRows, setCSVCols, setCSVMeta, futbolMacimiMi } from "./csv-loader.js";
+import { CSV_ROWS, CSV_COLS, CSV_META, setCSVRows, setCSVCols, setCSVMeta, futbolMacimiMi } from "./csv-loader.js?v=20261211-12";
 import { buildIndexes } from "./indexes.js";
-import { renderArchiveQuality } from "./archive-quality.js";
+import { invalidateArchiveDatabaseCache } from "./sqlite.js?v=20261211-11";
+import { cleanArchiveRows, buildBacktestSamples } from "./archive-cleanup.js";
 
 function parseDelimitedSync(source, delimiter) {
   const rows = [];
@@ -109,7 +110,21 @@ export function auditArchive(rows) {
   const identities = new Set();
   let validScores = 0, missingScores = 0, missingHalfScores = 0;
   let complete1X2 = 0, completeTotals = 0, completeKg = 0, completeIY1X2 = 0;
-  const years = new Map(), leagues = new Set();
+  let iy1 = 0, iyx = 0, iy2 = 0, ms1 = 0, msx = 0, ms2 = 0, under25 = 0, over25 = 0, kgYes = 0, kgNo = 0;
+  let validHalfScores = 0;
+  const years = new Map(), seasons = new Set(), leagues = new Set(), teams = new Set();
+  const normalizeLeague = value => {
+    let league = String(value ?? "").trim();
+    if (!league) return "";
+    league = league.replace(/\s*[—–]\s*(?:19|20)\d{2}(?:[./-](?:19|20)?\d{2})?\s*$/u, "").trim();
+    league = league.replace(/\s+(?:19|20)\d{2}(?:[./-](?:19|20)?\d{2})?\s*$/u, "").trim();
+    league = league.replace(/\s*\((?:19|20)\d{2}(?:[./-](?:19|20)?\d{2})?\)\s*$/u, "").trim();
+    return league;
+  };
+  const scoreResult = score => {
+    const match = String(score ?? "").trim().match(/^(\d{1,2})\s*[-:]\s*(\d{1,2})$/);
+    return match ? [Number(match[1]), Number(match[2])] : null;
+  };
   const odds = key => {
     const value = String(key ?? "").trim().replace(",", ".");
     const parsed = Number(value);
@@ -118,9 +133,29 @@ export function auditArchive(rows) {
   source.forEach((row, index) => {
     identities.add(matchKey(row, index));
     const score = String(row["Skor"] ?? "").trim();
-    if (/^\d+\s*[-:]\s*\d+$/.test(score)) validScores++;
+    const result = scoreResult(score);
+    if (result) validScores++;
     else missingScores++;
-    if (!String(row["İY Skor"] ?? row["İY Skor"] ?? "").trim()) missingHalfScores++;
+    const halfScore = scoreResult(row["İY Skor"]);
+    if (halfScore) validHalfScores++;
+    else if (!String(row["İY Skor"] ?? "").trim()) missingHalfScores++;
+    if (result) {
+      const [homeGoals, awayGoals] = result;
+      if (homeGoals > awayGoals) ms1++;
+      else if (homeGoals === awayGoals) msx++;
+      else ms2++;
+      const total = homeGoals + awayGoals;
+      if (total < 2.5) under25++;
+      else over25++;
+      if (homeGoals > 0 && awayGoals > 0) kgYes++;
+      else kgNo++;
+    }
+    if (halfScore) {
+      const [homeGoals, awayGoals] = halfScore;
+      if (homeGoals > awayGoals) iy1++;
+      else if (homeGoals === awayGoals) iyx++;
+      else iy2++;
+    }
     if (["Maç Sonucu | 1", "Maç Sonucu | X", "Maç Sonucu | 2"].every(key => odds(row[key]))) complete1X2++;
     if (["2,5 Alt/Üst | Alt", "2,5 Alt/Üst | Üst"].every(key => odds(row[key]))) completeTotals++;
     if (["Karşılıklı Gol | Var", "Karşılıklı Gol | Yok"].every(key => odds(row[key]))) completeKg++;
@@ -130,8 +165,18 @@ export function auditArchive(rows) {
     const dmy = date.match(/^\d{1,2}[./-]\d{1,2}[./-](\d{4})$/);
     const year = ymd ? ymd[1] : dmy ? dmy[1] : "";
     if (year) years.set(year, (years.get(year) || 0) + 1);
-    if (row["Lig/Sezon"]) leagues.add(String(row["Lig/Sezon"]));
+    const season = String(row["Lig/Sezon"] ?? "").trim();
+    if (season) {
+      seasons.add(season);
+      const league = normalizeLeague(season);
+      if (league) leagues.add(league);
+    }
+    const homeTeam = String(row["Ev Sahibi"] ?? "").trim();
+    const awayTeam = String(row["Deplasman"] ?? "").trim();
+    if (homeTeam) teams.add(homeTeam.toLocaleLowerCase("tr-TR"));
+    if (awayTeam) teams.add(awayTeam.toLocaleLowerCase("tr-TR"));
   });
+  const percent = (count, total) => total ? count / total * 100 : 0;
   return {
     total: source.length,
     unique: identities.size,
@@ -143,7 +188,22 @@ export function auditArchive(rows) {
     completeTotals,
     completeKg,
     completeIY1X2,
+    seasons: seasons.size,
     leagues: leagues.size,
+    teams: teams.size,
+    validHalfScores,
+    marketPercent: {
+      iy1: percent(iy1, validHalfScores),
+      iyx: percent(iyx, validHalfScores),
+      iy2: percent(iy2, validHalfScores),
+      ms1: percent(ms1, validScores),
+      msx: percent(msx, validScores),
+      ms2: percent(ms2, validScores),
+      under25: percent(under25, validScores),
+      over25: percent(over25, validScores),
+      kgYes: percent(kgYes, validScores),
+      kgNo: percent(kgNo, validScores)
+    },
     years: Array.from(years, ([year, count]) => ({ year, count })).sort((a, b) => a.year.localeCompare(b.year))
   };
 }
@@ -154,48 +214,39 @@ export function renderArchiveAudit(container, rows) {
   const audit = auditArchive(rows);
   const grid = document.createElement("div");
   grid.className = "archive-audit-grid";
+  const marketPercent = audit.marketPercent || {};
+  const formatPercent = value => Number(value || 0).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
   const cards = [
-    ["Toplam maç", audit.total],
-    ["Tekil maç", audit.unique],
-    ["Tekrarlı kayıt", audit.duplicates],
-    ["Geçerli skor", audit.validScores],
-    ["Skoru eksik", audit.missingScores],
-    ["İY skoru eksik", audit.missingHalfScores],
-    ["Tam 1X2 oranı", audit.complete1X2],
-    ["Tam 2,5 A/U oranı", audit.completeTotals],
-    ["Tam KG oranı", audit.completeKg],
-    ["Tam İY 1X2 oranı", audit.completeIY1X2],
-    ["Lig / sezon sayısı", audit.leagues]
+    ["Toplam maç", audit.total.toLocaleString("tr-TR")],
+    ["Sezon sayısı", audit.seasons.toLocaleString("tr-TR")],
+    ["Lig sayısı", audit.leagues.toLocaleString("tr-TR")],
+    ["Farklı takım sayısı", audit.teams.toLocaleString("tr-TR")],
+    ["İY 1 / İY X / İY 2", formatPercent(marketPercent.iy1) + " · " + formatPercent(marketPercent.iyx) + " · " + formatPercent(marketPercent.iy2)],
+    ["MS 1 / MS X / MS 2", formatPercent(marketPercent.ms1) + " · " + formatPercent(marketPercent.msx) + " · " + formatPercent(marketPercent.ms2)],
+    ["2,5 Alt / 2,5 Üst", formatPercent(marketPercent.under25) + " · " + formatPercent(marketPercent.over25)],
+    ["KG Var / KG Yok", formatPercent(marketPercent.kgYes) + " · " + formatPercent(marketPercent.kgNo)]
   ];
   cards.forEach(([label, value]) => {
     const card = document.createElement("div");
     card.className = "archive-audit-card";
-    card.append(makeCell(label, "archive-audit-label"), makeCell(Number(value).toLocaleString("tr-TR"), "archive-audit-value"));
+    if (label.includes("Sezon sayısı") || label.includes("Lig sayısı") || label.includes("Takım sayısı")) {
+      card.classList.add("archive-audit-card-count");
+    } else if (label.includes("İY")) {
+      card.classList.add("archive-audit-card-iy");
+    } else if (label.includes("MS")) {
+      card.classList.add("archive-audit-card-ms");
+    } else if (label.includes("2,5")) {
+      card.classList.add("archive-audit-card-au");
+    } else if (label.includes("KG")) {
+      card.classList.add("archive-audit-card-kg");
+    } else if (label.includes("Toplam maç")) {
+      card.classList.add("archive-audit-card-total");
+    }
+    card.append(makeCell(label, "archive-audit-label"), makeCell(value, "archive-audit-value"));
     grid.appendChild(card);
   });
   container.appendChild(grid);
 
-  const heading = document.createElement("h4");
-  heading.className = "archive-audit-heading";
-  heading.textContent = "Yıllara göre arşiv dağılımı";
-  container.appendChild(heading);
-  const list = document.createElement("div");
-  list.className = "archive-year-list";
-  audit.years.forEach(item => {
-    const line = document.createElement("div");
-    line.className = "archive-year-row";
-    const label = makeCell(item.year);
-    const count = makeCell(Number(item.count).toLocaleString("tr-TR"));
-    const track = document.createElement("div");
-    track.className = "archive-year-track";
-    const fill = document.createElement("span");
-    fill.style.width = (audit.total ? item.count / audit.total * 100 : 0) + "%";
-    track.appendChild(fill);
-    line.append(label, track, count);
-    list.appendChild(line);
-  });
-  container.appendChild(list);
-  renderArchiveQuality(container, rows, Object.keys(rows[0] || {}));
 }
 
 async function readCsvFile(file) {
@@ -241,7 +292,12 @@ export async function mergeArchiveFile(file) {
     if (isIncoming) imported++;
   };
 
-  CSV_ROWS.forEach((row, index) => addOrMerge(row, false, index));
+  CSV_ROWS.forEach((row, index) => {
+    const sourceRow = row?.__exorCompact
+      ? Object.fromEntries(CSV_COLS.map(column => [column, row[column] ?? ""]))
+      : row;
+    addOrMerge(sourceRow, false, index);
+  });
   for (let index = 1; index < parsed.length; index++) {
     const values = parsed[index];
     if (!values || !values.some(value => String(value ?? "").trim())) continue;
@@ -250,21 +306,40 @@ export async function mergeArchiveFile(file) {
     addOrMerge(row, true, index);
   }
 
+  const cleanup = cleanArchiveRows(merged);
   setCSVCols(columns);
-  setCSVRows(merged);
-  buildIndexes(merged, columns);
-  setCSVMeta(calculateMeta(merged));
+  setCSVRows(cleanup.rows);
+  window.exorArchiveCleanupReport = cleanup.report;
+  window.exorBacktestSamples = buildBacktestSamples(CSV_ROWS);
+  buildIndexes(CSV_ROWS, columns);
+  setCSVMeta({ ...calculateMeta(cleanup.rows), cleanup: cleanup.report });
+  try { await invalidateArchiveDatabaseCache(); } catch (error) { console.warn("[EXOR] Eski SQLite önbelleği temizlenemedi:", error); }
   if (columns.length !== previousColumns.length && typeof window.filtreMatrisiniKur === "function") window.filtreMatrisiniKur(columns);
   if (typeof window.veriKapsaminiGoster === "function") window.veriKapsaminiGoster();
-  return { imported, enriched, ignored, duplicatesRemoved, duplicateIncoming, total: merged.length, columns: columns.length };
+  return { imported, enriched, ignored, duplicatesRemoved, duplicateIncoming, total: cleanup.rows.length, columns: columns.length, cleanup: cleanup.report };
 }
 
-export function downloadFullArchive() {
+export async function downloadFullArchive() {
   if (!Array.isArray(CSV_ROWS) || !Array.isArray(CSV_COLS)) throw new Error("Arşiv henüz yüklenmedi.");
   const escape = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
-  const lines = [CSV_COLS.map(escape).join(",")];
-  for (const row of CSV_ROWS) lines.push(CSV_COLS.map(column => escape(row[column])).join(","));
-  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const chunks = ["\uFEFF" + CSV_COLS.map(escape).join(",")];
+  let rowBuffer = [];
+  const flushRows = () => {
+    if (!rowBuffer.length) return;
+    chunks.push("\r\n", rowBuffer.join("\r\n"));
+    rowBuffer = [];
+  };
+  for (let index = 0; index < CSV_ROWS.length; index++) {
+    const row = CSV_ROWS[index];
+    rowBuffer.push(CSV_COLS.map(column => escape(row[column])).join(","));
+    if (rowBuffer.length >= 1000) flushRows();
+    if ((index + 1) % 5000 === 0) {
+      flushRows();
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
+  }
+  flushRows();
+  const blob = new Blob(chunks, { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
@@ -310,9 +385,15 @@ export function initArchiveTools() {
       input.value = "";
     }
   });
-  exportButton.addEventListener("click", () => {
-    try { downloadFullArchive(); }
+  exportButton.addEventListener("click", async () => {
+    exportButton.disabled = true;
+    exportButton.textContent = "Arşiv dışa aktarılıyor…";
+    try { await downloadFullArchive(); }
     catch (error) { alert(error?.message || String(error)); }
+    finally {
+      exportButton.disabled = false;
+      exportButton.textContent = "Birleşik Arşivi İndir";
+    }
   });
   refresh();
   document.getElementById("arsivYukleBtn")?.addEventListener("click", () => setTimeout(refresh, 0));

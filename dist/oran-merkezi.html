@@ -111,7 +111,7 @@ body.drawer-open{overflow:hidden;overscroll-behavior:none}
 .analysis-panel .drawer-inner{min-height:100%;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);box-shadow:none;padding:16px}
 .analysis-panel .drawer-grid{grid-template-columns:1fr;gap:10px}
 .analysis-panel .drawer-col{display:block}
-.analysis-panel .drawer-tabs{display:none}
+.analysis-panel .drawer-tabs{display:flex}
 .analysis-panel .drawer-title{font-size:var(--fs-md);font-weight:650}
 .analysis-panel .market-group:first-of-type{margin-top:4px}
 .analysis-panel .market-group[open] summary:after{transform:rotate(90deg)}
@@ -275,6 +275,21 @@ body.drawer-open{overflow:hidden;overscroll-behavior:none}
 
 /* Navigation follows normal document flow. */
 .nav { position: static !important; top: auto !important; z-index: auto !important; }
+.analysis-panel .drawer-tabs{display:flex;gap:6px;margin:0 0 12px}
+.analysis-panel .drawer-tabs button{flex:1;min-height:34px;padding:7px 10px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);color:var(--muted);font-size:11px;font-weight:750}
+.analysis-panel .drawer-tabs button.active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.analysis-panel .drawer-tab-panel[hidden]{display:none!important}
+.analysis-panel .drawer-tab-panel{min-width:0}
+.odds-history-panel h4{margin:0 0 7px;font-size:12px;color:var(--muted)}
+.odds-history-summary{margin:0 0 10px;color:var(--muted);font-size:10px}
+.odds-history-chart{width:100%;overflow:hidden;border:1px solid var(--border);border-radius:8px;background:var(--surface2)}
+.odds-history-svg{display:block;width:100%;height:auto;color:var(--muted)}
+.odds-history-list{display:grid;gap:7px;margin-top:10px}
+.odds-history-row{padding:9px;border:1px solid var(--border);border-radius:7px;background:var(--surface)}
+.odds-history-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10px}
+.odds-history-meta span{color:var(--muted)}
+.odds-history-values{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.odds-history-values span{padding:3px 6px;border-radius:5px;background:var(--surface2);font-size:10px;font-variant-numeric:tabular-nums}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23007FFF%22 stroke=%22white%22 stroke-width=%223%22/%3E%3Cpath d=%22M20 19L44 45M44 19L20 45%22 stroke=%22white%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <style id="main-nav-scroll-fix">
@@ -285,6 +300,7 @@ body.drawer-open{overflow:hidden;overscroll-behavior:none}
     z-index: 1000 !important;
     transform: none !important;
   }
+
 </style>
 </head>
 <body>
@@ -326,9 +342,26 @@ const $=id=>document.getElementById(id);
 const EXOR_COUPON_CACHE_KEY="exor_coupon_cache_v1";
 function exorLocalCouponRead(){try{const v=JSON.parse(localStorage.getItem(EXOR_COUPON_CACHE_KEY)||"null");return v&&Array.isArray(v.selections)?v:null}catch(_){return null}}
 const EXOR_INITIAL_COUPON=exorLocalCouponRead();
-let matches=[],selectedLeague="",slip=EXOR_INITIAL_COUPON?EXOR_INITIAL_COUPON.selections:[],slipMode=EXOR_INITIAL_COUPON?.mode==="combo"?"combo":"single",lastUpdated=null,openAnalysisId="",analysisMobileTab=0;
+let matches=[],selectedLeague="",slip=EXOR_INITIAL_COUPON?EXOR_INITIAL_COUPON.selections:[],slipMode=EXOR_INITIAL_COUPON?.mode==="combo"?"combo":"single",lastUpdated=null,openAnalysisId="",analysisMobileTab=0,analysisDetailTab="odds";
 if(EXOR_INITIAL_COUPON)window.EXOR_SAVED_STAKE=Number(EXOR_INITIAL_COUPON.stake)||100;
-const matchDetailCache=new Map();let loadingMatches=false;
+const matchDetailCache=new Map();let loadingMatches=false,refreshingLive=false;
+async function recordMatchOddsSnapshot(match){
+ if(!match?.live)return {saved:false,reason:"not-live"};
+ try{
+  const {recordOddsSnapshot}=await import("./js/iddaa/odds-history.js");
+  const odds={MS1:match.odds?.one,MSX:match.odds?.draw,MS2:match.odds?.two,A25Alt:match.odds?.under,A25Ust:match.odds?.over};
+  for(const market of (Array.isArray(match.markets)?match.markets:[])){
+   const t=Number(market?.t),st=Number(market?.st),line=String(market?.sov??"").replace(/[^0-9.-]/g,"");
+   for(const [index,outcome] of (Array.isArray(market?.o)?market.o:[]).entries()){
+    const odd=Number(String(outcome?.odd??"").replace(",","."));
+    if(!Number.isFinite(odd)||odd<=1||odd>=10000)continue;
+    const selection=String(outcome?.n??"").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,12)||String(index);
+    odds["M"+t+"_"+st+"_"+line+"_"+selection]=odd;
+   }
+  }
+  return recordOddsSnapshot({id:match.id,odds,score:match.score,minute:match.label});
+ }catch(error){console.warn("[EXOR] Canl\u0131 oran ge\u00e7mi\u015fi kaydedilemedi:",error);return {saved:false,reason:"module-error"}}
+}
 function todayLocal(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
 function dateOffset(value){const d=new Date();d.setDate(d.getDate()+value);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
 function syncDateChips(){document.querySelectorAll(".date-chip").forEach(b=>{const active=$("matchDate").value===dateOffset(Number(b.dataset.day));b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))})}
@@ -418,6 +451,7 @@ async function loadMatches(){
    const previous=unique.get(m.id);if(!previous||m.live)unique.set(m.id,m);
   }
   matches=[...unique.values()];
+  await Promise.all(matches.filter(match=>match.live&&!match.finished).map(recordMatchOddsSnapshot));
   const finishedIds=new Set(matches.filter(m=>m.finished).map(m=>m.id));
   const previousSlipCount=slip.length;slip=slip.filter(item=>!finishedIds.has(String(item.id)));if(slip.length!==previousSlipCount)persistCoupon();
   lastUpdated=new Date();renderAll();
@@ -427,7 +461,6 @@ async function loadMatches(){
  }catch(e){$("feedStatus").textContent="İddaa.com verisi alınamadı: "+e.message;$("feedStatus").classList.add("error");$("matchList").innerHTML='<div class="panel empty" role="alert">İddaa verisi alınamadı. Biraz sonra yeniden deneyin.</div>'}
  finally{btn.disabled=false;btn.setAttribute("aria-busy","false");loadingMatches=false}
 }
-let refreshingLive=false;
 async function refreshLiveData(){
  if(refreshingLive||loadingMatches||!matches.length)return;
  refreshingLive=true;
@@ -444,6 +477,7 @@ async function refreshLiveData(){
   }
   let changed=false;
   const matchesById=new Map(matches.map(item=>[String(item.id),item]));
+  const updatedLiveMatches=[];
   for(const event of liveById.values()){
    const current=matchesById.get(String(event.i));
    if(!current)continue;
@@ -462,8 +496,10 @@ async function refreshLiveData(){
    else if(fresh.label)current.label=fresh.label;
    current.odds={...current.odds,...Object.fromEntries(Object.entries(fresh.odds).filter(([,value])=>!!value))};
    if(fresh.markets.length)current.markets=fresh.markets;
+   updatedLiveMatches.push(current);
    changed=true;
   }
+  await Promise.all(updatedLiveMatches.map(recordMatchOddsSnapshot));
   if(changed){
    renderAll();
    const live=matches.filter(item=>item.live&&!item.finished).length;
@@ -520,7 +556,7 @@ function renderMatches(){
  if(activeAnalysisMatch){host.append(createAnalysisDrawer(activeAnalysisMatch));overlay.classList.add("open");overlay.setAttribute("aria-hidden","false");document.body.classList.add("drawer-open")}
  else{overlay.classList.remove("open");overlay.setAttribute("aria-hidden","true");if(!$("couponOverlay").classList.contains("open"))document.body.classList.remove("drawer-open")}
 }
-function toggleAnalysis(id){const closing=openAnalysisId===id;openAnalysisId=closing?"":id;analysisMobileTab=0;renderMatches();if(closing){const trigger=[...document.querySelectorAll(".team-analysis")].find(b=>b.getAttribute("aria-label")===matches.find(m=>m.id===id)?.home+" - "+matches.find(m=>m.id===id)?.away+" detaylı analiz");trigger?.focus()}else $("analysisDrawerContent").querySelector(".drawer-close")?.focus()}
+function toggleAnalysis(id){const closing=openAnalysisId===id;openAnalysisId=closing?"":id;analysisMobileTab=0;analysisDetailTab="odds";renderMatches();if(closing){const trigger=[...document.querySelectorAll(".team-analysis")].find(b=>b.getAttribute("aria-label")===matches.find(m=>m.id===id)?.home+" - "+matches.find(m=>m.id===id)?.away+" detaylı analiz");trigger?.focus()}else $("analysisDrawerContent").querySelector(".drawer-close")?.focus()}
 function probabilityRows(odds,labels){
  const valid=odds.map(v=>v?1/Number(v):0),sum=valid.reduce((a,b)=>a+b,0);
  return odds.map((v,i)=>({label:labels[i],value:v&&sum?(valid[i]/sum*100):null}));
@@ -580,25 +616,53 @@ function slugifyMatch(value){
  return normalizeTeamName(value).replace(/\s+/g,"-");
 }
 function iddaaMarketName(market){
+ const t=Number(market?.t),st=Number(market?.st);
  const line=String(market?.sov??"").replace(/\.0$/,"").replace(".",",");
- const direct=[market?.marketName,market?.name,market?.mn,market?.n,market?.sn,market?.title]
-  .find(value=>typeof value==="string"&&value.trim()&&!/^market\s*\d+(?:\/\d+)?$/i.test(value.trim()));
- if(direct)return direct.trim()+(line&&!direct.includes(line)?" ("+line+")":"");
- const outcomes=(Array.isArray(market?.o)?market.o:[]).map(item=>String(item?.n||"").trim());
- if(outcomes.length===2&&(outcomes.includes("Alt")||outcomes.includes("Üst")))return "Alt/Üst"+(line?" ("+line+")":"");
- if(outcomes.length===2&&(outcomes.includes("Var")||outcomes.includes("Yok")))return "Karşılıklı Gol";
- if(outcomes.length===3&&["1","0","2"].every(value=>outcomes.includes(value)))return "Sonuç Bahsi";
- if(outcomes.length===4&&outcomes.some(value=>/\d+\s*[-–]\s*\d+/.test(value)))return "Toplam Gol Aralığı";
- if(outcomes.length===6&&outcomes.some(value=>value.includes("/")))return "Kombine Bahis";
- return "Diğer bahis marketi";
+ const key=t+"/"+st;
+ const exact={
+  "2/101":"Maç Sonucu Alt/Üst",
+  "2/60":"Yarı Alt/Üst",
+  "2/7":"Kombo Alt/Üst",
+  "2/700":"Karşılıklı Gol / Toplam",
+  "2/36":"Yarı Sonucu",
+  "2/88":"Yarı Sonucu",
+  "2/90":"Yarı / Maç Sonucu",
+  "2/89":"Karşılıklı Gol",
+  "2/100":"Taraf",
+  "2/48":"Korner",
+  "2/49":"Korner",
+  "2/92":"Çifte Şans",
+  "2/77":"Çifte Şans",
+  "2/91":"Tek/Çift",
+  "2/720":"Yarı Bazlı Goller",
+  "2/722":"Yarı Bazlı Goller",
+  "2/723":"Yarı Bazlı Goller",
+  "2/698":"Kombo",
+  "2/699":"Kombo",
+  "2/724":"Yarı Kombo",
+  "2/603":"Yarı Alt/Üst",
+  "2/604":"Yarı Alt/Üst"
+ };
+ let base=exact[key]||String(market?.marketName||market?.name||market?.mn||market?.n||market?.sn||market?.title||"").trim();
+ if(!base||/^market\s*\d+(?:\/\d+)?$/i.test(base))base="Diğer bahis marketi";
+ if(line&&!base.includes(line))base+=" ("+line+")";
+ return base;
 }
-async function loadMatchOdds(m,cols){
+function iddaaOutcomeName(market,outcome){
+ const raw=String(outcome?.n??"").trim();
+ if(!raw)return "Seçenek";
+ const outcomes=Array.isArray(market?.o)?market.o:[];
+ const names=outcomes.map(item=>String(item?.n??"").trim());
+ const isThreeWay=names.length===3&&names.includes("1")&&names.includes("2")&&(names.includes("0")||names.includes("X"));
+ if(isThreeWay&&raw==="0")return "X";
+ return raw;
+}async function loadMatchOdds(m,cols){
  const rows=[];
  for(const market of (Array.isArray(m.markets)?m.markets:[])){
   const name=iddaaMarketName(market);
   for(const outcome of (Array.isArray(market.o)?market.o:[])){
    const odd=num(outcome.odd);if(!odd)continue;
-   rows.push({name,selection:String(outcome.n||"Seçenek"),odd});
+   rows.push({name,selection:iddaaOutcomeName(market,outcome),odd});
   }
  }
  const detail={markets:rows,source:"https://www.iddaa.com/program"};
@@ -627,7 +691,7 @@ async function loadMatchOdds(m,cols){
     const pick=document.createElement("button");pick.className="market-option";
     const selection=document.createElement("span");selection.textContent=item.selection;
     const odd=document.createElement("strong");odd.textContent=item.odd;
-    pick.append(odd);pick.title=m.finished?"Maç tamamlandı, kupona eklenemez":selection.textContent+" · Kupona ekle";pick.setAttribute("aria-label",name+" · "+selection.textContent+" · "+item.odd);pick.disabled=!!m.finished;
+    pick.append(selection,odd);pick.title=m.finished?"Maç tamamlandı, kupona eklenemez":selection.textContent+" · Kupona ekle";pick.setAttribute("aria-label",name+" · "+selection.textContent+" · "+item.odd);pick.disabled=!!m.finished;
     pick.onclick=()=>togglePick(m,"iddaa:"+name+":"+item.selection,name+" · "+item.selection,item.odd,name);
     options.append(pick);
    });
@@ -640,28 +704,70 @@ function createAnalysisDrawer(m){
  const drawer=document.createElement("div");drawer.className="drawer-inner";
  const inner=drawer;
  const top=document.createElement("div");top.className="drawer-top";
- const title=document.createElement("div");title.className="drawer-title";title.textContent=m.home+" – "+m.away+(m.score?" · "+m.score:"")+" · "+m.league;
- const close=document.createElement("button");close.className="drawer-close";close.textContent="Kapat ×";close.setAttribute("aria-label","Analiz panelini kapat");close.onclick=()=>toggleAnalysis(m.id);top.append(title,close);inner.append(top);
- const tabs=document.createElement("div");tabs.className="drawer-tabs";
+ const title=document.createElement("div");title.className="drawer-title";title.textContent=m.home+" - "+m.away+(m.score?" \u00b7 "+m.score:"")+" \u00b7 "+m.league;
+ const close=document.createElement("button");close.className="drawer-close";close.textContent="Kapat \u00d7";close.setAttribute("aria-label","Analiz panelini kapat");close.onclick=()=>toggleAnalysis(m.id);top.append(title,close);
+ const tabs=document.createElement("div");tabs.className="drawer-tabs";tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Ma\u00e7 detay sekmeleri");
+ const oddsTab=document.createElement("button");oddsTab.type="button";oddsTab.textContent="Oranlar";oddsTab.setAttribute("role","tab");
+ const historyTab=document.createElement("button");historyTab.type="button";historyTab.textContent="Oran Ge\u00e7mi\u015fi";historyTab.setAttribute("role","tab");
+ tabs.append(oddsTab,historyTab);
+ const oddsPanel=document.createElement("section");oddsPanel.className="drawer-tab-panel";oddsPanel.setAttribute("role","tabpanel");
+ const historyPanel=document.createElement("section");historyPanel.className="drawer-tab-panel odds-history-panel";historyPanel.setAttribute("role","tabpanel");
+ const historyHeading=document.createElement("h4");historyHeading.textContent="Canl\u0131 oran hareketleri";
+ const historySummary=document.createElement("div");historySummary.className="odds-history-summary";
+ const chartHost=document.createElement("div");chartHost.className="odds-history-chart";
+ const historyList=document.createElement("div");historyList.className="odds-history-list";
+ historyPanel.append(historyHeading,historySummary,chartHost,historyList);
  const grid=document.createElement("div");grid.className="drawer-grid";
  const col1=document.createElement("section");col1.className="drawer-col";
  const col2=document.createElement("section");col2.className="drawer-col";
  const col3=document.createElement("section");col3.className="drawer-col";
  const heading=(col,text)=>{const h=document.createElement("h4");h.textContent=text;col.append(h)};
  const line=(col,label,value,muted=false)=>{const r=document.createElement("div");r.className="drawer-line";const l=document.createElement("span");l.className=muted?"drawer-muted":"";l.textContent=label;const v=document.createElement("strong");v.className="drawer-value";v.textContent=value;r.append(l,v);col.append(r)};
- heading(col1,"Bültendeki temel oranlar");
- [["MS 1",m.odds.one],["MS X",m.odds.draw],["MS 2",m.odds.two],["2,5 Alt",m.odds.under],["2,5 Üst",m.odds.over]].forEach(([label,value])=>line(col1,label,value||"Oran yok"));
- 
- heading(col2,"İddaa.com bültenindeki diğer marketler");
- const loadingDetail=document.createElement("div");loadingDetail.className="drawer-muted";loadingDetail.style.cssText="font-size:10px;margin:5px 0 10px";loadingDetail.textContent="İddaa.com oran marketleri yükleniyor…";col2.append(loadingDetail);
- heading(col3,"Marj arındırılmış piyasa dağılımı");
+ heading(col1,"B\u00fcltendeki temel oranlar");
+ [["MS 1",m.odds.one],["MS X",m.odds.draw],["MS 2",m.odds.two],["2,5 Alt",m.odds.under],["2,5 \u00dcst",m.odds.over]].forEach(([label,value])=>line(col1,label,value||"Oran yok"));
+ heading(col2,"\u0130ddaa.com b\u00fcltenindeki di\u011fer marketler");
+ const loadingDetail=document.createElement("div");loadingDetail.className="drawer-muted";loadingDetail.style.cssText="font-size:10px;margin:5px 0 10px";loadingDetail.textContent="\u0130ddaa.com oran marketleri y\u00fckleniyor...";col2.append(loadingDetail);
+ heading(col3,"Marj ar\u0131nd\u0131r\u0131lm\u0131\u015f piyasa da\u011f\u0131l\u0131m\u0131");
  const probs=probabilityRows([m.odds.one,m.odds.draw,m.odds.two],["MS 1","MS X","MS 2"]);
  probs.forEach(p=>{line(col3,p.label,p.value===null?"Veri yok":"%"+p.value.toFixed(1));if(p.value!==null){const bar=document.createElement("div");bar.className="drawer-bar";const fill=document.createElement("span");fill.style.width=p.value+"%";bar.append(fill);col3.append(bar)}});
- const evNote=document.createElement("div");evNote.className="drawer-muted";evNote.style.cssText="font-size:10px;margin-top:8px";evNote.textContent="Olasılıklar mevcut 1X2 oranlarından marj arındırılarak hesaplanan piyasa dağılımıdır; bağımsız model tahmini değildir. Model olasılığı ve EV+ için doğrulanmış istatistiksel model verisi gerekir.";col3.append(evNote);
+ const evNote=document.createElement("div");evNote.className="drawer-muted";evNote.style.cssText="font-size:10px;margin-top:8px";evNote.textContent="Olas\u0131l\u0131klar mevcut 1X2 oranlar\u0131ndan marj ar\u0131nd\u0131r\u0131larak hesaplanan piyasa da\u011f\u0131l\u0131m\u0131d\u0131r; ba\u011f\u0131ms\u0131z model tahmini de\u011fildir. Model olas\u0131l\u0131\u011f\u0131 ve EV+ i\u00e7in do\u011frulanm\u0131\u015f istatistiksel model verisi gerekir.";col3.append(evNote);
  const actions=document.createElement("div");actions.className="drawer-actions";
- [["one","MS 1",m.odds.one],["draw","MS X",m.odds.draw],["two","MS 2",m.odds.two],["under","2,5 Alt",m.odds.under],["over","2,5 Üst",m.odds.over]].forEach(([key,label,value])=>{if(!value)return;const b=document.createElement("button");b.className="drawer-pick";b.textContent="+ "+label+" · "+value;b.disabled=!!m.finished;if(m.finished)b.title="Maç tamamlandı, kupona eklenemez";b.onclick=()=>togglePick(m,key,label,value);actions.append(b)});
- const actionLabel=document.createElement("div");actionLabel.className="drawer-muted";actionLabel.style.cssText="font-size:10px;margin-top:10px";actionLabel.textContent="Oranı doğrudan kupona ekle:";col3.append(actionLabel,actions);
- grid.append(col1,col2,col3);inner.append(grid);loadMatchOdds(m,{col1,col2,col3,drawer}).then(()=>{if(loadingDetail.isConnected)loadingDetail.remove()});return drawer;
+ [["one","MS 1",m.odds.one],["draw","MS X",m.odds.draw],["two","MS 2",m.odds.two],["under","2,5 Alt",m.odds.under],["over","2,5 \u00dcst",m.odds.over]].forEach(([key,label,value])=>{if(!value)return;const b=document.createElement("button");b.className="drawer-pick";b.textContent="+ "+label+" \u00b7 "+value;b.disabled=!!m.finished;if(m.finished)b.title="Ma\u00e7 tamamland\u0131, kupona eklenemez";b.onclick=()=>togglePick(m,key,label,value);actions.append(b)});
+ const actionLabel=document.createElement("div");actionLabel.className="drawer-muted";actionLabel.style.cssText="font-size:10px;margin-top:10px";actionLabel.textContent="Oran\u0131 do\u011frudan kupona ekle:";col3.append(actionLabel,actions);
+ grid.append(col1,col2,col3);oddsPanel.append(grid);
+ const renderHistory=async()=>{
+  try{
+   const api=await import("./js/iddaa/odds-history.js");
+   const records=api.getOddsHistory(m.id);
+   historySummary.textContent=records.length+" kay\u0131t \u00b7 localStorage \u00b7 Son kay\u0131t ma\u00e7 dakikas\u0131 ve skorla birlikte tutulur.";
+   chartHost.replaceChildren();historyList.replaceChildren();
+   if(!records.length){const empty=document.createElement("div");empty.className="drawer-muted";empty.textContent="Bu ma\u00e7 i\u00e7in hen\u00fcz canl\u0131 oran kayd\u0131 yok. Canl\u0131 yenilemede ilk oran snapshot'\u0131 kaydedilecek.";historyList.append(empty);return}
+   api.renderOddsHistoryChart(chartHost,records);
+   records.slice(-12).reverse().forEach(record=>{
+    const row=document.createElement("div");row.className="odds-history-row";
+    const meta=document.createElement("div");meta.className="odds-history-meta";
+    const time=document.createElement("strong");time.textContent=new Date(record.timestamp).toLocaleString("tr-TR");
+    const state=document.createElement("span");state.textContent=(record.minute===null?"Dakika -":record.minute+"'")+" \u00b7 "+(record.score||"Skor -");
+    meta.append(time,state);
+    const values=document.createElement("div");values.className="odds-history-values";
+    [["MS1","1"],["MSX","X"],["MS2","2"],["A25Alt","2,5 A"],["A25Ust","2,5 \u00dc"]].forEach(([key,label])=>{if(record.odds?.[key]===undefined)return;const item=document.createElement("span");item.textContent=label+" "+Number(record.odds[key]).toFixed(2);values.append(item)});
+    row.append(meta,values);historyList.append(row);
+   });
+  }catch(error){historySummary.textContent="Oran ge\u00e7mi\u015fi okunamad\u0131: "+error.message}
+ };
+ const activateTab=name=>{
+  analysisDetailTab=name;
+  const history=name==="history";
+  oddsTab.classList.toggle("active",!history);historyTab.classList.toggle("active",history);
+  oddsTab.setAttribute("aria-selected",String(!history));historyTab.setAttribute("aria-selected",String(history));
+  oddsPanel.hidden=history;historyPanel.hidden=!history;
+  if(history)renderHistory();
+ };
+ oddsTab.onclick=()=>activateTab("odds");historyTab.onclick=()=>activateTab("history");
+ inner.append(top,tabs,oddsPanel,historyPanel);
+ loadMatchOdds(m,{col1,col2,col3,drawer}).then(()=>{if(loadingDetail.isConnected)loadingDetail.remove()});
+ if(analysisDetailTab==="history")activateTab("history");else activateTab("odds");
+ return drawer;
 }
 function updateOddButtonState(id){
  document.querySelectorAll(".odd[data-pick-id]").forEach(button=>{if(button.dataset.pickId!==id)return;const selected=slip.some(item=>item.key===id);button.classList.toggle("selected",selected);button.setAttribute("aria-pressed",String(selected));});
@@ -796,7 +902,7 @@ $("openSlip").onclick=openCouponDrawer;$("openCouponDesktop").onclick=openCoupon
 $("couponOverlay").addEventListener("click",e=>{if(e.target===$("couponOverlay"))closeCouponDrawer()});
 $("analysisOverlay").addEventListener("click",e=>{if(e.target===$("analysisOverlay")){openAnalysisId="";renderMatches()}});
 document.addEventListener("keydown",e=>{const coupon=$("couponOverlay"),analysis=$("analysisOverlay"),active=coupon.classList.contains("open")?coupon:analysis.classList.contains("open")?analysis:null;if(e.key==="Escape"){if(coupon.classList.contains("open"))closeCouponDrawer();if(analysis.classList.contains("open")){const id=openAnalysisId;openAnalysisId="";renderMatches();const m=matches.find(x=>x.id===id);[...document.querySelectorAll(".team-analysis")].find(b=>m&&b.getAttribute("aria-label")===m.home+" - "+m.away+" detaylı analiz")?.focus()}return}if(e.key==="Tab"&&active){const items=[...active.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetParent!==null);if(!items.length){e.preventDefault();return}const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
-$("matchDate").value=todayLocal();syncDateChips();loadMatches();setInterval(loadMatches,60000);
+$("matchDate").value=todayLocal();syncDateChips();loadMatches();setInterval(()=>{if(!window.__EXOR_TEST_MOCK_ACTIVE)loadMatches()},60000);
 setInterval(()=>{if(!window.__EXOR_TEST_MOCK_ACTIVE)refreshLiveData()},15000);
 </script></body>
 </html>

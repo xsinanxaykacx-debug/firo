@@ -10,7 +10,7 @@ const css = readFileSync(new URL('../dist/css/accessibility.css', import.meta.ur
 
 test('istatistik filtreleri native button ve başlangıçta aria-pressed=false', () => {
   const chips = [...html.matchAll(/<button type="button" class="stat-chip clickable" aria-pressed="false"[\s\S]*?<\/button>/g)];
-  assert.equal(chips.length, 36);
+  assert.equal(chips.length, 15);
   assert.doesNotMatch(html, /<div class="stat-chip clickable"/);
 });
 
@@ -50,4 +50,24 @@ test('yüksek kontrast tercihi için prefers-contrast: more desteği var', () =>
 
 test('erişilebilirlik stilleri ana analiz sayfasına dahil', () => {
   assert.match(html, /href="css\/accessibility\.css"/);
+});
+
+test('dashboard özeti ve kullanıcı dostu yan gezinme mevcut', () => {
+  assert.match(html, /<nav class="main-nav"/);
+});
+
+test('arşiv varsayılan olarak açık ve erişilebilir akordeon olarak kalır', () => {
+  assert.match(html, /id="archiveSectionToggle"[^>]*aria-expanded="true"[^>]*aria-controls="archiveSectionContent"/);
+  assert.doesNotMatch(html, /id="archiveSectionContent"[^>]*hidden/);
+  assert.match(html, /<span>ARŞİV<\/span>/);
+  assert.match(html, /class="archive-title-chevron"[^>]*aria-hidden="true"/);
+});
+
+test('yan menü performans ve analiz sonuçları bölümlerine uzanıyor', () => {
+  assert.doesNotMatch(html, /class="main-nav-icon"/);
+  assert.match(html, /<nav class="main-nav"[^>]*>[\s\S]*Tüm Arşiv[\s\S]*Maç Merkezi[\s\S]*SSS/);
+  assert.match(html, /href="#backtestPanel"[^>]*title="Backtesting"/);
+  assert.match(html, /href="#forwardValidationPanel"[^>]*title="İleriye Dönük Test"/);
+  assert.match(html, /href="#exorAnalysisHistory"[^>]*title="Analiz Geçmişi"/);
+  assert.match(html, /id="forwardValidationPanel"/);
 });

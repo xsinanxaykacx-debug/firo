@@ -53,9 +53,9 @@ test("backtest panel ana sayfada sonuçlar bölümünden önce bağlıdır", asy
   const css = await readFile(new URL("../dist/css/backtest.css", import.meta.url), "utf8");
   assert.ok(html.indexOf('id="backtestPanel"') < html.indexOf('id="macSonuclari"'));
   assert.match(html, /id="runBacktestBtn"/);
-  assert.match(html, /css\/backtest\.css\?v=20261211-29/);
+  assert.match(html, /css\/backtest\.css\?v=20261211-30/);
   assert.match(main, /initBacktestPanel\(\)/);
-  assert.match(main, /ui\/render-backtest\.js\?v=20261211-29/);
+  assert.match(main, /ui\/render-backtest\.js\?v=20261211-30/);
   assert.match(css, /\.backtest-metrics-grid/);
   assert.match(css, /\.backtest-line/);
 });

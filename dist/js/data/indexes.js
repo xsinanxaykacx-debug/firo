@@ -12,6 +12,21 @@ function add(map, key, rowIndex, includeEmpty = false) {
 
 export function buildIndexes(rows, cols) {
   const started = performance.now();
+  const textCache = new Map();
+  const scoreCache = new Map();
+  const normalizeText = value => {
+    if (textCache.has(value)) return textCache.get(value);
+    const normalized = trLower(value);
+    textCache.set(value, normalized);
+    return normalized;
+  };
+  const normalizeScore = value => {
+    if (scoreCache.has(value)) return scoreCache.get(value);
+    const normalized = skorNormalize(value);
+    scoreCache.set(value, normalized);
+    return normalized;
+  };
+
   const next = {
     byDate: new Map(),
     byLeague: new Map(),
@@ -24,11 +39,11 @@ export function buildIndexes(rows, cols) {
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
     add(next.byDate, String(row["Tarih"] || ""), i, true);
-    add(next.byLeague, trLower(row["Lig/Sezon"] || ""), i);
-    add(next.byHomeTeam, trLower(row["Ev Sahibi"] || ""), i);
-    add(next.byAwayTeam, trLower(row["Deplasman"] || ""), i);
-    add(next.byScore, skorNormalize(row["Skor"]), i);
-    add(next.byIYScore, skorNormalize(row["\u0130Y Skor"]), i);
+    add(next.byLeague, normalizeText(row["Lig/Sezon"] || ""), i);
+    add(next.byHomeTeam, normalizeText(row["Ev Sahibi"] || ""), i);
+    add(next.byAwayTeam, normalizeText(row["Deplasman"] || ""), i);
+    add(next.byScore, normalizeScore(row["Skor"]), i);
+    add(next.byIYScore, normalizeScore(row["\u0130Y Skor"]), i);
   }
 
   indexedRows = rows;

@@ -1,7 +1,7 @@
 import { showProgress, updateProgress, hideProgress } from "../ui/progress.js?v=20261210-2";
 import { queryCandidates } from "../data/indexes.js";
 // Faz 7: analiz e?le?tirme ak??? ve ?neri ?reticisi.
-import { CSV_ROWS, CSV_COLS, CSV_META, veriKapsaminiGoster, csvYukle, satirSutunDegeriAl } from "../data/csv-loader.js";
+import { CSV_ROWS, CSV_COLS, CSV_META, veriKapsaminiGoster, csvYukle, satirSutunDegeriAl } from "../data/csv-loader.js?v=20261211-12";
 import { gruplar, cols, ORAN_SUTUNLARI, setAktifGruplar } from "./groups.js";
 import { kartlariGoster, firoMarketTone } from "../ui/render-cards.js?v=20261211-30";
 import { cizSayfa } from "../ui/render-table.js";
@@ -20,6 +20,12 @@ export let SIRALAMA_YON = 1;
 export let GUNCEL_SAYFA = 1;
 export const SAYFA_BASI = 500;
 let SINIR_CACHE_LISTE = null, SINIR_CACHE_BASLIKLAR = "", SINIR_CACHE = {};
+function arsivSatiriniNesneyeCevir(row) {
+ if (!row?.__exorCompact) return { ...row };
+ const result = {};
+ for (let i = 0; i < CSV_COLS.length; i++) result[CSV_COLS[i]] = row[CSV_COLS[i]] ?? "";
+ return result;
+}
 
 Object.defineProperties(window, {
  TUM_ESLESENLER:{configurable:true,get:()=>TUM_ESLESENLER,set:v=>{TUM_ESLESENLER=v;}},
@@ -201,7 +207,7 @@ const indexCriteria = {};
         return {key,label:cols[key],target:targets[key],min,max,valid,exact:exactCount,rangeCount};
       });
       if(type==="Tam")toplamTam+=found.length;else toplamYuvarlanmis+=found.length;
-      const enriched=found.map(row=>({...row,__oranEslesmesi:true,__tutanSayi:group.aktifKeys.length,__eslesmeTipi:type,__oranFarki:oranFarki(row,group.aktifKeys),__eslesmeEtiketi:group.title+" · "+type}));
+      const enriched=found.map(row=>({...arsivSatiriniNesneyeCevir(row),__oranEslesmesi:true,__tutanSayi:group.aktifKeys.length,__eslesmeTipi:type,__oranFarki:oranFarki(row,group.aktifKeys),__eslesmeEtiketi:group.title+" · "+type}));
       enriched.sort((a,b)=>(a.__oranFarki||0)-(b.__oranFarki||0));
       marketSonuclari.push({...group,rows:enriched,type,matched:enriched.length,tolerance:0,ranges,diagnostics});
       for(const row of enriched){
@@ -220,7 +226,7 @@ const indexCriteria = {};
 
     let eslesenler=aktifGruplar.length
       ?Array.from(tekilMap.values()).map(row=>({...row,__eslesmeEtiketi:row.__marketler.join(" / "),__oranFarki:row.__farkAdet?row.__farkToplam/row.__farkAdet:0}))
-      :adaylar.map(row=>({...row}));
+      :adaylar.map(row=>arsivSatiriniNesneyeCevir(row));
 
     window.kartlariGoster(null,"",{marketSonuclari,gruplar:window.gruplar,marketCardsEl,marjdanArindirilmisOlasiliklar,targets});
 
