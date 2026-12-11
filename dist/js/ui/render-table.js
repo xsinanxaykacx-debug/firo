@@ -1,3 +1,4 @@
+import "../analysis/state.js";
 // Faz 6: sonu? tablosu, filtre ve d??a aktarma render katman?.
 let SINIR_CACHE_LISTE=null, SINIR_CACHE_BASLIKLAR="", SINIR_CACHE={};
 function statChipDurumunuGuncelle(aktifChip = null) {
