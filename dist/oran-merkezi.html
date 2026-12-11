@@ -378,33 +378,39 @@ function parseIddaaEvent(e,leagueMap,marketNames=new Map()){
  const ts=Number(e.d)*1000;if(!Number.isFinite(ts))return null;
  const d=new Date(ts),date=[String(d.getDate()).padStart(2,"0"),String(d.getMonth()+1).padStart(2,"0"),d.getFullYear()].join("/");
  const time=[String(d.getHours()).padStart(2,"0"),String(d.getMinutes()).padStart(2,"0")].join(":");
- const odds={one:"",draw:"",two:"",under:"",over:""};
- const MS_T=1,MS_ST=2,AU_T=4,AU_ST=20;
- let matchResultFound=false,goals25Found=false;
- for(const market of (Array.isArray(e.m)?e.m:[])){
-  const t=Number(market?.t),st=Number(market?.st);
-  const line=String(market?.sov??"").replace(/\.0$/,"");
-  const isMatchResult=!matchResultFound&&t===MS_T&&st===MS_ST;
-  const isGoals25=!goals25Found&&t===AU_T&&st===AU_ST&&line==="2.5";
-  if(!isMatchResult&&!isGoals25)continue;
-  if(isMatchResult)matchResultFound=true;
-  if(isGoals25)goals25Found=true;
-  for(const o of (Array.isArray(market.o)?market.o:[])){
-   const v=num(o.odd);if(!v)continue;
-   const name=String(o.n||"").trim();
-   if(isMatchResult){if(name==="1")odds.one=v;else if(name==="0"||name==="X")odds.draw=v;else if(name==="2")odds.two=v}
-   if(isGoals25){if(name==="Alt")odds.under=v;else if(name===String.fromCharCode(220)+"st"||name==="Ust")odds.over=v}
-  }
- }
  const scoreData=e.sc||{};
  const scoreValue=value=>{if(value===null||value===undefined||value==="")return null;const n=Number(value);return Number.isFinite(n)&&n>=0?n:null};
  const homeScore=scoreValue(scoreData.ht?.r??scoreData.ht?.c);
  const awayScore=scoreValue(scoreData.at?.r??scoreData.at?.c);
  const score=homeScore!==null&&awayScore!==null?homeScore+"-"+awayScore:"";
+ const rawMarkets=Array.isArray(e.m)?e.m:[];
+ const odds={one:"",draw:"",two:"",under:"",over:""};
+ const MS_T=1,MS_ST=2,AU_T=4,AU_ST=20;
+ const actualResult=rawMarkets.find(m=>Number(m?.t)===MS_T&&Number(m?.st)===MS_ST);
+ const resultMarket=actualResult||rawMarkets.find(m=>Number(m?.t)===4&&Number(m?.st)===4);
+ if(resultMarket){
+  for(const o of (Array.isArray(resultMarket.o)?resultMarket.o:[])){
+   const v=num(o.odd);if(!v)continue;
+   const name=String(o.n||"").trim();
+   if(name==="1")odds.one=v;else if(name==="0"||name==="X")odds.draw=v;else if(name==="2")odds.two=v;
+  }
+ }
+ let goals25Found=false;
+ for(const market of rawMarkets){
+  const t=Number(market?.t),st=Number(market?.st);
+  const line=String(market?.sov??"").replace(/\.0$/,"");
+  if(t!==AU_T||st!==AU_ST||line!=="2.5"||goals25Found)continue;
+  goals25Found=true;
+  for(const o of (Array.isArray(market.o)?market.o:[])){
+   const v=num(o.odd);if(!v)continue;
+   const name=String(o.n||"").trim();
+   if(name==="Alt")odds.under=v;else if(name===String.fromCharCode(220)+"st"||name==="Ust")odds.over=v;
+  }
+ }
  const minute=scoreValue(scoreData.min);
  const label=Number(e.s)===1&&minute!==null&&minute>0?minute+"'":"";
  const competition=leagueMap.get(Number(e.ci))||{};
- const markets=(Array.isArray(e.m)?e.m:[]).map(market=>{
+ const markets=rawMarkets.map(market=>{
   const key=Number(market?.t)+"/"+Number(market?.st);
   const direct=[market?.name,market?.n,market?.sn,market?.mn].find(value=>typeof value==="string"&&value.trim()&&!/^market\s*\d+(?:\/\d+)?$/i.test(value.trim()));
   return {...market,marketName:direct||marketNames.get(key)||""};
