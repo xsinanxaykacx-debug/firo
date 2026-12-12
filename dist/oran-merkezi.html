@@ -350,8 +350,8 @@ function parseIddaaEvent(e,leagueMap,marketNames=new Map()){
   const t=Number(market.t),st=Number(market.st),line=String(market.sov||"").replace(/\.0$/,"");
   for(const o of (Array.isArray(market.o)?market.o:[])){
    const v=num(o.odd);if(!v)continue;
-   if(t===1&&st===1){if(o.n==="1")odds.one=v;else if(o.n==="0")odds.draw=v;else if(o.n==="2")odds.two=v}
-   if(t===2&&st===101&&line==="2.5"){if(o.n==="Alt")odds.under=v;else if(o.n==="Üst")odds.over=v}
+   if((t===1&&st===1)||(t===4&&st===4)){if(o.n==="1")odds.one=v;else if(o.n==="0")odds.draw=v;else if(o.n==="2")odds.two=v}
+   if(((t===2&&st===101)||(t===4&&st===14))&&line==="2.5"){if(o.n==="Alt")odds.under=v;else if(o.n==="Üst")odds.over=v}
   }
  }
  const competition=leagueMap.get(Number(e.ci))||{};

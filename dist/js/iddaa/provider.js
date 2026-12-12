@@ -52,11 +52,11 @@ function normalizeMarkets(markets) {
     const line = String(market.sov ?? "").replace(/\.0$/, "").replace(".", ",");
     for (const outcome of Array.isArray(market.o) ? market.o : []) {
       const name = String(outcome.n || "").trim();
-      if (t === 1 && st === 1) {
+      if ((t === 1 && st === 1) || (t === 4 && st === 4)) {
         const key = ({ "1": "MS1", "0": "MSX", "2": "MS2" })[name];
         if (key) put(key, outcome.odd);
       }
-      if (t === 2 && st === 101) {
+      if ((t === 2 && st === 101) || (t === 4 && st === 14)) {
         const prefix = "A" + line.replace(",", "");
         if (name === "Alt") put(prefix + "Alt", outcome.odd);
         if (name === "Üst") put(prefix + "Ust", outcome.odd);
@@ -66,7 +66,7 @@ function normalizeMarkets(markets) {
         if (name === "Alt") put(prefix + "Alt", outcome.odd);
         if (name === "Üst") put(prefix + "Ust", outcome.odd);
       }
-      if (t === 2 && st === 89) {
+      if ((t === 2 && st === 89) || (t === 4 && st === 131)) {
         if (name === "Var") put("KGVar", outcome.odd);
         if (name === "Yok") put("KGYok", outcome.odd);
       }
